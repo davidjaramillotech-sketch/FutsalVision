@@ -1,0 +1,95 @@
+/**
+ * Fuentes citadas dentro de la app. Los identificadores coinciden con el registro
+ * de la skill futsal-research-evidence (S1, S3, …). `lectura` dice cuánto de la
+ * fuente se revisó al compilar el registro: no todas se leyeron completas.
+ */
+export interface Fuente {
+  id: string;
+  titulo: string;
+  organizacion: string;
+  anio: string;
+  tipo: string;
+  lectura: "completa" | "consulta" | "resumen";
+  url?: string;
+}
+
+export const FUENTES: Record<string, Fuente> = {
+  S1: {
+    id: "S1",
+    titulo: "Futsal Laws of the Game 2025-26",
+    organizacion: "FIFA (copia alojada por la federación turca)",
+    anio: "2025",
+    tipo: "Reglamento oficial",
+    lectura: "completa",
+    url: "https://www.tff.org/Resources/TFF/Documents/MHK/2025-2026/futsal-laws-of-the-game.pdf",
+  },
+  S3: {
+    id: "S3",
+    titulo: "FIFA Futsal Coaching Manual",
+    organizacion: "FIFA Training Centre",
+    anio: "2024",
+    tipo: "Manual oficial",
+    lectura: "consulta",
+    url: "https://www.fifatrainingcentre.com/media/native/community-area-document/resources/futsal/FIFA_GFD_Futsal_Coaching_Manual_EN.pdf",
+  },
+  S4: {
+    id: "S4",
+    titulo: "FIFA Futsal Goalkeeping Coaching Manual",
+    organizacion: "FIFA Training Centre",
+    anio: "2024",
+    tipo: "Manual oficial",
+    lectura: "consulta",
+    url: "https://www.fifatrainingcentre.com/media/native/community-area-document/resources/futsal/FIFA_GFD_Futsal_Goalkeeper_Manual_EN.pdf",
+  },
+  S6: {
+    id: "S6",
+    titulo: "Physical and Physiological Match-Play Demands and Player Characteristics in Futsal: A Systematic Review",
+    organizacion: "Frontiers in Psychology",
+    anio: "2020",
+    tipo: "Revisión sistemática",
+    lectura: "resumen",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7677190/",
+  },
+  S8: {
+    id: "S8",
+    titulo: "Effects of Strength and Speed Training Programs on Physical Performance in Futsal Players",
+    organizacion: "Journal of Functional Morphology and Kinesiology",
+    anio: "2026",
+    tipo: "Revisión sistemática y metaanálisis",
+    lectura: "resumen",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13214925/",
+  },
+  S10: {
+    id: "S10",
+    titulo: "Effects of Exercise-Based Programmes on Injury Incidence and Physical Outcomes in Futsal",
+    organizacion: "Healthcare",
+    anio: "2026",
+    tipo: "Revisión sistemática y metaanálisis",
+    lectura: "resumen",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13512685/",
+  },
+  S17: {
+    id: "S17",
+    titulo: "Injuries in Female Futsal Players: A Systematic Review",
+    organizacion: "Sports",
+    anio: "2024",
+    tipo: "Revisión sistemática",
+    lectura: "resumen",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598481/",
+  },
+  S19: {
+    id: "S19",
+    titulo: "Psychobiological Changes during National Futsal Team Training Camps and Their Relationship with Training Load",
+    organizacion: "International Journal of Environmental Research and Public Health",
+    anio: "2020",
+    tipo: "Estudio primario",
+    lectura: "resumen",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7143129/",
+  },
+};
+
+export const ETIQUETA_EVIDENCIA = {
+  E: "Evidencia publicada",
+  P: "Práctica de campo",
+  H: "Hipótesis",
+} as const;

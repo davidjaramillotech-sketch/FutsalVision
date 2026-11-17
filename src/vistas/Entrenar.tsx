@@ -1,0 +1,688 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
+import { SelectorParticipantes } from "@/components/SelectorParticipantes";
+import {
+  Aviso, Boton, Campo, Cargando, Confirmar, EnlaceBoton, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion,
+} from "@/components/ui";
+import { VERSION_BORRADOR, type BorradorSesion, type LecturaBorrador } from "@/domain/borrador";
+import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurridoMs, type Cronometro } from "@/domain/cronometro";
+import { NOMBRE_CATEGORIA, ejercicioPorId } from "@/domain/ejercicios";
+import { motorDeReglas } from "@/domain/entrenador";
+import { NOMBRE_INTENSIDAD } from "@/domain/etiquetas";
+import { fechaLarga } from "@/domain/fechas";
+import { describirReparto, repartoSeguro } from "@/domain/participantes";
+import { NOMBRE_FASE, cicloDeFocos, sesionDelDia } from "@/domain/plan";
+import {
+  DESCRIPCION_MODO, NOMBRE_MODO, construirSesion, minutosDeItem, type EjercicioSesion, type SesionResuelta,
+} from "@/domain/sesion";
+import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
+import { actualizar, descartarBorrador, guardarBorrador, leerBorrador, nuevoId, registroGuardado, useApp } from "@/lib/almacen";
+import { CLAVE_BORRADOR } from "@/domain/borrador";
+
+export function VistaEntrenar() {
+  const app = useApp();
+  if (!app) return <Cargando />;
+  const { perfil, plan, registros } = app.datos;
+
+  if (!perfil) {
+    return (
+      <Pagina titulo="Entrenar">
+        <EstadoVacio
+          titulo="Primero, tu perfil"
+          accion={<EnlaceBoton href="/perfil" variante="accion">Crear mi perfil</EnlaceBoton>}
+        >
+          Para preparar tu sesión necesitamos saber tu posición, tu nivel y el material que tienes.
+        </EstadoVacio>
+      </Pagina>
+    );
+  }
+  return <Sesiones perfil={perfil} plan={plan} registros={registros} hoy={app.hoy} />;
+}
+
+/** Decide si hay una sesión pendiente de una carga anterior antes de mostrar la sesión de hoy. */
+function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: RegistroSesion[]; hoy: string }) {
+  const [lectura, setLectura] = useState<LecturaBorrador>(() => {
+    const l = leerBorrador();
+    // Si el registro con este id ya está guardado en el navegador (la pestaña se cerró justo después),
+    // no queda nada pendiente. Se mira lo escrito en disco, no la memoria: si la escritura falló, el borrador se conserva.
+    if (l.estado === "ok" && registroGuardado(l.borrador.id)) {
+      descartarBorrador();
+      return { estado: "ninguno" };
+    }
+    return l;
+  });
+  const [decidido, setDecidido] = useState<BorradorSesion | "nueva" | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
+
+  if (decidido === null && lectura.estado === "ok") {
+    const b = lectura.borrador;
+    const hechas = b.items.reduce((t, i) => t + i.series.filter((s) => s.hecho).length, 0);
+    const totales = b.items.reduce((t, i) => t + i.series.length, 0);
+    return (
+      <Pagina titulo="Entrenar" entrada="Tienes una sesión sin terminar.">
+        <Panel className="space-y-4">
+          <h2 className="titular text-2xl">Sesión pendiente</h2>
+          <p className="max-w-prose">
+            Empezaste el {fechaLarga(b.fecha)}. Llevas {hechas} de {totales} series y {formatoReloj(b.acumuladoMs)} de trabajo.{" "}
+            {describirReparto(repartoSeguro(b.participantes))}, modo {NOMBRE_MODO[b.modo].toLowerCase()}.
+          </p>
+          <p className="max-w-prose text-grada-suave">
+            Al continuar, el cronómetro vuelve en pausa: el tiempo con la página cerrada no cuenta.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Boton variante="accion" onClick={() => setDecidido(b)}>Continuar sesión</Boton>
+            <Boton variante="peligro" onClick={() => setConfirmando(true)}>Descartar sesión</Boton>
+          </div>
+        </Panel>
+        <Confirmar
+          abierto={confirmando}
+          titulo="¿Descartar la sesión en curso?"
+          confirmar="Descartar sesión"
+          onCancelar={() => setConfirmando(false)}
+          onConfirmar={() => {
+            descartarBorrador();
+            setConfirmando(false);
+            setLectura({ estado: "ninguno" });
+          }}
+        >
+          Se perderán las {hechas} series que llevas registradas. Tu historial anterior no se toca.
+        </Confirmar>
+      </Pagina>
+    );
+  }
+
+  return (
+    <Sesion
+      // Sin `key` por día: reiniciar el componente al pasar la medianoche perdería la sesión en curso.
+      {...props}
+      inicial={decidido !== null && decidido !== "nueva" ? decidido : null}
+      avisoLectura={lectura.estado === "invalido" ? lectura.motivo : null}
+    />
+  );
+}
+
+function textoDosis(d: Dosis, series: number): string {
+  const trabajo = d.reps ? `${d.reps} repeticiones` : `${d.segundos} segundos`;
+  if (series === 1 && d.segundos && d.segundos >= 120) return `${Math.round(d.segundos / 60)} minutos`;
+  return `${series} ${series === 1 ? "serie" : "series"} de ${trabajo}, ${d.descansoSeg} s de descanso`;
+}
+
+function resumenItem({ ejercicio, series, segundos }: EjercicioSesion): string {
+  const texto = textoDosis(segundos ? { ...ejercicio.dosis, segundos } : ejercicio.dosis, series);
+  return texto.endsWith("minutos") ? texto : `${texto} (unos ${minutosDeItem({ ejercicio, series, segundos })} min)`;
+}
+
+/** Lo que cambia mientras se entrena. Se guarda entero como borrador tras cada cambio. */
+interface Viva {
+  id: string;
+  fecha: string;
+  planId?: string;
+  modo: Modo;
+  participantes: Participantes;
+  minutosPlan: number;
+  items: ItemRegistro[];
+  previstos: (number | null)[];
+  etapa: "en-curso" | "terminar";
+  actual: number;
+  crono: Cronometro;
+  rpe: number;
+  fatiga: number;
+  duracion: number;
+  nota: string;
+  creado: number;
+  recuperada: boolean;
+}
+
+const INTERVALO_LATIDO_MS = 10_000;
+
+/** La hora, aislada para usarla solo desde eventos y temporizadores, nunca al pintar. */
+const ahoraMs = () => Date.now();
+
+function aBorrador(v: Viva, ahora: number): BorradorSesion {
+  return {
+    version: VERSION_BORRADOR,
+    id: v.id,
+    fecha: v.fecha,
+    planId: v.planId,
+    modo: v.modo,
+    participantes: v.participantes,
+    items: v.items,
+    previstos: v.previstos,
+    etapa: v.etapa,
+    ejercicioActual: v.actual,
+    acumuladoMs: Math.round(transcurridoMs(v.crono, ahora)),
+    minutosPlan: v.minutosPlan,
+    rpe: v.rpe,
+    fatiga: v.fatiga,
+    duracion: Math.min(600, Math.max(0, Math.round(v.duracion) || 0)),
+    nota: v.nota,
+    creado: v.creado,
+    actualizado: ahora,
+  };
+}
+
+function deBorrador(b: BorradorSesion): Viva {
+  return {
+    id: b.id,
+    fecha: b.fecha,
+    planId: b.planId,
+    modo: b.modo,
+    participantes: b.participantes,
+    minutosPlan: b.minutosPlan,
+    items: b.items,
+    previstos: b.previstos,
+    etapa: b.etapa,
+    actual: b.ejercicioActual,
+    crono: restaurar(b.acumuladoMs),
+    rpe: b.rpe,
+    fatiga: b.fatiga,
+    duracion: b.duracion,
+    nota: b.nota,
+    creado: b.creado,
+    recuperada: true,
+  };
+}
+
+function primeraPendiente(items: ItemRegistro[], desde: number): number {
+  const siguiente = items.findIndex((it, i) => i >= desde && !it.series.every((s) => s.hecho));
+  return siguiente === -1 ? Math.min(desde, items.length - 1) : siguiente;
+}
+
+function Sesion({
+  perfil, plan, registros, hoy, inicial, avisoLectura,
+}: {
+  perfil: Perfil;
+  plan: Plan | null;
+  registros: RegistroSesion[];
+  hoy: string;
+  inicial: BorradorSesion | null;
+  avisoLectura: string | null;
+}) {
+  const sesionPlan = sesionDelDia(plan, hoy);
+  const sugerencia = motorDeReglas.sugerir({ perfil, plan, registros, hoy }).find((s) => s.modoSugerido);
+
+  const [viva, setViva] = useState<Viva | null>(() => (inicial ? deBorrador(inicial) : null));
+  const [guardada, setGuardada] = useState<{ hechas: number; totales: number; duracion: number; rpe: number } | null>(null);
+  const [errorAvance, setErrorAvance] = useState<string | null>(null);
+  const [cambiando, setCambiando] = useState(false);
+  const [conflicto, setConflicto] = useState(false);
+  const [participantes, setParticipantes] = useState<Participantes>(perfil.participantesHabituales);
+  const [modo, setModo] = useState<Modo>(sugerencia?.modoSugerido ?? "normal");
+  const [ahora, setAhora] = useState(() => ahoraMs());
+
+  const focos = useMemo(() => sesionPlan?.focos ?? cicloDeFocos(perfil).slice(0, 2), [sesionPlan, perfil]);
+  const sesion: SesionResuelta = useMemo(
+    () => construirSesion({ perfil, focos, participantes, modo, fecha: hoy }),
+    [perfil, focos, participantes, modo, hoy],
+  );
+  const yaRegistrada = registros.some((r) => r.fecha === hoy);
+
+  // Última sesión viva, para los guardados que no vienen de un evento (latido y cierre de página).
+  const ultima = useRef<Viva | null>(viva);
+  // Con otra pestaña escribiendo la misma sesión, esta deja de guardar el borrador hasta que se decida.
+  const suspendida = useRef(false);
+  useEffect(() => {
+    ultima.current = viva;
+  }, [viva]);
+
+  /** Aplica un cambio y lo guarda en el momento, para que una recarga nunca pierda nada. */
+  const aplicar = (nueva: Viva) => {
+    const t = ahoraMs();
+    ultima.current = nueva;
+    setViva(nueva);
+    setAhora(t);
+    if (!suspendida.current) setErrorAvance(guardarBorrador(aBorrador(nueva, t)));
+  };
+
+  const seguirAqui = () => {
+    suspendida.current = false;
+    setConflicto(false);
+    if (ultima.current) setErrorAvance(guardarBorrador(aBorrador(ultima.current, ahoraMs())));
+  };
+
+  const corriendo = viva?.crono.desde != null;
+  useEffect(() => {
+    if (!viva) return;
+    const latir = () => {
+      const v = ultima.current;
+      if (v && !suspendida.current) setErrorAvance(guardarBorrador(aBorrador(v, ahoraMs())));
+    };
+    const alOcultar = () => {
+      if (document.visibilityState === "hidden") latir();
+    };
+    const reloj = corriendo ? setInterval(() => setAhora(ahoraMs()), 1000) : undefined;
+    const latido = corriendo ? setInterval(latir, INTERVALO_LATIDO_MS) : undefined;
+    const alCambiarOtraPestana = (e: StorageEvent) => {
+      if (e.key === CLAVE_BORRADOR || e.key === null) {
+        suspendida.current = true;
+        setConflicto(true);
+      }
+    };
+    window.addEventListener("pagehide", latir);
+    window.addEventListener("storage", alCambiarOtraPestana);
+    document.addEventListener("visibilitychange", alOcultar);
+    return () => {
+      clearInterval(reloj);
+      clearInterval(latido);
+      window.removeEventListener("pagehide", latir);
+      window.removeEventListener("storage", alCambiarOtraPestana);
+      document.removeEventListener("visibilitychange", alOcultar);
+    };
+  }, [viva !== null, corriendo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Al recuperar una sesión, lleva la vista al ejercicio en el que se estaba.
+  useEffect(() => {
+    if (inicial) document.getElementById(`ejercicio-${inicial.ejercicioActual}`)?.scrollIntoView({ block: "center" });
+  }, [inicial]);
+
+  const empezar = () => {
+    const t = ahoraMs();
+    aplicar({
+      id: nuevoId(),
+      fecha: hoy,
+      planId: sesionPlan ? plan?.id : undefined,
+      modo,
+      participantes: { total: sesion.reparto.total, porteros: sesion.reparto.porteros },
+      minutosPlan: Math.max(1, sesion.minutos),
+      items: sesion.ejercicios.map(({ ejercicio, series, segundos }) => ({
+        ejercicioId: ejercicio.id,
+        series: Array.from({ length: series }, () => ({
+          hecho: false,
+          ...(ejercicio.dosis.reps ? { reps: ejercicio.dosis.reps } : { segundos: segundos ?? ejercicio.dosis.segundos }),
+        })),
+      })),
+      previstos: sesion.ejercicios.map(({ ejercicio, segundos }) => (ejercicio.dosis.reps ? null : (segundos ?? ejercicio.dosis.segundos ?? null))),
+      etapa: "en-curso",
+      actual: 0,
+      crono: cronometroNuevo(t),
+      rpe: 6,
+      fatiga: 2,
+      duracion: perfil.minutosPorSesion,
+      nota: "",
+      creado: t,
+      recuperada: false,
+    });
+    window.scrollTo({ top: 0 });
+  };
+
+  const cambiarSerie = (i: number, j: number, cambios: Partial<ItemRegistro["series"][number]>) => {
+    if (!viva) return;
+    const items = viva.items.map((item, a) =>
+      a !== i ? item : { ...item, series: item.series.map((s, b) => (b !== j ? s : { ...s, ...cambios })) },
+    );
+    // Al completar un ejercicio, el siguiente sin terminar pasa a ser el actual.
+    const actual = items[i].series.every((s) => s.hecho) ? primeraPendiente(items, i) : i;
+    aplicar({ ...viva, items, actual });
+  };
+
+  const alternarCronometro = () => {
+    if (!viva) return;
+    const t = ahoraMs();
+    aplicar({ ...viva, crono: corriendo ? pausar(viva.crono, t) : reanudar(viva.crono, t) });
+  };
+
+  const terminar = () => {
+    if (!viva) return;
+    const t = ahoraMs();
+    const minutos = Math.round(transcurridoMs(viva.crono, t) / 60_000);
+    aplicar({
+      ...viva,
+      etapa: "terminar",
+      crono: pausar(viva.crono, t),
+      duracion: Math.min(600, Math.max(1, minutos >= 5 ? minutos : viva.minutosPlan)),
+    });
+    window.scrollTo({ top: 0 });
+  };
+
+  const abandonar = () => {
+    descartarBorrador();
+    ultima.current = null;
+    suspendida.current = false;
+    setConflicto(false);
+    setViva(null);
+    setErrorAvance(null);
+    setCambiando(false);
+  };
+
+  const guardar = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!viva) return;
+    const registro: RegistroSesion = {
+      id: viva.id,
+      fecha: viva.fecha,
+      planId: viva.planId,
+      modo: viva.modo,
+      participantes: viva.participantes,
+      items: viva.items,
+      rpe: viva.rpe,
+      fatiga: viva.fatiga,
+      duracionMin: Math.min(600, Math.max(1, Math.round(viva.duracion) || 1)),
+      nota: viva.nota.trim() ? viva.nota.trim().slice(0, 500) : undefined,
+    };
+    // El id del borrador es el del registro: guardar dos veces la misma sesión no la duplica.
+    const guardado = actualizar((d) => ({ ...d, registros: [...d.registros.filter((r) => r.id !== registro.id), registro] }));
+    if (!guardado) {
+      // El historial no se pudo escribir: se conserva el borrador para poder reintentarlo.
+      setErrorAvance("No se ha podido guardar la sesión en el historial. Tus datos siguen aquí: inténtalo de nuevo.");
+      return;
+    }
+    descartarBorrador();
+    ultima.current = null;
+    suspendida.current = false;
+    setConflicto(false);
+    setGuardada({
+      hechas: viva.items.reduce((t, i) => t + i.series.filter((s) => s.hecho).length, 0),
+      totales: viva.items.reduce((t, i) => t + i.series.length, 0),
+      duracion: registro.duracionMin,
+      rpe: viva.rpe,
+    });
+    setViva(null);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (guardada) {
+    return (
+      <Pagina titulo="Sesión guardada">
+        <Aviso tono="ok">
+          Has completado {guardada.hechas} de {guardada.totales} series en {guardada.duracion} minutos, con un esfuerzo de {guardada.rpe} sobre 10.
+        </Aviso>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <EnlaceBoton href="/calendario">Ver el historial</EnlaceBoton>
+          <EnlaceBoton href="/" variante="secundario">Volver al inicio</EnlaceBoton>
+        </div>
+      </Pagina>
+    );
+  }
+
+  if (viva) {
+    const hechas = viva.items.reduce((t, i) => t + i.series.filter((s) => s.hecho).length, 0);
+    const totales = viva.items.reduce((t, i) => t + i.series.length, 0);
+    const avisoError =
+      errorAvance || conflicto ? (
+        <div className="mb-4 space-y-3">
+          {errorAvance ? <Aviso tono="error">{errorAvance}</Aviso> : null}
+          {conflicto ? (
+            <Aviso tono="error">
+              Esta sesión se ha modificado o terminado en otra pestaña. Para no pisar sus datos, esta pestaña ha dejado de guardar el avance.
+              <span className="mt-2 block">
+                <Boton variante="secundario" onClick={seguirAqui}>Seguir en esta pestaña</Boton>
+              </span>
+            </Aviso>
+          ) : null}
+        </div>
+      ) : null;
+
+    if (viva.etapa === "terminar") {
+      return (
+        <Pagina titulo="¿Cómo ha ido?" entrada={`Has completado ${hechas} de ${totales} series.`}>
+          {avisoError}
+          <form onSubmit={guardar}>
+            <Panel className="space-y-6">
+              <Campo
+                etiqueta={`Esfuerzo de la sesión: ${viva.rpe} sobre 10`}
+                ayuda="1 es muy suave y 10 es lo máximo que puedes dar."
+              >
+                {(attrs) => (
+                  <input
+                    {...attrs}
+                    type="range"
+                    min={1}
+                    max={10}
+                    step={1}
+                    value={viva.rpe}
+                    onChange={(e) => aplicar({ ...viva, rpe: Number(e.target.value) })}
+                    className="h-11 w-full max-w-md accent-pista"
+                  />
+                )}
+              </Campo>
+              <Grupo leyenda="Cómo estás de cansancio">
+                {["Fresco", "Algo cansado", "Cansado", "Muy cansado", "Agotado"].map((texto, i) => (
+                  <Marca key={texto} tipo="radio" name="fatiga" checked={viva.fatiga === i + 1} onChange={() => aplicar({ ...viva, fatiga: i + 1 })}>
+                    {texto}
+                  </Marca>
+                ))}
+              </Grupo>
+              <Campo etiqueta="Duración (minutos)">
+                {(attrs) => (
+                  <input
+                    {...attrs}
+                    className="control max-w-32"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={600}
+                    value={viva.duracion}
+                    onChange={(e) => aplicar({ ...viva, duracion: e.target.valueAsNumber || 0 })}
+                  />
+                )}
+              </Campo>
+              <Campo etiqueta="Notas" ayuda="Opcional. Por ejemplo, qué te ha costado o alguna molestia.">
+                {(attrs) => (
+                  <textarea {...attrs} className="control max-w-xl" maxLength={500} value={viva.nota} onChange={(e) => aplicar({ ...viva, nota: e.target.value })} />
+                )}
+              </Campo>
+              {viva.fatiga >= 4 ? (
+                <Aviso tono="atencion">
+                  Has terminado muy cansado. Mañana prioriza descansar; la próxima vez puedes usar el modo reducido o el de
+                  recuperación.
+                </Aviso>
+              ) : null}
+              <div className="flex flex-wrap gap-3">
+                <Boton type="submit" variante="accion">Guardar sesión</Boton>
+                <Boton variante="secundario" onClick={() => aplicar({ ...viva, etapa: "en-curso" })}>Volver a los ejercicios</Boton>
+              </div>
+            </Panel>
+          </form>
+        </Pagina>
+      );
+    }
+
+    const reparto = repartoSeguro(viva.participantes);
+    return (
+      <Pagina titulo="Sesión en curso" entrada={`${describirReparto(reparto)}, modo ${NOMBRE_MODO[viva.modo].toLowerCase()}.`}>
+        {avisoError}
+        <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <p aria-live="polite" className="font-semibold">
+            {hechas} de {totales} series hechas
+          </p>
+          <p role="timer" aria-label="Tiempo de trabajo" className="cifra text-2xl">
+            {formatoReloj(transcurridoMs(viva.crono, ahora))}
+          </p>
+          <Boton variante="secundario" onClick={alternarCronometro}>
+            {corriendo ? "Pausar cronómetro" : "Reanudar cronómetro"}
+          </Boton>
+        </div>
+        {!corriendo ? (
+          <div className="mb-4">
+            <Aviso tono="atencion">
+              {viva.recuperada
+                ? "Sesión recuperada. El cronómetro está en pausa: el tiempo con la página cerrada no cuenta. Reanúdalo cuando sigas entrenando."
+                : "Cronómetro en pausa."}
+            </Aviso>
+          </div>
+        ) : null}
+        <ol className="space-y-4">
+          {viva.items.map((item, i) => {
+            const ejercicio = ejercicioPorId(item.ejercicioId);
+            if (!ejercicio) return null;
+            const completo = item.series.every((s) => s.hecho);
+            const esActual = i === viva.actual && !completo;
+            const previsto = viva.previstos[i];
+            const recortado = previsto !== null && (ejercicio.dosis.segundos ?? 0) > previsto;
+            return (
+              <li key={item.ejercicioId} id={`ejercicio-${i}`} aria-current={esActual ? "step" : undefined}>
+                <Panel className={completo ? "border-ok" : esActual ? "border-pista" : ""}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h2 className="titular text-2xl">
+                      {i + 1}. {ejercicio.titulo}
+                    </h2>
+                    <p className="text-sm text-grada-suave">
+                      {esActual ? <span className="font-semibold text-pista-oscura">Ejercicio actual. </span> : null}
+                      {NOMBRE_CATEGORIA[ejercicio.categoria]},{" "}
+                      {textoDosis(previsto ? { ...ejercicio.dosis, segundos: previsto } : ejercicio.dosis, item.series.length)}
+                    </p>
+                  </div>
+                  <p className="mt-1 max-w-prose">{ejercicio.objetivo}</p>
+
+                  <details className="mt-2">
+                    <summary className="min-h-11 cursor-pointer py-2 font-semibold text-pista-oscura">Cómo se hace</summary>
+                    <ol className="max-w-prose list-decimal space-y-1 pl-5">
+                      {ejercicio.explicacion.map((paso) => (
+                        <li key={paso}>{paso}</li>
+                      ))}
+                    </ol>
+                    {ejercicio.participantes.adaptacion ? <p className="mt-2 max-w-prose">{ejercicio.participantes.adaptacion}</p> : null}
+                    {recortado ? (
+                      <p className="mt-2 max-w-prose text-grada-suave">
+                        <span className="font-semibold text-grada">Versión corta:</span> en esta sesión dura {Math.round(previsto / 60)} min; la
+                        ficha completa dura {Math.round((ejercicio.dosis.segundos ?? 0) / 60)} min. Si tienes tiempo, haz la completa.
+                      </p>
+                    ) : (
+                      <p className="mt-2 max-w-prose text-grada-suave">
+                        <span className="font-semibold text-grada">Si estás cansado:</span> {ejercicio.adaptacionFatiga}
+                      </p>
+                    )}
+                    <p className="mt-2 max-w-prose text-grada-suave">
+                      <span className="font-semibold text-grada">Precaución:</span> {ejercicio.riesgos.map((r) => r.precaucion).join(" ")}
+                    </p>
+                    <Link href={`/biblioteca/${ejercicio.id}`} className="mt-2 inline-block font-semibold text-pista-oscura underline underline-offset-4">
+                      Abrir la ficha completa
+                    </Link>
+                  </details>
+
+                  <ul className="mt-3 space-y-2">
+                    {item.series.map((serie, j) => {
+                      const unidad = serie.reps !== undefined ? "repeticiones" : "segundos";
+                      const valor = serie.reps ?? serie.segundos ?? 0;
+                      return (
+                        <li key={j} className="flex flex-wrap items-center gap-3">
+                          <label className="flex min-h-11 min-w-28 items-center gap-3 font-semibold">
+                            <input
+                              type="checkbox"
+                              className="size-6 accent-ok"
+                              checked={serie.hecho}
+                              onChange={(e) => cambiarSerie(i, j, { hecho: e.target.checked })}
+                            />
+                            Serie {j + 1}
+                            <span className="sr-only"> de {ejercicio.titulo}</span>
+                          </label>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              max={unidad === "segundos" ? 7200 : 999}
+                              className="control w-24"
+                              value={valor}
+                              onChange={(e) => {
+                                const n = Math.min(unidad === "segundos" ? 7200 : 999, Math.max(0, Math.round(e.target.valueAsNumber || 0)));
+                                cambiarSerie(i, j, unidad === "segundos" ? { segundos: n } : { reps: n });
+                              }}
+                            />
+                            {unidad}
+                            <span className="sr-only">
+                              {" "}
+                              en la serie {j + 1} de {ejercicio.titulo}
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Panel>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Boton variante="accion" onClick={terminar}>Terminar sesión</Boton>
+          <Boton variante="secundario" onClick={() => (hechas > 0 ? setCambiando(true) : abandonar())}>Cambiar la sesión</Boton>
+        </div>
+        <Confirmar
+          abierto={cambiando}
+          titulo="¿Cambiar la sesión?"
+          confirmar="Descartar y cambiar"
+          onCancelar={() => setCambiando(false)}
+          onConfirmar={abandonar}
+        >
+          Se perderán las {hechas} series que llevas registradas en esta sesión. Tu historial anterior no se toca.
+        </Confirmar>
+      </Pagina>
+    );
+  }
+
+  return (
+    <Pagina
+      titulo="Entrenar"
+      entrada={
+        sesionPlan
+          ? `Sesión del plan: semana ${sesionPlan.semana}, fase de ${NOMBRE_FASE[sesionPlan.fase].toLowerCase()}.`
+          : plan
+            ? "Hoy no hay sesión en tu plan. Esta es una sesión libre con tus objetivos."
+            : "Sesión libre con tus objetivos. Con un plan, cada día tendrá su propio enfoque."
+      }
+    >
+      {avisoLectura ? (
+        <div className="mb-4">
+          <Aviso tono="atencion">
+            Había una sesión guardada, pero no se ha podido recuperar. {avisoLectura} Si empiezas una nueva, la sustituirá.
+          </Aviso>
+        </div>
+      ) : null}
+      {yaRegistrada ? <div className="mb-4"><Aviso>Ya has registrado una sesión hoy. Puedes añadir otra si has vuelto a entrenar.</Aviso></div> : null}
+
+      <Panel className="space-y-6">
+        <div>
+          <h2 className="titular mb-3 text-2xl">Quién entrena hoy</h2>
+          <SelectorParticipantes valor={participantes} onChange={setParticipantes} />
+        </div>
+        <Grupo leyenda="Modo de la sesión" ayuda={DESCRIPCION_MODO[modo]}>
+          {(Object.keys(NOMBRE_MODO) as Modo[]).map((m) => (
+            <Marca key={m} tipo="radio" name="modo" checked={modo === m} onChange={() => setModo(m)}>
+              {NOMBRE_MODO[m]}
+            </Marca>
+          ))}
+        </Grupo>
+        {sugerencia ? (
+          <Aviso tono="atencion" titulo={sugerencia.titulo}>
+            {sugerencia.motivo} Es una sugerencia automática a partir de tus registros, no un consejo médico.
+          </Aviso>
+        ) : null}
+      </Panel>
+
+      {sesion.avisos.length > 0 ? (
+        <div className="mt-4 space-y-3">
+          {sesion.avisos.map((aviso) => (
+            <Aviso key={aviso} tono="atencion">{aviso}</Aviso>
+          ))}
+        </div>
+      ) : null}
+
+      <Seccion titulo={`Tu sesión: unos ${sesion.minutos} minutos`}>
+        <ol className="divide-y divide-borde rounded-(--radius-panel) border border-borde bg-linea">
+          {sesion.ejercicios.map((item, i) => (
+            <li key={item.ejercicio.id} className="flex gap-4 px-4 py-3">
+              <span aria-hidden="true" className="cifra w-6 shrink-0 text-2xl text-pista-oscura">{i + 1}</span>
+              <div className="min-w-0">
+                <Link href={`/biblioteca/${item.ejercicio.id}`} className="font-semibold underline-offset-4 hover:underline">
+                  {item.ejercicio.titulo}
+                </Link>
+                <p className="text-sm text-grada-suave">
+                  {NOMBRE_CATEGORIA[item.ejercicio.categoria]}, {NOMBRE_INTENSIDAD[item.ejercicio.intensidad].toLowerCase()}.{" "}
+                  {resumenItem(item)}.
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-5">
+          <Boton variante="accion" onClick={empezar} disabled={sesion.ejercicios.length === 0}>
+            Empezar sesión
+          </Boton>
+        </div>
+      </Seccion>
+    </Pagina>
+  );
+}

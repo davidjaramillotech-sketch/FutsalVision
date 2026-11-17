@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/*
+ * Sistema visual "el pabellón".
+ * Pared clara del polideportivo, azul de pista, amarillo de peto para la
+ * acción principal y naranja para el portero. Los pares texto/fondo usados
+ * en la app cumplen contraste AA (ver docs/DISENO.md).
+ */
+@theme {
+  --color-pared: #edf1f5;
+  --color-linea: #ffffff;
+  --color-grada: #0f2540;
+  --color-grada-suave: #4a5d78;
+  --color-pista: #1b5faa;
+  --color-pista-oscura: #144a86;
+  --color-pista-clara: #d9e8f7;
+  --color-peto: #ffc61a;
+  --color-peto-oscuro: #e0a800;
+  --color-portero: #c63f14;
+  --color-borde: #cbd5e1;
+  --color-borde-control: #7a8ba3;
+  --color-ok: #17794c;
+  --color-ok-clara: #dff3e8;
+  --color-alerta: #b42318;
+  --color-alerta-clara: #fdeceb;
+  --color-aviso-clara: #fff4cc;
+
+  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+html {
+  background: var(--color-pared);
+  color: var(--color-grada);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Titulares: la misma familia, estrechada y pesada, como el dorsal de una camiseta. */
+.titular {
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+}
+
+.cifra {
+  font-stretch: 68%;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco visible sobre fondo claro y sobre azul de pista: anillo amarillo con borde oscuro. */
+:focus-visible {
+  outline: 3px solid var(--color-peto);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-grada);
+  border-radius: 4px;
+}
+
+.control {
+  min-height: 44px;
+  width: 100%;
+  border: 1.5px solid var(--color-borde-control);
+  border-radius: var(--radius-control);
+  background: var(--color-linea);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-grada);
+}
+
+.control:disabled {
+  background: var(--color-pared);
+  color: var(--color-grada-suave);
+}
+
+textarea.control {
+  min-height: 88px;
+}
+
+/* Panel de pista: superficie azul con una línea blanca interior, como las marcas de la cancha. */
+.panel-pista {
+  background: var(--color-pista);
+  color: var(--color-linea);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 0 0 2px var(--color-pista), inset 0 0 0 4px rgb(255 255 255 / 0.85);
+  padding: 1.5rem;
+}
+
+dialog::backdrop {
+  background: rgb(15 37 64 / 0.55);
+}
+
+.pulso {
+  animation: pulso 1.4s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Ajuste "Reducir el movimiento" de la app. */
+[data-movimiento="reducido"] *,
+[data-movimiento="reducido"] *::before,
+[data-movimiento="reducido"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,261 @@
+import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
+import { encaja, repartoSeguro } from "./participantes";
+import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
+
+/**
+ * Construye la sesión del día a partir de los focos del plan, las personas
+ * disponibles y el modo elegido. Nunca devuelve un ejercicio que no se pueda
+ * hacer con ese número de jugadores de campo y porteros.
+ */
+
+export interface EjercicioSesion {
+  ejercicio: Ejercicio;
+  series: number;
+  /**
+   * Duración de trabajo por serie, solo para la activación y la vuelta a la calma, que se
+   * acortan en sesiones cortas. Sin este campo se usa la dosis de la ficha. Nunca sube la
+   * intensidad: es el mismo ejercicio, hecho durante menos tiempo.
+   */
+  segundos?: number;
+}
+
+export interface SesionResuelta {
+  reparto: Reparto;
+  focos: Categoria[];
+  ejercicios: EjercicioSesion[];
+  minutos: number;
+  avisos: string[];
+}
+
+export interface OpcionesSesion {
+  perfil: Perfil;
+  focos: Categoria[];
+  participantes: Participantes;
+  modo: Modo;
+  /** La fecha solo se usa para variar los ejercicios de un día a otro. */
+  fecha: string;
+}
+
+const ORDEN_NIVEL: Record<Nivel, number> = { iniciacion: 0, intermedio: 1, avanzado: 2 };
+
+export const NOMBRE_ZONA: Record<Zona, string> = {
+  tobillo: "tobillo",
+  rodilla: "rodilla",
+  cadera: "cadera",
+  ingle: "ingle",
+  espalda: "espalda",
+  hombro: "hombro",
+  muneca: "muñeca",
+};
+
+export const NOMBRE_MODO: Record<Modo, string> = {
+  normal: "Normal",
+  reducido: "Reducido",
+  recuperacion: "Recuperación",
+};
+
+export const DESCRIPCION_MODO: Record<Modo, string> = {
+  normal: "La sesión completa prevista en tu plan.",
+  reducido: "Una serie menos por ejercicio y menos tiempo total.",
+  recuperacion: "Solo ejercicios suaves. Para días de mucho cansancio.",
+};
+
+const FACTOR_TIEMPO: Record<Modo, number> = { normal: 1, reducido: 0.7, recuperacion: 0.5 };
+
+export const MIN_MINUTOS_SESION = 15;
+export const MAX_MINUTOS_SESION = 180;
+
+/** Minutos que cuenta un ejercicio dentro de una sesión (con su duración y series reales). */
+export function minutosDeItem(e: EjercicioSesion): number {
+  if (e.segundos === undefined) return minutosEstimados(e.ejercicio, e.series);
+  const total = e.series * e.segundos + Math.max(0, e.series - 1) * e.ejercicio.dosis.descansoSeg;
+  return Math.max(1, Math.round(total / 60));
+}
+
+/**
+ * Preparación y vuelta a la calma proporcionadas al tiempo de la sesión: cerca del 17 % y el 11 %,
+ * con mínimos (2 min) para que sigan siendo útiles y máximos (7 y 5 min, su duración completa).
+ */
+export function minutosCalentamiento(presupuesto: number): { activacion: number; calma: number } {
+  const entre = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
+  return {
+    activacion: entre(Math.round(presupuesto * 0.17), 2, 7),
+    calma: entre(Math.round(presupuesto * 0.11), 2, 5),
+  };
+}
+const MAX_PRINCIPALES: Record<Modo, number> = { normal: 5, reducido: 4, recuperacion: 3 };
+/**
+ * Ejercicios principales de intensidad alta por sesión. Un modo con menos tiempo no puede
+ * compensar metiendo más trabajo intenso: como cada ejercicio cuesta menos, sin este tope
+ * cabrían más.
+ */
+const MAX_ALTA: Record<Modo, number> = { normal: 2, reducido: 1, recuperacion: 0 };
+
+function semilla(texto: string): number {
+  let h = 0;
+  for (let i = 0; i < texto.length; i++) h = (h * 31 + texto.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Ejercicios que este jugador puede hacer hoy, antes de mirar los focos. */
+export function ejerciciosDisponibles(
+  perfil: Pick<Perfil, "nivel" | "material" | "molestias" | "menorDeEdad">,
+  reparto: Reparto,
+  modo: Modo = "normal",
+): { disponibles: Ejercicio[]; quitadosPorMolestia: number } {
+  let quitadosPorMolestia = 0;
+  const disponibles = EJERCICIOS.filter((e) => {
+    if (!encaja(e.participantes, reparto)) return false;
+    if (ORDEN_NIVEL[e.nivel] > ORDEN_NIVEL[perfil.nivel]) return false;
+    if (!e.material.every((m) => perfil.material.includes(m))) return false;
+    if (perfil.menorDeEdad && e.categoria === "fuerza" && e.intensidad === "alta") return false;
+    if (modo === "recuperacion" && e.intensidad !== "baja") return false;
+    if (e.zonasCarga.some((z) => perfil.molestias.includes(z))) {
+      quitadosPorMolestia++;
+      return false;
+    }
+    return true;
+  });
+  return { disponibles, quitadosPorMolestia };
+}
+
+export function construirSesion(o: OpcionesSesion): SesionResuelta {
+  const reparto = repartoSeguro(o.participantes);
+  const avisos: string[] = [];
+  const { disponibles, quitadosPorMolestia } = ejerciciosDisponibles(o.perfil, reparto, o.modo);
+
+  // Focos efectivos: el portero trabaja portería si hay portero; sin jugadores de campo, solo portería.
+  let focos = [...o.focos];
+  if (reparto.campo === 0) {
+    focos = ["portero"];
+  } else if (o.perfil.posicion === "portero" && reparto.porteros > 0 && !focos.includes("portero")) {
+    focos = ["portero", ...focos];
+  }
+  if (o.modo === "recuperacion") focos = [...new Set([...focos, "tecnica" as Categoria, "regate" as Categoria])];
+
+  const porCategoria = (c: Categoria) => disponibles.filter((e) => e.categoria === c);
+  const sinOpciones = focos.filter((c) => porCategoria(c).length === 0);
+  if (sinOpciones.length > 0 && o.modo !== "recuperacion") {
+    const nombres = sinOpciones.map((c) => NOMBRE_CATEGORIA[c].toLowerCase()).join(" y ");
+    avisos.push(
+      `Con ${reparto.total === 1 ? "una persona" : `${reparto.total} personas`}, tu material y tu nivel no hay ejercicios de ${nombres} hoy. Los hemos cambiado por otros que sí puedes hacer.`,
+    );
+  }
+  let utiles = focos.filter((c) => porCategoria(c).length > 0);
+  if (utiles.length === 0) {
+    const respaldo: Categoria[] = reparto.campo === 0 ? ["portero", "fuerza"] : ["tecnica", "regate", "agilidad", "fuerza", "portero"];
+    utiles = respaldo.filter((c) => porCategoria(c).length > 0);
+  }
+
+  // Un tiempo no válido (NaN, negativo, fuera de rango) nunca produce una sesión sin sentido.
+  const minutosPerfil = Number.isFinite(o.perfil.minutosPorSesion)
+    ? Math.min(MAX_MINUTOS_SESION, Math.max(MIN_MINUTOS_SESION, o.perfil.minutosPorSesion))
+    : MIN_MINUTOS_SESION;
+  const presupuesto = minutosPerfil * FACTOR_TIEMPO[o.modo];
+  const seriesDe = (e: Ejercicio) => (o.modo === "normal" ? e.dosis.series : Math.max(1, e.dosis.series - 1));
+
+  const activacion = disponibles.find((e) => e.id === "mov-activacion");
+  const calma = disponibles.find((e) => e.id === "mov-vuelta-calma");
+  const tiempos = minutosCalentamiento(presupuesto);
+  // Se acorta la duración de la ficha, nunca se alarga.
+  const fijo = (e: Ejercicio | undefined, minutos: number): EjercicioSesion | null => {
+    if (!e) return null;
+    const completo = e.dosis.segundos ?? 0;
+    return completo > minutos * 60 ? { ejercicio: e, series: 1, segundos: minutos * 60 } : { ejercicio: e, series: 1 };
+  };
+  const itemActivacion = fijo(activacion, tiempos.activacion);
+  const itemCalma = fijo(calma, tiempos.calma);
+  let minutos = [itemActivacion, itemCalma].reduce((t, i) => t + (i ? minutosDeItem(i) : 0), 0);
+
+  const principales: EjercicioSesion[] = [];
+
+  // Una candidata entra con las series previstas o, si no caben, con menos (mínimo una). Los
+  // descansos no se recortan: acortarlos subiría la intensidad para compensar el tiempo.
+  const ajustar = (e: Ejercicio): EjercicioSesion | null => {
+    if (e.intensidad === "alta" && principales.filter((p) => p.ejercicio.intensidad === "alta").length >= MAX_ALTA[o.modo]) return null;
+    for (let series = seriesDe(e); series >= 1; series--) {
+      const item = { ejercicio: e, series };
+      if (minutos + minutosDeItem(item) <= presupuesto) return item;
+    }
+    return null;
+  };
+
+  // Reparte los ejercicios principales alternando focos, sin pasarse del tiempo disponible.
+  const omitidos: Ejercicio[] = [];
+  const base = semilla(o.fecha);
+  const colas = utiles.map((c, i) => {
+    const lista = porCategoria(c);
+    const giro = lista.length ? (base + i) % lista.length : 0;
+    return [...lista.slice(giro), ...lista.slice(0, giro)];
+  });
+  let quedan = true;
+  while (quedan && principales.length < MAX_PRINCIPALES[o.modo]) {
+    quedan = false;
+    for (const cola of colas) {
+      const e = cola.shift();
+      if (!e) continue;
+      quedan = true;
+      const item = ajustar(e);
+      if (!item) {
+        omitidos.push(e);
+        continue;
+      }
+      principales.push(item);
+      minutos += minutosDeItem(item);
+      if (principales.length >= MAX_PRINCIPALES[o.modo]) break;
+    }
+  }
+
+  // Si los focos se agotan y sobra tiempo (pasa al entrenar solo), se completa con
+  // trabajo de intensidad baja o media. A un jugador de campo, con técnica; a un
+  // portero sin compañeros, con fuerza básica.
+  if (o.modo !== "recuperacion") {
+    const categoriasRelleno: Categoria[] =
+      reparto.campo > 0 ? ["tecnica", "regate", "finalizacion", "tactica", "agilidad"] : ["fuerza", "agilidad"];
+    const elegidos = new Set(principales.map((x) => x.ejercicio.id));
+    const relleno = categoriasRelleno.flatMap(porCategoria).filter((e) => e.intensidad !== "alta" && !elegidos.has(e.id));
+    for (const e of relleno) {
+      if (principales.length >= MAX_PRINCIPALES[o.modo]) break;
+      const item = ajustar(e);
+      if (!item) continue;
+      principales.push(item);
+      minutos += minutosDeItem(item);
+    }
+  }
+
+  // Si el tiempo es tan corto que ningún ejercicio de los focos cabe ni con una serie, se
+  // conserva el objetivo con el más corto y se avisa de que la sesión se pasa un poco.
+  let excedida = false;
+  if (principales.length === 0 && omitidos.length > 0) {
+    const masCorto = omitidos
+      .map((e) => ({ ejercicio: e, series: 1 }))
+      .sort((a, b) => minutosDeItem(a) - minutosDeItem(b))[0];
+    principales.push(masCorto);
+    minutos += minutosDeItem(masCorto);
+    excedida = minutos > presupuesto;
+  }
+
+  const ejercicios: EjercicioSesion[] = [
+    ...(itemActivacion ? [itemActivacion] : []),
+    ...principales,
+    ...(itemCalma ? [itemCalma] : []),
+  ];
+  if (excedida) {
+    avisos.push(`Con tan poco tiempo, el ejercicio principal más corto ocupa más de lo previsto: la sesión dura unos ${minutos} minutos.`);
+  }
+
+  if (quitadosPorMolestia > 0) {
+    const zonas = o.perfil.molestias.map((z) => NOMBRE_ZONA[z]).join(", ");
+    avisos.push(
+      `Has indicado molestias en ${zonas}: hoy no aparecen ${quitadosPorMolestia} ejercicios que cargan esa zona. Esto no es una valoración médica. Si hay dolor agudo, hinchazón o inestabilidad, no entrenes y consulta a un profesional sanitario.`,
+    );
+  }
+  if (o.perfil.menorDeEdad) {
+    avisos.push("Como eres menor de edad, el plan evita los saltos intensos. Entrena con la supervisión de una persona adulta.");
+  }
+  if (principales.length === 0) {
+    avisos.push("No hemos encontrado ejercicios principales para hoy. Revisa en tu perfil el material disponible y las molestias.");
+  }
+
+  return { reparto, focos: utiles, ejercicios, minutos, avisos };
+}

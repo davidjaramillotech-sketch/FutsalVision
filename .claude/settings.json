@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+    "pr-review-toolkit@claude-plugins-official": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/futsal-guard.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
