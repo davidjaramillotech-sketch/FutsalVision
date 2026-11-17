@@ -74,19 +74,30 @@ test("sin conexión, con la app ya cargada, guardar el perfil sigue funcionando 
   await context.setOffline(false);
 });
 
-// LIMITACIONES CONOCIDAS (medidas el 2026-11-17): la app no es una PWA (sin service worker).
-// Navegar a otra pantalla sin conexión solo funciona si Next.js ya la había precargado: es
-// intermitente (pasó aislada y falló en la batería completa). Recargar sin conexión falla.
-test.fixme("navegar entre pantallas sin conexión es fiable (pendiente: service worker)", async ({ page, context }) => {
+// Estas dos pruebas estaban pendientes mientras la app no tenía service worker. Ahora son reales.
+// Detalle y el resto de casos offline (instalación, actualización, persistencia, accesibilidad) en offline.spec.ts.
+test("navegar entre pantallas sin conexión es fiable", async ({ page, context }) => {
   await page.goto("/perfil");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true);
+  // Sin la caché HTTP del navegador, solo la caché del service worker puede servir la página.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.clearBrowserCache");
   await context.setOffline(true);
   await page.getByRole("link", { name: "Entrenar" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Entrenar" })).toBeVisible({ timeout: 10_000 });
+  await context.setOffline(false);
 });
 
-test.fixme("recargar la página sin conexión sigue mostrando la app (pendiente: service worker)", async ({ page, context }) => {
+test("recargar la página sin conexión sigue mostrando la app", async ({ page, context }) => {
   await page.goto("/");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true);
+  // Sin la caché HTTP del navegador, solo la caché del service worker puede servir la página.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.clearBrowserCache");
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await context.setOffline(false);
 });

@@ -22,8 +22,8 @@ src/vistas/      una vista cliente por pantalla
 src/components/  sistema de diseño, navegación, cancha y reproductores
 src/lib/almacen  estado en el navegador (datos y sesión en curso); única pieza que toca localStorage
 src/domain/      reglas del producto, sin interfaz
-tests/unit/      240 pruebas del dominio (incluidas las reglas deportivas)
-tests/e2e/       38 pruebas por proyecto (móvil y escritorio), con accesibilidad
+tests/unit/      258 pruebas del dominio (reglas deportivas y service worker incluidos)
+tests/e2e/       49 pruebas por proyecto (móvil y escritorio), con accesibilidad
 ```
 
 Las vistas leen con `useApp()` y escriben con `actualizar()`. El dominio nunca conoce la interfaz.
@@ -101,12 +101,33 @@ Mientras se entrena, la sesión se guarda como **borrador** en `localStorage` ba
 
 `src/domain` se mueve a un paquete compartido sin cambios. La app Expo implementa `Repositorio` sobre el almacenamiento del dispositivo y dibuja la cancha con `react-native-svg`, usando las mismas escenas.
 
+## Modo sin conexión (PWA)
+
+**Los datos ya eran locales** (`localStorage`: historial, perfil y borrador de la sesión en curso), así que sin conexión se puede entrenar y guardar con o sin service worker. Lo que faltaba era la interfaz: sin red, recargar fallaba. El service worker solo guarda la interfaz y **nunca toca los datos**.
+
+- **Generación:** `npm run build` ejecuta `next build` y después `scripts/generar-sw.ts`, que escribe `public/sw.js` (ignorado por Git) desde `scripts/sw-plantilla.js` con el id del build, las páginas prerenderizadas y los estáticos con hash. Usar `npx next build` a secas no lo genera.
+- **Caché versionada** `fv-<id del build>`: se precarga entera al instalar (todo o nada). Al activar se borran las `fv-*` de otras versiones.
+- **Navegación:** red primero (máx. 4 s); sin red, la copia guardada; si la pantalla no se descargó, `public/offline.html`. Un 404 real del servidor se respeta y no se guarda.
+- **`/_next/static/*`:** caché primero (nombres con hash). **Peticiones RSC:** solo red; si fallan, Next hace una navegación completa que atiende la regla anterior.
+- **Actualizaciones:** la versión nueva se instala en segundo plano y **no se activa sola**. Aparece «Hay una versión nueva» con un botón «Actualizar»; así no se cambia de versión en mitad de un entrenamiento (el borrador no se toca).
+- **Indicador** (`EstadoConexion`): «Sin conexión», «Conexión recuperada», «Lista para usar sin conexión». Pide `navigator.storage.persist()` para que el navegador no borre los datos con poco espacio (puede denegarse).
+- **Instalable:** `src/app/manifest.ts` e iconos en `public/icons` (`scripts/generar-iconos.mjs`).
+- **Protección de registros:** el id del borrador es el del registro; guardar o reconectar no duplica nada. Sin servidor no hay nada que sincronizar al volver la conexión: solo se comprueban versiones nuevas.
+
+Limitaciones reales:
+- Solo en producción y con HTTPS o `localhost`; en `next dev` no se registra.
+- No se guardan vídeos (no existen). Cuando los haya, habrá que decidir qué descargar y con qué límite de espacio.
+- La primera visita debe hacerse con conexión; hasta que el service worker toma el control no hay modo sin conexión.
+- Safari/iOS puede borrar `localStorage` y las cachés de un sitio sin usar durante 7 días si no está instalado en la pantalla de inicio. Los datos no tienen copia en un servidor.
+- Sin conexión, Next registra en consola un aviso al abandonar una navegación suave; la pantalla se abre igual desde la caché.
+- Probado en Chromium, no en Firefox, Safari ni dispositivos Android reales.
+
 ## Estado
 
 Comprobado en esta versión:
 
-- 240 pruebas unitarias del dominio (1 pendiente a propósito: criterio para menores).
-- 72 pruebas en Chromium, en móvil y en escritorio (más 4 `fixme` sin conexión): sesión en curso y recarga, bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
+- 258 pruebas unitarias del dominio (1 pendiente a propósito: criterio para menores).
+- 98 pruebas en Chromium, en móvil y en escritorio, sin ninguna omitida: modo sin conexión, sesión en curso y recarga, bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
 - Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las 11 pantallas, con datos y vacías. No sustituye una prueba con lector de pantalla.
 - TypeScript, ESLint y compilación de producción sin errores.
 - Seguridad: osv-scanner y `npm audit` sin vulnerabilidades; gitleaks sin secretos en el código (solo marca claves que Next.js genera en `.next/`, que no se versiona).
@@ -115,10 +136,10 @@ Sin hacer:
 
 - Vídeos (no hay ninguno) y vista 3D.
 - Análisis posterior a partidos y objetivos por habilidad.
-- Temporizadores por serie o descanso (solo hay un cronómetro de sesión) y sincronización del borrador entre pestañas.
+- Temporizadores por serie o descanso (solo hay un cronómetro de sesión) y fusión del borrador entre pestañas (hoy se avisa del conflicto).
 - Cuentas, base de datos y sincronización.
 - Revisión de los ejercicios por un entrenador titulado.
-- Pruebas en Firefox, Safari y dispositivos reales.
+- Pruebas en Firefox, Safari y dispositivos reales (el modo sin conexión solo está probado en Chromium).
 
 ## Herramientas de desarrollo del proyecto
 

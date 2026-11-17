@@ -19,7 +19,7 @@ Cubre, en `tests/e2e/responsive.spec.ts`:
 | Desbordamiento horizontal | 11 rutas a 360, 390 y 1280 px |
 | Objetivos táctiles | Botones, enlaces de navegación y controles de al menos 44 px por debajo de 1024 px de ancho |
 | Memoria | Tres reproducciones completas de la cancha en 360 px no añaden más de 20 MB de heap y no dan errores de consola |
-| Sin conexión | Con la app ya cargada, guardar el perfil funciona (datos locales). Navegar entre pantallas y recargar sin conexión **no** son fiables: `test.fixme` documentados |
+| Sin conexión | PWA con service worker (`public/sw.js`, generado por `npm run build`). Pruebas reales en `tests/e2e/offline.spec.ts` y `responsive.spec.ts`: primera visita, recarga y navegación sin red, página de respaldo, registros sin duplicar, actualización de versión y accesibilidad. Vacían la caché HTTP antes de cortar la red |
 
 `tests/e2e/app.spec.ts` añade axe (WCAG 2.2 AA) y movimiento reducido.
 
@@ -44,7 +44,7 @@ Al terminar, apaga el servidor de prueba y no dejes procesos abiertos.
 - **Reproductor de vídeo:** `preload="metadata"`, `playsInline` y carga diferida; hoy no hay vídeos.
 - **Carga diferida:** las vistas pesadas (cancha) podrían cargarse con `next/dynamic` si el bundle inicial lo pide. Medir antes.
 - **Movimiento reducido:** del sistema o de Ajustes; la jugada se recorre paso a paso.
-- **Sin conexión:** la app no es una PWA. Guardar datos funciona, pero navegar entre pantallas solo funciona si Next.js ya las había precargado (intermitente: pasó aislada y falló en la batería completa) y recargar falla. Ambas están como `test.fixme`. Añadir un service worker es una funcionalidad nueva y se decide aparte.
+- **Sin conexión:** la app es una PWA (service worker versionado por build, manifiesto e iconos). Detalle y limitaciones en `docs/ARQUITECTURA.md`, «Modo sin conexión». Si una prueba offline pasa sin que el service worker haga nada, vacía antes la caché HTTP (`Network.clearBrowserCache`): los estáticos con hash se sirven desde ella. Los vídeos no se cachean.
 
 ## Observaciones medidas el 2026-11-17
 

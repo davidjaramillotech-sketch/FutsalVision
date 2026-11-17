@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useApp } from "@/lib/almacen";
+import { EstadoConexion } from "./EstadoConexion";
 import {
   IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCancha, IconoConceptos,
   IconoEntrenar, IconoEstadisticas, IconoInicio, IconoMas, IconoPerfil,
@@ -80,6 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {app.errorGuardado}
           </div>
         ) : null}
+        <EstadoConexion />
         {children}
       </main>
 

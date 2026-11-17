@@ -28,7 +28,7 @@ if ($seguir) { $seguir = Paso 'ESLint' { npx eslint } { param($s, $c) if ($c -eq
 if ($seguir) { $seguir = Paso 'Unitarias' { npx vitest run } { param($s, $c) "$(Linea $s '^\s*Test Files') ; $(Linea $s '^\s*Tests\s')" } }
 
 if ($seguir -and -not $Rapida) {
-  $seguir = Paso 'Build' { npx next build } { param($s, $c) $p = [regex]::Match($s, 'Generating static pages.*?\((\d+)/(\d+)\)'); if ($p.Success) { "$($p.Groups[2].Value) páginas" } else { Linea $s 'Compiled|rror' } }
+  $seguir = Paso 'Build' { npm run build } { param($s, $c) $p = [regex]::Match($s, 'Generating static pages.*?\((\d+)/(\d+)\)'); if ($p.Success) { "$($p.Groups[2].Value) páginas" } else { Linea $s 'Compiled|rror' } }
 }
 if ($seguir -and -not $Rapida) {
   $seguir = Paso 'Navegador (Playwright + axe)' { npx playwright test --workers=2 } { param($s, $c) $l = @($s -split "`n" | Select-String -Pattern '^\s+\d+ (failed|passed|skipped|flaky)' | ForEach-Object { $_.Line.Trim() }); $f = @($s -split "`n" | Select-String -Pattern '^\s+\d+\) \[' | ForEach-Object { $_.Line.Trim() } | Select-Object -First 3); if ($l.Count) { ($l + $f) -join ' ; ' } else { Linea $s 'passed|failed' } }

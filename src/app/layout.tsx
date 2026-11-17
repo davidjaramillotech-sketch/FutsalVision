@@ -14,6 +14,8 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   title: { default: "Futsal Vision", template: "%s | Futsal Vision" },
   description: "Entrenamiento individual de fútbol sala: planes, ejercicios adaptados a quién entrena hoy y cancha táctica.",
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Futsal Vision", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -1,0 +1,122 @@
+/*
+ * Service worker de Futsal Vision. GENERADO a partir de scripts/sw-plantilla.js por
+ * scripts/generar-sw.ts al terminar `next build`: no se edita public/sw.js a mano.
+ *
+ * Qué guarda: SOLO la interfaz (páginas prerenderizadas y archivos estáticos con hash).
+ * Qué NO hace: no toca localStorage, no guarda datos del usuario, no sincroniza nada con un
+ * servidor y no guarda vídeos (la app todavía no tiene ninguno). Los entrenamientos y el
+ * historial viven en el navegador y funcionan sin conexión con o sin este archivo.
+ *
+ * Estrategias:
+ *   - Navegación: red primero (con tiempo máximo) y, si falla, la copia de esa versión; si la
+ *     pantalla no se descargó, /offline.html.
+ *   - /_next/static/*: caché primero (cada archivo lleva un hash en el nombre).
+ *   - Peticiones RSC de Next.js: solo red. Si fallan, Next hace una navegación completa, que
+ *     atiende la regla de navegación.
+ *   - Resto del mismo origen: caché si está, red si no.
+ * Versión: la caché se llama fv-<id del build>. Una versión nueva se instala en segundo plano y
+ * NO se activa sola: espera a que la persona pulse «Actualizar» (mensaje SALTAR_ESPERA), para
+ * no cambiar de versión a mitad de un entrenamiento.
+ */
+/* global self, caches, fetch, Request, Response, URL, setTimeout, clearTimeout */
+"use strict";
+
+const CACHE = "fv-__ID__";
+const PREFIJO = "fv-";
+const RESPALDO = "/offline.html";
+const ESPERA_RED_MS = 4000;
+const PRECARGA = [/*PRECARGA*/];
+
+self.addEventListener("install", (evento) => {
+  evento.waitUntil(precargar());
+});
+
+async function precargar() {
+  const cache = await caches.open(CACHE);
+  // `reload` evita copiar una versión antigua desde la caché HTTP del navegador.
+  await cache.addAll(PRECARGA.map((ruta) => new Request(new URL(ruta, self.location.origin), { cache: "reload" })));
+}
+
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil(limpiarYReclamar());
+});
+
+async function limpiarYReclamar() {
+  const nombres = await caches.keys();
+  await Promise.all(nombres.filter((n) => n.startsWith(PREFIJO) && n !== CACHE).map((n) => caches.delete(n)));
+  await self.clients.claim();
+}
+
+self.addEventListener("message", (evento) => {
+  if (evento.data && evento.data.tipo === "SALTAR_ESPERA") self.skipWaiting();
+});
+
+self.addEventListener("fetch", (evento) => {
+  const peticion = evento.request;
+  if (peticion.method !== "GET") return;
+  const url = new URL(peticion.url);
+  if (url.origin !== self.location.origin || url.pathname === "/sw.js") return;
+
+  if (peticion.mode === "navigate") evento.respondWith(navegacion(peticion, url));
+  else if (url.pathname.startsWith("/_next/static/")) evento.respondWith(estatico(peticion));
+  else if (esRsc(peticion, url)) evento.respondWith(rsc(peticion));
+  else evento.respondWith(generico(peticion));
+});
+
+const esRsc = (peticion, url) => url.searchParams.has("_rsc") || peticion.headers.get("RSC") === "1" || url.pathname.endsWith(".rsc");
+
+/** «/entrenar/» y «/entrenar?x=1» se guardan como «/entrenar». */
+const clave = (url) => (url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/") || "/";
+
+function conTiempo(promesa, ms) {
+  let temporizador;
+  const limite = new Promise((_, rechazar) => {
+    temporizador = setTimeout(() => rechazar(new Error("tiempo de espera agotado")), ms);
+  });
+  return Promise.race([promesa, limite]).finally(() => clearTimeout(temporizador));
+}
+
+async function navegacion(peticion, url) {
+  const cache = await caches.open(CACHE);
+  try {
+    const respuesta = await conTiempo(fetch(peticion), ESPERA_RED_MS);
+    // Solo se guardan páginas correctas; un 404 del servidor se muestra tal cual y no se conserva.
+    if (respuesta.ok) await cache.put(clave(url), respuesta.clone());
+    return respuesta;
+  } catch {
+    return (await cache.match(clave(url))) || (await cache.match(RESPALDO)) || Response.error();
+  }
+}
+
+async function estatico(peticion) {
+  const cache = await caches.open(CACHE);
+  const guardada = await cache.match(peticion);
+  if (guardada) return guardada;
+  try {
+    const respuesta = await fetch(peticion);
+    if (respuesta.ok) await cache.put(peticion, respuesta.clone());
+    return respuesta;
+  } catch {
+    // Un error de red limpio: una página HTML servida como script rompería la app de forma confusa.
+    return new Response("", { status: 503, statusText: "Sin conexión" });
+  }
+}
+
+async function rsc(peticion) {
+  try {
+    return await fetch(peticion);
+  } catch {
+    return Response.error();
+  }
+}
+
+async function generico(peticion) {
+  const cache = await caches.open(CACHE);
+  const guardada = await cache.match(peticion);
+  if (guardada) return guardada;
+  try {
+    return await fetch(peticion);
+  } catch {
+    return Response.error();
+  }
+}

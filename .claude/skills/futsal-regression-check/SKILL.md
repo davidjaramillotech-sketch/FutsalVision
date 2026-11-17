@@ -28,7 +28,7 @@ Opciones: `-Rapida` (sin build, navegador ni seguridad: solo TypeScript, ESLint 
 | 1 | `npx tsc --noEmit` | Tipos |
 | 2 | `npx eslint` | Estilo y errores |
 | 3 | `npx vitest run` | Unitarias: participantes (6 casos obligatorios), biblioteca, escenas, plan, sesión, recuperación, almacenamiento y validación de sesiones |
-| 4 | `npx next build` | Compilación y páginas estáticas |
+| 4 | `npm run build` | Compilación, páginas estáticas y generación del service worker (`public/sw.js`). Las pruebas offline lo necesitan: no uses `npx next build` a secas |
 | 5 | `npx playwright test` | Navegador en móvil y escritorio: flujo perfil → plan → sesión → persistencia, recuperación de la sesión en curso tras recargar, calendario, estadísticas, cancha táctica, movimiento reducido, ajustes, accesibilidad axe (WCAG 2.2 AA) y desbordamiento horizontal |
 | 6 | `npm audit --omit=dev`, `osv-scanner`, `semgrep`, `gitleaks` sobre `src`, `tests` y `docs` | Dependencias y código |
 

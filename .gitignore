@@ -42,6 +42,9 @@ next-env.d.ts
 
 # playwright y resultados de pruebas
 /test-results/
+
+# service worker generado por `npm run build` (scripts/generar-sw.ts)
+/public/sw.js
 /playwright-report/
 /blob-report/
 /playwright/.cache/
