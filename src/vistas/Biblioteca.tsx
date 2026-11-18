@@ -1,23 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
-import { EJERCICIOS, NOMBRE_CATEGORIA, ejercicioPorId, minutosEstimados } from "@/domain/ejercicios";
+import { EJERCICIOS, ejercicioPorId, minutosEstimados } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "@/domain/etiquetas";
 import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_ZONA } from "@/domain/sesion";
-import type { Categoria, Participantes, Posicion } from "@/domain/types";
+import { AREAS, TEMAS, areaPrincipal, areasDe, infoArea, temasDeArea, type Area, type Tema } from "@/domain/taxonomia";
+import type { Ejercicio, Participantes, Posicion } from "@/domain/types";
+import { enlaceTema } from "@/vistas/Areas";
 import { useApp } from "@/lib/almacen";
 
-const CATEGORIAS = Object.keys(NOMBRE_CATEGORIA) as Categoria[];
 const POSICIONES = Object.keys(NOMBRE_POSICION) as Posicion[];
 
 const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Texto en el que busca el buscador: título, objetivo, temas y etiquetas. */
+const textoBuscable = (e: Ejercicio) =>
+  sinAcentos([e.titulo, e.objetivo, ...e.temas.map((t) => TEMAS[t].nombre), ...(e.etiquetas ?? [])].join(" "));
 
 export function VistaBiblioteca() {
   const app = useApp();
@@ -27,7 +32,8 @@ export function VistaBiblioteca() {
 
 function Listado({ habituales }: { habituales: Participantes }) {
   const [busqueda, setBusqueda] = useState("");
-  const [categoria, setCategoria] = useState<Categoria | "">("");
+  const [area, setArea] = useState<Area | "">("");
+  const [tema, setTema] = useState<Tema | "">("");
   const [posicion, setPosicion] = useState<Posicion | "">("");
   const [soloPosibles, setSoloPosibles] = useState(true);
   const [participantes, setParticipantes] = useState<Participantes>(habituales);
@@ -35,18 +41,19 @@ function Listado({ habituales }: { habituales: Participantes }) {
   const reparto = repartoSeguro(participantes);
   const texto = sinAcentos(busqueda.trim());
   const resultados = EJERCICIOS.filter((e) => {
-    if (categoria && e.categoria !== categoria) return false;
+    if (area && !areasDe(e).includes(area)) return false;
+    if (tema && !e.temas.includes(tema)) return false;
     if (posicion && e.posiciones.length > 0 && !e.posiciones.includes(posicion)) return false;
     if (soloPosibles && !encaja(e.participantes, reparto)) return false;
-    if (texto && !sinAcentos(`${e.titulo} ${e.objetivo}`).includes(texto)) return false;
+    if (texto && !textoBuscable(e).includes(texto)) return false;
     return true;
   });
-  const hayFiltros = Boolean(busqueda || categoria || posicion);
+  const hayFiltros = Boolean(busqueda || area || tema || posicion);
 
   return (
     <Pagina titulo="Biblioteca de ejercicios" entrada="Filtra por lo que quieres trabajar y por las personas que sois hoy.">
       <Panel className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Campo etiqueta="Buscar">
             {(attrs) => (
               <input
@@ -59,14 +66,40 @@ function Listado({ habituales }: { habituales: Participantes }) {
               />
             )}
           </Campo>
-          <Campo etiqueta="Categoría">
+          <Campo etiqueta="Área">
             {(attrs) => (
-              <select {...attrs} className="control" value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria | "")}>
+              <select
+                {...attrs}
+                className="control"
+                value={area}
+                onChange={(e) => {
+                  const nueva = e.target.value as Area | "";
+                  setArea(nueva);
+                  // Un tema de otra área dejaría la lista vacía sin motivo aparente.
+                  if (nueva && tema && TEMAS[tema].area !== nueva) setTema("");
+                }}
+              >
                 <option value="">Todas</option>
-                {CATEGORIAS.map((c) => (
-                  <option key={c} value={c}>
-                    {NOMBRE_CATEGORIA[c]}
+                {AREAS.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.nombre}
                   </option>
+                ))}
+              </select>
+            )}
+          </Campo>
+          <Campo etiqueta="Tema">
+            {(attrs) => (
+              <select {...attrs} className="control" value={tema} onChange={(e) => setTema(e.target.value as Tema | "")}>
+                <option value="">Todos</option>
+                {(area ? AREAS.filter((a) => a.id === area) : AREAS).map((a) => (
+                  <optgroup key={a.id} label={a.nombre}>
+                    {temasDeArea(a.id).map((t) => (
+                      <option key={t} value={t}>
+                        {TEMAS[t].nombre}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             )}
@@ -106,7 +139,8 @@ function Listado({ habituales }: { habituales: Participantes }) {
                 variante="secundario"
                 onClick={() => {
                   setBusqueda("");
-                  setCategoria("");
+                  setArea("");
+                  setTema("");
                   setPosicion("");
                 }}
               >
@@ -116,7 +150,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
           }
         >
           {hayFiltros
-            ? "Prueba con otra categoría o borra la búsqueda."
+            ? "Prueba con otra área o tema, o borra la búsqueda. Algunos temas todavía no tienen ejercicios."
             : "Cambia el número de personas o desmarca la opción de mostrar solo los posibles."}
         </EstadoVacio>
       ) : (
@@ -126,7 +160,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
               <Link href={`/biblioteca/${e.id}`} className="block px-4 py-3 hover:bg-pista-clara">
                 <span className="block text-lg font-semibold">{e.titulo}</span>
                 <span className="block text-sm text-grada-suave">
-                  {NOMBRE_CATEGORIA[e.categoria]}, {NOMBRE_NIVEL[e.nivel].toLowerCase()}, {NOMBRE_INTENSIDAD[e.intensidad].toLowerCase()}.{" "}
+                  {TEMAS[e.temas[0]].nombre}, {NOMBRE_NIVEL[e.nivel].toLowerCase()}, {NOMBRE_INTENSIDAD[e.intensidad].toLowerCase()}.{" "}
                   {describirRequisito(e.participantes)}.
                 </span>
               </Link>
@@ -162,17 +196,30 @@ export function VistaEjercicio({ id }: { id: string }) {
 
       <Panel>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-          {[
-            ["Categoría", NOMBRE_CATEGORIA[e.categoria]],
+          {([
+            ["Área", <Link key="a" href={`/entrenar/${areaPrincipal(e)}`} className="underline underline-offset-4">{infoArea(areaPrincipal(e)).nombre}</Link>],
+            [
+              e.temas.length === 1 ? "Tema" : "Temas",
+              e.temas.map((t, i) => (
+                <Fragment key={t}>
+                  {i > 0 ? ", " : ""}
+                  <Link href={enlaceTema(t)} className="underline underline-offset-4">{TEMAS[t].nombre}</Link>
+                </Fragment>
+              )),
+            ],
             ["Nivel", NOMBRE_NIVEL[e.nivel]],
             ["Intensidad", NOMBRE_INTENSIDAD[e.intensidad].replace("Intensidad ", "")],
-            ["Participantes", describirRequisito(e.participantes)],
+            [
+              "Participantes",
+              `${describirRequisito(e.participantes)}${e.participantes.maxPersonas ? `; hasta ${e.participantes.maxPersonas} a la vez` : ""}`,
+            ],
+            ...(e.espacio ? [["Espacio", e.espacio] as [string, ReactNode]] : []),
             ["Dosis", `${e.dosis.series} × ${dosis}, ${e.dosis.descansoSeg} s de descanso`],
             ["Duración", `Unos ${minutosEstimados(e)} minutos`],
             ["Material", e.material.length ? e.material.map((m) => NOMBRE_MATERIAL[m]).join(", ") : "Ninguno"],
             ["Posiciones", e.posiciones.length ? e.posiciones.map((p) => NOMBRE_POSICION[p]).join(", ") : "Todas"],
             ["Zonas que carga", e.zonasCarga.length ? e.zonasCarga.map((z) => NOMBRE_ZONA[z]).join(", ") : "Ninguna en especial"],
-          ].map(([clave, valor]) => (
+          ] as [string, ReactNode][]).map(([clave, valor]) => (
             <div key={clave}>
               <dt className="text-sm text-grada-suave">{clave}</dt>
               <dd className="font-semibold first-letter:uppercase">{valor}</dd>
@@ -181,6 +228,25 @@ export function VistaEjercicio({ id }: { id: string }) {
         </dl>
         {e.participantes.adaptacion ? <p className="mt-4 max-w-prose">{e.participantes.adaptacion}</p> : null}
       </Panel>
+
+      {e.alternativaIndividual || e.varianteGrupal ? (
+        <Seccion titulo="Solo o con compañeros">
+          <dl className="max-w-prose space-y-3">
+            {e.alternativaIndividual ? (
+              <div>
+                <dt className="font-semibold">Si entrenas solo</dt>
+                <dd>{e.alternativaIndividual}</dd>
+              </div>
+            ) : null}
+            {e.varianteGrupal ? (
+              <div>
+                <dt className="font-semibold">Con más compañeros</dt>
+                <dd>{e.varianteGrupal}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </Seccion>
+      ) : null}
 
       <Seccion titulo="Cómo se hace">
         <ol className="max-w-prose list-decimal space-y-2 pl-6 text-lg">

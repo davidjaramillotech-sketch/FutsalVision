@@ -1,0 +1,159 @@
+import type { Categoria, Ejercicio } from "./types";
+
+/**
+ * Taxonomía de entrenamiento: áreas → temas.
+ *
+ * - El ÁREA es la sección que ve el jugador (Físico, Habilidad, Tiro al arco, Portero, Táctica).
+ * - El TEMA es lo que se trabaja dentro del área (Core, Control con suela, Puntera…).
+ * - Un ejercicio tiene uno o varios temas (`Ejercicio.temas`). El primero es el principal y decide
+ *   su área principal; los demás son etiquetas que lo hacen aparecer también en otros temas, sin
+ *   duplicar el ejercicio ni cambiar su id.
+ * - La `Categoria` de siempre (10 valores) se conserva: la usan el plan, las sesiones, las
+ *   estadísticas y los datos guardados del jugador. Cada área se corresponde con unas categorías
+ *   (`AREA_DE_CATEGORIA`) y una prueba vigila que el tema principal no lo contradiga.
+ */
+
+export type Area = "fisico" | "habilidad" | "tiro" | "portero" | "tactica";
+
+export interface InfoArea {
+  id: Area;
+  nombre: string;
+  descripcion: string;
+}
+
+export const AREAS: readonly InfoArea[] = [
+  { id: "fisico", nombre: "Físico", descripcion: "Calentamiento, fuerza, velocidad, resistencia, movilidad y ejercicios habituales de prevención." },
+  { id: "habilidad", nombre: "Habilidad", descripcion: "Técnica individual con balón: control, conducción, regate, pase y juego con las dos piernas." },
+  { id: "tiro", nombre: "Tiro al arco", descripcion: "Finalización: superficies de golpeo, precisión, remate en movimiento y definición ante el portero." },
+  { id: "portero", nombre: "Portero", descripcion: "Posición, desplazamientos, blocajes, caídas, salidas y juego con los pies." },
+  { id: "tactica", nombre: "Táctica", descripcion: "Combinaciones, desmarques, rotaciones, defensa y transiciones con compañeros." },
+];
+
+export interface InfoTema {
+  area: Area;
+  nombre: string;
+  descripcion: string;
+}
+
+const TEMAS_DEF = {
+  // ───── Físico ─────
+  "fis-calentamiento": { area: "fisico", nombre: "Calentamiento", descripcion: "Preparar el cuerpo para entrenar o jugar, subiendo la intensidad poco a poco." },
+  "fis-core": { area: "fisico", nombre: "Core", descripcion: "Fuerza y control del tronco para mantener la postura en giros, choques y tiros." },
+  "fis-velocidad": { area: "fisico", nombre: "Velocidad", descripcion: "Salidas, aceleraciones y velocidad de reacción en los pocos metros que se corren en la pista." },
+  "fis-fuerza": { area: "fisico", nombre: "Fuerza", descripcion: "Fuerza de piernas y tronco con ejercicios controlados." },
+  "fis-movilidad": { area: "fisico", nombre: "Movilidad", descripcion: "Rango de movimiento activo de tobillos, caderas y columna." },
+  "fis-pliometria": { area: "fisico", nombre: "Pliometría", descripcion: "Saltos con aterrizaje controlado para aprovechar la elasticidad del músculo." },
+  "fis-potencia": { area: "fisico", nombre: "Potencia", descripcion: "Aplicar fuerza muy rápido: arrancadas, saltos y cambios explosivos." },
+  "fis-resistencia": { area: "fisico", nombre: "Resistencia", descripcion: "Repetir esfuerzos intensos y recuperarse entre ellos, como en un partido." },
+  "fis-elongacion": { area: "fisico", nombre: "Elongación y flexibilidad", descripcion: "Estiramientos suaves y mantenidos, sobre todo al terminar." },
+  "fis-agilidad": { area: "fisico", nombre: "Agilidad", descripcion: "Moverse y reaccionar rápido en espacios reducidos." },
+  "fis-cambios-direccion": { area: "fisico", nombre: "Cambios de dirección", descripcion: "Frenar, girar y volver a salir con buena técnica." },
+  "fis-equilibrio": { area: "fisico", nombre: "Equilibrio", descripcion: "Mantener el control del cuerpo sobre una pierna o en posiciones inestables." },
+  "fis-estabilidad": { area: "fisico", nombre: "Estabilidad", descripcion: "Alinear rodilla, cadera y tronco en apoyos, frenadas y aterrizajes." },
+  "fis-coordinacion": { area: "fisico", nombre: "Coordinación física", descripcion: "Ritmo y coordinación de piernas y brazos, sin balón." },
+  "fis-prevencion": { area: "fisico", nombre: "Prevención de lesiones", descripcion: "Ejercicios que suelen formar parte de los programas de prevención: fuerza excéntrica, aterrizajes y estabilidad." },
+  "fis-recuperacion": { area: "fisico", nombre: "Recuperación física", descripcion: "Bajar la intensidad al terminar y recuperar entre sesiones." },
+  // ───── Habilidad ─────
+  "hab-coordinacion-balon": { area: "habilidad", nombre: "Coordinación con balón", descripcion: "Coordinar pies, cuerpo y balón: toques, apoyos y ritmo." },
+  "hab-regate": { area: "habilidad", nombre: "Regate", descripcion: "Superar a un rival conduciendo el balón." },
+  "hab-tecnica": { area: "habilidad", nombre: "Técnica individual", descripcion: "Gestos técnicos básicos con balón, sin oposición." },
+  "hab-control-aereo": { area: "habilidad", nombre: "Control del balón aéreo", descripcion: "Amortiguar balones que llegan por el aire con pie, muslo o pecho." },
+  "hab-control-suelo": { area: "habilidad", nombre: "Control del balón en el suelo", descripcion: "Recibir y dominar balones rasos." },
+  "hab-suela": { area: "habilidad", nombre: "Control con suela", descripcion: "Pisar, parar, arrastrar y girar con la planta del pie, gesto propio del fútbol sala." },
+  "hab-control-orientado": { area: "habilidad", nombre: "Control orientado", descripcion: "Recibir llevando el balón hacia donde se va a jugar." },
+  "hab-pase": { area: "habilidad", nombre: "Pase", descripcion: "Pases rasos y tensos, con precisión y a la pierna adecuada." },
+  "hab-conduccion": { area: "habilidad", nombre: "Conducción", descripcion: "Avanzar con el balón controlado y la cabeza levantada." },
+  "hab-proteccion": { area: "habilidad", nombre: "Protección del balón", descripcion: "Interponer el cuerpo entre el rival y el balón para conservarlo." },
+  "hab-giros": { area: "habilidad", nombre: "Giros", descripcion: "Cambiar de orientación con el balón para salir de la presión." },
+  "hab-fintas": { area: "habilidad", nombre: "Fintas", descripcion: "Engañar al rival con el cuerpo antes de salir hacia el otro lado." },
+  "hab-primer-toque": { area: "habilidad", nombre: "Primer toque", descripcion: "Que el primer contacto deje el balón listo para la siguiente acción." },
+  "hab-pierna-menos-habil": { area: "habilidad", nombre: "Pierna menos hábil", descripcion: "Usar la pierna no dominante en pase, control y conducción." },
+  "hab-paredes": { area: "habilidad", nombre: "Paredes y combinaciones", descripcion: "Pasar y moverse para recibir de nuevo: el uno-dos y sus variantes." },
+  "hab-bajo-presion": { area: "habilidad", nombre: "Técnica bajo presión", descripcion: "Ejecutar con un rival encima y poco tiempo." },
+  "hab-recepcion-perfilada": { area: "habilidad", nombre: "Recepciones perfiladas", descripcion: "Colocar el cuerpo antes de recibir para ver el juego y salir rápido." },
+  "hab-cambio-ritmo": { area: "habilidad", nombre: "Cambios de ritmo con balón", descripcion: "Pasar de conducir despacio a acelerar para ganar la espalda del rival." },
+  // ───── Tiro al arco ─────
+  "tiro-puntera": { area: "tiro", nombre: "Puntera", descripcion: "Golpeo con la punta del pie: sale rápido y sin preparación, muy útil en fútbol sala." },
+  "tiro-empeine": { area: "tiro", nombre: "Empeine", descripcion: "Golpeo con los cordones para tirar fuerte." },
+  "tiro-interior": { area: "tiro", nombre: "Interior", descripcion: "Golpeo con el interior del pie para colocar el balón." },
+  "tiro-exterior": { area: "tiro", nombre: "Exterior", descripcion: "Golpeo con el exterior del pie, para sorprender o curvar el balón." },
+  "tiro-precision": { area: "tiro", nombre: "Precisión", descripcion: "Apuntar a una zona concreta de la portería." },
+  "tiro-potencia": { area: "tiro", nombre: "Potencia de remate", descripcion: "Tirar fuerte sin perder la dirección." },
+  "tiro-primera": { area: "tiro", nombre: "Remate de primera", descripcion: "Tirar sin controlar antes, al primer toque." },
+  "tiro-movimiento": { area: "tiro", nombre: "Remate en movimiento", descripcion: "Tirar sin pararse, conduciendo o llegando a la carrera." },
+  "tiro-tras-regate": { area: "tiro", nombre: "Remate después de regate", descripcion: "Superar a un rival y tirar enseguida." },
+  "tiro-tras-control": { area: "tiro", nombre: "Remate después de control", descripcion: "Controlar orientado y tirar con el segundo toque." },
+  "tiro-ante-portero": { area: "tiro", nombre: "Definición ante portero", descripcion: "Decidir y ejecutar cuando el portero sale o espera." },
+  "tiro-segundo-palo": { area: "tiro", nombre: "Remates al segundo palo", descripcion: "Llegar al palo lejano para empujar un pase cruzado." },
+  "tiro-espacio-reducido": { area: "tiro", nombre: "Finalización en espacios reducidos", descripcion: "Tirar con poco espacio y poco tiempo, cerca del área." },
+  "tiro-pierna-menos-habil": { area: "tiro", nombre: "Remate con pierna menos hábil", descripcion: "Finalizar con la pierna no dominante." },
+  "tiro-volea": { area: "tiro", nombre: "Volea y semivolea", descripcion: "Golpear el balón en el aire o justo al botar. En fútbol sala es poco frecuente: se trabaja con balones suaves." },
+  "tiro-seleccion": { area: "tiro", nombre: "Selección del momento de disparo", descripcion: "Elegir entre tirar, pasar o regatear según la posición del portero y los rivales." },
+  // ───── Portero ─────
+  "por-posicion": { area: "portero", nombre: "Posición y desplazamientos", descripcion: "Posición base y movimientos entre los postes." },
+  "por-blocaje": { area: "portero", nombre: "Blocajes y paradas", descripcion: "Atrapar o desviar balones con una técnica segura." },
+  "por-caidas": { area: "portero", nombre: "Caídas", descripcion: "Caer de lado sin hacerse daño." },
+  "por-juego-pies": { area: "portero", nombre: "Juego con los pies", descripcion: "Pase y control del portero como un jugador más." },
+  "por-1v1": { area: "portero", nombre: "Salidas y 1 contra 1", descripcion: "Cuándo y cómo salir para reducir el ángulo de tiro." },
+  // ───── Táctica ─────
+  "tac-combinaciones": { area: "tactica", nombre: "Paredes y desmarques", descripcion: "Combinar con compañeros y moverse para recibir." },
+  "tac-rotaciones": { area: "tactica", nombre: "Rotaciones y sistemas", descripcion: "Movimientos colectivos de ataque como la rotación en 4-0." },
+  "tac-defensa": { area: "tactica", nombre: "Defensa y coberturas", descripcion: "Presionar al balón y cubrir al compañero." },
+  "tac-transiciones": { area: "tactica", nombre: "Transiciones", descripcion: "Pasar de atacar a defender, y al revés, sin perder tiempo." },
+} as const satisfies Record<string, InfoTema>;
+
+export type Tema = keyof typeof TEMAS_DEF;
+
+export const TEMAS: Record<Tema, InfoTema> = TEMAS_DEF;
+
+/** Todos los temas, en el orden en que se muestran. */
+export const LISTA_TEMAS = Object.keys(TEMAS_DEF) as Tema[];
+
+/** Categorías de planificación que corresponden a cada área. */
+export const AREA_DE_CATEGORIA: Record<Categoria, Area> = {
+  movilidad: "fisico",
+  fuerza: "fisico",
+  velocidad: "fisico",
+  agilidad: "fisico",
+  resistencia: "fisico",
+  tecnica: "habilidad",
+  regate: "habilidad",
+  finalizacion: "tiro",
+  portero: "portero",
+  tactica: "tactica",
+};
+
+export function esArea(x: unknown): x is Area {
+  return typeof x === "string" && AREAS.some((a) => a.id === x);
+}
+
+export function esTema(x: unknown): x is Tema {
+  return typeof x === "string" && Object.prototype.hasOwnProperty.call(TEMAS_DEF, x);
+}
+
+export function infoArea(area: Area): InfoArea {
+  return AREAS.find((a) => a.id === area)!;
+}
+
+export function temasDeArea(area: Area): Tema[] {
+  return LISTA_TEMAS.filter((t) => TEMAS[t].area === area);
+}
+
+/** El área del tema principal: donde vive el ejercicio. */
+export function areaPrincipal(e: Pick<Ejercicio, "temas">): Area {
+  return TEMAS[e.temas[0]].area;
+}
+
+/** Todas las áreas en las que aparece el ejercicio por alguno de sus temas. */
+export function areasDe(e: Pick<Ejercicio, "temas">): Area[] {
+  return [...new Set(e.temas.map((t) => TEMAS[t].area))];
+}
+
+export function ejerciciosDeTema<E extends Pick<Ejercicio, "temas">>(lista: readonly E[], tema: Tema): E[] {
+  return lista.filter((e) => e.temas.includes(tema));
+}
+
+/** Ejercicios que aparecen en el área, por su tema principal o por una etiqueta. */
+export function ejerciciosDeArea<E extends Pick<Ejercicio, "temas">>(lista: readonly E[], area: Area): E[] {
+  return lista.filter((e) => areasDe(e).includes(area));
+}

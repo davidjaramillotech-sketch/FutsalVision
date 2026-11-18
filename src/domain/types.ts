@@ -4,6 +4,8 @@
  * para poder reutilizarlo tal cual en una app Expo/React Native.
  */
 
+import type { Tema } from "./taxonomia";
+
 export type Posicion = "ala" | "cierre" | "pivot" | "portero";
 export type Nivel = "iniciacion" | "intermedio" | "avanzado";
 
@@ -66,6 +68,8 @@ export interface RequisitoParticipantes {
   minPersonas?: number;
   /** Texto corto de cómo se adapta con más gente o con portero. */
   adaptacion?: string;
+  /** Cuántas personas pueden hacerlo a la vez. Con más, se rota. No limita quién lo puede hacer. */
+  maxPersonas?: number;
 }
 
 export interface Dosis {
@@ -86,7 +90,18 @@ export interface Riesgo {
 export interface Ejercicio {
   id: string;
   titulo: string;
+  /** Categoría de planificación (plan, sesiones, estadísticas). Ver `taxonomia.ts`. */
   categoria: Categoria;
+  /** Temas que trabaja; el primero es el principal y decide su área. Nunca vacío. */
+  temas: Tema[];
+  /** Palabras extra para la búsqueda. */
+  etiquetas?: string[];
+  /** Espacio que necesita, en lenguaje natural ("Una pared y 5 m libres"). */
+  espacio?: string;
+  /** Cómo hacerlo solo, si la versión principal necesita compañeros (o cómo hacerlo solo en casa). */
+  alternativaIndividual?: string;
+  /** Cómo aprovecharlo con más compañeros. */
+  varianteGrupal?: string;
   /** Posiciones para las que es especialmente útil. Vacío = todas. */
   posiciones: Posicion[];
   nivel: Nivel;

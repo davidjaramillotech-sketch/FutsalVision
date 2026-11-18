@@ -90,15 +90,22 @@ describe("generador de planes", () => {
     for (let i = 1; i < pares.length; i++) expect(pares[i], `sesión ${i}`).not.toBe(pares[i - 1]);
   });
 
-  it("sin material ni opciones en los focos, recurre a fuerza con peso corporal en vez de dejar la sesión vacía", () => {
+  it("sin material ni opciones en los focos, recurre a trabajo físico sin material en vez de dejar la sesión vacía", () => {
+    // Regate y finalización necesitan balón. (Antes el caso usaba regate y agilidad, pero desde la
+    // Fase 2 hay ejercicios de agilidad sin material y ese foco ya no se queda sin opciones.)
     const s = construirSesion({
       perfil: perfil({ material: [], objetivos: ["regate"] }),
-      focos: ["regate", "agilidad"],
+      focos: ["regate", "finalizacion"],
       participantes: { total: 1, porteros: 0 },
       modo: "normal",
       fecha: LUNES,
     });
-    expect(s.ejercicios.map((e) => e.ejercicio.id)).toContain("fue-basico");
+    const principales = s.ejercicios.filter((e) => !["mov-activacion", "mov-vuelta-calma"].includes(e.ejercicio.id));
+    expect(principales.length).toBeGreaterThan(0);
+    for (const e of principales) {
+      expect(e.ejercicio.material, e.ejercicio.id).toEqual([]);
+      expect(["agilidad", "fuerza"], e.ejercicio.id).toContain(e.ejercicio.categoria);
+    }
   });
 
   it("sin objetivos usa un ciclo por defecto, y sin días no genera plan", () => {
@@ -191,9 +198,12 @@ describe("sesión del día", () => {
   });
 
   it("al entrenar solo completa la sesión con técnica si los focos se agotan, sin añadir carga física", () => {
+    // Sin portería, quien entrena solo tiene un único ejercicio de finalización (tiro a dianas en la
+    // pared): el foco se agota y el resto se completa. (Antes el caso usaba regate y agilidad, que
+    // desde la Fase 2 tienen ejercicios de sobra para una persona sola.)
     const s = construirSesion({
-      perfil: perfil({ objetivos: ["regate"] }),
-      focos: ["regate", "agilidad"],
+      perfil: perfil({ objetivos: ["finalizacion"], material: ["balon", "conos", "pared"] }),
+      focos: ["finalizacion"],
       participantes: { total: 1, porteros: 0 },
       modo: "normal",
       fecha: LUNES,
@@ -201,7 +211,7 @@ describe("sesión del día", () => {
     const principales = s.ejercicios.filter((e) => e.ejercicio.categoria !== "movilidad");
     expect(principales.length).toBeGreaterThanOrEqual(4);
     expect(s.minutos).toBeLessThanOrEqual(45);
-    const anadidos = principales.filter((e) => !["regate", "agilidad"].includes(e.ejercicio.categoria));
+    const anadidos = principales.filter((e) => e.ejercicio.categoria !== "finalizacion");
     expect(anadidos.length).toBeGreaterThan(0);
     for (const e of anadidos) expect(["velocidad", "resistencia", "fuerza"]).not.toContain(e.ejercicio.categoria);
   });

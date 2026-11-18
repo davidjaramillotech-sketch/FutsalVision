@@ -22,8 +22,8 @@ src/vistas/      una vista cliente por pantalla
 src/components/  sistema de diseño, navegación, cancha y reproductores
 src/lib/almacen  estado en el navegador (datos y sesión en curso); única pieza que toca localStorage
 src/domain/      reglas del producto, sin interfaz
-tests/unit/      355 pruebas del dominio (reglas deportivas, service worker y copias de seguridad incluidos)
-tests/e2e/       49 pruebas por proyecto (móvil y escritorio), con accesibilidad
+tests/unit/      507 pruebas del dominio (reglas deportivas, áreas y temas, service worker y copias de seguridad incluidos)
+tests/e2e/       96 pruebas por proyecto (móvil y escritorio), con accesibilidad
 ```
 
 Las vistas leen con `useApp()` y escriben con `actualizar()`. El dominio nunca conoce la interfaz.
@@ -64,6 +64,19 @@ Cada ejercicio y cada jugada declara cuántos jugadores de campo y porteros nece
 6. Si los focos se agotan (pasa al entrenar solo), completa con técnica, nunca con velocidad, resistencia o fuerza.
 7. Modo reducido: una serie menos. Recuperación: solo intensidad baja.
 8. `sesion.minutos` ≤ tiempo disponible en todas las combinaciones de la matriz de pruebas (salvo el caso extremo del punto 4).
+9. Tope de ejercicios principales (normal 5, reducido 4, recuperación 3). Si los elegidos son tan cortos que la sesión no llega al 60 % del tiempo, se admiten hasta 2 más; el tope de intensidad alta y las series de cada ficha no cambian.
+10. Calentamiento, estiramientos y movilidad nunca son ejercicios principales; en recuperación sí entran los regenerativos (trote suave, movilidad).
+11. Como mucho 3 ejercicios de tiro por sesión, para no acumular golpeos que cargan ingle y aductores.
+12. **Enfoque por área** (opción `area`): los principales salen solo de esa área (por su tema principal), con todas las reglas anteriores. En semana de descarga del plan se quita la intensidad alta. Si el área no es posible, se avisa y se usa la sesión habitual; si da para menos del 60 % del tiempo (por ejemplo, tiro sin portería), se avisa con los minutos reales. Una sesión con área no se registra como la sesión del plan.
+
+## Áreas, temas y biblioteca (`taxonomia.ts`, `ejercicios.ts`, `ejercicios-ampliacion.ts`)
+
+- **Área** es la sección que ve el jugador: Físico (16 temas), Habilidad (18), Tiro al arco (16), Portero (5) y Táctica (4). Cada área tiene su página en `/entrenar/<área>`, con todos sus temas y un aviso claro en los que aún no tienen ejercicios. Desde ahí se prepara una sesión de esa área (`/entrenar?area=…`).
+- **Tema** es lo que se trabaja. `Ejercicio.temas` tiene uno o varios: el primero es el principal y decide el área; los demás son etiquetas que lo hacen aparecer en otros temas sin duplicarlo ni cambiar su id.
+- La **categoría** de siempre (10 valores) se conserva porque la usan el plan, las sesiones, las estadísticas y los datos guardados. `AREA_DE_CATEGORIA` las relaciona y una prueba vigila que el tema principal no contradiga la categoría.
+- Biblioteca: 63 ejercicios (30 iniciales con sus ids intactos y 33 de la ampliación). Todos los temas de Físico, Habilidad y Tiro al arco tienen al menos uno. Los nuevos traen además espacio, alternativa para entrenar solo, variante en grupo y etiquetas de búsqueda.
+- Evidencia: todos son práctica de campo («P»). Las dosis son propuestas prudentes, no prescripciones validadas, y **ningún ejercicio está revisado por un entrenador titulado**. Las fuentes citadas (S6, S10) dan contexto del tema, no validan la dosis.
+- Los menores no reciben fuerza de intensidad alta (incluye saltos y pliometría marcados como «alta»). Es un criterio prudente pendiente de revisión profesional.
 
 ## Sesión en curso y recarga (`borrador.ts`, `cronometro.ts`, `lib/almacen.ts`)
 
@@ -181,12 +194,13 @@ Rechaza, sin cambiar nada: archivos de más de 12 MB descifrados (el archivo cif
 
 ## Estado
 
-Comprobado en esta versión (validación final de la Fase B, 2026-11-17, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/`, que no se versiona):
+Comprobado en esta versión (áreas, temas y ampliación de la biblioteca, 2026-11-18, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/F12-*.log`, que no se versiona):
 
-- **354 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 355 en total, 10 archivos).
-- **182 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (91 por proyecto, móvil y escritorio): modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
+- **506 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 507 en total, 11 archivos).
+- **192 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (96 por proyecto, móvil y escritorio): páginas de área y temas, sesión por área, modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
 - Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las pantallas probadas, con datos y vacías. No sustituye una prueba con lector de pantalla.
-- TypeScript, ESLint y compilación de producción (44 páginas) sin errores; `npm run build` genera `public/sw.js` con la versión de la caché igual al id del build.
+- TypeScript, ESLint y compilación de producción (82 páginas) sin errores; `npm run build` genera `public/sw.js` con la versión de la caché igual al id del build.
+- Sin dependencias nuevas desde la Fase B: los resultados de seguridad de abajo son los de esa validación.
 - Contraste y daltonismo de las fichas: sin incumplimientos.
 - Seguridad:
   - `npm audit --omit=dev`: 0 vulnerabilidades. gitleaks y Semgrep: sin hallazgos en `src`, `tests` y `docs`.

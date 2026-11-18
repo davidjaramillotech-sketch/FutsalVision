@@ -49,10 +49,11 @@ async function empezar(page: Page) {
 test("1. teclear más de 999 repeticiones se acota y no invalida ni el borrador ni el historial", async ({ page }) => {
   await sembrar(page);
   await empezar(page);
-  const reps = page.getByRole("spinbutton").nth(1);
+  // Por nombre accesible y no por posición: el orden de los ejercicios depende de la biblioteca.
+  const reps = page.getByRole("spinbutton", { name: /^repeticiones en la serie/ }).first();
   await reps.fill("1500");
   await expect(reps).toHaveValue("999");
-  const segundos = page.getByRole("spinbutton").nth(0);
+  const segundos = page.getByRole("spinbutton", { name: /^segundos en la serie/ }).first();
   await segundos.fill("99999");
   await expect(segundos).toHaveValue("7200");
   await page.getByRole("checkbox").first().check();

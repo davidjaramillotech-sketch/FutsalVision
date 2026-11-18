@@ -1,5 +1,6 @@
 import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
 import { encaja, repartoSeguro } from "./participantes";
+import { areaPrincipal, infoArea, type Area } from "./taxonomia";
 import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
 
 /**
@@ -34,7 +35,28 @@ export interface OpcionesSesion {
   modo: Modo;
   /** La fecha solo se usa para variar los ejercicios de un día a otro. */
   fecha: string;
+  /** Enfoque elegido por el jugador. Sin él, mandan los focos del plan. */
+  area?: Area;
+  /** Hoy es semana de descarga en el plan: con un área elegida se quita la intensidad alta. */
+  descarga?: boolean;
 }
+
+/** Activación y vuelta a la calma: van siempre al principio y al final, nunca como principales. */
+const FIJOS = new Set(["mov-activacion", "mov-vuelta-calma"]);
+
+/**
+ * Calentamiento, estiramientos y movilidad no son trabajo principal: estirar en mitad de la sesión, o
+ * calentar dos veces, no tiene sentido. Solo en una sesión de recuperación entran los ejercicios
+ * regenerativos (trote suave, movilidad).
+ */
+function valePrincipal(e: Ejercicio, modo?: Modo): boolean {
+  if (FIJOS.has(e.id)) return false;
+  if (e.categoria !== "movilidad") return true;
+  return modo === "recuperacion" && (e.temas[0] === "fis-recuperacion" || e.temas[0] === "fis-movilidad");
+}
+
+/** Ejercicios de tiro por sesión: cada uno son 15–25 golpeos y muchos tiros seguidos cargan ingle y aductores. */
+const MAX_FINALIZACION = 3;
 
 const ORDEN_NIVEL: Record<Nivel, number> = { iniciacion: 0, intermedio: 1, avanzado: 2 };
 
@@ -84,6 +106,8 @@ export function minutosCalentamiento(presupuesto: number): { activacion: number;
   };
 }
 const MAX_PRINCIPALES: Record<Modo, number> = { normal: 5, reducido: 4, recuperacion: 3 };
+/** Ejercicios de más que se permiten cuando los elegidos son tan cortos que la sesión quedaría casi vacía. */
+const EXTRA_SI_CORTA = 2;
 /**
  * Ejercicios principales de intensidad alta por sesión. Un modo con menos tiempo no puede
  * compensar metiendo más trabajo intenso: como cada ejercicio cuesta menos, sin este tope
@@ -124,16 +148,41 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   const avisos: string[] = [];
   const { disponibles, quitadosPorMolestia } = ejerciciosDisponibles(o.perfil, reparto, o.modo);
 
+  // Enfoque por área (Físico, Habilidad, Tiro al arco…): los ejercicios principales salen solo de esa
+  // área, por su tema principal, sin saltarse ninguna otra regla (personas, material, nivel,
+  // molestias, menores y modo). Si no queda ninguno posible, se avisa y se usa la sesión habitual.
+  // En la semana de descarga del plan, el área elegida no trae intensidad alta (el plan ya la evita).
+  const quien = reparto.total === 1 ? "una persona" : `${reparto.total} personas`;
+  const delArea = o.area
+    ? disponibles.filter((e) => valePrincipal(e, o.modo) && areaPrincipal(e) === o.area && !(o.descarga && e.intensidad === "alta"))
+    : [];
+  const conArea = delArea.length > 0;
+  if (o.area && !conArea) {
+    avisos.push(
+      `Hoy no hay ejercicios de ${infoArea(o.area).nombre} posibles con ${quien} y tu perfil (material, nivel, molestias o edad) en este modo. Te proponemos la sesión habitual.`,
+    );
+  }
+  if (conArea && o.descarga) {
+    avisos.push("Semana de descarga en tu plan: hoy no se proponen ejercicios de intensidad alta.");
+  }
+
   // Focos efectivos: el portero trabaja portería si hay portero; sin jugadores de campo, solo portería.
   let focos = [...o.focos];
-  if (reparto.campo === 0) {
-    focos = ["portero"];
-  } else if (o.perfil.posicion === "portero" && reparto.porteros > 0 && !focos.includes("portero")) {
-    focos = ["portero", ...focos];
+  if (conArea) {
+    const cuenta = new Map<Categoria, number>();
+    for (const e of delArea) cuenta.set(e.categoria, (cuenta.get(e.categoria) ?? 0) + 1);
+    focos = [...cuenta.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  } else {
+    if (reparto.campo === 0) {
+      focos = ["portero"];
+    } else if (o.perfil.posicion === "portero" && reparto.porteros > 0 && !focos.includes("portero")) {
+      focos = ["portero", ...focos];
+    }
+    if (o.modo === "recuperacion") focos = [...new Set([...focos, "tecnica" as Categoria, "regate" as Categoria])];
   }
-  if (o.modo === "recuperacion") focos = [...new Set([...focos, "tecnica" as Categoria, "regate" as Categoria])];
 
-  const porCategoria = (c: Categoria) => disponibles.filter((e) => e.categoria === c);
+  const candidatos = conArea ? delArea : disponibles.filter((e) => valePrincipal(e, o.modo));
+  const porCategoria = (c: Categoria) => candidatos.filter((e) => e.categoria === c);
   const sinOpciones = focos.filter((c) => porCategoria(c).length === 0);
   if (sinOpciones.length > 0 && o.modo !== "recuperacion") {
     const nombres = sinOpciones.map((c) => NOMBRE_CATEGORIA[c].toLowerCase()).join(" y ");
@@ -173,12 +222,18 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // descansos no se recortan: acortarlos subiría la intensidad para compensar el tiempo.
   const ajustar = (e: Ejercicio): EjercicioSesion | null => {
     if (e.intensidad === "alta" && principales.filter((p) => p.ejercicio.intensidad === "alta").length >= MAX_ALTA[o.modo]) return null;
+    if (e.categoria === "finalizacion" && principales.filter((p) => p.ejercicio.categoria === "finalizacion").length >= MAX_FINALIZACION) return null;
     for (let series = seriesDe(e); series >= 1; series--) {
       const item = { ejercicio: e, series };
       if (minutos + minutosDeItem(item) <= presupuesto) return item;
     }
     return null;
   };
+
+  // El tope de ejercicios evita sesiones con demasiados cambios. Si los elegidos son cortos y la
+  // sesión se queda por debajo del 60 % del tiempo, se admiten hasta dos más; el tope de intensidad
+  // alta y las series de cada ficha no cambian, así que no sube la carga.
+  const tope = () => MAX_PRINCIPALES[o.modo] + (minutos < presupuesto * 0.6 ? EXTRA_SI_CORTA : 0);
 
   // Reparte los ejercicios principales alternando focos, sin pasarse del tiempo disponible.
   const omitidos: Ejercicio[] = [];
@@ -189,7 +244,7 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     return [...lista.slice(giro), ...lista.slice(0, giro)];
   });
   let quedan = true;
-  while (quedan && principales.length < MAX_PRINCIPALES[o.modo]) {
+  while (quedan && principales.length < tope()) {
     quedan = false;
     for (const cola of colas) {
       const e = cola.shift();
@@ -202,7 +257,7 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
       }
       principales.push(item);
       minutos += minutosDeItem(item);
-      if (principales.length >= MAX_PRINCIPALES[o.modo]) break;
+      if (principales.length >= tope()) break;
     }
   }
 
@@ -213,9 +268,12 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     const categoriasRelleno: Categoria[] =
       reparto.campo > 0 ? ["tecnica", "regate", "finalizacion", "tactica", "agilidad"] : ["fuerza", "agilidad"];
     const elegidos = new Set(principales.map((x) => x.ejercicio.id));
-    const relleno = categoriasRelleno.flatMap(porCategoria).filter((e) => e.intensidad !== "alta" && !elegidos.has(e.id));
+    // Con un área elegida, el relleno también es de esa área.
+    const relleno = (conArea ? delArea : categoriasRelleno.flatMap(porCategoria)).filter(
+      (e) => e.intensidad !== "alta" && !elegidos.has(e.id),
+    );
     for (const e of relleno) {
-      if (principales.length >= MAX_PRINCIPALES[o.modo]) break;
+      if (principales.length >= tope()) break;
       const item = ajustar(e);
       if (!item) continue;
       principales.push(item);
@@ -240,6 +298,14 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     ...principales,
     ...(itemCalma ? [itemCalma] : []),
   ];
+  if (conArea && o.area && minutos < presupuesto * 0.6) {
+    avisos.push(
+      `Con ${quien} y tu material, la sesión de ${infoArea(o.area).nombre} da para unos ${minutos} minutos de los ${Math.round(presupuesto)} previstos.` +
+        (o.area === "tiro"
+          ? " Además, limitamos los ejercicios de tiro a tres por sesión para no sobrecargar la ingle y los aductores."
+          : " Si quieres entrenar más, completa con otra área."),
+    );
+  }
   if (excedida) {
     avisos.push(`Con tan poco tiempo, el ejercicio principal más corto ocupa más de lo previsto: la sesión dura unos ${minutos} minutos.`);
   }

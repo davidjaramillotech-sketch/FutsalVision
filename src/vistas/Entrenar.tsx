@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/components/ui";
 import { VERSION_BORRADOR, type BorradorSesion, type LecturaBorrador } from "@/domain/borrador";
 import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurridoMs, type Cronometro } from "@/domain/cronometro";
-import { NOMBRE_CATEGORIA, ejercicioPorId } from "@/domain/ejercicios";
+import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
 import { NOMBRE_INTENSIDAD } from "@/domain/etiquetas";
 import { fechaLarga } from "@/domain/fechas";
@@ -17,7 +18,9 @@ import { NOMBRE_FASE, cicloDeFocos, sesionDelDia } from "@/domain/plan";
 import {
   DESCRIPCION_MODO, NOMBRE_MODO, construirSesion, minutosDeItem, type EjercicioSesion, type SesionResuelta,
 } from "@/domain/sesion";
+import { AREAS, TEMAS, esArea, infoArea, type Area } from "@/domain/taxonomia";
 import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
+import { AccesosAreas } from "@/vistas/Areas";
 import { actualizar, descartarBorrador, guardarBorrador, leerBorrador, nuevoId, registroGuardado, useApp } from "@/lib/almacen";
 import { CLAVE_BORRADOR } from "@/domain/borrador";
 
@@ -213,12 +216,18 @@ function Sesion({
   const [conflicto, setConflicto] = useState(false);
   const [participantes, setParticipantes] = useState<Participantes>(perfil.participantesHabituales);
   const [modo, setModo] = useState<Modo>(sugerencia?.modoSugerido ?? "normal");
+  // Enfoque por área. Se puede abrir ya elegido desde la página del área (`/entrenar?area=fisico`).
+  // `useSearchParams` (y no `window.location`): en una navegación interna de Next la URL del
+  // navegador todavía no ha cambiado cuando este componente se pinta por primera vez.
+  const pedida = useSearchParams().get("area");
+  const [area, setArea] = useState<Area | null>(() => (esArea(pedida) ? pedida : null));
   const [ahora, setAhora] = useState(() => ahoraMs());
 
   const focos = useMemo(() => sesionPlan?.focos ?? cicloDeFocos(perfil).slice(0, 2), [sesionPlan, perfil]);
   const sesion: SesionResuelta = useMemo(
-    () => construirSesion({ perfil, focos, participantes, modo, fecha: hoy }),
-    [perfil, focos, participantes, modo, hoy],
+    () =>
+      construirSesion({ perfil, focos, participantes, modo, fecha: hoy, area: area ?? undefined, descarga: sesionPlan?.fase === "descarga" }),
+    [perfil, focos, participantes, modo, hoy, area, sesionPlan?.fase],
   );
   const yaRegistrada = registros.some((r) => r.fecha === hoy);
 
@@ -292,7 +301,8 @@ function Sesion({
     aplicar({
       id: nuevoId(),
       fecha: hoy,
-      planId: sesionPlan ? plan?.id : undefined,
+      // Con un área elegida no es la sesión del plan, aunque hoy haya una prevista.
+      planId: sesionPlan && !area ? plan?.id : undefined,
       modo,
       participantes: { total: sesion.reparto.total, porteros: sesion.reparto.porteros },
       minutosPlan: Math.max(1, sesion.minutos),
@@ -530,7 +540,7 @@ function Sesion({
                     </h2>
                     <p className="text-sm text-grada-suave">
                       {esActual ? <span className="font-semibold text-pista-oscura">Ejercicio actual. </span> : null}
-                      {NOMBRE_CATEGORIA[ejercicio.categoria]},{" "}
+                      {TEMAS[ejercicio.temas[0]].nombre},{" "}
                       {textoDosis(previsto ? { ...ejercicio.dosis, segundos: previsto } : ejercicio.dosis, item.series.length)}
                     </p>
                   </div>
@@ -648,6 +658,19 @@ function Sesion({
           <h2 className="titular mb-3 text-2xl">Quién entrena hoy</h2>
           <SelectorParticipantes valor={participantes} onChange={setParticipantes} />
         </div>
+        <Grupo
+          leyenda="Qué quieres trabajar"
+          ayuda={area ? infoArea(area).descripcion : sesionPlan ? "Los focos que tu plan tiene para hoy." : "Una sesión variada con tus objetivos del perfil."}
+        >
+          <Marca tipo="radio" name="enfoque" checked={area === null} onChange={() => setArea(null)}>
+            {sesionPlan ? "Lo que toca en tu plan" : "Tus objetivos"}
+          </Marca>
+          {AREAS.map((a) => (
+            <Marca key={a.id} tipo="radio" name="enfoque" checked={area === a.id} onChange={() => setArea(a.id)}>
+              {a.nombre}
+            </Marca>
+          ))}
+        </Grupo>
         <Grupo leyenda="Modo de la sesión" ayuda={DESCRIPCION_MODO[modo]}>
           {(Object.keys(NOMBRE_MODO) as Modo[]).map((m) => (
             <Marca key={m} tipo="radio" name="modo" checked={modo === m} onChange={() => setModo(m)}>
@@ -680,7 +703,7 @@ function Sesion({
                   {item.ejercicio.titulo}
                 </Link>
                 <p className="text-sm text-grada-suave">
-                  {NOMBRE_CATEGORIA[item.ejercicio.categoria]}, {NOMBRE_INTENSIDAD[item.ejercicio.intensidad].toLowerCase()}.{" "}
+                  {TEMAS[item.ejercicio.temas[0]].nombre}, {NOMBRE_INTENSIDAD[item.ejercicio.intensidad].toLowerCase()}.{" "}
                   {resumenItem(item)}.
                 </p>
               </div>
@@ -692,6 +715,10 @@ function Sesion({
             Empezar sesión
           </Boton>
         </div>
+      </Seccion>
+
+      <Seccion titulo="Ejercicios por área">
+        <AccesosAreas />
       </Seccion>
     </Pagina>
   );

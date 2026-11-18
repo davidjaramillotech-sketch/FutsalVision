@@ -233,7 +233,7 @@ test("la navegación lleva a todas las pantallas", async ({ page, isMobile }) =>
   }
 });
 
-const RUTAS = ["/", "/perfil", "/entrenar", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/ajustes", "/mas"];
+const RUTAS = ["/", "/perfil", "/entrenar", "/entrenar/fisico", "/entrenar/tiro", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/ajustes", "/mas"];
 
 for (const conDatos of [false, true]) {
   test(`accesibilidad sin infracciones (${conDatos ? "con datos" : "estados vacíos"})`, async ({ page }, info) => {
