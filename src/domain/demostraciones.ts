@@ -30,7 +30,11 @@ export interface Pieza {
 }
 
 export interface Marca {
-  tipo: "pared" | "diana" | "linea";
+  /**
+   * «porteria»: portería reglamentaria (3 m entre postes, S1); `desde` y `hasta` son los postes y la red
+   * se dibuja hacia fuera de la zona.
+   */
+  tipo: "pared" | "diana" | "linea" | "porteria";
   desde: Punto;
   hasta: Punto;
   texto?: string;

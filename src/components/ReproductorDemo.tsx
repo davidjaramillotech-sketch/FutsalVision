@@ -75,6 +75,7 @@ function DemoEsquema({ demo }: { demo: Esquema }) {
   const conos = demo.piezas.some((p) => p.tipo === "cono");
   const balon = demo.piezas.some((p) => p.tipo === "balon");
   const pared = demo.marcas.some((m) => m.tipo === "pared");
+  const porteria = demo.marcas.some((m) => m.tipo === "porteria");
   const dianas = [...new Set(demo.marcas.filter((m) => m.tipo === "diana").map((m) => m.texto ?? "Zona marcada"))];
   /** Muestra de la leyenda dibujada como en el esquema (SVG de 16 px). */
   const muestra = (contenido: ReactNode) => (
@@ -133,6 +134,17 @@ function DemoEsquema({ demo }: { demo: Esquema }) {
             <li className="flex items-center gap-2">
               {muestra(<rect x="1" y="5" width="14" height="6" rx="1" fill="#d7dde5" stroke="#0f2540" strokeWidth="1.5" />)}
               Pared
+            </li>
+          ) : null}
+          {porteria ? (
+            <li className="flex items-center gap-2">
+              {muestra(
+                <>
+                  <rect width="16" height="16" rx="2" fill="#1b5faa" />
+                  <rect x="5.5" y="2" width="5" height="12" fill="rgb(255 255 255 / 0.22)" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
+                </>,
+              )}
+              Portería (3 metros)
             </li>
           ) : null}
           {dianas.map((texto) => (

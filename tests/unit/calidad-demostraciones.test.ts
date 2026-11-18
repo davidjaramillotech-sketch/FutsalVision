@@ -99,6 +99,28 @@ describe("esquemas: coherencia y física", () => {
     }
   });
 
+  it.each(casos)("%s: un tiro que cruza la línea de gol entra entre los postes, y nadie se mete en la portería", (_id, e) => {
+    for (const g of e.marcas.filter((m) => m.tipo === "porteria")) {
+      expect(dist(g.desde, g.hasta), "portería de 3 metros (S1)").toBeCloseTo(3, 5);
+      const dentro = lado([0, 0], g.desde, g.hasta);
+      const r = radioPersona(e.zona);
+      for (const { t, s } of muestras(e)) {
+        for (const p of e.piezas.filter((x) => x.tipo !== "cono")) {
+          const q = s[p.id].pos;
+          if (lado(q, g.desde, g.hasta) === dentro) continue;
+          // Al otro lado de la línea de gol: solo el balón, y solo entre los postes.
+          expect(p.tipo, `${p.id} detrás de la línea de gol a ${t.toFixed(2)} s`).toBe("balon");
+          expect(aSegmento(q, g.desde, g.hasta), `${p.id} fuera de la boca de la portería a ${t.toFixed(2)} s`).toBeLessThanOrEqual(0.85);
+          const [ux, uy] = [(g.hasta[0] - g.desde[0]) / 3, (g.hasta[1] - g.desde[1]) / 3];
+          const u = (q[0] - g.desde[0]) * ux + (q[1] - g.desde[1]) * uy;
+          expect(u, `el balón entra entre los postes (a ${t.toFixed(2)} s)`).toBeGreaterThanOrEqual(0.11);
+          expect(u).toBeLessThanOrEqual(3 - 0.11);
+        }
+        for (const p of personas(e)) expect(aSegmento(s[p.id].pos, g.desde, g.hasta), `${p.id} encima de la portería`).toBeGreaterThanOrEqual(r);
+      }
+    }
+  });
+
   it.each(casos)("%s: al empezar, el balón está en los pies de alguien", (_id, e) => {
     const b = e.piezas.find((p) => p.tipo === "balon");
     if (!b) return;
@@ -147,6 +169,7 @@ describe("demostraciones: coinciden con la ficha del ejercicio", () => {
     expect(tiene("balon"), "balón").toBe(ej.material.includes("balon"));
     expect(tiene("cono"), "conos").toBe(ej.material.includes("conos"));
     expect(e.marcas.some((m) => m.tipo === "pared"), "pared").toBe(ej.material.includes("pared"));
+    expect(e.marcas.some((m) => m.tipo === "porteria"), "portería").toBe(ej.material.includes("porteria"));
   });
 });
 
@@ -162,12 +185,18 @@ const PENDIENTES = [
   // parece de pie; además el cuerpo caía en bloque y no se distinguía el orden muslo-cadera-costado.
   // Hace falta una vista de tres cuartos o dibujar el pie que asoma por detrás (revisión deportiva).
   "por-caidas",
+  // Ampliación, siguiente lote (ilustraciones del gesto): posturas y gestos del cuerpo.
+  "fis-core-planchas", "fis-core-bicho-muerto", "fis-equilibrio-unipodal", "fis-prevencion-aterrizajes",
+  "fis-prevencion-nordico", "fis-prevencion-aductores", "fis-potencia-saltos-horizontales", "fis-pliometria-laterales",
+  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "fis-movilidad-cadera-tobillo", "fis-elongacion-final",
+  "hab-control-aereo-pared", "hab-tecnica-cuadrado", "tiro-volea-suave",
+  // Finalizar con defensor encima: con 2 personas y sin pared en el material, la ficha no dice quién pasa.
+  "tiro-espacio-reducido",
 ];
 
 describe("cobertura", () => {
-  it("los ejercicios originales sin demostración son exactamente los pendientes documentados", () => {
-    const originales = EJERCICIOS.filter((e) => !e.id.includes("-") || !/^(fis|hab|tiro)-/.test(e.id));
-    const sin = originales.filter((e) => !e.multimedia.escenaId && !(e.multimedia.demos ?? []).length).map((e) => e.id);
+  it("los ejercicios sin demostración son exactamente los pendientes documentados", () => {
+    const sin = EJERCICIOS.filter((e) => !e.multimedia.escenaId && !(e.multimedia.demos ?? []).length).map((e) => e.id);
     expect(sin.sort()).toEqual([...PENDIENTES].sort());
   });
 });

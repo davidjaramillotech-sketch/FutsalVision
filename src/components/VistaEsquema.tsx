@@ -89,7 +89,30 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
         return <rect x={Math.min(x0, x1)} y={Math.min(y0, y1)} width={Math.abs(x1 - x0)} height={Math.abs(y1 - y0)} fill="#1b5faa" />;
       })()}
 
-      {esquema.marcas.map((m, i) => {
+      {esquema.marcas
+        .filter((m) => m.tipo === "porteria")
+        .map((m, i) => {
+          // Red hacia fuera de la zona (alejándose del centro), 0,8 m de fondo.
+          const [dx, dy] = [m.hasta[0] - m.desde[0], m.hasta[1] - m.desde[1]];
+          const largo = Math.hypot(dx, dy);
+          let n: Punto = [dy / largo, -dx / largo];
+          const medio: Punto = [(m.desde[0] + m.hasta[0]) / 2, (m.desde[1] + m.hasta[1]) / 2];
+          if (n[0] * medio[0] + n[1] * medio[1] < 0) n = [-n[0], -n[1]];
+          const fondo = (q: Punto): Punto => [q[0] + n[0] * 0.8, q[1] + n[1] * 0.8];
+          const red = [m.desde, m.hasta, fondo(m.hasta), fondo(m.desde)].map(p);
+          return (
+            <path
+              key={`porteria-${i}`}
+              d={`M${red.map((q) => q.join(" ")).join(" L")}z`}
+              fill="rgb(255 255 255 / 0.22)"
+              stroke={BLANCO}
+              strokeWidth={0.12}
+              strokeLinejoin="round"
+            />
+          );
+        })}
+
+      {esquema.marcas.filter((m) => m.tipo !== "porteria").map((m, i) => {
         const [a, b] = [p(m.desde), p(m.hasta)];
         const color = m.tipo === "linea" ? BLANCO : m.tipo === "diana" ? "#ffc61a" : "#d7dde5";
         // La diana es más ancha que la pared para que su borde toque la pista y contraste (3:1).
@@ -100,7 +123,7 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
         const dy = m.tipo === "diana" ? 0.35 + fuente * 0.6 : -0.35 - fuente / 2;
         return (
           <g key={i}>
-            <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={grosor} strokeLinecap={m.tipo === "linea" ? "butt" : "round"} />
+            <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={grosor} strokeLinecap={m.tipo === "pared" ? "round" : "butt"} />
             {m.texto ? (
               <text
                 x={cx}

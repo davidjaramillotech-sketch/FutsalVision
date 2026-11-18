@@ -1,4 +1,5 @@
 import type { Esquema, Marca, Pieza } from "./demostraciones";
+import { ESQUEMAS_AMPLIACION } from "./esquemas-ampliacion";
 
 /**
  * Esquemas de ejercicio (vista desde arriba de la zona real) para los ejercicios que no son una jugada
@@ -14,7 +15,7 @@ const cono = (id: string, x: number, y: number, nombre = "Cono"): Pieza => ({ id
 const balon = (x: number, y: number): Pieza => ({ id: "balon", tipo: "balon", etiqueta: "", nombre: "Balón", inicio: [x, y] });
 const linea = (x1: number, y1: number, x2: number, y2: number, texto?: string): Marca => ({ tipo: "linea", desde: [x1, y1], hasta: [x2, y2], texto });
 
-export const ESQUEMAS: Esquema[] = [
+const BASE: Esquema[] = [
   {
     id: "pared-pases",
     tipo: "esquema",
@@ -499,6 +500,9 @@ export const ESQUEMAS: Esquema[] = [
     nivelEvidencia: "P",
   },
 ];
+
+/** Todos los esquemas: los de los ejercicios originales y los de la ampliación. */
+export const ESQUEMAS: Esquema[] = [...BASE, ...ESQUEMAS_AMPLIACION];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));
 
