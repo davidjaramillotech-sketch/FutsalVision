@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AvisoCopia } from "@/components/AvisoCopia";
+import { AvisoSesionPendiente } from "@/components/AvisoSesionPendiente";
 import { Cancha } from "@/components/Cancha";
 import { IconoHecho } from "@/components/Iconos";
 import { Aviso, Cargando, Dato, EnlaceBoton, Seccion } from "@/components/ui";
@@ -37,6 +38,8 @@ export function VistaInicio() {
         <p className="text-grada-suave first-letter:uppercase">{fechaLarga(hoy)}</p>
         <h1 className="titular text-4xl sm:text-5xl">{perfil.nombre ? `Hola, ${perfil.nombre}` : "Tu entrenamiento"}</h1>
       </header>
+
+      <AvisoSesionPendiente />
 
       <section aria-labelledby="hoy" className="panel-pista">
         {hechaHoy ? (

@@ -1,4 +1,5 @@
 import { MAX_MS_SESION } from "./cronometro";
+import { validarGuia, type GuiaGuardada } from "./guia";
 import { ejercicioPorId } from "./ejercicios";
 import { esISO } from "./fechas";
 import { MAX_PARTICIPANTES, MAX_PORTEROS } from "./participantes";
@@ -38,6 +39,11 @@ export interface BorradorSesion {
   /** Epoch ms del primer guardado y del último. */
   creado: number;
   actualizado: number;
+  /**
+   * Fase del entrenamiento guiado (trabajo o descanso) y su tiempo. Opcional: los borradores y las
+   * copias anteriores no lo tienen y siguen siendo válidos. Ver `guia.ts`.
+   */
+  guia?: GuiaGuardada;
 }
 
 export type LecturaBorrador =
@@ -109,6 +115,8 @@ export function validarBorrador(x: unknown): { ok: true; borrador: BorradorSesio
         nota: txt(o.nota ?? "", "nota", 500),
         creado: ent(o.creado, "creado", 0, Number.MAX_SAFE_INTEGER),
         actualizado: ent(o.actualizado, "actualizado", 0, Number.MAX_SAFE_INTEGER),
+        // Una guía dañada se descarta sin invalidar la sesión: las series hechas valen más que la fase.
+        ...(validarGuia(o.guia) ? { guia: validarGuia(o.guia) } : {}),
       },
     };
   } catch (e) {

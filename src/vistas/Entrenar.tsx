@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import {
   Aviso, Boton, Campo, Cargando, Confirmar, EnlaceBoton, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion,
@@ -13,6 +13,10 @@ import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
 import { NOMBRE_INTENSIDAD } from "@/domain/etiquetas";
 import { fechaLarga } from "@/domain/fechas";
+import {
+  aGuardada, actualTrasCambio, deGuardada, estadoGuia, iniciarGuia, msHastaSiguienteSegundo, pasoDelTic, posicionActual,
+  primeraPendiente, sincronizar, trasCompletarSerie, type Guia, type Posicion,
+} from "@/domain/guia";
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_FASE, cicloDeFocos, sesionDelDia } from "@/domain/plan";
 import {
@@ -21,7 +25,9 @@ import {
 import { AREAS, TEMAS, esArea, infoArea, type Area } from "@/domain/taxonomia";
 import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
 import { AccesosAreas } from "@/vistas/Areas";
+import { PanelGuia } from "@/vistas/Guia";
 import { actualizar, descartarBorrador, guardarBorrador, leerBorrador, nuevoId, registroGuardado, useApp } from "@/lib/almacen";
+import { pitar, prepararSonido, vibrar } from "@/lib/sonido";
 import { CLAVE_BORRADOR } from "@/domain/borrador";
 
 export function VistaEntrenar() {
@@ -132,6 +138,8 @@ interface Viva {
   etapa: "en-curso" | "terminar";
   actual: number;
   crono: Cronometro;
+  /** Fase guiada (trabajo o descanso). Su reloj se pausa y reanuda a la vez que `crono` y no se suma al total. */
+  guia: Guia;
   rpe: number;
   fatiga: number;
   duracion: number;
@@ -158,6 +166,7 @@ function aBorrador(v: Viva, ahora: number): BorradorSesion {
     etapa: v.etapa,
     ejercicioActual: v.actual,
     acumuladoMs: Math.round(transcurridoMs(v.crono, ahora)),
+    guia: aGuardada(v.guia, ahora),
     minutosPlan: v.minutosPlan,
     rpe: v.rpe,
     fatiga: v.fatiga,
@@ -181,6 +190,8 @@ function deBorrador(b: BorradorSesion): Viva {
     etapa: b.etapa,
     actual: b.ejercicioActual,
     crono: restaurar(b.acumuladoMs),
+    // Un borrador anterior al modo guiado no trae fase: se empieza a trabajar en la serie pendiente.
+    guia: b.guia ? deGuardada(b.guia) : iniciarGuia(0, false),
     rpe: b.rpe,
     fatiga: b.fatiga,
     duracion: b.duracion,
@@ -190,9 +201,17 @@ function deBorrador(b: BorradorSesion): Viva {
   };
 }
 
-function primeraPendiente(items: ItemRegistro[], desde: number): number {
-  const siguiente = items.findIndex((it, i) => i >= desde && !it.series.every((s) => s.hecho));
-  return siguiente === -1 ? Math.min(desde, items.length - 1) : siguiente;
+function conSerie(items: ItemRegistro[], i: number, j: number, cambios: Partial<ItemRegistro["series"][number]>): ItemRegistro[] {
+  return items.map((item, a) => (a !== i ? item : { ...item, series: item.series.map((s, b) => (b !== j ? s : { ...s, ...cambios })) }));
+}
+
+const mismaPosicion = (a: Posicion | null, b: Posicion | null) => a?.ejercicio === b?.ejercicio && a?.serie === b?.serie;
+
+/** El ejercicio al que lleva «Pasar al siguiente»: el siguiente con series pendientes (dando la vuelta), si no es el mismo. */
+function siguienteEjercicio(items: ItemRegistro[], p: Posicion | null): Posicion | null {
+  if (!p) return null;
+  const destino = posicionActual(items, p.ejercicio + 1);
+  return destino && destino.ejercicio !== p.ejercicio ? destino : null;
 }
 
 function Sesion({
@@ -222,6 +241,10 @@ function Sesion({
   const pedida = useSearchParams().get("area");
   const [area, setArea] = useState<Area | null>(() => (esArea(pedida) ? pedida : null));
   const [ahora, setAhora] = useState(() => ahoraMs());
+  // Preferencias del modo guiado durante esta sesión (no se guardan en los datos ni en las copias).
+  const [sonido, setSonido] = useState(true);
+  const [modoCancha, setModoCancha] = useState(false);
+  const [saltando, setSaltando] = useState(false);
 
   const focos = useMemo(() => sesionPlan?.focos ?? cicloDeFocos(perfil).slice(0, 2), [sesionPlan, perfil]);
   const sesion: SesionResuelta = useMemo(
@@ -264,7 +287,6 @@ function Sesion({
     const alOcultar = () => {
       if (document.visibilityState === "hidden") latir();
     };
-    const reloj = corriendo ? setInterval(() => setAhora(ahoraMs()), 1000) : undefined;
     const latido = corriendo ? setInterval(latir, INTERVALO_LATIDO_MS) : undefined;
     const alCambiarOtraPestana = (e: StorageEvent) => {
       if (e.key === CLAVE_BORRADOR || e.key === null) {
@@ -276,13 +298,66 @@ function Sesion({
     window.addEventListener("storage", alCambiarOtraPestana);
     document.addEventListener("visibilitychange", alOcultar);
     return () => {
-      clearInterval(reloj);
       clearInterval(latido);
       window.removeEventListener("pagehide", latir);
       window.removeEventListener("storage", alCambiarOtraPestana);
       document.removeEventListener("visibilitychange", alOcultar);
     };
   }, [viva !== null, corriendo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Señales del modo guiado. Sin sonido activado tampoco vibra. */
+  const avisar = (tipo: "cuenta" | "fin-serie" | "a-trabajar") => {
+    if (!sonido) return;
+    pitar(tipo);
+    if (tipo !== "cuenta") vibrar(tipo === "fin-serie" ? [200, 100, 200] : 400);
+  };
+
+  /** Marca como hecha la serie en curso y pasa a la fase siguiente: descanso si la ficha lo prevé, o trabajo. */
+  const completarSerie = (v: Viva, p: Posicion, t: number) => {
+    const items = conSerie(v.items, p.ejercicio, p.serie, { hecho: true });
+    const actual = items[p.ejercicio].series.every((s) => s.hecho) ? primeraPendiente(items, p.ejercicio) : p.ejercicio;
+    const descansoSeg = ejercicioPorId(items[p.ejercicio].ejercicioId)?.dosis.descansoSeg ?? 0;
+    const quedaTrabajo = posicionActual(items, actual) !== null;
+    aplicar({ ...v, items, actual, guia: trasCompletarSerie(descansoSeg, quedaTrabajo, t, v.crono.desde !== null) });
+  };
+
+  // Un solo tic por segundo mueve el reloj de la sesión y la cuenta atrás de la fase. `useEffectEvent`:
+  // el intervalo no se rehace en cada pintado y siempre lee el estado más reciente.
+  const tic = useEffectEvent(() => {
+    const t = ahoraMs();
+    setAhora(t);
+    const v = ultima.current;
+    if (!v || v.etapa !== "en-curso" || v.crono.desde === null) return;
+    const e = estadoGuia(v.guia, v.items, v.previstos, v.actual, t);
+    const paso = pasoDelTic(e, t);
+    if (paso?.tipo === "serie-cumplida" && e.posicion) {
+      completarSerie(v, e.posicion, paso.desde);
+      avisar("fin-serie");
+    } else if (paso?.tipo === "descanso-terminado") {
+      aplicar({ ...v, guia: iniciarGuia(paso.desde, true) });
+      avisar("a-trabajar");
+    } else if (paso?.tipo === "cuenta") {
+      avisar("cuenta");
+    }
+    // «esperando»: la serie venció con la página congelada; no se da por hecha sin que el usuario lo diga.
+  });
+
+  // El tic cae justo cuando el reloj de la fase cumple un segundo entero (también tras una pausa con
+  // fracciones acumuladas). Si la sesión está en pausa, no hay tic.
+  const desdeTramo = viva && corriendo ? (viva.guia.reloj.desde ?? viva.crono.desde) : null;
+  useEffect(() => {
+    if (desdeTramo === null) return;
+    let intervalo: ReturnType<typeof setInterval> | undefined;
+    const reloj = ultima.current?.guia.reloj;
+    const primero = setTimeout(() => {
+      tic();
+      intervalo = setInterval(tic, 1000);
+    }, reloj ? msHastaSiguienteSegundo(reloj, ahoraMs()) : 1000);
+    return () => {
+      clearTimeout(primero);
+      clearInterval(intervalo);
+    };
+  }, [desdeTramo]);
 
   // Al recuperar una sesión, lleva la vista al ejercicio en el que se estaba.
   useEffect(() => {
@@ -297,6 +372,7 @@ function Sesion({
       alHaberPendiente(guardado);
       return;
     }
+    prepararSonido(); // el navegador solo deja sonar audio tras un gesto: este toque lo habilita
     const t = ahoraMs();
     aplicar({
       id: nuevoId(),
@@ -317,6 +393,7 @@ function Sesion({
       etapa: "en-curso",
       actual: 0,
       crono: cronometroNuevo(t),
+      guia: iniciarGuia(t, true),
       rpe: 6,
       fatiga: 2,
       duracion: perfil.minutosPorSesion,
@@ -329,18 +406,46 @@ function Sesion({
 
   const cambiarSerie = (i: number, j: number, cambios: Partial<ItemRegistro["series"][number]>) => {
     if (!viva) return;
-    const items = viva.items.map((item, a) =>
-      a !== i ? item : { ...item, series: item.series.map((s, b) => (b !== j ? s : { ...s, ...cambios })) },
-    );
-    // Al completar un ejercicio, el siguiente sin terminar pasa a ser el actual.
-    const actual = items[i].series.every((s) => s.hecho) ? primeraPendiente(items, i) : i;
-    aplicar({ ...viva, items, actual });
+    const antes = posicionActual(viva.items, viva.actual);
+    // Marcar a mano la serie que tocaba es lo mismo que «Serie hecha».
+    if (cambios.hecho === true && antes?.ejercicio === i && antes.serie === j) {
+      completarSerie(viva, antes, ahoraMs());
+      return;
+    }
+    const items = conSerie(viva.items, i, j, cambios);
+    const actual = actualTrasCambio(items, viva.actual, i, cambios.hecho);
+    // Si la serie que toca cambia (se desmarca una o se marca otra), su fase empieza de cero.
+    const guia = mismaPosicion(antes, posicionActual(items, actual)) ? viva.guia : iniciarGuia(ahoraMs(), corriendo);
+    aplicar({ ...viva, items, actual, guia });
   };
 
   const alternarCronometro = () => {
     if (!viva) return;
+    if (!corriendo) prepararSonido();
     const t = ahoraMs();
-    aplicar({ ...viva, crono: corriendo ? pausar(viva.crono, t) : reanudar(viva.crono, t) });
+    // Sesión y fase se pausan y se reanudan en el mismo instante: nunca se desincronizan.
+    aplicar({
+      ...viva,
+      crono: corriendo ? pausar(viva.crono, t) : reanudar(viva.crono, t),
+      guia: sincronizar(viva.guia, !corriendo, t),
+    });
+  };
+
+  const serieHecha = () => {
+    const p = viva ? posicionActual(viva.items, viva.actual) : null;
+    if (viva && p) completarSerie(viva, p, ahoraMs());
+  };
+
+  const saltarDescanso = () => {
+    if (viva) aplicar({ ...viva, guia: iniciarGuia(ahoraMs(), corriendo) });
+  };
+
+  /** Deja pendientes las series que faltan (no se marcan como hechas) y pasa al siguiente ejercicio. */
+  const pasarAlSiguiente = () => {
+    setSaltando(false);
+    if (!viva) return;
+    const destino = siguienteEjercicio(viva.items, posicionActual(viva.items, viva.actual));
+    if (destino) aplicar({ ...viva, actual: destino.ejercicio, guia: iniciarGuia(ahoraMs(), corriendo) });
   };
 
   const terminar = () => {
@@ -351,6 +456,7 @@ function Sesion({
       ...viva,
       etapa: "terminar",
       crono: pausar(viva.crono, t),
+      guia: sincronizar(viva.guia, false, t),
       duracion: Math.min(600, Math.max(1, minutos >= 5 ? minutos : viva.minutosPlan)),
     });
     window.scrollTo({ top: 0 });
@@ -500,6 +606,10 @@ function Sesion({
     }
 
     const reparto = repartoSeguro(viva.participantes);
+    const estado = estadoGuia(viva.guia, viva.items, viva.previstos, viva.actual, ahora);
+    const destino = siguienteEjercicio(viva.items, estado.posicion);
+    // En modo cancha solo quedan los controles grandes; con todo hecho vuelve la lista para revisarla.
+    const soloPanel = modoCancha && estado.posicion !== null;
     return (
       <Pagina titulo="Sesión en curso" entrada={`${describirReparto(reparto)}, modo ${NOMBRE_MODO[viva.modo].toLowerCase()}.`}>
         {avisoError}
@@ -523,7 +633,24 @@ function Sesion({
             </Aviso>
           </div>
         ) : null}
-        <ol className="space-y-4">
+        <PanelGuia
+          estado={estado}
+          items={viva.items}
+          enMarcha={corriendo}
+          sonido={sonido}
+          modoCancha={modoCancha}
+          haySiguiente={destino !== null}
+          onSerieHecha={serieHecha}
+          onSaltarDescanso={saltarDescanso}
+          onSiguienteEjercicio={() => setSaltando(true)}
+          onAlternar={alternarCronometro}
+          onSonido={() => {
+            if (!sonido) prepararSonido();
+            setSonido(!sonido);
+          }}
+          onModoCancha={() => setModoCancha(!modoCancha)}
+        />
+        <ol className="space-y-4" hidden={soloPanel}>
           {viva.items.map((item, i) => {
             const ejercicio = ejercicioPorId(item.ejercicioId);
             if (!ejercicio) return null;
@@ -628,6 +755,20 @@ function Sesion({
           onConfirmar={abandonar}
         >
           Se perderán las {hechas} series que llevas registradas en esta sesión. Tu historial anterior no se toca.
+        </Confirmar>
+        <Confirmar
+          abierto={saltando}
+          titulo="¿Pasar al siguiente ejercicio?"
+          confirmar="Pasar al siguiente"
+          variante="accion"
+          onCancelar={() => setSaltando(false)}
+          onConfirmar={pasarAlSiguiente}
+        >
+          {estado.posicion
+            ? `Quedan ${viva.items[estado.posicion.ejercicio].series.filter((s) => !s.hecho).length} series sin hacer de ${
+                ejercicioPorId(viva.items[estado.posicion.ejercicio].ejercicioId)?.titulo ?? "este ejercicio"
+              }. No se marcan como hechas: volverán al final y puedes terminar la sesión sin ellas.`
+            : null}
         </Confirmar>
       </Pagina>
     );
