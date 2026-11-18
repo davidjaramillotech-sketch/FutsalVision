@@ -22,7 +22,7 @@ src/vistas/      una vista cliente por pantalla
 src/components/  sistema de diseño, navegación, cancha y reproductores
 src/lib/almacen  estado en el navegador (datos y sesión en curso); única pieza que toca localStorage
 src/domain/      reglas del producto, sin interfaz
-tests/unit/      258 pruebas del dominio (reglas deportivas y service worker incluidos)
+tests/unit/      355 pruebas del dominio (reglas deportivas, service worker y copias de seguridad incluidos)
 tests/e2e/       49 pruebas por proyecto (móvil y escritorio), con accesibilidad
 ```
 
@@ -122,15 +122,77 @@ Limitaciones reales:
 - Sin conexión, Next registra en consola un aviso al abandonar una navegación suave; la pantalla se abre igual desde la caché.
 - Probado en Chromium, no en Firefox, Safari ni dispositivos Android reales.
 
+## Copias de seguridad y protección de datos
+
+Los datos solo existen en este dispositivo, así que una copia fuera de él es la única protección frente a borrar los datos del navegador, cambiar de móvil o una purga del sistema. Todo ocurre en el dispositivo: sin cuentas, sin servidor, sin telemetría y sin conexión (`src/domain/copia.ts`, `respaldo.ts`, `src/lib/copias.ts`, `cifrado.ts`, vista `CopiasSeguridad.tsx` dentro de Ajustes).
+
+### Claves de `localStorage`
+
+| Clave | Contenido | ¿Va en la copia? |
+|---|---|---|
+| `futsal-vision:v1` | Perfil, plan, sesiones, evaluaciones y ajustes (`DatosApp`) | Sí |
+| `futsal-vision:sesion-en-curso` | Borrador de la sesión que se está haciendo | Sí (`sesionPendiente`) |
+| `futsal-vision:copia-previa` | Lo que había justo antes de la última restauración, byte a byte | No |
+| `futsal-vision:respaldo` | Última copia hecha y recordatorios (ajustes del dispositivo) | No |
+| `futsal-vision:v1:ilegible` | Copia byte a byte de unos datos que no se pudieron leer, para que un guardado posterior no los destruya en silencio (se puede descargar desde «Estado de tus datos») | No |
+
+### Formato `futsal-vision-copia`, versión 1
+
+```json
+{ "formato": "futsal-vision-copia", "version": 1, "creada": "2026-11-17T18:00:00.000Z", "app": "0.1.0",
+  "datos": { /* DatosApp, versión 1 */ }, "sesionPendiente": null,
+  "integridad": { "algoritmo": "SHA-256", "hash": "<64 hex>" } }
+```
+
+- El hash cubre `creada`, `version`, `datos` y `sesionPendiente`, serializados con las claves ordenadas. Detecta archivos dañados o editados a mano. **No es una firma**: quien edite el archivo puede recalcularlo. La autenticidad la da el cifrado.
+- No contiene secretos, vídeos ni los ajustes del dispositivo. Solo los campos del dominio: lo demás se descarta al crearla.
+- **Cifrado opcional** (`futsal-vision-copia-cifrada`): contraseña de 8 o más caracteres, PBKDF2-HMAC-SHA-256 con 600 000 iteraciones y sal de 16 bytes, y AES-256-GCM con IV de 12 bytes, todo con Web Crypto. Una contraseña errónea y un archivo alterado dan el mismo fallo. **Sin la contraseña no hay recuperación.** La cabecera se trata como no fiable (iteraciones entre 100 000 y 2 000 000, tamaños exactos).
+- **Compatibilidad:** las copias antiguas (un `DatosApp` suelto con `version: 1`) se siguen aceptando, avisando de que no tienen comprobación de integridad.
+- Si el navegador no ofrece Web Crypto (conexión no segura), se descarga una copia antigua sin integridad, avisándolo, en lugar de impedir copiar.
+
+### Lectura estricta (`leerCopia`)
+
+Rechaza, sin cambiar nada: archivos de más de 12 MB descifrados (el archivo cifrado puede ocupar hasta el doble por el base64), JSON ilegible, claves `__proto__`/`constructor`/`prototype`, formato distinto, **versión más nueva**, claves desconocidas en el sobre, integridad incorrecta, datos fuera de rango o con ejercicios que no existen, y sesión pendiente inválida. Los ids repetidos dentro del archivo se reducen al primero y se avisa. Una sesión pendiente que ya está entre las sesiones terminadas no se restaura como pendiente.
+
+### Restauración transaccional (`restaurarCopia`)
+
+1. Vista previa: qué contiene la copia (fecha, integridad, perfil, sesiones, evaluaciones, plan, sesión pendiente) y qué tienes ahora. Hasta confirmar no se escribe nada.
+2. **Combinar** (opción por defecto): conserva todo lo actual y añade las sesiones y evaluaciones cuyo id no existe; no duplica, y mantiene tu perfil, plan y ajustes. **Reemplazar**: sustituye los datos por los de la copia.
+3. Antes de escribir se guarda `copia-previa` y se comprueba que quedó bien. Si no hay espacio, **no se toca nada**.
+4. Se escribe, se relee y se compara con lo esperado (y se vuelve a validar). Si algo no coincide, se **revierte** a los bytes originales y se avisa; si ni la reversión se puede confirmar, el mensaje lo dice y pide descargar una copia.
+5. **Sesión pendiente:** la de este dispositivo nunca se pisa (tampoco una ilegible). La de la copia solo se recupera si aquí no hay ninguna.
+6. Si los datos actuales están ilegibles, «Combinar» se niega y «Reemplazar» los conserva tal cual en la copia previa.
+7. **Deshacer** recupera los datos de antes y guarda los actuales en su lugar, así que se puede volver a deshacer. «Borrar todos mis datos» elimina también la copia previa y los ajustes de copias.
+
+### Avisos y estado
+
+- Aviso discreto en el inicio con el texto «Tus entrenamientos y tu progreso se guardan en este dispositivo. Crea una copia de seguridad para evitar perderlos.» Solo si hay sesiones o un plan, el recordatorio está activo (nunca, 7, 14 o 30 días; por defecto 14) y no se ha aplazado. **Nunca aparece durante un entrenamiento** ni con una sesión pendiente.
+- «Estado de tus datos» (Ajustes): conexión, dónde se guardan (solo este dispositivo, sin nube), tamaño con aviso cerca de 4 MB, última copia, protección del navegador (`storage.persisted()`, con botón para pedirla) y espacio estimado. Los fallos de escritura se muestran como alerta.
+- La «última copia» indica cuándo se creó el archivo, no que esté a salvo: la app no puede saber dónde lo guardó la persona.
+
+### Límites
+
+- El hash no impide una manipulación deliberada; solo el cifrado la detecta.
+- Hay una única copia previa: una segunda restauración sustituye a la primera.
+- **Restauraciones simultáneas:** no hay bloqueo entre pestañas (`localStorage` no ofrece transacciones). Lo que sí se hace: cada guardado relee el disco y no sobrescribe lo que otra pestaña cambió; «Entrenar» no empieza una sesión si otra pestaña dejó una pendiente (la ofrece); y la restauración se niega si el último guardado falló (habría cambios sin guardar). Dos restauraciones lanzadas en el mismo instante desde dos pestañas siguen siendo una carrera posible: la segunda guarda como copia previa lo que dejó la primera, así que los datos de antes de la primera quedan solo en la copia que se descargó. Haz una copia antes de restaurar y no restaures desde dos pestañas a la vez.
+- Una sesión pendiente que ocupe mucho espacio puede impedir guardar la copia previa; en ese caso no se restaura nada y se avisa.
+- La copia con 5000 sesiones, 1000 evaluaciones y notas de 500 caracteres cabe en el límite y se cifra y vuelve a abrir correctamente (prueba unitaria).
+- Safari/iOS puede borrar los datos de un sitio sin usar durante 7 días si no está instalado en la pantalla de inicio.
+
 ## Estado
 
-Comprobado en esta versión:
+Comprobado en esta versión (validación final de la Fase B, 2026-11-17, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/`, que no se versiona):
 
-- 258 pruebas unitarias del dominio (1 pendiente a propósito: criterio para menores).
-- 98 pruebas en Chromium, en móvil y en escritorio, sin ninguna omitida: modo sin conexión, sesión en curso y recarga, bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
-- Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las 11 pantallas, con datos y vacías. No sustituye una prueba con lector de pantalla.
-- TypeScript, ESLint y compilación de producción sin errores.
-- Seguridad: osv-scanner y `npm audit` sin vulnerabilidades; gitleaks sin secretos en el código (solo marca claves que Next.js genera en `.next/`, que no se versiona).
+- **354 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 355 en total, 10 archivos).
+- **182 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (91 por proyecto, móvil y escritorio): modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
+- Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las pantallas probadas, con datos y vacías. No sustituye una prueba con lector de pantalla.
+- TypeScript, ESLint y compilación de producción (44 páginas) sin errores; `npm run build` genera `public/sw.js` con la versión de la caché igual al id del build.
+- Contraste y daltonismo de las fichas: sin incumplimientos.
+- Seguridad:
+  - `npm audit --omit=dev`: 0 vulnerabilidades. gitleaks y Semgrep: sin hallazgos en `src`, `tests` y `docs`.
+  - **`osv-scanner` NO está limpio:** marca **GHSA-fc5q-39xc-vjpf** (ReDoS en `picomatch`, versiones 2.3.2 y 4.0.7, 2 de gravedad alta, 8,7). Es una dependencia **de desarrollo** (ESLint, Vitest, Vite) que no llega al código que se sirve, y a esta fecha no existe una versión corregida (`0 vulnerabilities can be fixed`). `npm audit` completo también lo muestra. Se documenta y no se silencia; hay que volver a mirarlo cuando salga una versión corregida.
+- Estado de las copias de seguridad: implementadas y validadas (exportar, restaurar con reversión, cifrado opcional, datos ilegibles apartados, protección de la sesión pendiente). Limitaciones en la sección anterior.
+- Estado de la PWA: modo sin conexión validado en Chromium (ver «Modo sin conexión»); no probado en Firefox, Safari ni dispositivos reales.
 
 Sin hacer:
 

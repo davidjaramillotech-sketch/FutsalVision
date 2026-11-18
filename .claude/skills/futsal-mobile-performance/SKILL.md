@@ -19,6 +19,7 @@ Cubre, en `tests/e2e/responsive.spec.ts`:
 | Desbordamiento horizontal | 11 rutas a 360, 390 y 1280 px |
 | Objetivos táctiles | Botones, enlaces de navegación y controles de al menos 44 px por debajo de 1024 px de ancho |
 | Memoria | Tres reproducciones completas de la cancha en 360 px no añaden más de 20 MB de heap y no dan errores de consola |
+| Copias de seguridad | Ajustes a 360, 390 y 1280 px: sin desbordamiento, sin infracciones axe en la pantalla, la vista previa y el diálogo de contraseña, y controles táctiles de 44 px (`tests/e2e/copias.spec.ts`) |
 | Sin conexión | PWA con service worker (`public/sw.js`, generado por `npm run build`). Pruebas reales en `tests/e2e/offline.spec.ts` y `responsive.spec.ts`: primera visita, recarga y navegación sin red, página de respaldo, registros sin duplicar, actualización de versión y accesibilidad. Vacían la caché HTTP antes de cortar la red |
 
 `tests/e2e/app.spec.ts` añade axe (WCAG 2.2 AA) y movimiento reducido.

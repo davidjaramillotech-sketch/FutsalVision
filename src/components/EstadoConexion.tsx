@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useEnLinea } from "@/lib/conexion";
 import { Boton } from "./ui";
 
 /**
@@ -13,20 +14,11 @@ import { Boton } from "./ui";
  * es la comprobación de versiones nuevas. Los registros nunca pasan por la red.
  */
 
-function suscribir(avisar: () => void) {
-  window.addEventListener("online", avisar);
-  window.addEventListener("offline", avisar);
-  return () => {
-    window.removeEventListener("online", avisar);
-    window.removeEventListener("offline", avisar);
-  };
-}
-
 const MS_MENSAJE_RECUPERADA = 6000;
 const sePuedeRegistrar = () => typeof navigator !== "undefined" && "serviceWorker" in navigator && process.env.NODE_ENV === "production";
 
 export function EstadoConexion() {
-  const enLinea = useSyncExternalStore(suscribir, () => navigator.onLine, () => true);
+  const enLinea = useEnLinea();
   const [recuperada, setRecuperada] = useState(false);
   const [lista, setLista] = useState(false);
   const [esperando, setEsperando] = useState<ServiceWorker | null>(null);

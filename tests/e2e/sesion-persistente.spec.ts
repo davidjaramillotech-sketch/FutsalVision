@@ -289,17 +289,23 @@ test("borrar todos los datos también elimina la sesión en curso", async ({ pag
   await expect.poll(() => leer(page, CLAVE_BORRADOR)).toBeNull();
 });
 
-test("la exportación no incluye la sesión en curso y el historial sale igual", async ({ page }) => {
+test("la exportación incluye la sesión en curso, el historial sale igual y no se altera nada", async ({ page }) => {
+  // Contrato actualizado en la Fase B: antes la exportación (un DatosApp suelto) dejaba fuera la sesión en curso; ahora la
+  // copia versionada la incluye en `sesionPendiente` y el historial va dentro de `datos`. Ver tests/e2e/copias.spec.ts.
   test.setTimeout(90_000); // descarga de archivo: con varios workers supera los 30 s por defecto
   await sembrar(page);
   await empezar(page);
   await page.getByRole("checkbox").first().check();
-  await page.goto("/ajustes");
-  const [descarga] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Exportar|Descargar/ }).first().click()]);
+  await page.goto("/ajustes"); // al salir se guarda el avance (pagehide): se mide después
+  const antes = { datos: await leer(page, CLAVE), borrador: await leer(page, CLAVE_BORRADOR) };
+  const [descarga] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar una copia", exact: true }).click()]);
   const ruta = await descarga.path();
   const contenido = JSON.parse(await (await import("node:fs/promises")).readFile(ruta, "utf8"));
-  expect(contenido.registros.map((r: { id: string }) => r.id)).toEqual(["historial-previo"]);
-  expect(JSON.stringify(contenido)).not.toContain("acumuladoMs");
+  expect(contenido).toMatchObject({ formato: "futsal-vision-copia", version: 1 });
+  expect(contenido.datos.registros.map((r: { id: string }) => r.id)).toEqual(["historial-previo"]);
+  expect(contenido.sesionPendiente.items[0].series[0].hecho, "la serie marcada viaja en la copia").toBe(true);
+  expect(await leer(page, CLAVE), "exportar no toca el historial").toBe(antes.datos);
+  expect(await leer(page, CLAVE_BORRADOR), "ni la sesión en curso").toBe(antes.borrador);
 });
 
 for (const ancho of [360, 390, 1280]) {

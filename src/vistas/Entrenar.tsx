@@ -99,6 +99,8 @@ function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: Registr
       {...props}
       inicial={decidido !== null && decidido !== "nueva" ? decidido : null}
       avisoLectura={lectura.estado === "invalido" ? lectura.motivo : null}
+      // Otra pestaña dejó una sesión pendiente (p. ej. al restaurar una copia) después de abrir esta: se ofrece, no se pisa.
+      alHaberPendiente={(l) => { setLectura(l); setDecidido(null); }}
     />
   );
 }
@@ -191,7 +193,7 @@ function primeraPendiente(items: ItemRegistro[], desde: number): number {
 }
 
 function Sesion({
-  perfil, plan, registros, hoy, inicial, avisoLectura,
+  perfil, plan, registros, hoy, inicial, avisoLectura, alHaberPendiente,
 }: {
   perfil: Perfil;
   plan: Plan | null;
@@ -199,6 +201,7 @@ function Sesion({
   hoy: string;
   inicial: BorradorSesion | null;
   avisoLectura: string | null;
+  alHaberPendiente: (lectura: LecturaBorrador) => void;
 }) {
   const sesionPlan = sesionDelDia(plan, hoy);
   const sugerencia = motorDeReglas.sugerir({ perfil, plan, registros, hoy }).find((s) => s.modoSugerido);
@@ -278,6 +281,13 @@ function Sesion({
   }, [inicial]);
 
   const empezar = () => {
+    // Esta pestaña no tiene sesión en marcha: cualquier borrador guardado es de otra pestaña o de una restauración.
+    // Empezar de nuevo lo sobrescribiría sin avisar.
+    const guardado = leerBorrador();
+    if (guardado.estado === "ok") {
+      alHaberPendiente(guardado);
+      return;
+    }
     const t = ahoraMs();
     aplicar({
       id: nuevoId(),

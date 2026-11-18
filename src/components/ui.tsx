@@ -57,15 +57,18 @@ export function Seccion({
   accion,
   children,
   className = "",
+  ancla,
 }: {
   titulo: string;
   accion?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** `id` de la sección, para enlazarla (por ejemplo `/ajustes#copias`). */
+  ancla?: string;
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={`mt-8 first:mt-0 ${className}`}>
+    <section id={ancla} aria-labelledby={id} className={`mt-8 scroll-mt-4 first:mt-0 ${className}`}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <h2 id={id} className="titular text-2xl">
           {titulo}
@@ -293,6 +296,7 @@ export function Confirmar({
   confirmar,
   onConfirmar,
   onCancelar,
+  variante = "peligro",
 }: {
   abierto: boolean;
   titulo: string;
@@ -300,6 +304,8 @@ export function Confirmar({
   confirmar: string;
   onConfirmar: () => void;
   onCancelar: () => void;
+  /** «peligro» (rojo) para acciones destructivas; «accion» para las demás. */
+  variante?: "peligro" | "accion";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -314,7 +320,7 @@ export function Confirmar({
       ref={ref}
       aria-labelledby={id}
       onClose={onCancelar}
-      className="m-auto w-[min(92vw,28rem)] rounded-(--radius-panel) bg-linea p-5 text-grada"
+      className="m-auto max-h-[90dvh] w-[min(92vw,28rem)] overflow-y-auto rounded-(--radius-panel) bg-linea p-5 text-grada"
     >
       <h2 id={id} className="titular text-2xl">
         {titulo}
@@ -324,7 +330,7 @@ export function Confirmar({
         <Boton variante="secundario" onClick={onCancelar}>
           Cancelar
         </Boton>
-        <Boton variante="peligro" onClick={onConfirmar}>
+        <Boton variante={variante} onClick={onConfirmar}>
           {confirmar}
         </Boton>
       </div>

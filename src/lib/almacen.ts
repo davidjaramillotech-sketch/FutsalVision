@@ -2,8 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { CLAVE, DATOS_VACIOS, crearRepositorioLocal, type Repositorio } from "@/domain/almacenamiento";
-import { crearRepositorioBorrador, type BorradorSesion, type LecturaBorrador } from "@/domain/borrador";
+import { CLAVE_BORRADOR, crearRepositorioBorrador, type BorradorSesion, type LecturaBorrador } from "@/domain/borrador";
+import { CLAVE_PREVIA } from "@/domain/copia";
+import { CLAVE_ILEGIBLE } from "@/domain/almacenamiento";
 import { aISO } from "@/domain/fechas";
+import { CLAVE_RESPALDO, crearRepositorioRespaldo } from "@/domain/respaldo";
 import type { DatosApp } from "@/domain/types";
 
 /**
@@ -19,6 +22,16 @@ export interface EstadoApp {
 }
 
 let estado: EstadoApp | null = null;
+/** Lo último que sabemos que hay guardado en disco. Si cambia por debajo (otra pestaña), la memoria está obsoleta. */
+let ultimoCrudo: string | null = null;
+
+function leerCrudo(): string | null {
+  try {
+    return window.localStorage.getItem(CLAVE);
+  } catch {
+    return null;
+  }
+}
 const oyentes = new Set<() => void>();
 
 function repositorio(): Repositorio {
@@ -33,6 +46,7 @@ function cargar(): EstadoApp {
   } catch {
     errorGuardado = "Este navegador no permite guardar datos. Lo que registres se perderá al cerrar la página.";
   }
+  ultimoCrudo = leerCrudo();
   return { datos, hoy: aISO(new Date()), errorGuardado };
 }
 
@@ -76,11 +90,15 @@ export function useApp(): EstadoApp | null {
 
 /** Devuelve `true` si los cambios quedaron guardados en el navegador. */
 export function actualizar(cambio: (datos: DatosApp) => DatosApp): boolean {
+  // Otra pestaña pudo restaurar o deshacer sin que nos llegase el aviso (pestaña congelada o en segundo plano):
+  // aplicar el cambio sobre una memoria obsoleta revertiría esa operación en silencio. Se relee antes.
+  if (estado !== null && leerCrudo() !== ultimoCrudo) estado = cargar();
   const actual = instantanea();
   const datos = cambio(actual.datos);
   let errorGuardado: string | null = null;
   try {
     repositorio().guardar(datos);
+    ultimoCrudo = leerCrudo();
   } catch {
     errorGuardado = "No se han podido guardar los cambios. Puede que el navegador no tenga espacio o esté en modo privado.";
   }
@@ -126,15 +144,48 @@ export function descartarBorrador() {
   }
 }
 
-export function borrarTodo() {
+/** Vuelve a leer el almacenamiento (tras restaurar una copia) y avisa a las vistas. */
+export function recargarEstado() {
+  estado = cargar();
+  avisar();
+}
+
+/** `true` si hay cambios que solo existen en la pantalla porque el navegador no pudo guardarlos. */
+export function hayCambiosSinGuardar(): boolean {
+  return instantanea().errorGuardado !== null;
+}
+
+/** Los datos tal como los ve la persona ahora mismo. */
+export function datosActuales(): DatosApp {
+  return instantanea().datos;
+}
+
+/**
+ * Borra todo lo que la app guarda. Devuelve `true` solo si, al releer, no queda nada. Si el navegador no deja borrar,
+ * la pantalla vuelve a mostrar lo que de verdad sigue guardado (nunca finge que se borró).
+ */
+export function borrarTodo(): boolean {
   descartarBorrador();
+  // «Borrar todos mis datos» incluye la copia automática previa, los datos ilegibles apartados y los ajustes de copias.
+  for (const clave of [CLAVE_PREVIA, CLAVE_ILEGIBLE]) {
+    try { window.localStorage.removeItem(clave); } catch { /* se comprueba abajo */ }
+  }
+  try { crearRepositorioRespaldo(window.localStorage).borrar(); } catch { /* idem */ }
   try {
     repositorio().borrar();
   } catch {
-    // Si no se puede borrar del almacenamiento, al menos se vacía la sesión actual.
+    // se comprueba abajo
   }
-  estado = { datos: DATOS_VACIOS, hoy: aISO(new Date()), errorGuardado: null };
+  let quedan = false;
+  try {
+    quedan = [CLAVE, CLAVE_BORRADOR, CLAVE_PREVIA, CLAVE_ILEGIBLE, CLAVE_RESPALDO].some((k) => window.localStorage.getItem(k) !== null);
+  } catch {
+    quedan = true;
+  }
+  estado = quedan ? cargar() : { datos: DATOS_VACIOS, hoy: aISO(new Date()), errorGuardado: null };
+  if (!quedan) ultimoCrudo = null;
   avisar();
+  return !quedan;
 }
 
 export function nuevoId(): string {

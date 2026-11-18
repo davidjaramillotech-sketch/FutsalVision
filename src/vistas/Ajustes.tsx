@@ -1,54 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Aviso, Boton, Cargando, Confirmar, Pagina, Panel, Seccion } from "@/components/ui";
-import { validarDatos } from "@/domain/almacenamiento";
-import type { DatosApp } from "@/domain/types";
 import { actualizar, borrarTodo, useApp } from "@/lib/almacen";
+import { reiniciarRespaldoEnMemoria } from "@/lib/respaldo";
 import { RUTAS_SECUNDARIAS } from "@/components/Shell";
-
-const MAX_BYTES = 2_000_000;
+import { CopiasSeguridad } from "./CopiasSeguridad";
 
 export function VistaAjustes() {
   const app = useApp();
-  const archivo = useRef<HTMLInputElement>(null);
   const [mensaje, setMensaje] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
-  const [porImportar, setPorImportar] = useState<DatosApp | null>(null);
   const [borrando, setBorrando] = useState(false);
 
   if (!app) return <Cargando />;
-  const { datos, hoy } = app;
-
-  const exportar = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = `futsal-vision-${hoy}.json`;
-    enlace.click();
-    URL.revokeObjectURL(url);
-    setMensaje({ tono: "ok", texto: "Copia descargada. Guárdala en un lugar seguro." });
-  };
-
-  const leer = async (fichero: File | undefined) => {
-    if (archivo.current) archivo.current.value = "";
-    if (!fichero) return;
-    if (fichero.size > MAX_BYTES) {
-      setMensaje({ tono: "error", texto: "El archivo es demasiado grande para ser una copia de Futsal Vision." });
-      return;
-    }
-    try {
-      const resultado = validarDatos(JSON.parse(await fichero.text()));
-      if (resultado.ok) {
-        setMensaje(null);
-        setPorImportar(resultado.datos);
-      } else {
-        setMensaje({ tono: "error", texto: `No se ha importado nada. ${resultado.error}` });
-      }
-    } catch {
-      setMensaje({ tono: "error", texto: "No se ha importado nada. El archivo no es una copia válida de Futsal Vision." });
-    }
-  };
+  const { datos } = app;
 
   return (
     <Pagina titulo="Ajustes">
@@ -70,29 +36,16 @@ export function VistaAjustes() {
         </Panel>
       </Seccion>
 
-      <Seccion titulo="Tus datos">
-        <Panel className="space-y-4">
-          <p className="max-w-prose text-grada-suave">
-            Tu perfil, tu plan y tus sesiones se guardan solo en este navegador. No hay cuenta ni se envían a ningún
-            servidor. Descarga una copia de vez en cuando: si borras los datos del navegador, se pierden.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Boton variante="secundario" onClick={exportar}>Descargar una copia</Boton>
-            <Boton variante="secundario" onClick={() => archivo.current?.click()}>Importar una copia</Boton>
-            <input
-              ref={archivo}
-              type="file"
-              accept="application/json,.json"
-              className="sr-only"
-              tabIndex={-1}
-              aria-label="Archivo con una copia de Futsal Vision"
-              onChange={(e) => void leer(e.target.files?.[0])}
-            />
-          </div>
+      <Seccion titulo="Tus datos y copias de seguridad" ancla="copias">
+        <p className="mb-4 max-w-prose text-grada-suave">
+          Tu perfil, tu plan y tus sesiones se guardan solo en este navegador. No hay cuenta, ni se envían a ningún servidor, ni
+          se recoge ninguna estadística de uso. Por eso una copia de seguridad es la única forma de no perderlos si borras los
+          datos del navegador o cambias de dispositivo.
+        </p>
+        <CopiasSeguridad />
+        <Panel className="mt-4 space-y-3">
           {mensaje ? <Aviso tono={mensaje.tono}>{mensaje.texto}</Aviso> : null}
-          <div className="border-t border-borde pt-4">
-            <Boton variante="peligro" onClick={() => setBorrando(true)}>Borrar todos mis datos</Boton>
-          </div>
+          <Boton variante="peligro" onClick={() => setBorrando(true)}>Borrar todos mis datos</Boton>
         </Panel>
       </Seccion>
 
@@ -115,35 +68,24 @@ export function VistaAjustes() {
       </Seccion>
 
       <Confirmar
-        abierto={porImportar !== null}
-        titulo="¿Sustituir tus datos por los de la copia?"
-        confirmar="Sustituir mis datos"
-        onCancelar={() => setPorImportar(null)}
-        onConfirmar={() => {
-          const copia = porImportar;
-          if (copia) actualizar(() => copia);
-          setPorImportar(null);
-          setMensaje({ tono: "ok", texto: "Copia importada." });
-        }}
-      >
-        {porImportar
-          ? `La copia tiene ${porImportar.registros.length} sesiones y ${porImportar.evaluaciones.length} evaluaciones. Lo que hay ahora en este navegador se perderá.`
-          : ""}
-      </Confirmar>
-
-      <Confirmar
         abierto={borrando}
         titulo="¿Borrar todos tus datos?"
         confirmar="Borrar todo"
         onCancelar={() => setBorrando(false)}
         onConfirmar={() => {
-          borrarTodo();
+          const borrado = borrarTodo();
+          reiniciarRespaldoEnMemoria();
           setBorrando(false);
-          setMensaje({ tono: "ok", texto: "Datos borrados." });
+          setMensaje(
+            borrado
+              ? { tono: "ok", texto: "Datos borrados." }
+              : { tono: "error", texto: "No se han podido borrar todos los datos: el navegador no lo ha permitido, así que siguen guardados. Bórralos desde los ajustes del navegador (datos del sitio)." },
+          );
         }}
       >
         Se eliminarán tu perfil, tu plan, {datos.registros.length} sesiones y {datos.evaluaciones.length} evaluaciones de este
-        navegador. No se puede deshacer.
+        navegador, junto con la sesión en curso, la copia automática previa y los ajustes de copias. No se puede deshacer:
+        crea antes una copia si quieres conservarlos.
       </Confirmar>
     </Pagina>
   );

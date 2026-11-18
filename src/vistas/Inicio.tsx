@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AvisoCopia } from "@/components/AvisoCopia";
 import { Cancha } from "@/components/Cancha";
 import { IconoHecho } from "@/components/Iconos";
 import { Aviso, Cargando, Dato, EnlaceBoton, Seccion } from "@/components/ui";
@@ -147,6 +148,8 @@ export function VistaInicio() {
           </dl>
         )}
       </Seccion>
+
+      <AvisoCopia />
     </div>
   );
 }

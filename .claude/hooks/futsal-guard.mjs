@@ -34,6 +34,7 @@ export const CATEGORIAS = {
   "tactics-check": ["tests/unit/calidad-tactica.test.ts", "tests/unit/biblioteca.test.ts", "tests/unit/deportivo-reglas.test.ts"],
   "calendar-check": ["tests/unit/plan-sesion.test.ts", "tests/unit/deportivo-reglas.test.ts"],
   "persistence-check": ["tests/unit/persistencia-sesion.test.ts", "tests/unit/plan-sesion.test.ts"],
+  "backup-check": ["tests/unit/copia-seguridad.test.ts", "tests/unit/respaldo-cifrado.test.ts", "tests/unit/persistencia-sesion.test.ts"],
 };
 
 /** Ruta relativa (con «/») → categorías afectadas. El orden importa: la primera coincidencia no corta, se suman. */
@@ -44,7 +45,8 @@ export const RUTAS = [
   [/^src\/domain\/(plan|fechas|entrenador|estadisticas)\.ts$/, ["calendar-check", "session-check"]],
   [/^src\/domain\/escenas\.ts$/, ["tactics-check", "player-count"]],
   [/^src\/(components\/(Cancha|ReproductorEscena)|vistas\/CanchaTactica)\.tsx$/, ["tactics-check"]],
-  [/^src\/domain\/(borrador|cronometro|almacenamiento|types)\.ts$/, ["persistence-check"]],
+  [/^src\/domain\/(borrador|cronometro|almacenamiento|types)\.ts$/, ["persistence-check", "backup-check"]],
+  [/^src\/(domain\/(copia|respaldo)|lib\/cifrado)\.ts$/, ["backup-check"]],
   [/^tests\/unit\/.+\.test\.ts$/, []], // editar una prueba no la re-ejecuta: lo hace la regresión
 ];
 

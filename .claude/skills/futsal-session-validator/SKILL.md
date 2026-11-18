@@ -23,6 +23,10 @@ Recorre 5 duraciones (15, 20, 30, 45, 60 min) × 3 modos × 3 niveles × 7 grupo
 6. Planes de 4, 8 y 12 semanas: semanas completas, descarga en las múltiplas de 4 sin velocidad, resistencia ni fuerza, fechas ordenadas y sin repetir.
 7. Menores: nunca fuerza de intensidad alta y siempre el aviso de supervisión.
 
+## La sesión en curso y las copias de seguridad
+
+La sesión pendiente (`futsal-vision:sesion-en-curso`) viaja dentro de la copia como `sesionPendiente` y se valida con `validarBorrador`. Invariantes que vigilan `tests/unit/copia-seguridad.test.ts` y `tests/e2e/copias.spec.ts`: restaurar nunca pisa la sesión pendiente de este dispositivo; si no hay ninguna, se recupera la de la copia; una pendiente cuyo id ya es una sesión terminada no se restaura; y «deshacer» quita la que trajo la restauración si nadie la ha tocado.
+
 ## Estado conocido (medido el 2026-11-17)
 
 - **Corregido el 2026-11-17:** con 15 minutos la sesión normal llegaba a 22. Causa: activación y vuelta a la calma fijas (12 min) y el primer ejercicio principal entraba siempre. Ahora la preparación y la vuelta a la calma son proporcionales (`minutosCalentamiento`), las series se reducen antes de omitir un ejercicio, los descansos NO se recortan (subiría la intensidad) y hay un tope de ejercicios de intensidad alta por modo. La prueba ya no es `it.fails`.

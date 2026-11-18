@@ -27,6 +27,8 @@ export const DATOS_VACIOS: DatosApp = {
 };
 
 export const CLAVE = "futsal-vision:v1";
+/** Copia aparte de lo guardado cuando no se puede leer: `cargar()` devuelve vacío y el siguiente guardado lo sobrescribiría. */
+export const CLAVE_ILEGIBLE = `${CLAVE}:ilegible`;
 
 const POSICIONES: Posicion[] = ["ala", "cierre", "pivot", "portero"];
 const NIVELES: Nivel[] = ["iniciacion", "intermedio", "avanzado"];
@@ -196,10 +198,17 @@ export function crearRepositorioLocal(almacen: AlmacenClaveValor, clave = CLAVE)
       if (!crudo) return DATOS_VACIOS;
       try {
         const resultado = validarDatos(JSON.parse(crudo));
-        return resultado.ok ? resultado.datos : DATOS_VACIOS;
+        if (resultado.ok) return resultado.datos;
       } catch {
-        return DATOS_VACIOS;
+        // ilegible: se trata igual que un dato inválido
       }
+      // No se pierde: antes de que un guardado posterior lo sobrescriba, se conserva aparte byte a byte.
+      try {
+        if (almacen.getItem(`${clave}:ilegible`) !== crudo) almacen.setItem(`${clave}:ilegible`, crudo);
+      } catch {
+        // sin espacio: lo original sigue intacto hasta que alguien lo sobrescriba
+      }
+      return DATOS_VACIOS;
     },
     guardar(datos) {
       almacen.setItem(clave, JSON.stringify(datos));
