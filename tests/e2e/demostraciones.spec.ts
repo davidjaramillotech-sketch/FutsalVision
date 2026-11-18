@@ -15,8 +15,10 @@ test("cada ficha con demostración la muestra, dice qué es y aclara que no es u
     const seccion = page.getByRole("region", { name: "Demostración" });
     await expect(seccion, e.id).toBeVisible();
     await expect(seccion.getByText("No es un vídeo ni una demostración revisada por un entrenador titulado.", { exact: false })).toBeVisible();
-    await expect(seccion.getByText("Esquema del ejercicio · vista desde arriba").first()).toBeVisible();
-    await expect(seccion.getByRole("img", { name: /Esquema del ejercicio, visto desde arriba/ }).first()).toBeVisible();
+    // Cada demostración dice qué es: esquema desde arriba o ilustración del gesto (lateral o frontal).
+    const n = (e.multimedia.demos ?? []).length;
+    await expect(seccion.getByText(/^(Esquema del ejercicio · vista desde arriba|Ilustración del gesto · vista (lateral|frontal))$/), e.id).toHaveCount(n);
+    await expect(seccion.getByRole("img", { name: /^(Esquema del ejercicio, visto desde arriba|Ilustración del gesto, vista (lateral|frontal)):/ }), e.id).toHaveCount(n);
     await expect(page.getByText("Mientras tanto, sigue la demostración animada y la explicación paso a paso.")).toBeVisible();
   }
 });
@@ -69,10 +71,26 @@ test("en móvil, la cancha táctica en vertical se gira sin reflejarse: la banda
   expect((await fichas.nth(3).boundingBox())!.y).toBeLessThan((await fichas.nth(0).boundingBox())!.y);
 });
 
+test("las ilustraciones del gesto se reproducen y, en el blocaje, avisan de quien queda fuera de la imagen", async ({ page }) => {
+  await page.goto("/biblioteca/fue-basico");
+  for (const titulo of ["Sentadilla", "Zancada atrás", "Plancha frontal sobre los antebrazos"]) {
+    await expect(page.getByRole("region", { name: titulo })).toBeVisible();
+  }
+  const sentadilla = page.getByRole("region", { name: "Sentadilla" });
+  await sentadilla.getByRole("button", { name: "Reproducir" }).click();
+  await expect(sentadilla.getByRole("button", { name: "Reproducir" })).toBeVisible({ timeout: 15_000 });
+  await expect(sentadilla.getByLabel("Momento de la demostración")).toHaveValue("3.8");
+  await expect(sentadilla.getByText(/Vista de lado: el brazo y la pierna más cercanos/)).toBeVisible();
+
+  await page.goto("/biblioteca/por-blocaje");
+  const blocaje = page.getByRole("region", { name: "Blocajes: raso y a media altura" });
+  await expect(blocaje.getByRole("button", { name: /fuera de la imagen/ })).toBeVisible();
+});
+
 for (const ancho of [360, 1280]) {
   test(`demostraciones sin desbordamiento ni infracciones axe a ${ancho}px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 800 });
-    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2"]) {
+    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje"]) {
       await page.goto(`/biblioteca/${id}`);
       await expect(page.getByRole("region", { name: "Demostración" })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

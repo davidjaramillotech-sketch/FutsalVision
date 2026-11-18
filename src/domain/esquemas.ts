@@ -490,7 +490,7 @@ export const ESQUEMAS: Esquema[] = [
       { t: 2.6, pieza: "balon", pos: [-2.1, -0.05] },
     ],
     pasos: [
-      { t: 0, texto: "Con el balón delante del pie derecho, písalo con la suela. Este esquema muestra el giro (el tercer paso de la ficha); las pisadas alternas no se aprecian desde arriba." },
+      { t: 0, texto: "Con el balón delante del pie derecho, písalo con la suela. Este esquema muestra el giro (el tercer paso de la ficha); las pisadas y el arrastre están en la vista lateral." },
       { t: 0.6, texto: "Arrástralo hacia atrás mientras giras el cuerpo hacia el lado de ese pie, apoyado en el otro." },
       { t: 1.5, texto: "Sal conduciendo en la dirección contraria. Repite el giro hacia el otro lado con el otro pie." },
     ],

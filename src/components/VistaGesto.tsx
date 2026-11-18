@@ -1,0 +1,154 @@
+import { useId } from "react";
+import type { Punto } from "@/domain/escenas";
+import { ALTO_VISTA, RADIO_BALON, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
+import { tramoDelPaso } from "@/domain/demostraciones";
+
+/**
+ * Ilustración del gesto (SVG): figura articulada en vista lateral o frontal. Colores como en la cancha:
+ * jugador en peto con contorno oscuro y portero en rojo con contorno blanco (el rojo solo no llega a 3:1
+ * sobre el fondo). En la vista lateral el brazo y la pierna cercanos van claros y los del otro lado,
+ * más oscuros; en la frontal, el lado derecho de la persona (a la izquierda de la imagen) va oscuro.
+ */
+
+const MARGEN = 0.25;
+const SUELO = 0.18;
+const TINTA = "#0f2540";
+
+export const COLORES_GESTO = {
+  jugador: { cerca: "#ffc61a", lejos: "#c99600", contorno: TINTA },
+  portero: { cerca: "#c63f14", lejos: "#8a2c0c", contorno: "#ffffff" },
+  companero: { cerca: "#ffffff", lejos: "#a9b8cc", contorno: TINTA },
+} as const;
+const COLORES = COLORES_GESTO;
+
+export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
+  const id = useId();
+  const ancho = gesto.ancho + MARGEN * 2;
+  const alto = ALTO_VISTA + SUELO + 0.1;
+  const p = ([x, y]: Punto): Punto => [x + gesto.ancho / 2 + MARGEN, ALTO_VISTA + 0.1 - y];
+  const s = estadoGesto(gesto, t);
+  const delante = gesto.delante ?? 0;
+  const detras = (1 - delante) as 0 | 1;
+  const balon = gesto.objetos.find((o) => o.tipo === "balon");
+
+  const seg = (a: Punto, b: Punto, grosor: number, color: string, clave: string, contorno: string = TINTA) => {
+    const [x1, y1] = p(a);
+    const [x2, y2] = p(b);
+    const blanco = contorno !== TINTA;
+    return (
+      <g key={clave}>
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={contorno} strokeWidth={grosor + (blanco ? 0.06 : 0.045)} strokeLinecap="round" />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={grosor} strokeLinecap="round" />
+      </g>
+    );
+  };
+
+  /** Color de cada lado: en la frontal, el derecho (0) oscuro; en la lateral, el que va delante, claro. */
+  const tono = (f: Figura, i: 0 | 1) => {
+    const c = COLORES[f.rol ?? "jugador"];
+    if (gesto.vista === "frontal") return i === 0 ? c.lejos : c.cerca;
+    return i === delante ? c.cerca : c.lejos;
+  };
+
+  const extremidades = (f: Figura, a: Articulaciones, i: 0 | 1) => {
+    const color = tono(f, i);
+    const contorno = COLORES[f.rol ?? "jugador"].contorno;
+    // De frente y de rodillas, la pierna se aleja de la cámara y no se ve: se dibuja la rodilla apoyada.
+    const piernaOculta = gesto.vista === "frontal" && Math.hypot(a.rodilla[i][0] - a.tobillo[i][0], a.rodilla[i][1] - a.tobillo[i][1]) < 0.1;
+    const [rx, ry] = p(a.rodilla[i]);
+    return (
+      <g key={`${f.id}-${i}`}>
+        {seg(a.caderas[i], a.rodilla[i], 0.125, color, "muslo", contorno)}
+        {piernaOculta ? (
+          <circle cx={rx} cy={ry} r={0.075} fill={color} stroke={contorno} strokeWidth={contorno === TINTA ? 0.03 : 0.04} />
+        ) : (
+          <>
+            {seg(a.rodilla[i], a.tobillo[i], 0.105, color, "pierna", contorno)}
+            {seg(a.talon[i], a.punta[i], 0.065, color, "pie", contorno)}
+            {seg(a.tobillo[i], a.talon[i], 0.065, color, "talon", contorno)}
+          </>
+        )}
+        {seg(a.hombros[i], a.codo[i], 0.085, color, "brazo", contorno)}
+        {seg(a.codo[i], a.mano[i], 0.075, color, "antebrazo", contorno)}
+      </g>
+    );
+  };
+
+  const cuerpo = (f: Figura, a: Articulaciones) => {
+    const c = COLORES[f.rol ?? "jugador"];
+    const [hx, hy] = p(a.cabeza);
+    return (
+      <g key={`${f.id}-cuerpo`}>
+        {gesto.vista === "frontal" ? seg(a.caderas[0], a.caderas[1], 0.14, c.cerca, "pelvis", c.contorno) : null}
+        {gesto.vista === "frontal" ? seg(a.hombros[0], a.hombros[1], 0.12, c.cerca, "hombros", c.contorno) : null}
+        {seg(a.cadera, a.hombro, gesto.vista === "frontal" ? 0.16 : 0.2, c.cerca, "tronco", c.contorno)}
+        {seg(a.hombro, a.cabeza, 0.07, c.cerca, "cuello", c.contorno)}
+        <circle cx={hx} cy={hy} r={0.11} fill={c.cerca} stroke={c.contorno} strokeWidth={c.contorno === TINTA ? 0.035 : 0.045} />
+        {gesto.figuras.length > 1 && f.etiqueta ? (
+          <text x={hx} y={hy - 0.2} textAnchor="middle" fontSize={0.16} fontWeight="800" fill="#ffffff" stroke={TINTA} strokeWidth={0.03} paintOrder="stroke">
+            {f.etiqueta}
+          </text>
+        ) : null}
+      </g>
+    );
+  };
+
+  // Recorrido del balón en el paso que se explica.
+  const [desde, hasta] = tramoDelPaso(gesto, t);
+  const rastro: Punto[] = [];
+  if (balon) for (let k = desde; k <= hasta + 1e-9; k += 0.04) rastro.push(estadoGesto(gesto, k).objetos[balon.id]);
+  const largoRastro = rastro.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - rastro[i - 1][0], q[1] - rastro[i - 1][1]) : 0), 0);
+
+  return (
+    <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`0 0 ${ancho} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
+      <title id={`${id}-titulo`}>{`Ilustración del gesto, vista ${gesto.vista}: ${gesto.titulo}`}</title>
+      <desc id={`${id}-desc`}>{`${gesto.descripcion} Los pasos están explicados en la lista que acompaña a la ilustración.`}</desc>
+      <rect width={ancho} height={alto} fill="#144a86" />
+      <rect y={ALTO_VISTA + 0.1} width={ancho} height={SUELO} fill="#1b5faa" />
+      <line x1={0} y1={ALTO_VISTA + 0.1} x2={ancho} y2={ALTO_VISTA + 0.1} stroke="#ffffff" strokeWidth={0.025} />
+
+      {gesto.objetos
+        .filter((o) => o.tipo === "pared")
+        .map((o) => {
+          const [x] = p(o.inicio);
+          return <rect key={o.id} x={x} y={0.05} width={0.14} height={ALTO_VISTA + 0.05} fill="#d7dde5" stroke={TINTA} strokeWidth={0.02} />;
+        })}
+      {gesto.objetos
+        .filter((o) => o.tipo === "cono")
+        .map((o) => {
+          const [x, y] = p([o.inicio[0], 0]);
+          return <path key={o.id} d={`M${x} ${y - 0.3} L${x + 0.13} ${y} L${x - 0.13} ${y}z`} fill="#ffc61a" stroke={TINTA} strokeWidth={0.02} />;
+        })}
+
+      {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras))}
+      {gesto.figuras.map((f) => cuerpo(f, s.figuras[f.id]))}
+
+      {balon && largoRastro > 0.15 ? (
+        <path
+          d={rastro.map((q, i) => `${i ? "L" : "M"}${p(q).map((v) => v.toFixed(3)).join(" ")}`).join(" ")}
+          fill="none"
+          stroke={TINTA}
+          strokeWidth={0.05}
+        />
+      ) : null}
+      {balon && largoRastro > 0.15 ? (
+        <path
+          d={rastro.map((q, i) => `${i ? "L" : "M"}${p(q).map((v) => v.toFixed(3)).join(" ")}`).join(" ")}
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity={0.85}
+          strokeWidth={0.025}
+          strokeDasharray="0.07 0.07"
+        />
+      ) : null}
+      {balon
+        ? (() => {
+            const [x, y] = p(s.objetos[balon.id]);
+            return <circle cx={x} cy={y} r={RADIO_BALON} fill="#ffffff" stroke={TINTA} strokeWidth={0.03} />;
+          })()
+        : null}
+
+      {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], delante))}
+    </svg>
+  );
+}

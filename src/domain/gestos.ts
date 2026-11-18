@@ -29,8 +29,9 @@ export const HUESOS = {
   /** Del tobillo a la punta, a lo largo de la planta. */
   pie: 0.17,
   talon: 0.05,
-  brazo: 0.3,
-  antebrazo: 0.27,
+  brazo: 0.31,
+  /** Del codo al centro de la palma: el punto con que se agarra o se toca. */
+  antebrazo: 0.35,
 } as const;
 
 /** Radio aproximado de cada punto del cuerpo, para saber si toca o atraviesa el suelo. */
@@ -84,6 +85,13 @@ export interface FotogramaPose {
 export interface Figura {
   id: string;
   nombre: string;
+  /**
+   * Si existe, la figura mira hacia −x: sus posturas se escriben como si mirara hacia +x y se reflejan
+   * respecto a la vertical x = `espejo`.
+   */
+  espejo?: number;
+  /** Colores: jugador (peto), portero (rojo) o compañero (blanco). Por defecto, jugador. */
+  rol?: "jugador" | "portero" | "companero";
   /** Texto corto junto a la figura cuando hay más de una. */
   etiqueta?: string;
   fotogramas: FotogramaPose[];
@@ -113,6 +121,13 @@ export interface Gesto {
   descripcion: string;
   /** Ancho de la vista en metros, centrada en x = 0. La altura es fija (2,2 m). */
   ancho: number;
+  /** Qué lado de las extremidades se dibuja delante del balón (por defecto 0, el cercano o el derecho). */
+  delante?: Lado;
+  /**
+   * Personas que hacen falta y no se dibujan (p. ej. quien lanza, a 6 metros, fuera de la imagen). La
+   * descripción y los pasos lo dicen.
+   */
+  personasFuera?: number;
   figuras: Figura[];
   objetos: Objeto[];
   pasos: Paso[];
@@ -127,6 +142,9 @@ export const RADIO_BALON = 0.11;
 export interface Articulaciones {
   cadera: Punto;
   hombro: Punto;
+  /** Donde nace cada pierna y cada brazo: en vista lateral coinciden con la cadera y el hombro. */
+  caderas: [Punto, Punto];
+  hombros: [Punto, Punto];
   cabeza: Punto;
   rodilla: [Punto, Punto];
   tobillo: [Punto, Punto];
@@ -141,15 +159,35 @@ const rad = (g: number) => (g * Math.PI) / 180;
 const abajo = (g: number, l: number): Punto => [Math.sin(rad(g)) * l, -Math.cos(rad(g)) * l];
 const mas = (a: Punto, b: Punto): Punto => [a[0] + b[0], a[1] + b[1]];
 
-function desdeCadera(p: Pose, cadera: Punto): Articulaciones {
+export type Vista = "lateral" | "frontal";
+
+/** Media anchura de caderas y de hombros en la vista frontal. */
+const MEDIA_CADERA = 0.09;
+const MEDIA_HOMBROS = 0.18;
+/** En la vista frontal, la extremidad derecha (0) queda a la izquierda de la imagen (−x). */
+const SIGNO: [number, number] = [-1, 1];
+
+/** Desplazamiento lateral (frontal) perpendicular al tronco: gira con él (tumbado de lado, una cadera encima de otra). */
+const lateral = (tronco: number, media: number, i: Lado): Punto => [SIGNO[i] * media * Math.cos(rad(tronco)), -SIGNO[i] * media * Math.sin(rad(tronco))];
+
+function desdeCadera(p: Pose, cadera: Punto, vista: Vista): Articulaciones {
+  const frontal = vista === "frontal";
   const hombro = mas(cadera, [Math.sin(rad(p.tronco)) * HUESOS.tronco, Math.cos(rad(p.tronco)) * HUESOS.tronco]);
+  const caderas: [Punto, Punto] = frontal ? [mas(cadera, lateral(p.tronco, MEDIA_CADERA, 0)), mas(cadera, lateral(p.tronco, MEDIA_CADERA, 1))] : [cadera, cadera];
+  const hombros: [Punto, Punto] = frontal ? [mas(hombro, lateral(p.tronco, MEDIA_HOMBROS, 0)), mas(hombro, lateral(p.tronco, MEDIA_HOMBROS, 1))] : [hombro, hombro];
   const giroCabeza = p.tronco + (p.cabeza ?? 0);
   const cabeza = mas(hombro, [Math.sin(rad(giroCabeza)) * HUESOS.cuello, Math.cos(rad(giroCabeza)) * HUESOS.cuello]);
   const pierna = (i: Lado) => {
     const l = p.piernas[i];
-    const rodilla = mas(cadera, abajo(l.muslo, HUESOS.muslo * (l.escorzo?.muslo ?? 1)));
+    const rodilla = mas(caderas[i], abajo(l.muslo, HUESOS.muslo * (l.escorzo?.muslo ?? 1)));
     const espinilla = l.muslo - l.rodilla;
     const tobillo = mas(rodilla, abajo(espinilla, HUESOS.pierna * (l.escorzo?.pierna ?? 1)));
+    if (frontal) {
+      // De frente el pie apunta a la cámara: se ve como la anchura de la planta bajo el tobillo. Si la
+      // pierna se aleja de la cámara (de rodillas), el pie queda detrás, a la altura del tobillo.
+      const planta = mas(tobillo, [0, -HUESOS.tobillo * (l.escorzo?.pierna ?? 1)]);
+      return { rodilla, tobillo, talon: mas(planta, [-0.05, 0]), punta: mas(planta, [0.05, 0]) };
+    }
     // El pie es rígido: la planta es perpendicular a su eje, y el eje apunta hacia delante.
     const eje = 90 - (l.pie ?? 0);
     const planta = mas(tobillo, abajo(eje - 90, HUESOS.tobillo));
@@ -159,7 +197,7 @@ function desdeCadera(p: Pose, cadera: Punto): Articulaciones {
   };
   const brazo = (i: Lado) => {
     const b = p.brazos[i];
-    const codo = mas(hombro, abajo(b.brazo, HUESOS.brazo * (b.escorzo?.brazo ?? 1)));
+    const codo = mas(hombros[i], abajo(b.brazo, HUESOS.brazo * (b.escorzo?.brazo ?? 1)));
     const mano = mas(codo, abajo(b.brazo + b.codo, HUESOS.antebrazo * (b.escorzo?.antebrazo ?? 1)));
     return { codo, mano };
   };
@@ -168,6 +206,8 @@ function desdeCadera(p: Pose, cadera: Punto): Articulaciones {
   return {
     cadera,
     hombro,
+    caderas,
+    hombros,
     cabeza,
     rodilla: [p0.rodilla, p1.rodilla],
     tobillo: [p0.tobillo, p1.tobillo],
@@ -188,12 +228,13 @@ export function punto(a: Articulaciones, p: PuntoCuerpo): Punto {
   return a[nombre as "rodilla" | "tobillo" | "talon" | "punta" | "codo" | "mano"][i];
 }
 
-function trasladar(a: Articulaciones, d: Punto): Articulaciones {
-  const m = (q: Punto) => mas(q, d);
+function transformar(a: Articulaciones, m: (q: Punto) => Punto): Articulaciones {
   const par = (x: [Punto, Punto]): [Punto, Punto] => [m(x[0]), m(x[1])];
   return {
     cadera: m(a.cadera),
     hombro: m(a.hombro),
+    caderas: par(a.caderas),
+    hombros: par(a.hombros),
     cabeza: m(a.cabeza),
     rodilla: par(a.rodilla),
     tobillo: par(a.tobillo),
@@ -204,21 +245,111 @@ function trasladar(a: Articulaciones, d: Punto): Articulaciones {
   };
 }
 
+const trasladar = (a: Articulaciones, d: Punto) => transformar(a, (q) => mas(q, d));
+
 /** Articulaciones de una postura, con el ancla (o la cadera) en `raiz`. */
-export function articulaciones(p: Pose): Articulaciones {
-  const a = desdeCadera(p, [0, 0]);
+export function articulaciones(p: Pose, vista: Vista = "lateral"): Articulaciones {
+  const a = desdeCadera(p, [0, 0], vista);
   if (!p.ancla) return trasladar(a, p.raiz);
   const q = punto(a, p.ancla);
   return trasladar(a, [p.raiz[0] - q[0], p.raiz[1] - q[1]]);
 }
 
+// Posturas a partir de puntos (cinemática inversa de dos huesos).
+
+const grados = (r: number) => (r * 180) / Math.PI;
+
+/** Ángulo (desde la vertical hacia abajo, + hacia +x) y distancia de `a` a `b`. */
+function haciaAbajo(a: Punto, b: Punto): [number, number] {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  return [grados(Math.atan2(dx, -dy)), Math.hypot(dx, dy)];
+}
+
+function dosHuesos(origen: Punto, destino: Punto, l1: number, l2: number, que: string) {
+  const [angulo, d0] = haciaAbajo(origen, destino);
+  if (d0 > l1 + l2 + 0.01) throw new Error(`${que}: punto inalcanzable (a ${d0.toFixed(2)} m; la extremidad mide ${(l1 + l2).toFixed(2)} m)`);
+  const d = Math.max(1e-6, Math.min(d0, l1 + l2 - 1e-9));
+  const alfa = grados(Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))));
+  const beta = grados(Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2)))));
+  return { angulo, alfa, flexion: 180 - beta, d };
+}
+
+export interface PosturaPorPuntos {
+  cadera: Punto;
+  tronco: number;
+  cabeza?: number;
+  /** Dónde quedan los tobillos [0, 1]. */
+  tobillos: [Punto, Punto];
+  /** Inclinación de cada pie (ver `Pierna.pie`). */
+  pies?: [number, number];
+  manos: [Punto, Punto];
+  /**
+   * Solo en vista frontal: dónde se ve cada rodilla. Sirve cuando un segmento se aleja de la cámara,
+   * p. ej. de rodillas el muslo se ve entero y la pierna casi nada.
+   */
+  rodillas?: [Punto | undefined, Punto | undefined];
+  /** Punto que se queda quieto en las transiciones hacia esta postura. */
+  ancla?: PuntoCuerpo;
+  vista?: Vista;
+}
+
+/**
+ * Construye una postura a partir de dónde deben quedar la cadera, los tobillos y las manos. En vista
+ * lateral la rodilla se dobla hacia delante y el codo hacia atrás. En la frontal la flexión se ve como
+ * escorzo: la rodilla queda en la línea cadera-tobillo, sin irse hacia dentro. Lanza un error si un
+ * punto está fuera del alcance de la extremidad: así una postura imposible no llega a dibujarse.
+ */
+export function construirPose(o: PosturaPorPuntos): Pose {
+  const vista = o.vista ?? "lateral";
+  const provisional: Pose = {
+    raiz: o.cadera,
+    tronco: o.tronco,
+    cabeza: o.cabeza,
+    piernas: [{ muslo: 0, rodilla: 0 }, { muslo: 0, rodilla: 0 }],
+    brazos: [{ brazo: 0, codo: 0 }, { brazo: 0, codo: 0 }],
+  };
+  const base = articulaciones(provisional, vista);
+  const pierna = (i: Lado): Pierna => {
+    const r = dosHuesos(base.caderas[i], o.tobillos[i], HUESOS.muslo, HUESOS.pierna, `tobillo ${i}`);
+    const pie = o.pies?.[i] ?? 0;
+    const rodilla = o.rodillas?.[i];
+    if (vista === "frontal" && rodilla) {
+      const [muslo, dm] = haciaAbajo(base.caderas[i], rodilla);
+      const [espinilla, dp] = haciaAbajo(rodilla, o.tobillos[i]);
+      if (dm > HUESOS.muslo + 0.01 || dp > HUESOS.pierna + 0.01) throw new Error(`rodilla ${i}: punto inalcanzable`);
+      return {
+        muslo,
+        rodilla: muslo - espinilla,
+        pie,
+        escorzo: { muslo: Math.max(0.05, dm / HUESOS.muslo), pierna: Math.max(0.05, dp / HUESOS.pierna) },
+      };
+    }
+    if (vista === "frontal") {
+      const f = Math.max(0.05, r.d / (HUESOS.muslo + HUESOS.pierna));
+      return { muslo: r.angulo, rodilla: 0, pie, escorzo: { muslo: f, pierna: f } };
+    }
+    return { muslo: r.angulo + r.alfa, rodilla: r.flexion, pie };
+  };
+  const brazo = (i: Lado): Brazo => {
+    const r = dosHuesos(base.hombros[i], o.manos[i], HUESOS.brazo, HUESOS.antebrazo, `mano ${i}`);
+    if (vista === "frontal") {
+      const f = Math.max(0.05, r.d / (HUESOS.brazo + HUESOS.antebrazo));
+      return { brazo: r.angulo, codo: 0, escorzo: { brazo: f, antebrazo: f } };
+    }
+    return { brazo: r.angulo - r.alfa, codo: r.flexion };
+  };
+  const pose: Pose = { ...provisional, piernas: [pierna(0), pierna(1)], brazos: [brazo(0), brazo(1)] };
+  if (!o.ancla) return pose;
+  return { ...pose, ancla: o.ancla, raiz: punto(articulaciones(pose, vista), o.ancla) };
+}
+
 const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
 
-function interpolar(a: Pose, b: Pose, k: number): Pose {
+function interpolar(a: Pose, b: Pose, k: number, vista: Vista): Pose {
   // El tramo se ancla en el punto que fija la postura de destino: si ese punto ya estaba en su sitio
   // (un pie apoyado), no se mueve en toda la transición.
   const ancla = b.ancla ?? "cadera";
-  const desde = punto(articulaciones(a), ancla);
+  const desde = punto(articulaciones(a, vista), ancla);
   const pierna = (x: Pierna, y: Pierna): Pierna => ({
     muslo: mezcla(x.muslo, y.muslo, k),
     rodilla: mezcla(x.rodilla, y.rodilla, k),
@@ -246,12 +377,12 @@ function interpolar(a: Pose, b: Pose, k: number): Pose {
   };
 }
 
-function poseEn(f: Figura, t: number): Pose {
+function poseEn(f: Figura, t: number, vista: Vista): Pose {
   const fs = [...f.fotogramas].sort((x, y) => x.t - y.t);
   if (t <= fs[0].t) return fs[0].pose;
   for (let i = 0; i < fs.length - 1; i++) {
     const [a, b] = [fs[i], fs[i + 1]];
-    if (t < b.t) return interpolar(a.pose, b.pose, aplicarCurva(b.curva ?? "suave", (t - a.t) / (b.t - a.t)));
+    if (t < b.t) return interpolar(a.pose, b.pose, aplicarCurva(b.curva ?? "suave", (t - a.t) / (b.t - a.t)), vista);
   }
   return fs[fs.length - 1].pose;
 }
@@ -269,6 +400,9 @@ function objetoEn(o: Objeto, t: number): Punto {
   return fs[fs.length - 1].pos;
 }
 
+/** Refleja la figura si mira hacia −x. */
+const colocar = (f: Figura, a: Articulaciones) => (f.espejo === undefined ? a : transformar(a, ([x, y]) => [2 * f.espejo! - x, y]));
+
 export interface EstadoGesto {
   figuras: Record<string, Articulaciones>;
   objetos: Record<string, Punto>;
@@ -276,7 +410,7 @@ export interface EstadoGesto {
 
 export function estadoGesto(g: Gesto, t: number): EstadoGesto {
   const figuras: Record<string, Articulaciones> = {};
-  for (const f of g.figuras) figuras[f.id] = articulaciones(poseEn(f, t));
+  for (const f of g.figuras) figuras[f.id] = colocar(f, articulaciones(poseEn(f, t, g.vista), g.vista));
   const objetos: Record<string, Punto> = {};
   for (const o of g.objetos) objetos[o.id] = objetoEn(o, t);
   return { figuras, objetos };
@@ -315,21 +449,25 @@ export function validarGesto(g: Gesto): string[] {
     if (fs.some((x, i) => i > 0 && x.t <= fs[i - 1].t)) errores.push(`${f.id}: los fotogramas no están en orden`);
     if (fs.some((x) => x.t > g.duracion)) errores.push(`${f.id}: un fotograma pasa de la duración`);
     for (const { t, pose, apoyos } of fs) {
-      rango(f.id, t, "cabeza", pose.cabeza ?? 0, -45, 45);
+      // En la vista frontal los ángulos dibujados son proyecciones, no flexiones: ahí solo se comprueba
+      // que ningún hueso se vea más largo de lo que es (escorzo), el suelo y los apoyos.
+      const lateral = g.vista === "lateral";
+      if (lateral) rango(f.id, t, "cabeza", pose.cabeza ?? 0, -45, 45);
       for (const i of [0, 1] as const) {
         const l = pose.piernas[i];
+        const b = pose.brazos[i];
+        for (const e of [l.escorzo?.muslo, l.escorzo?.pierna, b.escorzo?.brazo, b.escorzo?.antebrazo]) {
+          if (e !== undefined && (e < 0.05 || e > 1)) errores.push(`${f.id} en t=${t}: escorzo ${e} fuera de 0,05…1 (un hueso no puede verse más largo de lo que es)`);
+        }
+        if (!lateral) continue;
         rango(f.id, t, `rodilla ${i}`, l.rodilla, 0, 155);
         // Flexión plantar del tobillo respecto a la pierna: negativa es flexión dorsal (rodilla por delante del pie).
         rango(f.id, t, `tobillo ${i}`, l.muslo - l.rodilla + (l.pie ?? 0), -40, 55);
         rango(f.id, t, `cadera ${i}`, l.muslo + pose.tronco, -35, 140);
-        const b = pose.brazos[i];
         rango(f.id, t, `codo ${i}`, b.codo, 0, 150);
         rango(f.id, t, `hombro ${i}`, b.brazo + pose.tronco, -70, 185);
-        for (const e of [l.escorzo?.muslo, l.escorzo?.pierna, b.escorzo?.brazo, b.escorzo?.antebrazo]) {
-          if (e !== undefined && (e < 0.05 || e > 1)) errores.push(`${f.id} en t=${t}: escorzo ${e} fuera de 0,05…1 (un hueso no puede verse más largo de lo que es)`);
-        }
       }
-      const a = articulaciones(pose);
+      const a = colocar(f, articulaciones(pose, g.vista));
       for (const ap of apoyos ?? []) {
         const [nombre, lado] = ap.split(":");
         const candidatos = nombre === "pie" ? [`talon:${lado}`, `punta:${lado}`] : [ap];

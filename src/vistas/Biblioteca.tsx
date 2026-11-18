@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
-import { ReproductorDemo, TIPO_DEMO } from "@/components/ReproductorDemo";
+import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
 import { EJERCICIOS, ejercicioPorId, minutosEstimados } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
-import { esquemaPorId } from "@/domain/esquemas";
+import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "@/domain/etiquetas";
 import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_ZONA } from "@/domain/sesion";
@@ -186,7 +186,7 @@ export function VistaEjercicio({ id }: { id: string }) {
     );
   }
   const escena = e.multimedia.escenaId ? escenaPorId(e.multimedia.escenaId) : undefined;
-  const demos = (e.multimedia.demos ?? []).map(esquemaPorId).filter((d) => d !== undefined);
+  const demos = (e.multimedia.demos ?? []).map(demoPorId).filter((d) => d !== undefined);
   const dosis = e.dosis.reps ? `${e.dosis.reps} repeticiones` : `${e.dosis.segundos} segundos`;
 
   return (
@@ -268,14 +268,14 @@ export function VistaEjercicio({ id }: { id: string }) {
       {demos.length ? (
         <Seccion titulo="Demostración">
           <p className="mb-4 max-w-prose text-grada-suave">
-            Animación dibujada a partir de esta ficha para ver la organización y el orden de los pasos. No es un vídeo ni una
+            Animación dibujada a partir de esta ficha para ver la postura, la organización y el orden de los pasos. No es un vídeo ni una
             demostración revisada por un entrenador titulado.
           </p>
           <div className="space-y-8">
             {demos.map((d) => (
               <section key={d.id} aria-labelledby={`demo-${d.id}`}>
                 <h3 id={`demo-${d.id}`} className="titular text-xl">{d.titulo}</h3>
-                <p className="mb-3 text-sm font-semibold text-pista-oscura">{TIPO_DEMO[d.tipo]}</p>
+                <p className="mb-3 text-sm font-semibold text-pista-oscura">{tipoDeDemo(d)}</p>
                 <ReproductorDemo demo={d} />
               </section>
             ))}

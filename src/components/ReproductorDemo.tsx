@@ -1,17 +1,64 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { Demo } from "@/domain/catalogo-demos";
 import type { Esquema } from "@/domain/demostraciones";
+import type { Gesto } from "@/domain/gestos";
 import { Reproductor } from "./Reproductor";
 import { Evidencia } from "./ui";
 import { VistaEsquema } from "./VistaEsquema";
+import { COLORES_GESTO, VistaGesto } from "./VistaGesto";
 
-/** Qué es cada demostración, dicho en la ficha: ninguna es un vídeo ni está validada por un entrenador. */
-export const TIPO_DEMO = {
-  esquema: "Esquema del ejercicio · vista desde arriba",
-} as const;
+export function ReproductorDemo({ demo }: { demo: Demo }) {
+  return demo.tipo === "esquema" ? <DemoEsquema demo={demo} /> : <DemoGesto demo={demo} />;
+}
 
-export function ReproductorDemo({ demo }: { demo: Esquema }) {
+function DemoGesto({ demo }: { demo: Gesto }) {
+  const roles = [...new Set(demo.figuras.map((f) => f.rol ?? "jugador"))];
+  const NOMBRE_ROL = { jugador: "Jugador", portero: "Portero", companero: "Compañero" } as const;
+  const muestra = (color: string, contorno: string) => (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+      <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill={color} stroke={contorno} strokeWidth="2" />
+    </svg>
+  );
+  return (
+    <Reproductor
+      duracion={demo.duracion}
+      pasos={demo.pasos}
+      etiquetaMomento="Momento de la demostración"
+      dibujo={(t) => <VistaGesto gesto={demo} t={t} />}
+      nivelTitulo={4}
+      leyenda={
+        <ul className="mt-4 space-y-1 text-sm">
+          {roles.map((rol) => {
+            const c = COLORES_GESTO[rol];
+            return (
+              <li key={rol} className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{NOMBRE_ROL[rol]}:</span>
+                {muestra(c.cerca, c.contorno === "#ffffff" ? "#0f2540" : c.contorno)}
+                {demo.vista === "lateral" ? "lado cercano" : "lado izquierdo"}
+                {muestra(c.lejos, c.contorno === "#ffffff" ? "#0f2540" : c.contorno)}
+                {demo.vista === "lateral" ? "lado lejano" : "lado derecho"}
+              </li>
+            );
+          })}
+          {demo.vista === "lateral" ? (
+            <li>Vista de lado: el brazo y la pierna más cercanos van en color claro; los del otro lado, más oscuros.</li>
+          ) : (
+            <li>Vista de frente: el lado derecho de la persona queda a la izquierda de la imagen y va más oscuro; el izquierdo, claro.</li>
+          )}
+          {demo.figuras.length > 1 ? (
+            <li>{demo.figuras.map((f) => `${f.nombre}${f.etiqueta ? ` (${f.etiqueta})` : ""}`).join(" · ")}</li>
+          ) : null}
+          {demo.objetos.some((o) => o.tipo === "balon") ? <li>La línea discontinua es el recorrido del balón en este paso.</li> : null}
+        </ul>
+      }
+      pie={<Evidencia nivel={demo.nivelEvidencia} fuentes={demo.fuentes} />}
+    />
+  );
+}
+
+function DemoEsquema({ demo }: { demo: Esquema }) {
   const personas = demo.piezas.filter((p) => p.tipo === "campo" || p.tipo === "portero");
   /** «Jugador de fuera (1, 2, 3)», «Quien pasa (P)»…: el nombre sin número y sus etiquetas. */
   const nombres = (grupo: typeof personas) => {

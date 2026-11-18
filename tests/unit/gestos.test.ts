@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUESOS, articulaciones, estadoGesto, validarGesto, type Gesto, type Pose } from "@/domain/gestos";
+import { HUESOS, articulaciones, construirPose, estadoGesto, validarGesto, type Gesto, type Pose } from "@/domain/gestos";
 
 const de = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -76,6 +76,48 @@ describe("gestos: cinemática", () => {
     expect(a.rodilla[0][0]).toBeGreaterThan(a.cadera[0] + 0.4); // muslo horizontal hacia delante
     expect(a.tobillo[0][1]).toBeLessThan(a.rodilla[0][1] - 0.4); // pierna vertical hacia abajo
     expect(a.mano[0][0]).toBeGreaterThan(a.codo[0][0] + 0.2); // antebrazo hacia delante
+  });
+});
+
+describe("gestos: posturas a partir de puntos (cinemática inversa)", () => {
+  it("lleva el tobillo y la mano exactamente al punto pedido, con la rodilla hacia delante y el codo hacia atrás", () => {
+    const pose = construirPose({ cadera: [0, 0.6], tronco: 30, tobillos: [[0.15, 0.08], [0.1, 0.08]], manos: [[0.6, 1.0], [0.5, 0.6]] });
+    const a = articulaciones(pose);
+    expect(de(a.tobillo[0], [0.15, 0.08])).toBeLessThan(1e-6);
+    expect(de(a.mano[0], [0.6, 1.0])).toBeLessThan(1e-6);
+    expect(a.rodilla[0][0], "la rodilla queda por delante de la línea cadera-tobillo").toBeGreaterThan(0.15);
+    expect(pose.piernas[0].rodilla).toBeGreaterThan(0);
+    expect(pose.brazos[1].codo).toBeGreaterThanOrEqual(0);
+  });
+
+  it("un punto inalcanzable es un error al escribir la postura, no una figura estirada", () => {
+    expect(() => construirPose({ cadera: [0, 1.2], tronco: 0, tobillos: [[0, 0.08], [0, 0.08]], manos: [[0, 0.9], [0, 0.9]] })).toThrow(/inalcanzable/);
+  });
+
+  it("con ancla, la raíz es la posición de ese punto y la figura queda donde se pidió", () => {
+    const pose = construirPose({ cadera: [0, 0.95], tronco: 0, tobillos: [[0, 0.08], [0, 0.08]], manos: [[0.05, 0.92], [0.05, 0.92]], ancla: "tobillo:0" });
+    expect(pose.ancla).toBe("tobillo:0");
+    expect(de(pose.raiz, [0, 0.08])).toBeLessThan(1e-6);
+    expect(de(articulaciones(pose).cadera, [0, 0.95])).toBeLessThan(1e-6);
+  });
+
+  it("en vista frontal las caderas y los hombros se separan y giran con el tronco", () => {
+    const pose = construirPose({ cadera: [0, 0.95], tronco: 0, tobillos: [[-0.12, 0.08], [0.12, 0.08]], manos: [[-0.25, 0.9], [0.25, 0.9]], vista: "frontal" });
+    const a = articulaciones(pose, "frontal");
+    expect(a.rodilla[0][0], "pierna derecha a la izquierda de la imagen").toBeLessThan(0);
+    expect(a.rodilla[1][0]).toBeGreaterThan(0);
+    const tumbado = articulaciones({ ...pose, tronco: -80 }, "frontal");
+    expect(tumbado.rodilla[0][1], "de lado, la cadera derecha queda debajo").toBeLessThan(tumbado.rodilla[1][1]);
+  });
+
+  it("una figura en espejo mira hacia −x sin cambiar sus ángulos", () => {
+    const g = base();
+    const espejo: Gesto = { ...g, figuras: [{ ...g.figuras[0], espejo: 0 }] };
+    const normal = estadoGesto(g, 1).figuras.j;
+    const reflejada = estadoGesto(espejo, 1).figuras.j;
+    expect(reflejada.rodilla[0][0]).toBeCloseTo(-normal.rodilla[0][0], 6);
+    expect(reflejada.rodilla[0][1]).toBeCloseTo(normal.rodilla[0][1], 6);
+    expect(validarGesto(espejo)).toEqual([]);
   });
 });
 

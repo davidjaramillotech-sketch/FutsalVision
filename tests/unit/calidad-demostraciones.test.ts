@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { estadoEsquema, radioPersona, validarEsquema, type Esquema } from "@/domain/demostraciones";
 import { EJERCICIOS } from "@/domain/ejercicios";
+import { demoPorId } from "@/domain/catalogo-demos";
 import { ESQUEMAS, esquemaPorId } from "@/domain/esquemas";
+import { validarGesto } from "@/domain/gestos";
+import { GESTOS } from "@/domain/gestos-datos";
 import type { Punto } from "@/domain/escenas";
 
 /**
@@ -103,16 +106,37 @@ describe("esquemas: coherencia y física", () => {
   });
 });
 
-describe("esquemas: coinciden con la ficha del ejercicio", () => {
-  const enlazados = EJERCICIOS.flatMap((ej) => (ej.multimedia.demos ?? []).map((id) => [ej.id, id] as const));
+describe("ilustraciones del gesto: anatomía, suelo, apoyos y contactos", () => {
+  it.each(GESTOS.map((g) => [g.id, g] as const))("%s es válida", (_id, g) => {
+    expect(validarGesto(g)).toEqual([]);
+  });
+});
 
-  it("toda demostración citada existe y todo esquema lo usa algún ejercicio", () => {
-    for (const [ej, id] of enlazados) expect(esquemaPorId(id), `${ej} → ${id}`).toBeDefined();
+describe("demostraciones: coinciden con la ficha del ejercicio", () => {
+  const enlazados = EJERCICIOS.flatMap((ej) => (ej.multimedia.demos ?? []).map((id) => [ej.id, id] as const));
+  const esquemas = enlazados.filter(([, id]) => esquemaPorId(id));
+  const gestos = enlazados.filter(([, id]) => !esquemaPorId(id));
+
+  it("toda demostración citada existe, no se repite en una ficha y la usa algún ejercicio", () => {
+    for (const [ej, id] of enlazados) expect(demoPorId(id), `${ej} → ${id}`).toBeDefined();
     const usados = new Set(enlazados.map(([, id]) => id));
-    for (const e of ESQUEMAS) expect(usados.has(e.id), e.id).toBe(true);
+    for (const d of [...ESQUEMAS, ...GESTOS]) expect(usados.has(d.id), d.id).toBe(true);
+    const ids = [...ESQUEMAS, ...GESTOS].map((d) => d.id);
+    expect(new Set(ids).size, "ids de demostración únicos entre esquemas y gestos").toBe(ids.length);
   });
 
-  it.each(enlazados)("%s → %s: mismas personas, porteros y material que la ficha", (ejId, id) => {
+  it.each(gestos)("%s → %s: la ilustración no muestra más personas de las que pide la ficha, y el balón cuadra", (ejId, id) => {
+    const ej = EJERCICIOS.find((x) => x.id === ejId)!;
+    const g = GESTOS.find((x) => x.id === id)!;
+    const p = ej.participantes;
+    const minimo = Math.max(1, p.minCampo + p.minPorteros, p.minPersonas ?? 0);
+    expect(g.figuras.length + (g.personasFuera ?? 0), "personas, contando a quien queda fuera de la imagen").toBe(minimo);
+    expect(g.figuras.filter((f) => f.rol === "portero").length, "porteros dibujados").toBeLessThanOrEqual(Math.max(p.minPorteros, 0) || 0);
+    if (g.objetos.some((o) => o.tipo === "balon")) expect(ej.material, "un balón dibujado exige balón en el material").toContain("balon");
+    if (g.objetos.some((o) => o.tipo === "pared")) expect(ej.material).toContain("pared");
+  });
+
+  it.each(esquemas)("%s → %s: mismas personas, porteros y material que la ficha", (ejId, id) => {
     const ej = EJERCICIOS.find((x) => x.id === ejId)!;
     const e = esquemaPorId(id)!;
     const p = ej.participantes;
@@ -131,8 +155,13 @@ describe("esquemas: coinciden con la ficha del ejercicio", () => {
  * demostración no se puede hacer bien, se deja aquí documentada en lugar de inventarla.
  */
 const PENDIENTES = [
-  // Lote 1b (ilustración del gesto): fuerza, saltos, toques, caídas, blocajes, reacción y vuelta a la calma.
-  "mov-vuelta-calma", "tec-toques", "vel-reaccion", "fue-basico", "fue-saltos", "por-caidas", "por-blocaje",
+  // Salidas a la señal: dos personas, una salida de carrera de 3 metros y el bote del balón. El modelo de
+  // figura todavía no representa una carrera de forma fiable; antes que inventarla, se deja pendiente.
+  "vel-reaccion",
+  // Caída lateral desde rodillas: de frente, la pierna que se aleja de la cámara no se ve y la figura
+  // parece de pie; además el cuerpo caía en bloque y no se distinguía el orden muslo-cadera-costado.
+  // Hace falta una vista de tres cuartos o dibujar el pie que asoma por detrás (revisión deportiva).
+  "por-caidas",
 ];
 
 describe("cobertura", () => {
