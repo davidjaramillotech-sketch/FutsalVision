@@ -22,8 +22,8 @@ src/vistas/      una vista cliente por pantalla
 src/components/  sistema de diseño, navegación, cancha y reproductores
 src/lib/almacen  estado en el navegador (datos y sesión en curso); única pieza que toca localStorage
 src/domain/      reglas del producto, sin interfaz
-tests/unit/      524 pruebas del dominio (reglas deportivas, áreas y temas, guía, service worker y copias de seguridad incluidos)
-tests/e2e/       102 pruebas por proyecto (móvil y escritorio), con accesibilidad
+tests/unit/      632 pruebas del dominio (reglas deportivas, áreas y temas, guía, demostraciones, service worker y copias de seguridad incluidos)
+tests/e2e/       108 pruebas por proyecto (móvil y escritorio), con accesibilidad
 ```
 
 Las vistas leen con `useApp()` y escriben con `actualizar()`. El dominio nunca conoce la interfaz.
@@ -115,6 +115,49 @@ Mientras se entrena, la sesión se guarda como **borrador** en `localStorage` ba
 - Señales: pitidos generados en el dispositivo con Web Audio (sin archivos ni red), habilitados por el primer toque del usuario. Hay 3 pitidos de cuenta atrás, uno de fin de serie y otro de vuelta al trabajo. La vibración es opcional y se apaga junto con el sonido. Las señales visuales y el anuncio `aria-live` (solo en las transiciones, no cada segundo) funcionan siempre.
 - **Modo cancha:** botones y cifras grandes. Oculta la lista de ejercicios mientras queda trabajo. El sonido y el modo cancha valen para la sesión abierta y no se guardan.
 - Inicio avisa de una sesión sin terminar (de esta pestaña, de otra o de una restauración) y lleva a continuarla en Entrenar, donde se decide continuar o descartar.
+
+## Demostraciones de ejercicios (`demostraciones.ts`, `esquemas.ts`, `gestos.ts`)
+
+Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una demostración revisada por un entrenador titulado, y la ficha lo dice. Son datos del código (`multimedia.escenaId`, `multimedia.demos`): no se guardan ni viajan en las copias.
+
+| Tipo | Qué es | Cuándo |
+|---|---|---|
+| Animación táctica (`escenas.ts`) | Cancha entera desde arriba | Jugadas y situaciones de partido |
+| Esquema del ejercicio (`esquemas.ts`) | Zona real a escala desde arriba (pared, cuadrado, conos), con una marca de hacia dónde mira cada persona | Organización, recorridos, de frente, de lado o de espaldas |
+| Ilustración del gesto (`gestos.ts`) | Figura articulada en vista lateral o frontal | Posturas y gestos del cuerpo (fuerza, saltos, porteros) |
+
+- **Movimiento:** curvas por tramo.
+  - `suave`: arranca y frena.
+  - `lineal`.
+  - `fluida`: Catmull-Rom, para los zigzag sin pararse en cada punto.
+  - `sube` / `baja`: un balón en el aire.
+  - `acelera`: salida de velocidad, con velocidad final 1,5 veces la media.
+- **Orientación:** fija, o `mirando: "avance"` (hacia donde se mueve). Solo se dibuja el recorrido del paso que se está explicando.
+- **Validación automática (`tests/unit/calidad-demostraciones.test.ts`, muestreo cada 0,05 s):**
+  - Velocidades humanas (personas ≤ 8,5 m/s, balón ≤ 25 m/s).
+  - Quien supera 4 m/s mira hacia donde avanza: nadie esprinta de lado ni de espaldas.
+  - Sin solapes entre personas; a 0,5 m o más de los conos.
+  - Nada atraviesa una pared, y en los ejercicios de pared el balón llega a ella.
+  - El balón empieza en los pies de alguien.
+  - Mismas personas, porteros y material que la ficha.
+  - Duración de 10 s como máximo.
+- **Gestos:**
+  - Huesos de longitud fija.
+  - Rangos articulares (rodilla 0–155°, codo 0–150°, cadera −35–140°, tobillo −40–55°).
+  - Nada bajo el suelo.
+  - Apoyos declarados que tocan el suelo.
+  - Contactos con el balón.
+  - Un ancla para que un pie apoyado no resbale.
+- **Revisión independiente deportiva y visual (2026-11-18):** encontró y se corrigieron:
+  - Recorridos que entraban en el rondo.
+  - Esprints que frenaban antes del cono.
+  - Pases que no iban al espacio.
+  - Flechas mal orientadas.
+  - Rótulos superpuestos.
+  - Contrastes por debajo de 3:1.
+  - El foco perdido en «Paso siguiente».
+  - La cancha táctica, que en móvil se dibujaba reflejada en lugar de girada.
+- **Lo que un esquema no puede mostrar lo dice el paso con palabras:** el gesto de movilidad en la activación y las pisadas de suela desde arriba. Los ejercicios sin demostración todavía están listados en `PENDIENTES` de la prueba de calidad. Si uno no se puede representar bien, se documenta allí en lugar de inventarlo.
 
 ## Entrenador inteligente (`entrenador.ts`)
 
@@ -215,10 +258,10 @@ Rechaza, sin cambiar nada: archivos de más de 12 MB descifrados (el archivo cif
 
 ## Estado
 
-Comprobado en esta versión (entrenamiento guiado, 2026-11-18, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/F3-*.log`, que no se versiona):
+Comprobado en esta versión (demostraciones, lote 1a, 2026-11-18, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/F4a-*.log`, que no se versiona):
 
-- **523 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 524 en total, 12 archivos).
-- **204 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (102 por proyecto, móvil y escritorio): entrenamiento guiado (cuenta atrás, descanso, pausa y recarga con reloj simulado, confirmación al saltar, modo cancha, aviso en Inicio, axe a 360 y 1280 px), páginas de área y temas, sesión por área, modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
+- **631 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 632 en total, 15 archivos).
+- **216 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (108 por proyecto, móvil y escritorio): demostraciones de ejercicios (reproducción, paso a paso con movimiento reducido, anuncio del paso, axe a 360 y 1280 px, cancha en vertical sin reflejo), entrenamiento guiado (cuenta atrás, descanso, pausa y recarga con reloj simulado, confirmación al saltar, modo cancha, aviso en Inicio, axe a 360 y 1280 px), páginas de área y temas, sesión por área, modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
 - Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las pantallas probadas, con datos y vacías. No sustituye una prueba con lector de pantalla.
 - TypeScript, ESLint y compilación de producción (82 páginas) sin errores; `npm run build` genera `public/sw.js` con la versión de la caché igual al id del build.
 - Sin dependencias nuevas desde la Fase B: los resultados de seguridad de abajo son los de esa validación.
@@ -232,6 +275,7 @@ Comprobado en esta versión (entrenamiento guiado, 2026-11-18, por tandas y con 
 Sin hacer:
 
 - Vídeos (no hay ninguno) y vista 3D.
+- Demostraciones de los ejercicios listados en `PENDIENTES` (`tests/unit/calidad-demostraciones.test.ts`) y de los ejercicios nuevos de Físico, Habilidad y Tiro al arco.
 - Análisis posterior a partidos y objetivos por habilidad.
 - Fusión del borrador entre pestañas (hoy se avisa del conflicto y la pestaña antigua deja de guardar).
 - Recordar las preferencias de sonido y modo cancha entre sesiones.

@@ -117,7 +117,12 @@ export interface Ejercicio {
   regresion: string;
   adaptacionFatiga: string;
   riesgos: Riesgo[];
-  multimedia: { video?: string; escenaId?: string };
+  /**
+   * `escenaId`: animación táctica de cancha entera (`escenas.ts`). `demos`: esquemas o ilustraciones
+   * del gesto (`esquemas.ts`, `gestos.ts`), en el orden en que se muestran. Son datos del código, no
+   * del usuario: no se guardan ni viajan en las copias.
+   */
+  multimedia: { video?: string; escenaId?: string; demos?: string[] };
   fuentes: string[];
   nivelEvidencia: NivelEvidencia;
 }

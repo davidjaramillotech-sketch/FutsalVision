@@ -5,10 +5,12 @@ description: Valida los vídeos, animaciones y recursos multimedia de Futsal Vis
 
 # Calidad multimedia
 
-## Estado actual (2026-11-17)
+## Estado actual (2026-11-18)
 
-- La app **no tiene ningún vídeo**: ningún ejercicio declara `multimedia.video`. El reproductor (`src/components/ReproductorVideo.tsx`) muestra el estado «sin vídeo» y, si hay animación, remite a ella.
+- La app **no tiene ningún vídeo**: ningún ejercicio declara `multimedia.video`. El reproductor (`src/components/ReproductorVideo.tsx`) muestra el estado «sin vídeo» y remite a la animación o a la demostración si la hay.
 - Hay 9 animaciones tácticas en SVG (`src/domain/escenas.ts`) con cámara lenta (1, 0,5 y 0,25) y modo paso a paso.
+- Hay esquemas de ejercicio (`src/domain/esquemas.ts`, `multimedia.demos`): vista desde arriba de la zona real, con la orientación de cada persona, comprobados por `tests/unit/calidad-demostraciones.test.ts`. La ficha los rotula «Esquema del ejercicio · vista desde arriba» y aclara que no son vídeos.
+- Las ilustraciones del gesto (`src/domain/gestos.ts`, figura articulada lateral o frontal) tienen motor y validación; sus datos llegan por lotes.
 - Una animación generada **no es una demostración técnicamente validada**: la valida un entrenador titulado.
 
 ## Validar archivos de vídeo

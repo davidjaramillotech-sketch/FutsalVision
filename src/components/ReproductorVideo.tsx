@@ -12,7 +12,16 @@ const VELOCIDADES = [
  * Vídeo de demostración con cámara lenta. La biblioteca inicial todavía no
  * incluye vídeos, así que lo habitual es ver el estado vacío.
  */
-export function ReproductorVideo({ src, titulo, hayAnimacion }: { src?: string; titulo: string; hayAnimacion: boolean }) {
+export function ReproductorVideo({
+  src,
+  titulo,
+  alternativa,
+}: {
+  src?: string;
+  titulo: string;
+  /** Qué otra ayuda visual tiene la ficha mientras no haya vídeo. */
+  alternativa: "cancha" | "demostracion" | null;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [velocidad, setVelocidad] = useState<number>(1);
   const [error, setError] = useState(false);
@@ -24,9 +33,11 @@ export function ReproductorVideo({ src, titulo, hayAnimacion }: { src?: string; 
         <p className="font-semibold">{error ? "No se ha podido cargar el vídeo" : "Este ejercicio todavía no tiene vídeo"}</p>
         <p className="mt-1 max-w-prose text-grada-suave">
           {error ? "Comprueba tu conexión y vuelve a abrir la ficha. " : ""}
-          {hayAnimacion
+          {alternativa === "cancha"
             ? "Mientras tanto, sigue la animación sobre la cancha y la explicación paso a paso."
-            : "Mientras tanto, sigue la explicación paso a paso."}
+            : alternativa === "demostracion"
+              ? "Mientras tanto, sigue la demostración animada y la explicación paso a paso."
+              : "Mientras tanto, sigue la explicación paso a paso."}
         </p>
       </div>
     );

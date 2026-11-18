@@ -1,0 +1,389 @@
+import { aplicarCurva, type Curva } from "./demostraciones";
+import type { Paso, Punto } from "./escenas";
+import type { NivelEvidencia } from "./types";
+
+/**
+ * Ilustraciones del gesto: figuras articuladas en vista lateral o frontal.
+ *
+ * Modelo: huesos de longitud fija (adulto de unos 1,75 m) y ángulos por articulación; las posturas se
+ * interpolan por ángulos, así que ningún hueso se estira. Ángulos de las extremidades medidos desde la
+ * vertical hacia abajo, positivos hacia +x (hacia delante en la vista lateral): `muslo` 90 es el muslo
+ * horizontal hacia delante. `rodilla` y `codo` son la flexión (siempre ≥ 0): la rodilla lleva la pierna
+ * hacia atrás y el codo el antebrazo hacia delante. `tronco` 0 es erguido y positivo inclinado hacia
+ * delante; 90 es horizontal boca abajo (plancha) y −90, tumbado boca arriba con la cabeza hacia −x.
+ *
+ * La validación comprueba rangos articulares, que nada atraviese el suelo, que los apoyos declarados
+ * lo toquen y que el balón toque el punto del cuerpo indicado. Es una ilustración esquemática de
+ * práctica de campo [P]: no sustituye a una demostración real ni a la corrección de un entrenador.
+ */
+
+export const HUESOS = {
+  tronco: 0.52,
+  /** Del hombro al centro de la cabeza. */
+  cuello: 0.24,
+  cabeza: 0.11,
+  muslo: 0.44,
+  pierna: 0.43,
+  /** Altura del tobillo sobre la planta. */
+  tobillo: 0.08,
+  /** Del tobillo a la punta, a lo largo de la planta. */
+  pie: 0.17,
+  talon: 0.05,
+  brazo: 0.3,
+  antebrazo: 0.27,
+} as const;
+
+/** Radio aproximado de cada punto del cuerpo, para saber si toca o atraviesa el suelo. */
+const RADIO = { cabeza: 0.11, hombro: 0.07, cadera: 0.09, rodilla: 0.05, codo: 0.04, mano: 0.04, tobillo: 0.04, talon: 0, punta: 0 } as const;
+
+export interface Pierna {
+  muslo: number;
+  rodilla: number;
+  /**
+   * Inclinación de la planta respecto al suelo: 0 = pie plano, positiva baja la punta (de puntillas),
+   * negativa la sube (apoyo de talón). El ángulo del tobillo que resulta se valida contra su rango.
+   */
+  pie?: number;
+  /** Escorzo (0 a 1) en la vista frontal, cuando el segmento apunta hacia la cámara o se aleja. */
+  escorzo?: { muslo?: number; pierna?: number };
+}
+
+export interface Brazo {
+  brazo: number;
+  codo: number;
+  escorzo?: { brazo?: number; antebrazo?: number };
+}
+
+export interface Pose {
+  /** Posición del punto de anclaje (la cadera si no hay `ancla`). */
+  raiz: Punto;
+  /** Punto que se queda quieto en `raiz`, p. ej. el tobillo de un pie apoyado: así no resbala. */
+  ancla?: PuntoCuerpo;
+  tronco: number;
+  cabeza?: number;
+  /** [0] la pierna cercana a la cámara (o la derecha en vista frontal) y [1] la lejana (o la izquierda). */
+  piernas: [Pierna, Pierna];
+  brazos: [Brazo, Brazo];
+}
+
+type Lado = 0 | 1;
+export type PuntoCuerpo =
+  | "cadera"
+  | "hombro"
+  | "cabeza"
+  | `${"rodilla" | "tobillo" | "talon" | "punta" | "empeine" | "suela" | "codo" | "mano"}:${Lado}`;
+
+export interface FotogramaPose {
+  t: number;
+  pose: Pose;
+  curva?: Curva;
+  /** Puntos que en este instante deben estar apoyados en el suelo. `pie:i` vale con el talón o la punta. */
+  apoyos?: (PuntoCuerpo | `pie:${Lado}`)[];
+}
+
+export interface Figura {
+  id: string;
+  nombre: string;
+  /** Texto corto junto a la figura cuando hay más de una. */
+  etiqueta?: string;
+  fotogramas: FotogramaPose[];
+}
+
+export interface FotogramaObjeto {
+  t: number;
+  pos: Punto;
+  curva?: Curva;
+  /** En este instante el balón toca este punto del cuerpo. */
+  contacto?: { figura: string; punto: PuntoCuerpo };
+}
+
+export interface Objeto {
+  id: string;
+  tipo: "balon" | "cono" | "pared";
+  nombre: string;
+  inicio: Punto;
+  fotogramas?: FotogramaObjeto[];
+}
+
+export interface Gesto {
+  id: string;
+  tipo: "gesto";
+  vista: "lateral" | "frontal";
+  titulo: string;
+  descripcion: string;
+  /** Ancho de la vista en metros, centrada en x = 0. La altura es fija (2,2 m). */
+  ancho: number;
+  figuras: Figura[];
+  objetos: Objeto[];
+  pasos: Paso[];
+  duracion: number;
+  fuentes: string[];
+  nivelEvidencia: NivelEvidencia;
+}
+
+export const ALTO_VISTA = 2.2;
+export const RADIO_BALON = 0.11;
+
+export interface Articulaciones {
+  cadera: Punto;
+  hombro: Punto;
+  cabeza: Punto;
+  rodilla: [Punto, Punto];
+  tobillo: [Punto, Punto];
+  talon: [Punto, Punto];
+  punta: [Punto, Punto];
+  codo: [Punto, Punto];
+  mano: [Punto, Punto];
+}
+
+const rad = (g: number) => (g * Math.PI) / 180;
+/** Dirección de un segmento con el ángulo medido desde la vertical hacia abajo, positivo hacia +x. */
+const abajo = (g: number, l: number): Punto => [Math.sin(rad(g)) * l, -Math.cos(rad(g)) * l];
+const mas = (a: Punto, b: Punto): Punto => [a[0] + b[0], a[1] + b[1]];
+
+function desdeCadera(p: Pose, cadera: Punto): Articulaciones {
+  const hombro = mas(cadera, [Math.sin(rad(p.tronco)) * HUESOS.tronco, Math.cos(rad(p.tronco)) * HUESOS.tronco]);
+  const giroCabeza = p.tronco + (p.cabeza ?? 0);
+  const cabeza = mas(hombro, [Math.sin(rad(giroCabeza)) * HUESOS.cuello, Math.cos(rad(giroCabeza)) * HUESOS.cuello]);
+  const pierna = (i: Lado) => {
+    const l = p.piernas[i];
+    const rodilla = mas(cadera, abajo(l.muslo, HUESOS.muslo * (l.escorzo?.muslo ?? 1)));
+    const espinilla = l.muslo - l.rodilla;
+    const tobillo = mas(rodilla, abajo(espinilla, HUESOS.pierna * (l.escorzo?.pierna ?? 1)));
+    // El pie es rígido: la planta es perpendicular a su eje, y el eje apunta hacia delante.
+    const eje = 90 - (l.pie ?? 0);
+    const planta = mas(tobillo, abajo(eje - 90, HUESOS.tobillo));
+    const talon = mas(planta, abajo(eje + 180, HUESOS.talon));
+    const punta = mas(planta, abajo(eje, HUESOS.pie));
+    return { rodilla, tobillo, talon, punta };
+  };
+  const brazo = (i: Lado) => {
+    const b = p.brazos[i];
+    const codo = mas(hombro, abajo(b.brazo, HUESOS.brazo * (b.escorzo?.brazo ?? 1)));
+    const mano = mas(codo, abajo(b.brazo + b.codo, HUESOS.antebrazo * (b.escorzo?.antebrazo ?? 1)));
+    return { codo, mano };
+  };
+  const [p0, p1] = [pierna(0), pierna(1)];
+  const [b0, b1] = [brazo(0), brazo(1)];
+  return {
+    cadera,
+    hombro,
+    cabeza,
+    rodilla: [p0.rodilla, p1.rodilla],
+    tobillo: [p0.tobillo, p1.tobillo],
+    talon: [p0.talon, p1.talon],
+    punta: [p0.punta, p1.punta],
+    codo: [b0.codo, b1.codo],
+    mano: [b0.mano, b1.mano],
+  };
+}
+
+/** Posición de un punto del cuerpo. */
+export function punto(a: Articulaciones, p: PuntoCuerpo): Punto {
+  if (p === "cadera" || p === "hombro" || p === "cabeza") return a[p];
+  const [nombre, ladoTxt] = p.split(":") as [string, string];
+  const i = Number(ladoTxt) as Lado;
+  if (nombre === "empeine") return [(a.tobillo[i][0] + a.punta[i][0]) / 2, (a.tobillo[i][1] + a.punta[i][1]) / 2];
+  if (nombre === "suela") return [(a.talon[i][0] + a.punta[i][0]) / 2, (a.talon[i][1] + a.punta[i][1]) / 2];
+  return a[nombre as "rodilla" | "tobillo" | "talon" | "punta" | "codo" | "mano"][i];
+}
+
+function trasladar(a: Articulaciones, d: Punto): Articulaciones {
+  const m = (q: Punto) => mas(q, d);
+  const par = (x: [Punto, Punto]): [Punto, Punto] => [m(x[0]), m(x[1])];
+  return {
+    cadera: m(a.cadera),
+    hombro: m(a.hombro),
+    cabeza: m(a.cabeza),
+    rodilla: par(a.rodilla),
+    tobillo: par(a.tobillo),
+    talon: par(a.talon),
+    punta: par(a.punta),
+    codo: par(a.codo),
+    mano: par(a.mano),
+  };
+}
+
+/** Articulaciones de una postura, con el ancla (o la cadera) en `raiz`. */
+export function articulaciones(p: Pose): Articulaciones {
+  const a = desdeCadera(p, [0, 0]);
+  if (!p.ancla) return trasladar(a, p.raiz);
+  const q = punto(a, p.ancla);
+  return trasladar(a, [p.raiz[0] - q[0], p.raiz[1] - q[1]]);
+}
+
+const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
+
+function interpolar(a: Pose, b: Pose, k: number): Pose {
+  // El tramo se ancla en el punto que fija la postura de destino: si ese punto ya estaba en su sitio
+  // (un pie apoyado), no se mueve en toda la transición.
+  const ancla = b.ancla ?? "cadera";
+  const desde = punto(articulaciones(a), ancla);
+  const pierna = (x: Pierna, y: Pierna): Pierna => ({
+    muslo: mezcla(x.muslo, y.muslo, k),
+    rodilla: mezcla(x.rodilla, y.rodilla, k),
+    pie: mezcla(x.pie ?? 0, y.pie ?? 0, k),
+    escorzo: {
+      muslo: mezcla(x.escorzo?.muslo ?? 1, y.escorzo?.muslo ?? 1, k),
+      pierna: mezcla(x.escorzo?.pierna ?? 1, y.escorzo?.pierna ?? 1, k),
+    },
+  });
+  const brazo = (x: Brazo, y: Brazo): Brazo => ({
+    brazo: mezcla(x.brazo, y.brazo, k),
+    codo: mezcla(x.codo, y.codo, k),
+    escorzo: {
+      brazo: mezcla(x.escorzo?.brazo ?? 1, y.escorzo?.brazo ?? 1, k),
+      antebrazo: mezcla(x.escorzo?.antebrazo ?? 1, y.escorzo?.antebrazo ?? 1, k),
+    },
+  });
+  return {
+    ancla,
+    raiz: [mezcla(desde[0], b.raiz[0], k), mezcla(desde[1], b.raiz[1], k)],
+    tronco: mezcla(a.tronco, b.tronco, k),
+    cabeza: mezcla(a.cabeza ?? 0, b.cabeza ?? 0, k),
+    piernas: [pierna(a.piernas[0], b.piernas[0]), pierna(a.piernas[1], b.piernas[1])],
+    brazos: [brazo(a.brazos[0], b.brazos[0]), brazo(a.brazos[1], b.brazos[1])],
+  };
+}
+
+function poseEn(f: Figura, t: number): Pose {
+  const fs = [...f.fotogramas].sort((x, y) => x.t - y.t);
+  if (t <= fs[0].t) return fs[0].pose;
+  for (let i = 0; i < fs.length - 1; i++) {
+    const [a, b] = [fs[i], fs[i + 1]];
+    if (t < b.t) return interpolar(a.pose, b.pose, aplicarCurva(b.curva ?? "suave", (t - a.t) / (b.t - a.t)));
+  }
+  return fs[fs.length - 1].pose;
+}
+
+function objetoEn(o: Objeto, t: number): Punto {
+  const fs = [{ t: 0, pos: o.inicio, curva: "lineal" as Curva }, ...[...(o.fotogramas ?? [])].sort((x, y) => x.t - y.t)];
+  if (t <= 0) return o.inicio;
+  for (let i = 0; i < fs.length - 1; i++) {
+    const [a, b] = [fs[i], fs[i + 1]];
+    if (t < b.t) {
+      const k = aplicarCurva(b.curva ?? "lineal", (t - a.t) / (b.t - a.t));
+      return [mezcla(a.pos[0], b.pos[0], k), mezcla(a.pos[1], b.pos[1], k)];
+    }
+  }
+  return fs[fs.length - 1].pos;
+}
+
+export interface EstadoGesto {
+  figuras: Record<string, Articulaciones>;
+  objetos: Record<string, Punto>;
+}
+
+export function estadoGesto(g: Gesto, t: number): EstadoGesto {
+  const figuras: Record<string, Articulaciones> = {};
+  for (const f of g.figuras) figuras[f.id] = articulaciones(poseEn(f, t));
+  const objetos: Record<string, Punto> = {};
+  for (const o of g.objetos) objetos[o.id] = objetoEn(o, t);
+  return { figuras, objetos };
+}
+
+/** Todos los puntos con su radio, para comprobar el suelo y los límites de la vista. */
+function puntos(a: Articulaciones): { nombre: string; p: Punto; r: number }[] {
+  const r: { nombre: string; p: Punto; r: number }[] = [
+    { nombre: "cabeza", p: a.cabeza, r: RADIO.cabeza },
+    { nombre: "hombro", p: a.hombro, r: RADIO.hombro },
+    { nombre: "cadera", p: a.cadera, r: RADIO.cadera },
+  ];
+  for (const i of [0, 1] as const) {
+    for (const n of ["rodilla", "tobillo", "talon", "punta", "codo", "mano"] as const) r.push({ nombre: `${n}:${i}`, p: a[n][i], r: RADIO[n] });
+  }
+  return r;
+}
+
+/** Comprueba la coherencia de un gesto. Devuelve los errores (vacío si es válido). */
+export function validarGesto(g: Gesto): string[] {
+  const errores: string[] = [];
+  const mitad = g.ancho / 2;
+  if (g.ancho < 1.5 || g.ancho > 12) errores.push(`Ancho de la vista fuera de rango: ${g.ancho} m`);
+  if (g.duracion > 10) errores.push("Dura más de 10 s: a velocidad muy lenta pasaría de 40 s");
+  if (g.figuras.length === 0) errores.push("No hay ninguna figura");
+  const ids = [...g.figuras.map((f) => f.id), ...g.objetos.map((o) => o.id)];
+  if (new Set(ids).size !== ids.length) errores.push("Hay figuras u objetos con el mismo id");
+  if (g.objetos.filter((o) => o.tipo === "balon").length > 1) errores.push("Como mucho un balón");
+
+  const rango = (fig: string, t: number, que: string, v: number, min: number, max: number) => {
+    if (v < min - 1e-9 || v > max + 1e-9) errores.push(`${fig} en t=${t}: ${que} ${v.toFixed(0)}° fuera de ${min}…${max}°`);
+  };
+  for (const f of g.figuras) {
+    const fs = f.fotogramas;
+    if (fs[0]?.t !== 0) errores.push(`${f.id}: el primer fotograma debe empezar en 0`);
+    if (fs.some((x, i) => i > 0 && x.t <= fs[i - 1].t)) errores.push(`${f.id}: los fotogramas no están en orden`);
+    if (fs.some((x) => x.t > g.duracion)) errores.push(`${f.id}: un fotograma pasa de la duración`);
+    for (const { t, pose, apoyos } of fs) {
+      rango(f.id, t, "cabeza", pose.cabeza ?? 0, -45, 45);
+      for (const i of [0, 1] as const) {
+        const l = pose.piernas[i];
+        rango(f.id, t, `rodilla ${i}`, l.rodilla, 0, 155);
+        // Flexión plantar del tobillo respecto a la pierna: negativa es flexión dorsal (rodilla por delante del pie).
+        rango(f.id, t, `tobillo ${i}`, l.muslo - l.rodilla + (l.pie ?? 0), -40, 55);
+        rango(f.id, t, `cadera ${i}`, l.muslo + pose.tronco, -35, 140);
+        const b = pose.brazos[i];
+        rango(f.id, t, `codo ${i}`, b.codo, 0, 150);
+        rango(f.id, t, `hombro ${i}`, b.brazo + pose.tronco, -70, 185);
+        for (const e of [l.escorzo?.muslo, l.escorzo?.pierna, b.escorzo?.brazo, b.escorzo?.antebrazo]) {
+          if (e !== undefined && (e < 0.05 || e > 1)) errores.push(`${f.id} en t=${t}: escorzo ${e} fuera de 0,05…1 (un hueso no puede verse más largo de lo que es)`);
+        }
+      }
+      const a = articulaciones(pose);
+      for (const ap of apoyos ?? []) {
+        const [nombre, lado] = ap.split(":");
+        const candidatos = nombre === "pie" ? [`talon:${lado}`, `punta:${lado}`] : [ap];
+        const toca = candidatos.some((c) => {
+          const q = puntos(a).find((x) => x.nombre === c) ?? { p: punto(a, c as PuntoCuerpo), r: 0 };
+          return Math.abs(q.p[1] - q.r) <= 0.03;
+        });
+        if (!toca) errores.push(`${f.id} en t=${t}: el apoyo ${ap} no toca el suelo`);
+      }
+    }
+  }
+
+  // Muestreo continuo: nada bajo el suelo ni fuera de la vista.
+  for (let t = 0; t <= g.duracion + 1e-9; t += 0.02) {
+    const s = estadoGesto(g, t);
+    for (const f of g.figuras) {
+      for (const q of puntos(s.figuras[f.id])) {
+        if (q.p[1] - q.r < -0.02) {
+          errores.push(`${f.id}: ${q.nombre} bajo el suelo en t=${t.toFixed(2)}`);
+          break;
+        }
+        if (Math.abs(q.p[0]) > mitad || q.p[1] + q.r > ALTO_VISTA) {
+          errores.push(`${f.id}: ${q.nombre} fuera de la vista en t=${t.toFixed(2)}`);
+          break;
+        }
+      }
+    }
+    for (const o of g.objetos) {
+      const p = s.objetos[o.id];
+      if (o.tipo === "balon" && p[1] - RADIO_BALON < -0.01) errores.push(`${o.id}: el balón atraviesa el suelo en t=${t.toFixed(2)}`);
+      if (Math.abs(p[0]) > mitad || p[1] > ALTO_VISTA) errores.push(`${o.id}: fuera de la vista en t=${t.toFixed(2)}`);
+    }
+    if (errores.length > 20) break;
+  }
+
+  for (const o of g.objetos) {
+    if (o.tipo !== "balon" && o.fotogramas?.length) errores.push(`${o.id}: solo el balón se mueve`);
+    for (const fo of o.fotogramas ?? []) {
+      if (fo.t <= 0 || fo.t > g.duracion) errores.push(`${o.id}: t=${fo.t} fuera de la duración`);
+      if (!fo.contacto) continue;
+      const fig = estadoGesto(g, fo.t).figuras[fo.contacto.figura];
+      if (!fig) {
+        errores.push(`${o.id}: contacto con una figura que no existe (${fo.contacto.figura})`);
+        continue;
+      }
+      const d = Math.hypot(...([0, 1].map((k) => fo.pos[k] - punto(fig, fo.contacto!.punto)[k]) as [number, number]));
+      if (d < RADIO_BALON - 0.05 || d > RADIO_BALON + 0.06) {
+        errores.push(`${o.id}: en t=${fo.t} no hay contacto con ${fo.contacto.punto} (a ${d.toFixed(2)} m)`);
+      }
+    }
+  }
+
+  if (g.pasos.length === 0) errores.push("El gesto no tiene pasos explicados");
+  if (g.pasos[0]?.t !== 0) errores.push("El primer paso debe empezar en 0");
+  if (g.pasos.some((p, i) => (i > 0 && p.t <= g.pasos[i - 1].t) || p.t >= g.duracion)) errores.push("Los pasos no están en orden o se salen de la duración");
+  return errores;
+}

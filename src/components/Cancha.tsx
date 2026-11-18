@@ -32,9 +32,10 @@ export function Cancha({ escena, posiciones, vertical = false, mostrarRecorridos
 
   /** De coordenadas de cancha (origen en el centro, +x ataque) a coordenadas del SVG. */
   const aPantalla = ([x, y]: Punto): Punto =>
-    vertical ? [MARGEN + my + y, MARGEN + mx - x] : [MARGEN + mx + x, MARGEN + my - y];
+    vertical ? [MARGEN + my - y, MARGEN + mx - x] : [MARGEN + mx + x, MARGEN + my - y];
+  // En vertical se gira, no se refleja: +y (la banda izquierda de quien ataca hacia arriba) queda a la izquierda.
   const transformacion = vertical
-    ? `matrix(0 -1 1 0 ${MARGEN + my} ${MARGEN + mx})`
+    ? `matrix(0 -1 -1 0 ${MARGEN + my} ${MARGEN + mx})`
     : `translate(${MARGEN + mx} ${MARGEN + my}) scale(1 -1)`;
 
   const poste = 1.58; // media portería (1,5 m) más el grosor del poste
@@ -51,7 +52,8 @@ export function Cancha({ escena, posiciones, vertical = false, mostrarRecorridos
   return (
     <svg
       role="img"
-      aria-labelledby={`${id}-titulo ${id}-desc`}
+      aria-labelledby={`${id}-titulo`}
+      aria-describedby={`${id}-desc`}
       viewBox={`0 0 ${anchoVista} ${altoVista}`}
       className={`block h-auto w-full ${className}`}
     >
