@@ -15,7 +15,7 @@ export function SelectorParticipantes({
   const reparto = repartoSeguro(valor);
   return (
     <div>
-      <div className="flex flex-wrap gap-x-8 gap-y-4">
+      <div className="flex flex-wrap gap-x-4 gap-y-4 sm:gap-x-8">
         <Contador
           etiqueta="Personas (contigo)"
           valor={reparto.total}

@@ -43,7 +43,7 @@ export function VistaEstadisticas() {
 
   if (r.sesiones === 0 && evaluaciones.length === 0) {
     return (
-      <Pagina titulo="Estadísticas">
+      <Pagina titulo="Progreso y estadísticas">
         <EstadoVacio titulo="Todavía no hay datos" accion={<EnlaceBoton href="/entrenar" variante="accion">Registrar mi primera sesión</EnlaceBoton>}>
           Las estadísticas se calculan con las sesiones y evaluaciones que registras. Nada se inventa ni se estima.
         </EstadoVacio>
@@ -52,7 +52,7 @@ export function VistaEstadisticas() {
   }
 
   return (
-    <Pagina titulo="Estadísticas" entrada="Todo sale de lo que has registrado en este dispositivo.">
+    <Pagina titulo="Progreso y estadísticas" entrada="Todo sale de lo que has registrado en este dispositivo.">
       <Panel>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
           <Dato valor={r.sesiones} etiqueta={r.sesiones === 1 ? "sesión" : "sesiones"} />

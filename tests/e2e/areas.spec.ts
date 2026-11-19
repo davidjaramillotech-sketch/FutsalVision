@@ -75,6 +75,8 @@ test("desde Entrenar se llega a un área y se prepara una sesión solo de esa á
 test("la biblioteca filtra por área y por tema, y la ficha enlaza a sus temas", async ({ page }) => {
   await page.goto("/biblioteca");
   await page.getByLabel("Mostrar solo los que podemos hacer hoy").uncheck();
+  // Área, tema y posición van plegados en «Más filtros» para que el móvil no empiece con un formulario.
+  await page.getByRole("button", { name: "Más filtros" }).click();
   await page.getByLabel("Área").selectOption({ label: "Habilidad" });
   const n = ejerciciosDeArea(EJERCICIOS, "habilidad").length;
   await expect(page.getByText(n === 1 ? "1 ejercicio" : `${n} ejercicios`, { exact: true })).toBeVisible();

@@ -41,8 +41,8 @@ function EtiquetaAudio({ sesion }: { sesion: SesionMente }) {
 function TarjetaSesion({ sesion }: { sesion: SesionMente }) {
   return (
     <li>
-      <Link href={`/mente/${sesion.id}`} className="block rounded-(--radius-panel) border border-borde bg-linea p-4 hover:border-pista focus-visible:outline-3 focus-visible:outline-peto">
-        <span className="block font-semibold text-pista-oscura underline underline-offset-4">{sesion.titulo}</span>
+      <Link href={`/mente/${sesion.id}`} className="block rounded-(--radius-panel) border border-borde bg-linea p-4 hover:border-pista focus-visible:outline-3 focus-visible:outline-enlace">
+        <span className="block font-semibold text-enlace underline underline-offset-4">{sesion.titulo}</span>
         <span className="mt-1 block">{sesion.resumen}</span>
         <span className="mt-1 block text-sm">
           {sesion.tipo === "podcast" ? "Podcast" : "Práctica guiada"} · unos {minutos(sesion)} minutos
@@ -103,7 +103,7 @@ function PrepararmeParaFlow() {
             return (
               <li key={b.id} className="rounded-(--radius-control) border border-borde bg-linea p-3">
                 <p className="font-semibold">
-                  <span className="cifra text-pista-oscura">{i + 1}.</span> {b.titulo}{" "}
+                  <span className="cifra text-enlace">{i + 1}.</span> {b.titulo}{" "}
                   <span className="text-sm font-normal text-grada-suave">({duracionBloque(b.duracionSeg)})</span>
                 </p>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
@@ -112,7 +112,7 @@ function PrepararmeParaFlow() {
                   ))}
                 </ul>
                 {sesion ? (
-                  <Link href={`/mente/${sesion.id}`} className="mt-1 inline-flex min-h-11 items-center font-semibold text-pista-oscura underline underline-offset-4">
+                  <Link href={`/mente/${sesion.id}`} className="mt-1 inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
                     Hacerla guiada: {sesion.titulo}
                   </Link>
                 ) : null}
@@ -181,7 +181,7 @@ export function VistaSesionMente({ id }: { id: string }) {
   return (
     <Pagina titulo={sesion.titulo} entrada={sesion.resumen}>
       <p className="-mt-3 mb-4">
-        <Link href="/mente" className="inline-flex min-h-11 items-center font-semibold text-pista-oscura underline underline-offset-4">
+        <Link href="/mente" className="inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
           Volver a Mente y Flow
         </Link>
         <br />

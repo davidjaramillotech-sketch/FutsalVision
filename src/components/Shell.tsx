@@ -2,29 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { useApp } from "@/lib/almacen";
 import { EstadoConexion } from "./EstadoConexion";
 import {
-  IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCancha, IconoConceptos,
+  IconoAcademia, IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCancha, IconoConceptos,
   IconoEntrenar, IconoEstadisticas, IconoInicio, IconoMas, IconoMente, IconoPerfil,
 } from "./Iconos";
 
-const RUTAS = [
-  { href: "/", texto: "Inicio", Icono: IconoInicio },
-  { href: "/entrenar", texto: "Entrenar", Icono: IconoEntrenar },
-  { href: "/biblioteca", texto: "Biblioteca", Icono: IconoBiblioteca },
-  { href: "/cancha", texto: "Cancha", Icono: IconoCancha },
-  { href: "/calendario", texto: "Calendario", Icono: IconoCalendario },
-  { href: "/estadisticas", texto: "Estadísticas", Icono: IconoEstadisticas },
-  { href: "/conceptos", texto: "Conceptos", Icono: IconoConceptos },
-  { href: "/mente", texto: "Mente y Flow", Icono: IconoMente },
-  { href: "/perfil", texto: "Perfil", Icono: IconoPerfil },
-  { href: "/ajustes", texto: "Ajustes", Icono: IconoAjustes },
-] as const;
+type Ruta = { href: string; texto: string; Icono: ComponentType<SVGProps<SVGSVGElement>> };
 
-/** En móvil solo caben cinco: las cuatro principales y "Más". */
-const EN_BARRA = ["/", "/entrenar", "/biblioteca", "/cancha"];
+/**
+ * Navegación (rediseño Arena). Ninguna ruta se elimina: todas siguen en la barra lateral de escritorio
+ * y en «Más». En móvil hay cinco pestañas: Inicio, Academia, Entrenar, Progreso y Más.
+ */
+const INICIO: Ruta = { href: "/", texto: "Inicio", Icono: IconoInicio };
+const ENTRENAR: Ruta = { href: "/entrenar", texto: "Entrenar", Icono: IconoEntrenar };
+const ACADEMIA: Ruta = { href: "/academia", texto: "Academia", Icono: IconoAcademia };
+const PROGRESO: Ruta = { href: "/estadisticas", texto: "Progreso y estadísticas", Icono: IconoEstadisticas };
+
+const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
+  { titulo: null, rutas: [INICIO, ENTRENAR] },
+  {
+    titulo: "Academia",
+    rutas: [
+      ACADEMIA,
+      { href: "/biblioteca", texto: "Biblioteca", Icono: IconoBiblioteca },
+      { href: "/cancha", texto: "Cancha y táctica", Icono: IconoCancha },
+      { href: "/conceptos", texto: "Conceptos", Icono: IconoConceptos },
+      { href: "/mente", texto: "Mente y Flow", Icono: IconoMente },
+    ],
+  },
+  { titulo: "Tu progreso", rutas: [PROGRESO, { href: "/calendario", texto: "Calendario", Icono: IconoCalendario }] },
+  {
+    titulo: "Tú",
+    rutas: [
+      { href: "/perfil", texto: "Perfil", Icono: IconoPerfil },
+      { href: "/ajustes", texto: "Ajustes", Icono: IconoAjustes },
+    ],
+  },
+];
+
+/** Pestañas de móvil y las rutas que las dejan marcadas (una sección vive dentro de su pestaña). */
+const PESTANAS: { ruta: Ruta & { corto?: string }; incluye: string[] }[] = [
+  { ruta: INICIO, incluye: ["/"] },
+  { ruta: ACADEMIA, incluye: ["/academia", "/biblioteca", "/cancha", "/conceptos", "/mente"] },
+  { ruta: ENTRENAR, incluye: ["/entrenar"] },
+  { ruta: { ...PROGRESO, corto: "Progreso" }, incluye: ["/estadisticas"] },
+  { ruta: { href: "/mas", texto: "Más", Icono: IconoMas }, incluye: ["/mas", "/calendario", "/perfil", "/ajustes"] },
+];
 
 function activa(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -37,48 +63,52 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.movimiento = reducir ? "reducido" : "normal";
   }, [reducir]);
-  const enMas = pathname === "/mas" || RUTAS.some((r) => !EN_BARRA.includes(r.href) && activa(pathname, r.href));
 
   return (
-    <div className="min-h-dvh lg:pl-60">
+    <div className="min-h-dvh lg:pl-64">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-peto focus:px-4 focus:py-2 focus:font-semibold focus:text-grada"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-accion focus:px-4 focus:py-2 focus:font-semibold focus:text-sobre-accion"
       >
         Saltar al contenido
       </a>
 
       <nav
         aria-label="Principal"
-        className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-pista-oscura px-3 py-6 text-linea lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r-2 border-blanco/80 bg-noche px-3 py-6 lg:flex"
       >
-        <Link href="/" className="titular mb-8 block px-3 text-3xl">
-          Futsal Vision
+        <Link href="/" className="titular mb-6 block px-3 text-4xl leading-none text-blanco">
+          Futsal <span className="text-peto">Vision</span>
         </Link>
-        <ul className="space-y-1">
-          {RUTAS.map(({ href, texto, Icono }) => {
-            const actual = activa(pathname, href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={actual ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-(--radius-control) px-3 ${
-                    actual ? "bg-linea font-semibold text-grada" : "hover:bg-pista"
-                  }`}
-                >
-                  <Icono />
-                  {texto}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        {GRUPOS.map((g) => (
+          <div key={g.titulo ?? "principal"} className="mb-4">
+            {g.titulo ? <p className="mb-1 px-3 text-sm font-semibold text-grada-suave">{g.titulo}</p> : null}
+            <ul className="space-y-0.5">
+              {g.rutas.map(({ href, texto, Icono }) => {
+                const actual = activa(pathname, href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={actual ? "page" : undefined}
+                      className={`flex min-h-11 items-center gap-3 rounded-(--radius-control) px-3 ${
+                        actual ? "bg-accion font-semibold text-sobre-accion" : "text-grada hover:bg-linea"
+                      }`}
+                    >
+                      <Icono />
+                      {texto}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       <main id="contenido" tabIndex={-1} className="pb-24 outline-none lg:pb-0">
         {app?.errorGuardado ? (
-          <div role="alert" className="bg-alerta px-4 py-3 text-center font-semibold text-linea">
+          <div role="alert" className="bg-alerta-fuerte px-4 py-3 text-center font-semibold text-blanco">
             {app.errorGuardado}
           </div>
         ) : null}
@@ -88,21 +118,16 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-linea pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-blanco/80 bg-noche pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
-          {RUTAS.filter((r) => EN_BARRA.includes(r.href)).map(({ href, texto, Icono }) => (
-            <li key={href}>
-              <Pestana href={href} texto={texto} actual={activa(pathname, href)}>
-                <Icono />
+          {PESTANAS.map(({ ruta, incluye }) => (
+            <li key={ruta.href}>
+              <Pestana href={ruta.href} texto={ruta.corto ?? ruta.texto} actual={incluye.some((h) => activa(pathname, h))}>
+                <ruta.Icono />
               </Pestana>
             </li>
           ))}
-          <li>
-            <Pestana href="/mas" texto="Más" actual={enMas}>
-              <IconoMas />
-            </Pestana>
-          </li>
         </ul>
       </nav>
     </div>
@@ -114,14 +139,13 @@ function Pestana({ href, texto, actual, children }: { href: string; texto: strin
     <Link
       href={href}
       aria-current={actual ? "page" : undefined}
-      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
-        actual ? "font-bold text-pista-oscura" : "text-grada-suave"
-      }`}
+      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${actual ? "font-bold text-enlace" : "text-grada-suave"}`}
     >
-      <span className={`rounded-full px-4 py-0.5 ${actual ? "bg-pista-clara" : ""}`}>{children}</span>
+      <span className={`rounded-full px-4 py-0.5 ${actual ? "bg-accion text-sobre-accion" : ""}`}>{children}</span>
       {texto}
     </Link>
   );
 }
 
-export const RUTAS_SECUNDARIAS = RUTAS.filter((r) => !EN_BARRA.includes(r.href));
+/** Todas las secciones salvo Inicio y Entrenar, para la pantalla «Más» (nada queda escondido). */
+export const RUTAS_SECUNDARIAS: Ruta[] = GRUPOS.slice(1).flatMap((g) => g.rutas);

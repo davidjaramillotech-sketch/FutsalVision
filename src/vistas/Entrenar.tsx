@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type SubmitEvent } from "react";
+import { FichaGrupo, IconoFundamento } from "@/components/Deporte";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import {
   Aviso, Boton, Campo, Cargando, Confirmar, EnlaceBoton, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion,
@@ -11,7 +12,8 @@ import { VERSION_BORRADOR, type BorradorSesion, type LecturaBorrador } from "@/d
 import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurridoMs, type Cronometro } from "@/domain/cronometro";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
-import { NOMBRE_INTENSIDAD } from "@/domain/etiquetas";
+import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL } from "@/domain/etiquetas";
+import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, infoFundamento } from "@/domain/fundamentos";
 import { fechaLarga } from "@/domain/fechas";
 import {
   aGuardada, actualTrasCambio, deGuardada, estadoGuia, iniciarGuia, msHastaSiguienteSegundo, pasoDelTic, posicionActual,
@@ -20,7 +22,7 @@ import {
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_FASE, cicloDeFocos, sesionDelDia } from "@/domain/plan";
 import {
-  DESCRIPCION_MODO, NOMBRE_MODO, construirSesion, minutosDeItem, type EjercicioSesion, type SesionResuelta,
+  DESCRIPCION_MODO, NOMBRE_MODO, construirSesion, ejerciciosDisponibles, minutosDeItem, type EjercicioSesion, type SesionResuelta,
 } from "@/domain/sesion";
 import { AREAS, TEMAS, esArea, infoArea, type Area } from "@/domain/taxonomia";
 import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
@@ -666,7 +668,7 @@ function Sesion({
                       {i + 1}. {ejercicio.titulo}
                     </h2>
                     <p className="text-sm text-grada-suave">
-                      {esActual ? <span className="font-semibold text-pista-oscura">Ejercicio actual. </span> : null}
+                      {esActual ? <span className="font-semibold text-enlace">Ejercicio actual. </span> : null}
                       {TEMAS[ejercicio.temas[0]].nombre},{" "}
                       {textoDosis(previsto ? { ...ejercicio.dosis, segundos: previsto } : ejercicio.dosis, item.series.length)}
                     </p>
@@ -674,7 +676,7 @@ function Sesion({
                   <p className="mt-1 max-w-prose">{ejercicio.objetivo}</p>
 
                   <details className="mt-2">
-                    <summary className="min-h-11 cursor-pointer py-2 font-semibold text-pista-oscura">Cómo se hace</summary>
+                    <summary className="min-h-11 cursor-pointer py-2 font-semibold text-enlace">Cómo se hace</summary>
                     <ol className="max-w-prose list-decimal space-y-1 pl-5">
                       {ejercicio.explicacion.map((paso) => (
                         <li key={paso}>{paso}</li>
@@ -694,7 +696,7 @@ function Sesion({
                     <p className="mt-2 max-w-prose text-grada-suave">
                       <span className="font-semibold text-grada">Precaución:</span> {ejercicio.riesgos.map((r) => r.precaucion).join(" ")}
                     </p>
-                    <Link href={`/biblioteca/${ejercicio.id}`} className="mt-2 inline-block font-semibold text-pista-oscura underline underline-offset-4">
+                    <Link href={`/biblioteca/${ejercicio.id}`} className="mt-2 inline-block font-semibold text-enlace underline underline-offset-4">
                       Abrir la ficha completa
                     </Link>
                   </details>
@@ -774,6 +776,8 @@ function Sesion({
     );
   }
 
+  const disponiblesHoy = ejerciciosDisponibles(perfil, repartoSeguro(participantes), modo).disponibles;
+
   return (
     <Pagina
       titulo="Entrenar"
@@ -794,13 +798,10 @@ function Sesion({
       ) : null}
       {yaRegistrada ? <div className="mb-4"><Aviso>Ya has registrado una sesión hoy. Puedes añadir otra si has vuelto a entrenar.</Aviso></div> : null}
 
-      <Panel className="space-y-6">
-        <div>
-          <h2 className="titular mb-3 text-2xl">Quién entrena hoy</h2>
-          <SelectorParticipantes valor={participantes} onChange={setParticipantes} />
-        </div>
+      {/* 1. Qué quieres mejorar: el enfoque decide la sesión (lógica de siempre). */}
+      <Seccion titulo="¿Qué quieres mejorar?">
         <Grupo
-          leyenda="Qué quieres trabajar"
+          leyenda="Enfoque de la sesión"
           ayuda={area ? infoArea(area).descripcion : sesionPlan ? "Los focos que tu plan tiene para hoy." : "Una sesión variada con tus objetivos del perfil."}
         >
           <Marca tipo="radio" name="enfoque" checked={area === null} onChange={() => setArea(null)}>
@@ -812,19 +813,73 @@ function Sesion({
             </Marca>
           ))}
         </Grupo>
-        <Grupo leyenda="Modo de la sesión" ayuda={DESCRIPCION_MODO[modo]}>
-          {(Object.keys(NOMBRE_MODO) as Modo[]).map((m) => (
-            <Marca key={m} tipo="radio" name="modo" checked={modo === m} onChange={() => setModo(m)}>
-              {NOMBRE_MODO[m]}
-            </Marca>
-          ))}
-        </Grupo>
         {sugerencia ? (
-          <Aviso tono="atencion" titulo={sugerencia.titulo}>
-            {sugerencia.motivo} Es una sugerencia automática a partir de tus registros, no un consejo médico.
-          </Aviso>
+          <div className="mt-4">
+            <Aviso tono="atencion" titulo={sugerencia.titulo}>
+              {sugerencia.motivo} Es una sugerencia automática a partir de tus registros, no un consejo médico.
+            </Aviso>
+          </div>
         ) : null}
-      </Panel>
+      </Seccion>
+
+      {/* 2. Fundamentos: ejercicios posibles hoy con quién entrenas, tu material, nivel y molestias. */}
+      <Seccion titulo="Fundamentos" accion={<Link href="/academia" className="font-semibold text-enlace underline underline-offset-4">Ver la Academia</Link>}>
+        <p className="mb-3 max-w-prose text-sm text-grada-suave">Cuántos ejercicios de cada fundamento puedes hacer hoy, con {describirReparto(repartoSeguro(participantes))}.</p>
+        <div className="space-y-3">
+          {GRUPOS_FUNDAMENTO.map((g) => (
+            <div key={g.id}>
+              <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-grada-suave">
+                <FichaGrupo grupo={g.id} />
+                {g.nombre}
+              </p>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {g.fundamentos.map((id) => {
+                  const n = ejerciciosDeFundamento(disponiblesHoy, id).length;
+                  return (
+                    <li key={id}>
+                      <Link
+                        href={`/academia/${id}`}
+                        className="flex min-h-14 items-center gap-2.5 rounded-(--radius-control) border-2 border-borde bg-linea px-3 py-2 hover:border-blanco/80"
+                      >
+                        <IconoFundamento id={id} className="size-6 shrink-0 text-enlace" />
+                        <span className="min-w-0 leading-tight">
+                          <span className="block font-semibold">{infoFundamento(id).corto}</span>
+                          <span className="block text-xs text-grada-suave">{n === 0 ? "ninguno hoy" : n === 1 ? "1 posible" : `${n} posibles`}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Seccion>
+
+      {/* 3. Con quién entrenas (adapta ejercicios a jugadores de campo y porteros). */}
+      <Seccion titulo="¿Con quién entrenas?">
+        <Panel>
+          <SelectorParticipantes valor={participantes} onChange={setParticipantes} />
+        </Panel>
+      </Seccion>
+
+      {/* 4. Modo, duración y material: lo necesario, sin formularios largos. */}
+      <Seccion titulo="Modo, tiempo y material">
+        <Panel className="space-y-4">
+          <Grupo leyenda="Modo de la sesión" ayuda={DESCRIPCION_MODO[modo]}>
+            {(Object.keys(NOMBRE_MODO) as Modo[]).map((m) => (
+              <Marca key={m} tipo="radio" name="modo" checked={modo === m} onChange={() => setModo(m)}>
+                {NOMBRE_MODO[m]}
+              </Marca>
+            ))}
+          </Grupo>
+          <p className="text-sm text-grada-suave">
+            Duración prevista: <span className="cifra text-base text-grada">{perfil.minutosPorSesion}</span> min. Material:{" "}
+            {perfil.material.length > 0 ? perfil.material.map((m) => NOMBRE_MATERIAL[m].toLowerCase()).join(", ") : "ninguno"}.{" "}
+            <Link href="/perfil" className="font-semibold text-enlace underline underline-offset-4">Cambiarlo en tu perfil</Link>
+          </p>
+        </Panel>
+      </Seccion>
 
       {sesion.avisos.length > 0 ? (
         <div className="mt-4 space-y-3">
@@ -834,11 +889,14 @@ function Sesion({
         </div>
       ) : null}
 
+      {/* 5. Resumen y comienzo. */}
       <Seccion titulo={`Tu sesión: unos ${sesion.minutos} minutos`}>
-        <ol className="divide-y divide-borde rounded-(--radius-panel) border border-borde bg-linea">
+        <ol className="space-y-2">
           {sesion.ejercicios.map((item, i) => (
-            <li key={item.ejercicio.id} className="flex gap-4 px-4 py-3">
-              <span aria-hidden="true" className="cifra w-6 shrink-0 text-2xl text-pista-oscura">{i + 1}</span>
+            <li key={item.ejercicio.id} className="flex items-start gap-3 rounded-(--radius-control) border border-borde bg-linea px-3 py-3">
+              <span aria-hidden="true" className="cifra grid size-9 shrink-0 place-items-center rounded-full bg-peto text-xl text-sobre-accion shadow-[0_0_0_2px_var(--color-noche),0_0_0_3.5px_var(--color-blanco)]">
+                {i + 1}
+              </span>
               <div className="min-w-0">
                 <Link href={`/biblioteca/${item.ejercicio.id}`} className="font-semibold underline-offset-4 hover:underline">
                   {item.ejercicio.titulo}
@@ -852,7 +910,7 @@ function Sesion({
           ))}
         </ol>
         <div className="mt-5">
-          <Boton variante="accion" onClick={empezar} disabled={sesion.ejercicios.length === 0}>
+          <Boton variante="accion" onClick={empezar} disabled={sesion.ejercicios.length === 0} className="min-h-14 px-8 text-lg">
             Empezar sesión
           </Boton>
         </div>

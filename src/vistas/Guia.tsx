@@ -41,7 +41,8 @@ export function PanelGuia({
   onModoCancha: () => void;
 }) {
   const p = estado.posicion;
-  const grande = modoCancha ? "min-h-16 px-6 text-xl" : "";
+  // Controles grandes para usarlos en la pista (más aún en modo cancha).
+  const grande = modoCancha ? "min-h-16 px-6 text-xl" : "min-h-14 px-6 text-lg";
 
   if (!p) {
     return (
@@ -70,10 +71,10 @@ export function PanelGuia({
   return (
     <section
       aria-labelledby="guia-titulo"
-      className={`mb-6 overflow-hidden rounded-(--radius-panel) border-2 ${descanso ? "border-peto-oscuro" : "border-pista"} bg-linea`}
+      className={`mb-6 overflow-hidden rounded-(--radius-panel) border-2 ${descanso ? "border-pista" : "border-accion"} bg-linea`}
     >
-      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${descanso ? "bg-peto text-grada" : "bg-pista-oscura text-linea"}`}>
-        <h2 id="guia-titulo" className={`titular ${modoCancha ? "text-3xl" : "text-2xl"}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${descanso ? "bg-pista text-blanco" : "bg-accion text-sobre-accion"}`}>
+        <h2 id="guia-titulo" className={`titular ${modoCancha ? "text-4xl" : "text-3xl"}`}>
           {descanso ? "Descanso" : "Trabajo"}
         </h2>
         <p className="font-semibold">
@@ -93,7 +94,7 @@ export function PanelGuia({
           <p
             role="timer"
             aria-label={conLimite ? (descanso ? "Descanso restante" : "Tiempo restante de la serie") : "Tiempo de esta serie"}
-            className={`cifra leading-none ${modoCancha ? "text-8xl" : "text-6xl"} ${final ? "text-alerta motion-safe:animate-pulse" : ""}`}
+            className={`cifra leading-none ${modoCancha ? "text-9xl" : "text-7xl"} ${final ? "text-alerta motion-safe:animate-pulse" : ""}`}
           >
             {conLimite ? reloj(estado.restanteMs!) : formatoReloj(estado.transcurridoMs)}
           </p>
@@ -111,14 +112,14 @@ export function PanelGuia({
         {conLimite ? (
           <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-pista-clara">
             <div
-              className={`h-full ${descanso ? "bg-peto-oscuro" : "bg-pista"} motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear`}
+              className={`h-full ${descanso ? "bg-blanco" : "bg-accion"} motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear`}
               style={{ width: `${Math.round(progreso * 100)}%` }}
             />
           </div>
         ) : null}
 
         {!enMarcha ? (
-          <p className="font-semibold text-alerta">En pausa: el tiempo de la fase no avanza.</p>
+          <p className="w-fit rounded-(--radius-control) border-2 border-alerta px-3 py-1 font-semibold text-alerta">En pausa: el tiempo de la fase no avanza.</p>
         ) : null}
 
         <p className="text-grada-suave">

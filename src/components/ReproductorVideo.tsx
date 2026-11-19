@@ -53,7 +53,7 @@ export function ReproductorVideo({
         preload="metadata"
         aria-label={`Vídeo de demostración: ${titulo}`}
         onError={() => setError(true)}
-        className="w-full rounded-(--radius-panel) bg-grada"
+        className="w-full rounded-(--radius-panel) bg-noche"
       />
       <fieldset className="mt-3">
         <legend className="mb-1 text-sm font-semibold">Velocidad del vídeo</legend>

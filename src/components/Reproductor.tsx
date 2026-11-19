@@ -142,7 +142,7 @@ export function Reproductor({
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-(--radius-panel) bg-pista-oscura">{dibujo(t, estrecha)}</div>
+        <div className="overflow-hidden rounded-(--radius-panel) border-2 border-blanco/80 bg-pista-oscura">{dibujo(t, estrecha)}</div>
 
         <label htmlFor={`${id}-momento`} className="mt-3 block text-sm font-semibold">
           {etiquetaMomento}
@@ -159,7 +159,7 @@ export function Reproductor({
             irA(Number(e.target.value));
           }}
           aria-valuetext={`${t.toFixed(1)} de ${duracion.toFixed(1)} segundos. ${pasos[paso].texto}`}
-          className="h-11 w-full accent-pista"
+          className="h-11 w-full accent-accion"
         />
 
         {sinMovimiento ? null : (
@@ -175,7 +175,7 @@ export function Reproductor({
                     checked={velocidad === v.valor}
                     onChange={() => setVelocidad(v.valor)}
                   />
-                  <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-linea peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-peto">
+                  <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-enlace">
                     {v.texto}
                   </span>
                 </label>
@@ -202,10 +202,10 @@ export function Reproductor({
                   irA(p.t);
                 }}
                 className={`flex min-h-11 w-full gap-3 rounded-(--radius-control) px-3 py-2 text-left ${
-                  i === paso ? "bg-pista-clara font-semibold" : "hover:bg-pared"
+                  i === paso ? "bg-pista-clara font-semibold shadow-[inset_4px_0_0_var(--color-accion)]" : "hover:bg-pared"
                 }`}
               >
-                <span className="cifra text-xl text-pista-oscura">{i + 1}</span>
+                <span className="cifra text-xl text-enlace">{i + 1}</span>
                 <span>{p.texto}</span>
               </button>
             </li>

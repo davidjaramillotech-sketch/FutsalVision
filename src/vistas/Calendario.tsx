@@ -143,7 +143,7 @@ function Calendario({ hoy, plan, registros }: { hoy: string; plan: Plan | null; 
 
       <Seccion titulo="Historial">
         {historial.length === 0 ? (
-          <EstadoVacio titulo="Aún no hay sesiones" accion={<EnlaceBoton href="/entrenar" variante="accion">Empezar a entrenar</EnlaceBoton>}>
+          <EstadoVacio titulo="Aún no hay sesiones" accion={<EnlaceBoton href="/entrenar" variante="secundario">Empezar a entrenar</EnlaceBoton>}>
             Cada sesión que guardes aparecerá aquí con sus series, tu esfuerzo y tus notas.
           </EstadoVacio>
         ) : (
@@ -193,7 +193,7 @@ function FichaRegistro({ registro: r, conFecha = false, onBorrar }: { registro: 
         {seriesHechas(r)} de {totales} series, {r.duracionMin} minutos, esfuerzo {r.rpe} sobre 10, cansancio {r.fatiga} sobre 5.
       </p>
       <details className="mt-1">
-        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-pista-oscura">Ejercicios</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-enlace">Ejercicios</summary>
         <ul className="list-disc space-y-1 pl-6">
           {r.items.map((item) => (
             <li key={item.ejercicioId}>

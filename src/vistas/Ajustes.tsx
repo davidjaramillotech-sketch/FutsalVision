@@ -60,7 +60,7 @@ export function VistaAjustes() {
             salud, deja de entrenar y consulta a un profesional sanitario.
           </p>
           <p>
-            <Link href="/conceptos#fuente-S1" className="font-semibold text-pista-oscura underline underline-offset-4">
+            <Link href="/conceptos#fuente-S1" className="font-semibold text-enlace underline underline-offset-4">
               Consultar las fuentes
             </Link>
           </p>

@@ -222,6 +222,8 @@ test("una práctica guiada se hace sin conexión, con lectura guiada", async ({ 
 
 for (const ancho of [360, 1280]) {
   test(`Mente y Flow sin desbordamiento ni infracciones axe a ${ancho}px`, async ({ page }) => {
+    // Recorre varias páginas pasando axe en cada una: en el equipo de desarrollo (poca RAM) cada pasada de axe tarda ~4 s.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: ancho, height: 800 });
     for (const ruta of ["/mente", "/mente/podcast-flow-que-es"]) {
       await page.goto(ruta);

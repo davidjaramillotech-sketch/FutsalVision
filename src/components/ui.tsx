@@ -12,11 +12,11 @@ const BASE_BOTON =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-control) px-4 py-2 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTES: Record<Variante, string> = {
-  primario: "bg-pista text-linea hover:bg-pista-oscura",
-  accion: "bg-peto text-grada hover:bg-peto-oscuro",
+  primario: "bg-pista text-blanco hover:bg-pista-oscura",
+  accion: "bg-accion text-sobre-accion hover:bg-accion-hover",
   secundario: "border-[1.5px] border-borde-control bg-linea text-grada hover:bg-pista-clara",
   peligro: "border-[1.5px] border-alerta bg-linea text-alerta hover:bg-alerta-clara",
-  discreto: "text-pista-oscura underline underline-offset-4 hover:bg-pista-clara",
+  discreto: "text-enlace underline underline-offset-4 hover:bg-pista-clara",
 };
 
 export function clasesBoton(variante: Variante = "primario", extra = "") {
@@ -40,11 +40,22 @@ export function EnlaceBoton({
   return <Link className={clasesBoton(variante, className)} {...props} />;
 }
 
-export function Pagina({ titulo, entrada, children }: { titulo: string; entrada?: ReactNode; children: ReactNode }) {
+/** Página estándar. `ancho="amplio"` para pantallas con rejillas (Academia, Biblioteca, Inicio). */
+export function Pagina({
+  titulo,
+  entrada,
+  ancho = "normal",
+  children,
+}: {
+  titulo: string;
+  entrada?: ReactNode;
+  ancho?: "normal" | "amplio";
+  children: ReactNode;
+}) {
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10">
+    <div className={`mx-auto w-full ${ancho === "amplio" ? "max-w-6xl" : "max-w-4xl"} px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10`}>
       <header className="mb-6">
-        <h1 className="titular text-4xl sm:text-5xl">{titulo}</h1>
+        <h1 className="titular text-4xl sm:text-6xl">{titulo}</h1>
         {entrada ? <p className="mt-2 max-w-prose text-grada-suave">{entrada}</p> : null}
       </header>
       {children}
@@ -69,8 +80,8 @@ export function Seccion({
   const id = useId();
   return (
     <section id={ancla} aria-labelledby={id} className={`mt-8 scroll-mt-4 first:mt-0 ${className}`}>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <h2 id={id} className="titular text-2xl">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-blanco/70 pb-2">
+        <h2 id={id} className="titular text-3xl">
           {titulo}
         </h2>
         {accion}
@@ -165,7 +176,7 @@ export function Campo({
 }
 
 const CHIP =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-borde-control bg-linea px-4 text-base peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-linea peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-peto peer-focus-visible:shadow-[0_0_0_2px_var(--color-grada)]";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-borde-control bg-linea px-4 text-base peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace peer-focus-visible:shadow-[0_0_0_2px_var(--color-noche)]";
 
 export function Grupo({ leyenda, ayuda, error, children }: { leyenda: string; ayuda?: string; error?: string; children: ReactNode }) {
   const id = useId();

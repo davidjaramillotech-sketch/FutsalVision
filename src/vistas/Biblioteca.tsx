@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
+import { FichasPersonas, IconoFundamento, Modalidad as ModalidadEjercicio, TarjetaEjercicio } from "@/components/Deporte";
+import { IconoBuscar, IconoFiltros } from "@/components/Iconos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
@@ -11,6 +13,7 @@ import { EJERCICIOS, ejercicioPorId, minutosEstimados } from "@/domain/ejercicio
 import { escenaPorId } from "@/domain/escenas";
 import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "@/domain/etiquetas";
+import { FUNDAMENTOS, ejerciciosDeFundamento, modalidad, requierePortero, type IdFundamento, type Modalidad } from "@/domain/fundamentos";
 import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_ZONA } from "@/domain/sesion";
 import { AREAS, TEMAS, areaPrincipal, areasDe, infoArea, temasDeArea, type Area, type Tema } from "@/domain/taxonomia";
@@ -32,17 +35,33 @@ export function VistaBiblioteca() {
   return <Listado habituales={app.datos.perfil?.participantesHabituales ?? { total: 1, porteros: 0 }} />;
 }
 
+type FiltroModalidad = Modalidad | "";
+
+const POR_PAGINA = 12;
+
+const CHIP =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-blanco peer-checked:bg-blanco peer-checked:font-semibold peer-checked:text-sobre-accion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace";
+
 function Listado({ habituales }: { habituales: Participantes }) {
   const [busqueda, setBusqueda] = useState("");
+  const [fundamento, setFundamento] = useState<IdFundamento | "">("");
+  const [modo, setModo] = useState<FiltroModalidad>("");
+  const [conPortero, setConPortero] = useState(false);
   const [area, setArea] = useState<Area | "">("");
   const [tema, setTema] = useState<Tema | "">("");
   const [posicion, setPosicion] = useState<Posicion | "">("");
+  const [masFiltros, setMasFiltros] = useState(false);
   const [soloPosibles, setSoloPosibles] = useState(true);
   const [participantes, setParticipantes] = useState<Participantes>(habituales);
+  const idMas = useId();
+  const [pagina, setPagina] = useState<{ clave: string; n: number }>({ clave: "", n: POR_PAGINA });
 
   const reparto = repartoSeguro(participantes);
   const texto = sinAcentos(busqueda.trim());
-  const resultados = EJERCICIOS.filter((e) => {
+  const base = fundamento ? ejerciciosDeFundamento(EJERCICIOS, fundamento) : EJERCICIOS;
+  const resultados = base.filter((e) => {
+    if (modo && modalidad(e) !== modo) return false;
+    if (conPortero && !requierePortero(e)) return false;
     if (area && !areasDe(e).includes(area)) return false;
     if (tema && !e.temas.includes(tema)) return false;
     if (posicion && e.posiciones.length > 0 && !e.posiciones.includes(posicion)) return false;
@@ -50,84 +69,149 @@ function Listado({ habituales }: { habituales: Participantes }) {
     if (texto && !textoBuscable(e).includes(texto)) return false;
     return true;
   });
-  const hayFiltros = Boolean(busqueda || area || tema || posicion);
+  const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || area || tema || posicion);
+  // De 12 en 12 para que la lista no sea interminable; al cambiar un filtro vuelve a empezar.
+  const claveFiltros = JSON.stringify([texto, fundamento, modo, conPortero, area, tema, posicion, soloPosibles, reparto]);
+  const limite = pagina.clave === claveFiltros ? pagina.n : POR_PAGINA;
+  const visibles = resultados.slice(0, limite);
+  const extras = [area, tema, posicion].filter(Boolean).length;
+  const opcionesFundamento = [
+    { id: "" as const, texto: "Todos", n: EJERCICIOS.length },
+    ...FUNDAMENTOS.map((x) => ({ id: x.id, texto: x.corto, n: ejerciciosDeFundamento(EJERCICIOS, x.id).length })),
+  ];
 
   return (
-    <Pagina titulo="Biblioteca de ejercicios" entrada="Filtra por lo que quieres trabajar y por las personas que sois hoy.">
-      <Panel className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Campo etiqueta="Buscar">
-            {(attrs) => (
-              <input
-                {...attrs}
-                className="control"
-                type="search"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Por ejemplo, pared"
-              />
-            )}
-          </Campo>
-          <Campo etiqueta="Área">
-            {(attrs) => (
-              <select
-                {...attrs}
-                className="control"
-                value={area}
-                onChange={(e) => {
-                  const nueva = e.target.value as Area | "";
-                  setArea(nueva);
-                  // Un tema de otra área dejaría la lista vacía sin motivo aparente.
-                  if (nueva && tema && TEMAS[tema].area !== nueva) setTema("");
-                }}
-              >
-                <option value="">Todas</option>
-                {AREAS.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
-          <Campo etiqueta="Tema">
-            {(attrs) => (
-              <select {...attrs} className="control" value={tema} onChange={(e) => setTema(e.target.value as Tema | "")}>
-                <option value="">Todos</option>
-                {(area ? AREAS.filter((a) => a.id === area) : AREAS).map((a) => (
-                  <optgroup key={a.id} label={a.nombre}>
-                    {temasDeArea(a.id).map((t) => (
-                      <option key={t} value={t}>
-                        {TEMAS[t].nombre}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            )}
-          </Campo>
-          <Campo etiqueta="Posición">
-            {(attrs) => (
-              <select {...attrs} className="control" value={posicion} onChange={(e) => setPosicion(e.target.value as Posicion | "")}>
-                <option value="">Todas</option>
-                {POSICIONES.map((p) => (
-                  <option key={p} value={p}>
-                    {NOMBRE_POSICION[p]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
+    <Pagina titulo="Biblioteca de ejercicios" ancho="amplio" entrada="Busca, elige un fundamento y di con quién entrenas.">
+      <label className="flex min-h-13 items-center gap-3 rounded-full border-2 border-blanco/80 bg-noche px-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-enlace">
+        <IconoBuscar className="shrink-0 text-grada-suave" />
+        <span className="sr-only">Buscar</span>
+        <input
+          className="min-w-0 flex-1 bg-transparent py-3 text-grada placeholder:text-grada-suave focus:outline-none"
+          type="search"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Busca por nombre o tema: pared, suela, rondo…"
+        />
+      </label>
+
+      <div className="mt-4 space-y-4">
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-semibold text-grada-suave">Fundamento</legend>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible">
+            {opcionesFundamento.map((op) => (
+              <label key={op.id || "todos"} className="relative shrink-0">
+                <input type="radio" name="fundamento" className="peer sr-only" checked={fundamento === op.id} onChange={() => setFundamento(op.id)} />
+                <span className={CHIP}>
+                  {op.id ? <IconoFundamento id={op.id} className="size-5" /> : null}
+                  {op.texto} <span className="cifra text-sm opacity-80">{op.n}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-semibold text-grada-suave">Con quién</legend>
+            <div className="flex flex-wrap gap-2">
+              {([["", "Cualquiera"], ["solo", "Solo"], ["pareja", "En pareja"], ["grupo", "En grupo"]] as const).map(([v, t]) => (
+                <label key={v || "todos"} className="relative">
+                  <input type="radio" name="modalidad" className="peer sr-only" checked={modo === v} onChange={() => setModo(v)} />
+                  <span className={CHIP}>
+                    {v ? <FichasPersonas personas={v === "solo" ? 1 : v === "pareja" ? 2 : 3} portero={false} /> : null}
+                    {t}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5 accent-pista" checked={conPortero} onChange={(e) => setConPortero(e.target.checked)} />
+            <span aria-hidden="true" className="size-3.5 rounded-[3px] bg-portero shadow-[0_0_0_1.5px_var(--color-blanco)]" />
+            Solo los que necesitan portero
+          </label>
         </div>
 
-        <label className="flex min-h-11 items-center gap-3 font-semibold">
-          <input type="checkbox" className="size-5 accent-pista" checked={soloPosibles} onChange={(e) => setSoloPosibles(e.target.checked)} />
-          Mostrar solo los que podemos hacer hoy
-        </label>
-        {soloPosibles ? <SelectorParticipantes valor={participantes} onChange={setParticipantes} /> : null}
-      </Panel>
+        <Panel className="space-y-3">
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5 accent-pista" checked={soloPosibles} onChange={(e) => setSoloPosibles(e.target.checked)} />
+            Mostrar solo los que podemos hacer hoy
+          </label>
+          {soloPosibles ? <SelectorParticipantes valor={participantes} onChange={setParticipantes} /> : null}
+        </Panel>
 
-      <p aria-live="polite" className="mt-5 mb-2 font-semibold">
+        <div>
+          <button
+            type="button"
+            aria-expanded={masFiltros}
+            aria-controls={idMas}
+            onClick={() => setMasFiltros((v) => !v)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-(--radius-control) px-2 font-semibold text-enlace underline underline-offset-4"
+          >
+            <IconoFiltros />
+            {masFiltros ? "Ocultar filtros" : "Más filtros"}
+            {extras > 0 ? <span className="cifra rounded-full bg-accion px-2 text-sm text-sobre-accion">{extras}</span> : null}
+          </button>
+          <div id={idMas} hidden={!masFiltros} className="mt-2">
+            <Panel>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Campo etiqueta="Área">
+                  {(attrs) => (
+                    <select
+                      {...attrs}
+                      className="control"
+                      value={area}
+                      onChange={(e) => {
+                        const nueva = e.target.value as Area | "";
+                        setArea(nueva);
+                        // Un tema de otra área dejaría la lista vacía sin motivo aparente.
+                        if (nueva && tema && TEMAS[tema].area !== nueva) setTema("");
+                      }}
+                    >
+                      <option value="">Todas</option>
+                      {AREAS.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Campo>
+                <Campo etiqueta="Tema">
+                  {(attrs) => (
+                    <select {...attrs} className="control" value={tema} onChange={(e) => setTema(e.target.value as Tema | "")}>
+                      <option value="">Todos</option>
+                      {(area ? AREAS.filter((a) => a.id === area) : AREAS).map((a) => (
+                        <optgroup key={a.id} label={a.nombre}>
+                          {temasDeArea(a.id).map((t) => (
+                            <option key={t} value={t}>
+                              {TEMAS[t].nombre}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  )}
+                </Campo>
+                <Campo etiqueta="Posición">
+                  {(attrs) => (
+                    <select {...attrs} className="control" value={posicion} onChange={(e) => setPosicion(e.target.value as Posicion | "")}>
+                      <option value="">Todas</option>
+                      {POSICIONES.map((p) => (
+                        <option key={p} value={p}>
+                          {NOMBRE_POSICION[p]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Campo>
+              </div>
+            </Panel>
+          </div>
+        </div>
+      </div>
+
+      <p aria-live="polite" className="mt-6 mb-3 border-b-2 border-blanco/70 pb-2 font-semibold">
         {resultados.length === 1 ? "1 ejercicio" : `${resultados.length} ejercicios`}
         {soloPosibles ? ` para ${describirReparto(reparto)}` : ""}
       </p>
@@ -141,6 +225,9 @@ function Listado({ habituales }: { habituales: Participantes }) {
                 variante="secundario"
                 onClick={() => {
                   setBusqueda("");
+                  setFundamento("");
+                  setModo("");
+                  setConPortero(false);
                   setArea("");
                   setTema("");
                   setPosicion("");
@@ -152,24 +239,28 @@ function Listado({ habituales }: { habituales: Participantes }) {
           }
         >
           {hayFiltros
-            ? "Prueba con otra área o tema, o borra la búsqueda. Algunos temas todavía no tienen ejercicios."
+            ? "Prueba con otro fundamento o con otras personas, o borra la búsqueda. Algunos temas todavía no tienen ejercicios."
             : "Cambia el número de personas o desmarca la opción de mostrar solo los posibles."}
         </EstadoVacio>
       ) : (
-        <ul className="divide-y divide-borde rounded-(--radius-panel) border border-borde bg-linea">
-          {resultados.map((e) => (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {visibles.map((e) => (
             <li key={e.id}>
-              <Link href={`/biblioteca/${e.id}`} className="block px-4 py-3 hover:bg-pista-clara">
-                <span className="block text-lg font-semibold">{e.titulo}</span>
-                <span className="block text-sm text-grada-suave">
-                  {TEMAS[e.temas[0]].nombre}, {NOMBRE_NIVEL[e.nivel].toLowerCase()}, {NOMBRE_INTENSIDAD[e.intensidad].toLowerCase()}.{" "}
-                  {describirRequisito(e.participantes)}.
-                </span>
-              </Link>
+              <TarjetaEjercicio ejercicio={e} pie={<span>{TEMAS[e.temas[0]].nombre}</span>} />
             </li>
           ))}
         </ul>
       )}
+      {resultados.length > visibles.length ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Boton variante="secundario" onClick={() => setPagina({ clave: claveFiltros, n: limite + POR_PAGINA })}>
+            Mostrar {Math.min(POR_PAGINA, resultados.length - visibles.length)} más
+          </Boton>
+          <span className="text-sm text-grada-suave">
+            Ves {visibles.length} de {resultados.length}
+          </span>
+        </div>
+      ) : null}
     </Pagina>
   );
 }
@@ -190,74 +281,49 @@ export function VistaEjercicio({ id }: { id: string }) {
   const dosis = e.dosis.reps ? `${e.dosis.reps} repeticiones` : `${e.dosis.segundos} segundos`;
 
   return (
-    <Pagina titulo={e.titulo} entrada={e.objetivo}>
-      <p className="-mt-3 mb-5">
-        <Link href="/biblioteca" className="font-semibold text-pista-oscura underline underline-offset-4">
+    <Pagina titulo={e.titulo} ancho="amplio" entrada={e.objetivo}>
+      <p className="-mt-3 mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href="/biblioteca" className="font-semibold text-enlace underline underline-offset-4">
           Volver a la biblioteca
         </Link>
+        <span className="text-sm">
+          <ModalidadEjercicio ejercicio={e} />
+        </span>
       </p>
 
-      <Panel>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-          {([
-            ["Área", <Link key="a" href={`/entrenar/${areaPrincipal(e)}`} className="underline underline-offset-4">{infoArea(areaPrincipal(e)).nombre}</Link>],
-            [
-              e.temas.length === 1 ? "Tema" : "Temas",
-              e.temas.map((t, i) => (
-                <Fragment key={t}>
-                  {i > 0 ? ", " : ""}
-                  <Link href={enlaceTema(t)} className="underline underline-offset-4">{TEMAS[t].nombre}</Link>
-                </Fragment>
-              )),
-            ],
-            ["Nivel", NOMBRE_NIVEL[e.nivel]],
-            ["Intensidad", NOMBRE_INTENSIDAD[e.intensidad].replace("Intensidad ", "")],
-            [
-              "Participantes",
-              `${describirRequisito(e.participantes)}${e.participantes.maxPersonas ? `; hasta ${e.participantes.maxPersonas} a la vez` : ""}`,
-            ],
-            ...(e.espacio ? [["Espacio", e.espacio] as [string, ReactNode]] : []),
-            ["Dosis", `${e.dosis.series} × ${dosis}, ${e.dosis.descansoSeg} s de descanso`],
-            ["Duración", `Unos ${minutosEstimados(e)} minutos`],
-            ["Material", e.material.length ? e.material.map((m) => NOMBRE_MATERIAL[m]).join(", ") : "Ninguno"],
-            ["Posiciones", e.posiciones.length ? e.posiciones.map((p) => NOMBRE_POSICION[p]).join(", ") : "Todas"],
-            ["Zonas que carga", e.zonasCarga.length ? e.zonasCarga.map((z) => NOMBRE_ZONA[z]).join(", ") : "Ninguna en especial"],
-          ] as [string, ReactNode][]).map(([clave, valor]) => (
-            <div key={clave}>
-              <dt className="text-sm text-grada-suave">{clave}</dt>
-              <dd className="font-semibold first-letter:uppercase">{valor}</dd>
-            </div>
-          ))}
+      {/* Marcador de la dosis: lo que se mira en la cancha, en cifras grandes. */}
+      <section aria-label="Dosis" className="motivo-cancha mb-6 rounded-(--radius-panel) border-2 border-blanco/80 bg-pista-oscura p-4 text-blanco sm:p-5">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          <div>
+            <dt className="text-sm text-blanco/85">Series</dt>
+            <dd className="cifra text-4xl">{e.dosis.series}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-blanco/85">{e.dosis.reps ? "Repeticiones" : "Duración de cada serie"}</dt>
+            <dd className="cifra text-4xl">
+              {e.dosis.reps ?? e.dosis.segundos}
+              {e.dosis.reps ? null : <span className="ml-1 text-lg">s</span>}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-blanco/85">Descanso</dt>
+            <dd className="cifra text-4xl">
+              {e.dosis.descansoSeg}
+              <span className="ml-1 text-lg">s</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-blanco/85">En total</dt>
+            <dd className="cifra text-4xl text-enlace">
+              {minutosEstimados(e)}
+              <span className="ml-1 text-lg">min</span>
+            </dd>
+          </div>
         </dl>
-        {e.participantes.adaptacion ? <p className="mt-4 max-w-prose">{e.participantes.adaptacion}</p> : null}
-      </Panel>
-
-      {e.alternativaIndividual || e.varianteGrupal ? (
-        <Seccion titulo="Solo o con compañeros">
-          <dl className="max-w-prose space-y-3">
-            {e.alternativaIndividual ? (
-              <div>
-                <dt className="font-semibold">Si entrenas solo</dt>
-                <dd>{e.alternativaIndividual}</dd>
-              </div>
-            ) : null}
-            {e.varianteGrupal ? (
-              <div>
-                <dt className="font-semibold">Con más compañeros</dt>
-                <dd>{e.varianteGrupal}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </Seccion>
-      ) : null}
-
-      <Seccion titulo="Cómo se hace">
-        <ol className="max-w-prose list-decimal space-y-2 pl-6 text-lg">
-          {e.explicacion.map((paso) => (
-            <li key={paso}>{paso}</li>
-          ))}
-        </ol>
-      </Seccion>
+        <p className="mt-3 text-sm text-blanco/85">
+          {e.dosis.series} × {dosis}, {e.dosis.descansoSeg} s de descanso. Unos {minutosEstimados(e)} minutos.
+        </p>
+      </section>
 
       {escena ? (
         <Seccion titulo="Sobre la cancha">
@@ -274,8 +340,8 @@ export function VistaEjercicio({ id }: { id: string }) {
           <div className="space-y-8">
             {demos.map((d) => (
               <section key={d.id} aria-labelledby={`demo-${d.id}`}>
-                <h3 id={`demo-${d.id}`} className="titular text-xl">{d.titulo}</h3>
-                <p className="mb-3 text-sm font-semibold text-pista-oscura">{tipoDeDemo(d)}</p>
+                <h3 id={`demo-${d.id}`} className="titular text-2xl">{d.titulo}</h3>
+                <p className="mb-3 text-sm font-semibold text-enlace">{tipoDeDemo(d)}</p>
                 <ReproductorDemo demo={d} />
               </section>
             ))}
@@ -283,33 +349,106 @@ export function VistaEjercicio({ id }: { id: string }) {
         </Seccion>
       ) : null}
 
+      <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
+        <div>
+          <Seccion titulo="Cómo se hace">
+            <ol className="max-w-prose space-y-3 text-lg">
+              {e.explicacion.map((paso, i) => (
+                <li key={paso} className="flex gap-3">
+                  <span aria-hidden="true" className="cifra grid size-8 shrink-0 place-items-center rounded-full bg-peto text-lg text-sobre-accion">
+                    {i + 1}
+                  </span>
+                  <span>{paso}</span>
+                </li>
+              ))}
+            </ol>
+          </Seccion>
+        </div>
+
+        <div>
+          <Seccion titulo="Errores frecuentes">
+            <ul className="max-w-prose space-y-2">
+              {e.erroresFrecuentes.map((x) => (
+                <li key={x} className="border-l-4 border-alerta pl-3">{x}</li>
+              ))}
+            </ul>
+          </Seccion>
+
+          <Seccion titulo="Hazlo más fácil o más difícil">
+            <dl className="max-w-prose space-y-3">
+              <div>
+                <dt className="font-semibold text-enlace">Más difícil</dt>
+                <dd>{e.progresion}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-enlace">Más fácil</dt>
+                <dd>{e.regresion}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-enlace">Si estás cansado</dt>
+                <dd>{e.adaptacionFatiga}</dd>
+              </div>
+            </dl>
+          </Seccion>
+
+          {e.alternativaIndividual || e.varianteGrupal ? (
+            <Seccion titulo="Solo o con compañeros">
+              <dl className="max-w-prose space-y-3">
+                {e.alternativaIndividual ? (
+                  <div>
+                    <dt className="font-semibold">Si entrenas solo</dt>
+                    <dd>{e.alternativaIndividual}</dd>
+                  </div>
+                ) : null}
+                {e.varianteGrupal ? (
+                  <div>
+                    <dt className="font-semibold">Con más compañeros</dt>
+                    <dd>{e.varianteGrupal}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </Seccion>
+          ) : null}
+        </div>
+      </div>
+
+      <Seccion titulo="Ficha técnica">
+        <Panel>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            {([
+              ["Área", <Link key="a" href={`/entrenar/${areaPrincipal(e)}`} className="underline underline-offset-4">{infoArea(areaPrincipal(e)).nombre}</Link>],
+              [
+                e.temas.length === 1 ? "Tema" : "Temas",
+                e.temas.map((t, i) => (
+                  <Fragment key={t}>
+                    {i > 0 ? ", " : ""}
+                    <Link href={enlaceTema(t)} className="underline underline-offset-4">{TEMAS[t].nombre}</Link>
+                  </Fragment>
+                )),
+              ],
+              ["Nivel", NOMBRE_NIVEL[e.nivel]],
+              ["Intensidad", NOMBRE_INTENSIDAD[e.intensidad].replace("Intensidad ", "")],
+              [
+                "Participantes",
+                `${describirRequisito(e.participantes)}${e.participantes.maxPersonas ? `; hasta ${e.participantes.maxPersonas} a la vez` : ""}`,
+              ],
+              ...(e.espacio ? [["Espacio", e.espacio] as [string, ReactNode]] : []),
+              ["Material", e.material.length ? e.material.map((m) => NOMBRE_MATERIAL[m]).join(", ") : "Ninguno"],
+              ["Posiciones", e.posiciones.length ? e.posiciones.map((p) => NOMBRE_POSICION[p]).join(", ") : "Todas"],
+              ["Zonas que carga", e.zonasCarga.length ? e.zonasCarga.map((z) => NOMBRE_ZONA[z]).join(", ") : "Ninguna en especial"],
+            ] as [string, ReactNode][]).map(([clave, valor]) => (
+              <div key={clave}>
+                <dt className="text-sm text-grada-suave">{clave}</dt>
+                <dd className="font-semibold first-letter:uppercase">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+          {e.participantes.adaptacion ? <p className="mt-4 max-w-prose">{e.participantes.adaptacion}</p> : null}
+        </Panel>
+      </Seccion>
+
       <Seccion titulo="Vídeo">
         <ReproductorVideo src={e.multimedia.video} titulo={e.titulo} alternativa={escena ? "cancha" : demos.length ? "demostracion" : null} />
-      </Seccion>
-
-      <Seccion titulo="Errores frecuentes">
-        <ul className="max-w-prose list-disc space-y-1 pl-6">
-          {e.erroresFrecuentes.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </Seccion>
-
-      <Seccion titulo="Hazlo más fácil o más difícil">
-        <dl className="max-w-prose space-y-3">
-          <div>
-            <dt className="font-semibold">Más difícil</dt>
-            <dd>{e.progresion}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Más fácil</dt>
-            <dd>{e.regresion}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Si estás cansado</dt>
-            <dd>{e.adaptacionFatiga}</dd>
-          </div>
-        </dl>
       </Seccion>
 
       <Seccion titulo="Riesgos y precauciones">

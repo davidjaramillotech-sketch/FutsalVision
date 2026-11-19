@@ -78,6 +78,16 @@ Cada ejercicio y cada jugada declara cuántos jugadores de campo y porteros nece
 - Evidencia: todos son práctica de campo («P»). Las dosis son propuestas prudentes, no prescripciones validadas, y **ningún ejercicio está revisado por un entrenador titulado**. Las fuentes citadas (S6, S10) dan contexto del tema, no validan la dosis.
 - Los menores no reciben fuerza de intensidad alta (incluye saltos y pliometría marcados como «alta»). Es un criterio prudente pendiente de revisión profesional.
 
+## Fundamentos y Academia (`fundamentos.ts`, `vistas/Academia.tsx`)
+
+Capa de presentación sobre las áreas y temas (rediseño 2026-11, ver `docs/PROPUESTA-FUNDAMENTOS.md` y `docs/DISENO.md`): nueve fundamentos en tres grupos (Con balón, Sin balón y en equipo, Específico). Un fundamento agrupa temas existentes; «Juego real» es una lista explícita de ejercicios existentes (situaciones de partido). No cambia temas, áreas, categorías, ids ni datos guardados, y las rutas antiguas (`/entrenar/habilidad`…) siguen igual.
+
+- Rutas: `/academia` (portada) y `/academia/[fundamento]` (9 páginas prerenderizadas, disponibles sin conexión).
+- `modalidad` (solo, en pareja o en grupo) y `requierePortero` salen de `participantes`: alimentan los filtros de Biblioteca y las tarjetas.
+- `CONCEPTOS_RELACIONADOS` une fundamentos y conceptos en los dos sentidos (Academia ↔ Conceptos).
+- **Pendiente:** la sesión guiada *por fundamento* (decisión aprobada: tema principal o secundario). Hoy la página de un fundamento prepara la sesión de su área más cercana y lo dice.
+- Navegación: móvil con Inicio · Academia · Entrenar · Progreso · Más; escritorio con barra lateral agrupada. «Más» lista todas las secciones.
+
 ## Sesión en curso y recarga (`borrador.ts`, `cronometro.ts`, `lib/almacen.ts`)
 
 Mientras se entrena, la sesión se guarda como **borrador** en `localStorage` bajo su propia clave (`futsal-vision:sesion-en-curso`, versión 1), separada del historial (`futsal-vision:v1`). Viaja en las copias de seguridad como `sesionPendiente` (ver «Copias de seguridad»).

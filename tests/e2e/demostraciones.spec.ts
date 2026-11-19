@@ -10,6 +10,8 @@ import { EJERCICIOS } from "../../src/domain/ejercicios";
 const CON_DEMO = EJERCICIOS.filter((e) => (e.multimedia.demos ?? []).length > 0);
 
 test("cada ficha con demostración la muestra, dice qué es y aclara que no es un vídeo", async ({ page }) => {
+  // Recorre todas las fichas con demostración (más de 40 páginas).
+  test.setTimeout(120_000);
   for (const e of CON_DEMO) {
     await page.goto(`/biblioteca/${e.id}`);
     const seccion = page.getByRole("region", { name: "Demostración" });
@@ -89,6 +91,8 @@ test("las ilustraciones del gesto se reproducen y, en el blocaje, avisan de quie
 
 for (const ancho of [360, 1280]) {
   test(`demostraciones sin desbordamiento ni infracciones axe a ${ancho}px`, async ({ page }) => {
+    // Recorre varias páginas pasando axe en cada una: en el equipo de desarrollo (poca RAM) cada pasada de axe tarda ~4 s.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: ancho, height: 800 });
     for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje"]) {
       await page.goto(`/biblioteca/${id}`);

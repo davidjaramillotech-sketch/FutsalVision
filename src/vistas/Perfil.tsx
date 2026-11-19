@@ -233,7 +233,8 @@ function FormularioPerfil({ inicial }: { inicial: Perfil | null }) {
   );
 }
 
-export function SeccionPlan({ perfil, plan, hoy }: { perfil: Perfil; plan: Plan | null; hoy: string }) {
+/** `accionPrincipal`: en Inicio la acción principal es «Entrenar hoy», así que crear el plan va como botón secundario. */
+export function SeccionPlan({ perfil, plan, hoy, accionPrincipal = true }: { perfil: Perfil; plan: Plan | null; hoy: string; accionPrincipal?: boolean }) {
   const [semanas, setSemanas] = useState<4 | 8 | 12>(4);
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState("");
@@ -271,7 +272,7 @@ export function SeccionPlan({ perfil, plan, hoy }: { perfil: Perfil; plan: Plan 
             semana, según tu perfil.
           </p>
           {selector}
-          <Boton variante="accion" onClick={crear}>
+          <Boton variante={accionPrincipal ? "accion" : "primario"} onClick={crear}>
             Crear plan de {semanas} semanas
           </Boton>
         </Panel>
@@ -295,7 +296,7 @@ export function SeccionPlan({ perfil, plan, hoy }: { perfil: Perfil; plan: Plan 
               : ""}
         </p>
         <details>
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-pista-oscura">Cambiar de plan</summary>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-enlace">Cambiar de plan</summary>
           <div className="mt-3 space-y-4">
             {selector}
             <Boton variante="secundario" onClick={() => setConfirmando(true)}>

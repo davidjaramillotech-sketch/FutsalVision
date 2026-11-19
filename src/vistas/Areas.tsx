@@ -70,7 +70,7 @@ export function VistaArea({ area }: { area: string }) {
   return (
     <Pagina titulo={info.nombre} entrada={info.descripcion}>
       <p className="-mt-3 mb-5">
-        <Link href="/entrenar" className="font-semibold text-pista-oscura underline underline-offset-4">
+        <Link href="/entrenar" className="font-semibold text-enlace underline underline-offset-4">
           Volver a Entrenar
         </Link>
       </p>

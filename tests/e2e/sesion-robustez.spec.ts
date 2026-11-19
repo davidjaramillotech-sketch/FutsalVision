@@ -111,7 +111,7 @@ test("3. si el historial no se puede escribir, volver a Entrenar sin recargar co
   expect(await leer(page, CLAVE_BORRADOR)).not.toBeNull();
 
   // Navegación dentro de la app, sin recargar: el estado en memoria cree que el registro existe.
-  const nav = page.getByRole("navigation").first();
+  const nav = page.getByRole("navigation", { name: "Principal" }).filter({ visible: true });
   await nav.getByRole("link", { name: "Inicio" }).click();
   // Esperar a Inicio de verdad: «hay un h1» ya se cumplía en Entrenar y provocaba una carrera.
   await expect(page).toHaveURL(/\/$/);

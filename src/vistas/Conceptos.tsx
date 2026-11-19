@@ -1,10 +1,12 @@
 "use client";
 
+import { FichaAprendizaje } from "@/components/Aprendizaje";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Evidencia, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS, NOMBRE_TIPO, type TipoConcepto } from "@/domain/conceptos";
 import { escenaPorId } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
+import { fundamentosDeConcepto, infoFundamento } from "@/domain/fundamentos";
 
 const LECTURA = {
   completa: "Documento leído completo.",
@@ -16,31 +18,47 @@ const TIPOS = Object.keys(NOMBRE_TIPO) as TipoConcepto[];
 
 export function VistaConceptos() {
   return (
-    <Pagina titulo="Conceptos de fútbol sala" entrada="Reglas, posiciones y táctica explicadas en corto, con su fuente.">
+    <Pagina titulo="Conceptos de fútbol sala" ancho="amplio" entrada="Reglas, posiciones y táctica explicadas en corto, con su fuente y con ejercicios para practicarlas.">
+      <nav aria-label="Tipos de concepto" className="-mt-2 mb-6">
+        <ul className="flex flex-wrap gap-2">
+          {TIPOS.map((tipo) => (
+            <li key={tipo}>
+              <a href={`#tipo-${tipo}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-blanco">
+                {NOMBRE_TIPO[tipo]} <span className="cifra text-enlace">{CONCEPTOS.filter((c) => c.tipo === tipo).length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {TIPOS.map((tipo) => (
-        <Seccion key={tipo} titulo={NOMBRE_TIPO[tipo]}>
-          <div className="divide-y divide-borde rounded-(--radius-panel) border border-borde bg-linea">
+        <Seccion key={tipo} titulo={NOMBRE_TIPO[tipo]} ancla={`tipo-${tipo}`}>
+          <div className="grid gap-4 sm:grid-cols-2">
             {CONCEPTOS.filter((c) => c.tipo === tipo).map((c) => {
               const escena = c.escenaId ? escenaPorId(c.escenaId) : undefined;
+              const relacionados = fundamentosDeConcepto(c.id).map((f) => ({ href: `/academia/${f}`, texto: infoFundamento(f).nombre }));
               return (
-                <article key={c.id} id={c.id} className="px-4 py-4 sm:px-5">
-                  <h3 className="text-lg font-bold">{c.titulo}</h3>
-                  <p className="max-w-prose font-semibold text-grada-suave">{c.resumen}</p>
-                  <p className="mt-1 max-w-prose">{c.detalle}</p>
-                  {escena ? (
-                    <details className="mt-2">
-                      <summary className="min-h-11 cursor-pointer py-2 font-semibold text-pista-oscura">Verlo sobre la cancha</summary>
-                      <div className="mt-2">
-                        <ReproductorEscena escena={escena} />
-                      </div>
-                    </details>
-                  ) : null}
-                  {escena ? null : (
-                    <div className="mt-2">
-                      <Evidencia nivel={c.nivelEvidencia} fuentes={c.fuentes} />
-                    </div>
-                  )}
-                </article>
+                <FichaAprendizaje
+                  key={c.id}
+                  id={c.id}
+                  etiqueta={NOMBRE_TIPO[c.tipo]}
+                  titulo={c.titulo}
+                  resumen={c.resumen}
+                  ancha={Boolean(escena)}
+                  relacionados={relacionados}
+                  demostracion={
+                    escena ? (
+                      <details>
+                        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-enlace">Verlo sobre la cancha</summary>
+                        <div className="mt-2">
+                          <ReproductorEscena escena={escena} />
+                        </div>
+                      </details>
+                    ) : undefined
+                  }
+                  pie={escena ? undefined : <Evidencia nivel={c.nivelEvidencia} fuentes={c.fuentes} />}
+                >
+                  <p>{c.detalle}</p>
+                </FichaAprendizaje>
               );
             })}
           </div>
@@ -60,7 +78,7 @@ export function VistaConceptos() {
                 {f.organizacion}, {f.anio}. {f.tipo}. {LECTURA[f.lectura]}
               </p>
               {f.url ? (
-                <a href={f.url} rel="noopener noreferrer" className="text-sm font-semibold break-all text-pista-oscura underline underline-offset-4">
+                <a href={f.url} rel="noopener noreferrer" className="text-sm font-semibold break-all text-enlace underline underline-offset-4">
                   Abrir la fuente original (en inglés)
                 </a>
               ) : null}

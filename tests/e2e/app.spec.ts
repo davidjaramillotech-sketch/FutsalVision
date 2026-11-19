@@ -131,11 +131,16 @@ test("la biblioteca solo muestra ejercicios posibles para un portero solo", asyn
 
   await page.getByRole("button", { name: "Añadir persona" }).click();
   await expect(page.getByText(/para 1 jugador de campo y 1 portero$/)).toBeVisible();
+  // Los resultados van de 12 en 12: con portero, el filtro «Solo los que necesitan portero» los reúne.
+  await page.getByLabel("Solo los que necesitan portero").check();
   await expect(page.getByRole("link", { name: /Blocajes con lanzador/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Conducción en zigzag/ })).toHaveCount(0);
 
   await page.getByLabel("Buscar").fill("zzzz");
   await expect(page.getByText("Ningún ejercicio con esos filtros")).toBeVisible();
   await page.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(page.getByLabel("Solo los que necesitan portero")).not.toBeChecked();
+  await page.getByLabel("Solo los que necesitan portero").check();
   await page.getByRole("link", { name: /Blocajes con lanzador/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Blocajes con lanzador" })).toBeVisible();
   await expect(page.getByText("Este ejercicio todavía no tiene vídeo")).toBeVisible();
@@ -207,37 +212,48 @@ test("la navegación lleva a todas las pantallas", async ({ page, isMobile }) =>
   await sembrar(page, datosConPerfil(true));
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Principal" }).filter({ visible: true });
+  // Entradas principales (pestañas en móvil): Academia, Entrenar y Progreso.
   for (const [enlace, titulo] of [
+    ["Academia", "Academia"],
     ["Entrenar", "Entrenar"],
-    ["Biblioteca", "Biblioteca de ejercicios"],
-    ["Cancha", "Cancha táctica"],
+    [isMobile ? "Progreso" : "Progreso y estadísticas", "Progreso y estadísticas"],
   ] as const) {
-    await nav.getByRole("link", { name: enlace }).click();
+    await nav.getByRole("link", { name: enlace, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
-    await expect(nav.getByRole("link", { name: enlace })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: enlace, exact: true })).toHaveAttribute("aria-current", "page");
   }
+  // Ninguna sección se pierde: en móvil están en «Más»; en escritorio, en la barra lateral.
   for (const [enlace, titulo] of [
-    ["Calendario", "Calendario"],
-    ["Estadísticas", "Estadísticas"],
+    ["Biblioteca", "Biblioteca de ejercicios"],
+    ["Cancha y táctica", "Cancha táctica"],
     ["Conceptos", "Conceptos de fútbol sala"],
+    ["Mente y Flow", "Mente y Flow"],
+    ["Calendario", "Calendario"],
     ["Perfil", "Perfil deportivo"],
     ["Ajustes", "Ajustes"],
   ] as const) {
     if (isMobile) {
       await nav.getByRole("link", { name: "Más" }).click();
-      await page.getByRole("main").getByRole("link", { name: enlace }).click();
+      await page.getByRole("main").getByRole("link", { name: enlace, exact: true }).click();
     } else {
-      await nav.getByRole("link", { name: enlace }).click();
+      await nav.getByRole("link", { name: enlace, exact: true }).click();
+      await expect(nav.getByRole("link", { name: enlace, exact: true })).toHaveAttribute("aria-current", "page");
     }
     await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
   }
+  // En móvil, Biblioteca vive dentro de la pestaña Academia.
+  if (isMobile) {
+    await page.goto("/biblioteca");
+    await expect(nav.getByRole("link", { name: "Academia", exact: true })).toHaveAttribute("aria-current", "page");
+  }
 });
 
-const RUTAS = ["/", "/perfil", "/entrenar", "/entrenar/fisico", "/entrenar/tiro", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/ajustes", "/mas"];
+const RUTAS = ["/", "/perfil", "/entrenar", "/entrenar/fisico", "/entrenar/tiro", "/academia", "/academia/pase", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/ajustes", "/mas"];
 
 for (const conDatos of [false, true]) {
   test(`accesibilidad sin infracciones (${conDatos ? "con datos" : "estados vacíos"})`, async ({ page }, info) => {
-    test.setTimeout(120_000);
+    // 15 rutas con axe y captura de página completa cada una; en el equipo de desarrollo axe tarda ~4-8 s por pasada.
+    test.setTimeout(240_000);
     if (conDatos) await sembrar(page, datosConPerfil(true));
     for (const ruta of RUTAS) {
       await page.goto(ruta);

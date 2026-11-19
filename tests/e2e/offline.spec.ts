@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
  */
 
 const CLAVE = "futsal-vision:v1";
-const RUTAS = ["/", "/entrenar", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/mente", "/perfil", "/ajustes", "/mas"];
+const RUTAS = ["/", "/entrenar", "/academia", "/academia/pase", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/mente", "/perfil", "/ajustes", "/mas"];
 
 const datos = () => ({
   version: 1,
@@ -146,7 +146,9 @@ test("al volver la conexión el aviso desaparece, se confirma y la navegación v
   await conRed(context);
   await expect(page.getByRole("status").filter({ hasText: /Conexión recuperada/ })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: /Sin conexión/ })).toHaveCount(0);
-  await page.getByRole("link", { name: "Biblioteca" }).filter({ visible: true }).first().click();
+  // Biblioteca vive dentro de Academia (pestaña en móvil, entrada en la barra lateral en escritorio).
+  await page.getByRole("link", { name: "Academia", exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole("main").getByRole("link", { name: /^Biblioteca/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Biblioteca" })).toBeVisible();
 });
 
@@ -172,9 +174,15 @@ test("sin conexión no hay errores de página ni recursos esenciales perdidos", 
   await sinRed(context);
   await page.reload();
   // Enlaces presentes tanto en la barra inferior del móvil como en el menú lateral del escritorio.
-  for (const nombre of ["Entrenar", "Cancha", "Biblioteca"]) {
+  for (const nombre of ["Entrenar", "Academia"]) {
     await page.getByRole("link", { name: nombre, exact: true }).filter({ visible: true }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: nombre })).toBeVisible();
+  }
+  // Cancha y Biblioteca, desde la Academia (sin conexión también).
+  for (const [enlace, titulo] of [[/^Cancha y táctica/, "Cancha táctica"], [/^Biblioteca/, "Biblioteca"]] as const) {
+    await page.getByRole("link", { name: "Academia", exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole("main").getByRole("link", { name: enlace }).click();
+    await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
   }
   await conRed(context);
   expect(errores).toEqual([]);
