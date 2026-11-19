@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · Futsal Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&family=Big+Shoulders+Display:wght@700..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { hoy, progreso, sesion, semana, perfil, fundamentos } = FV;
+const total = sesion.reduce((t, s) => t + s.min, 0);
+const alineacion = sesion.map((s, i) => `<li class="${s.int === "baja" ? "suave-int" : ""}"><span class="ficha">${i + 1}</span>
+  <span><strong>${s.t}</strong><br><span class="suave peq">${s.bloque} · intensidad ${s.int}</span></span><span class="min cifra">${s.min}′</span></li>`).join("");
+const marca = { hecha: ["✓", "Hecha"], hoy: ["Hoy", "Hoy"], prevista: ["○", "Prevista"], "": ["", "Descanso"] };
+const jornadas = semana.map((d) => `<li class="${d.e}">${d.d}<span class="cifra">${d.n}</span><span class="marca-dia" aria-hidden="true">${marca[d.e][0]}</span><span class="sr">${marca[d.e][1]}</span></li>`).join("");
+const atajo = ["control", "pase", "regate", "tiro"].map((id) => `<a class="zona" href="entrenar.html"><span class="ficha">${fundamentos[id].hoy}</span><span><strong>${fundamentos[id].corto}</strong><span class="suave">${fundamentos[id].hoy} posibles hoy</span></span></a>`).join("");
+marco("inicio", `
+  <p class="suave" style="margin:0 0 6px">${hoy.fecha}</p>
+  <h1 class="t1">Hola, ${perfil.nombre}</h1>
+  <section class="marcador" aria-labelledby="h-hoy" style="margin-top:22px">
+    <div><p class="suave" style="margin:0 0 4px">Hoy te toca</p><h2 id="h-hoy" class="rotulo">${hoy.fundamento}</h2><p style="margin:8px 0 0">${hoy.quien} · balón y pared</p></div>
+    <div class="reloj"><span class="suave peq">Duración</span><span class="cifra" aria-label="${total} minutos">${total}:00</span></div>
+    <div><p class="suave" style="margin:0 0 4px">Tu plan</p><p class="t2" style="margin:0">Semana ${hoy.semana} de ${hoy.semanas}</p>
+      <p style="margin:10px 0 0" class="peq"><span class="cifra" style="font-size:1.3rem">${progreso.semanaHechas}</span> de ${progreso.semanaPrevistas} sesiones esta semana · racha de ${progreso.racha} semanas</p></div>
+  </section>
+  <div class="dos-col">
+    <section class="seccion" aria-labelledby="h-al">
+      <header><h2 id="h-al" class="t2">La sesión, ejercicio a ejercicio</h2><span class="suave peq">${sesion.length} ejercicios</span></header>
+      <ol class="alineacion">${alineacion}</ol>
+      <p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center"><a class="boton accion" href="#">${icono("play")}Empezar sesión</a><a class="enlace" href="entrenar.html">Entrenar otra cosa</a></p>
+    </section>
+    <div>
+      <section class="seccion" aria-labelledby="h-sem">
+        <header><h2 id="h-sem" class="t2">Esta semana</h2><a class="enlace peq" href="#">Calendario</a></header>
+        <ol class="jornadas">${jornadas}</ol>
+        <p class="peq suave" style="margin:10px 0 0">✓ hecha · ○ prevista · sin marca, descanso</p>
+      </section>
+      <section class="seccion" aria-labelledby="h-con">
+        <header><h2 id="h-con" class="t2">Con balón, solo hoy</h2><a class="enlace peq" href="entrenar.html">Ver la cancha</a></header>
+        <div class="banquillo" style="grid-template-columns:1fr 1fr;margin:0">${atajo}</div>
+      </section>
+    </div>
+  </div>`);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca · Performance Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { grupos, fundamentos, apartadosPase, ejerciciosPase, modalidades } = FV;
+const chip = (nombre, valor, texto, marcado, extra = "", clase = "") =>
+  `<label><input type="radio" name="${nombre}" value="${valor}"${marcado ? " checked" : ""}><span class="${clase}">${extra}${texto}</span></label>`;
+const ids = grupos.flatMap((g) => g.fundamentos);
+const chipsFund = [chip("f", "todos", 'Todos <span class="c">63</span>', false),
+  ...ids.map((id) => chip("f", id, `${fundamentos[id].corto} <span class="c">${fundamentos[id].total}</span>`, id === "pase", icono(id)))].join("");
+const chipsAp = [chip("a", "todos", 'Todos <span class="c">6</span>', true),
+  ...apartadosPase.map((a) => chip("a", a.n, `${a.n} <span class="c">${a.c}</span>`, false, "", a.c === 0 ? "cero" : ""))].join("");
+const chipsModo = [chip("m", "todas", "Cualquiera", true), chip("m", "solo", `Solo <span class="c">${modalidades.solo}</span>`, false, icono("persona")),
+  chip("m", "pareja", `En pareja <span class="c">${modalidades.pareja}</span>`), chip("m", "grupo", `En grupo <span class="c">${modalidades.grupo}</span>`)].join("");
+const filas = ejerciciosPase.map((e) => `<tr>
+  <td><a href="#">${e.t}</a><br>${e.apartados.map((a) => `<span class="etq">${a}</span>`).join("")}</td>
+  <td class="col-modo"><span class="modo">${e.modo}</span> <span class="suave">· ${e.personas} ${e.personas === 1 ? "persona" : "personas"}</span>${e.portero ? '<br><span class="etq portero">Con portero</span>' : ""}</td>
+  <td class="col-nivel">${e.nivel}</td><td class="col-min cifra" style="font-size:1.1rem">${e.min}&nbsp;min</td><td class="col-ayuda suave peq">${e.ayuda}</td></tr>`).join("");
+marco("biblioteca", `
+  <header class="cabecera"><div><p class="suave">63 ejercicios de fútbol sala</p><h1 class="t1">Biblioteca</h1></div></header>
+  <label class="buscador">${icono("buscar")}<span class="sr">Buscar ejercicios</span><input type="search" placeholder="Busca por nombre: pared, suela, rondo…"></label>
+  <form class="filtros" onsubmit="return false">
+    <fieldset><legend>Fundamento</legend><div class="chips">${chipsFund}</div></fieldset>
+    <fieldset><legend>Apartados de Pase</legend><div class="chips">${chipsAp}</div></fieldset>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end">
+      <fieldset><legend>Con cuántas personas</legend><div class="chips">${chipsModo}</div></fieldset>
+      <label class="marca-portero"><input type="checkbox">Solo los que necesitan portero <span class="suave cifra">(${modalidades.portero})</span></label>
+    </div>
+  </form>
+  <table class="resultados">
+    <caption><span class="t3">6 ejercicios de Pase</span> <span class="suave peq">· 3 se pueden hacer solo</span></caption>
+    <thead><tr><th scope="col">Ejercicio y apartados</th><th scope="col">Con quién</th><th scope="col">Nivel</th><th scope="col">Duración</th><th scope="col">Ayuda visual</th></tr></thead>
+    <tbody>${filas}</tbody>
+  </table>
+  <p class="suave peq" style="margin-top:14px">Sin ejercicios todavía: pase largo, exterior y suela.</p>`);
+</script>
+</body>
+</html>

@@ -956,7 +956,8 @@ export const AMPLIACION: Ejercicio[] = [
     id: "tiro-segundo-palo",
     titulo: "Llegada al segundo palo",
     categoria: "finalizacion",
-    temas: ["tiro-segundo-palo", "tiro-primera", "hab-paredes"],
+    // Un solo pase cruzado y remate a la carrera: no hay devolución, así que no es una pared (`hab-paredes`).
+    temas: ["tiro-segundo-palo", "tiro-primera", "tiro-movimiento"],
     etiquetas: ["palo largo", "centro raso", "empujar"],
     posiciones: ["ala", "pivot"],
     nivel: "intermedio",

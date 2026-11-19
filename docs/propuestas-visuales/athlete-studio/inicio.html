@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · Athlete Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { hoy, progreso, sesion, semana, perfil, fundamentos, grupos } = FV;
+const total = sesion.reduce((t, s) => t + s.min, 0);
+const pasos = sesion.map((s) => `<li><span class="min cifra">${s.min}<small>min</small></span><span><strong>${s.t}</strong><br><span class="suave peq">${s.bloque} · intensidad ${s.int}</span></span></li>`).join("");
+const est = { hecha: ["hecha", "Hecha", "✓"], hoy: ["hoy-dia", "Hoy", "hoy"], prevista: ["prevista", "Prevista", "○"], "": ["", "Descanso", ""] };
+const dias = semana.map((d) => `<li class="${est[d.e][0]}">${d.d}<span class="dia cifra">${d.n}</span><span aria-hidden="true" style="min-height:1.2em">${est[d.e][2]}</span><span class="sr">${est[d.e][1]}</span></li>`).join("");
+const pieza = (id) => { const f = fundamentos[id]; return `<a class="pieza g-${grupoDe(id)}" href="entrenar.html">${icono(id, "picto")}<span><strong>${f.corto}</strong><span class="suave">${f.hoy} posibles hoy</span></span></a>`; };
+marco("inicio", `
+  <header class="cabecera"><div><p class="suave" style="margin:0 0 6px">${hoy.fecha}</p><h1 class="t1">Hola, ${perfil.nombre}</h1></div>
+    <span class="perfil-chip"><b aria-hidden="true">D</b>${perfil.posicion} · ${perfil.nivel}</span></header>
+  <section class="hoy g-balon" aria-labelledby="h-hoy">
+    ${icono("pase", "picto")}
+    <p>Hoy, con balón · semana ${hoy.semana} de ${hoy.semanas}</p>
+    <h2 id="h-hoy" class="t1">${hoy.fundamento}</h2>
+    <p class="datos-hoy"><span><span class="cifra">${total}</span>min</span><span><span class="cifra">${sesion.length}</span>ejercicios</span><span><span class="cifra">1</span>persona, sin portero</span></p>
+    <p><a class="boton blanco" href="#">${icono("play")}Empezar sesión</a></p>
+  </section>
+  <div class="rejilla">
+    <section class="bloque" aria-labelledby="h-pasos"><header><h2 id="h-pasos" class="t2">Así es la sesión</h2><a class="enlace" href="entrenar.html">Cambiar</a></header><ol class="pasos">${pasos}</ol></section>
+    <div style="display:grid;gap:28px">
+      <section class="bloque" aria-labelledby="h-sem"><header><h2 id="h-sem" class="t2">Tu semana</h2><span class="suave"><span class="cifra">${progreso.semanaHechas}</span> de ${progreso.semanaPrevistas} hechas</span></header>
+        <ol class="semana">${dias}</ol>
+        <p class="peq suave" style="margin:12px 0 0">✓ hecha · ○ prevista · sin marca, descanso. Racha de ${progreso.racha} semanas.</p></section>
+      <section class="bloque" aria-labelledby="h-otros"><header><h2 id="h-otros" class="t2">O entrena otra cosa</h2><a class="enlace" href="entrenar.html">Todos</a></header>
+        <div class="mosaico" style="grid-template-columns:repeat(2,minmax(0,1fr))">${["control", "regate", "tiro", "fisico"].map(pieza).join("")}</div></section>
+    </div>
+  </div>`);
+</script>
+</body>
+</html>

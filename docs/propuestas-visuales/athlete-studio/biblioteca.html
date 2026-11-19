@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca · Athlete Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { grupos, fundamentos, apartadosPase, ejerciciosPase, modalidades } = FV;
+const radio = (n, v, texto, marcado, clase = "", lbl = "") => `<label class="${lbl}"><input type="radio" name="${n}" value="${v}"${marcado ? " checked" : ""}><span class="${clase}">${texto}</span></label>`;
+const fund = [radio("f", "t", 'Todos <span class="c">63</span>'),
+  ...grupos.flatMap((g) => g.fundamentos).map((id) => radio("f", id, `${icono(id)}${fundamentos[id].corto} <span class="c">${fundamentos[id].total}</span>`, id === "pase", "", `g-${grupoDe(id)}`))].join("");
+const ap = [radio("a", "t", 'Todos <span class="c">6</span>', true, "", "g-balon"),
+  ...apartadosPase.map((a) => radio("a", a.n, `${a.n} <span class="c">${a.c}</span>`, false, a.c ? "" : "cero", "g-balon"))].join("");
+const modo = [radio("m", "t", "Con cualquiera", true), radio("m", "s", `${icono("persona")}Solo`), radio("m", "p", "En pareja"), radio("m", "g", "En grupo")].join("");
+const tarjetas = ejerciciosPase.map((e) => `<li class="g-balon"><a href="#"><strong>${e.t}</strong>
+  <span class="min"><span class="cifra">${e.min}</span><small>min</small></span>
+  <span class="meta"><span class="etq">${e.personas === 1 ? icono("persona") : ""}${e.modo} · ${e.personas} ${e.personas === 1 ? "persona" : "personas"}</span>${e.portero ? `<span class="etq portero">${icono("portero")}Con portero</span>` : ""}<span class="etq">${e.nivel}</span><span class="etq">${e.ayuda}</span></span>
+  <span class="meta">${e.apartados.map((a) => `<span class="etq ap">${a}</span>`).join("")}</span></a></li>`).join("");
+marco("biblioteca", `
+  <header class="cabecera"><div><h1 class="t1">Biblioteca</h1><p class="suave" style="margin:8px 0 0">63 ejercicios: ${modalidades.solo} se hacen solo, ${modalidades.pareja} en pareja y ${modalidades.grupo} en grupo.</p></div></header>
+  <label class="buscador">${icono("buscar")}<span class="sr">Buscar ejercicios</span><input type="search" placeholder="Busca: pared, suela, rondo…"></label>
+  <form class="filtros" onsubmit="return false">
+    <fieldset><legend>Fundamento</legend><div class="chips">${fund}</div></fieldset>
+    <fieldset><legend>Apartados de Pase</legend><div class="chips">${ap}</div></fieldset>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end">
+      <fieldset><legend>Con quién entrenas</legend><div class="segmentos">${modo}</div></fieldset>
+      <label class="marca-portero"><input type="checkbox">Solo los que necesitan portero <span class="suave">(${modalidades.portero})</span></label>
+    </div>
+  </form>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px"><h2 class="t2">Pase: 6 ejercicios</h2><span class="suave">3 se pueden hacer solo</span></div>
+  <ul class="tarjetas">${tarjetas}</ul>
+  <p class="suave peq" style="margin-top:16px">Todavía sin ejercicios: pase largo, exterior y suela.</p>`);
+</script>
+</body>
+</html>

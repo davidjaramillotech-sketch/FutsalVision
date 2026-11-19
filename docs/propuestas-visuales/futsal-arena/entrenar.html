@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenar · Futsal Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&family=Big+Shoulders+Display:wght@700..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { fundamentos: F, apartadosPase } = FV;
+// Con balón: ficha amarilla. Sin balón: blanca. Portero: cuadrado naranja. Siempre con nombre y cifras.
+const tipo = { control: "", pase: "", regate: "", tiro: "", defensa: "blanca", tactica: "blanca", juego: "blanca", portero: "portero", fisico: "blanca" };
+const zona = (id, clase = "") => { const f = F[id]; const sel = id === "pase";
+  const hoy = f.hoy ? `${f.hoy} posibles solo` : "ninguno solo";
+  const texto = `${hoy} · ${f.total} en total`;
+  return `<a class="zona z-${id} ${clase}" href="#pase"${sel ? ' aria-current="true"' : ""}>
+    <span class="ficha ${tipo[id]}" aria-hidden="true">${f.hoy}</span><span><strong>${f.nombre}</strong><span class="suave">${texto}${f.pocos ? " · pocos todavía" : ""}</span></span></a>`; };
+const apartados = apartadosPase.map((a) => `<li class="${a.c ? "" : "falta"}"><span>${a.n}${a.c ? "" : '<span class="sr">, falta</span>'}</span><span class="cifra">${a.c || "—"}</span></li>`).join("");
+marco("entrenar", `
+  <h1 class="t1">Entrenar</h1>
+  <p class="quien"><span class="suave">Hoy entrenas</span><strong>Solo · sin portero</strong><span class="suave peq">balón, conos, pared y portería</span><a class="enlace" href="#">Cambiar</a></p>
+  <section aria-labelledby="h-cancha">
+    <h2 id="h-cancha" class="t2" style="margin-bottom:6px">Elige en la cancha qué trabajar</h2>
+    <p class="suave" style="margin:0 0 14px">Cada fundamento está en la zona donde se juega. La cifra de cada ficha es lo que puedes hacer hoy.</p>
+    <nav class="cancha" aria-label="Fundamentos en la cancha">
+      <span class="area arriba" aria-hidden="true"></span><span class="area abajo" aria-hidden="true"></span>
+      ${["tiro", "regate", "pase", "control", "defensa", "portero"].map((id) => zona(id)).join("")}
+    </nav>
+    <nav class="banquillo" aria-label="Fundamentos de todo el campo y de la banda">${zona("tactica")}${zona("juego")}${zona("fisico")}</nav>
+    <p class="leyenda"><span><span class="ficha chica" aria-hidden="true"></span>Con balón</span><span><span class="ficha chica blanca" aria-hidden="true"></span>Sin balón y en equipo</span><span><span class="ficha chica portero" aria-hidden="true"></span>Portero</span><span>Mente y Flow está en el menú</span></p>
+  </section>
+  <section id="pase" class="pizarra seccion" aria-labelledby="h-pase">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline">
+      <h2 id="h-pase" class="t2">Pase</h2><span class="suave">6 ejercicios · 3 posibles solo hoy</span></div>
+    <p class="suave" style="margin:6px 0 0">Los 10 apartados del pase. Con raya, los que aún no tienen ejercicios.</p>
+    <ul class="apartados">${apartados}</ul>
+    <p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center"><a class="boton accion" href="#">Preparar sesión de Pase</a><a class="enlace" href="biblioteca.html">Ver los ejercicios</a></p>
+  </section>`);
+</script>
+</body>
+</html>

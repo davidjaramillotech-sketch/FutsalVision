@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenar · Athlete Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { grupos, fundamentos, apartadosPase } = FV;
+const pieza = (id) => { const f = fundamentos[id]; const sel = id === "pase";
+  return `<a class="pieza" href="#pase"${sel ? ' aria-current="true"' : ""}>${icono(id, "picto")}<span><strong>${f.nombre}</strong>
+    <span class="suave">${f.hoy ? `${f.hoy} posibles hoy` : "Ninguno solo"} · ${f.total} en total</span>${f.pocos ? '<br><span class="pocos">Pocos todavía</span>' : ""}</span></a>`; };
+const detalle = `<section id="pase" class="detalle" aria-labelledby="h-pase">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h3 id="h-pase" class="t2">Pase</h3><span class="suave">6 ejercicios · 3 posibles hoy</span></div>
+  <ul class="apartados">${apartadosPase.map((a) => `<li class="${a.c ? "" : "falta"}">${a.n}<span class="cifra">${a.c ? a.c : "Falta"}</span></li>`).join("")}</ul>
+  <p style="margin:18px 0 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center"><a class="boton tinta" href="#">Preparar sesión de Pase</a><a class="enlace" href="biblioteca.html">Ver los 6 ejercicios</a></p></section>`;
+const html = grupos.map((g) => `<section class="grupo g-${g.id}" aria-labelledby="h-${g.id}"><h2 id="h-${g.id}" class="t3">${g.nombre}</h2>
+  <div class="mosaico">${g.fundamentos.map(pieza).join("")}</div>${g.id === "balon" ? detalle : ""}</section>`).join("");
+marco("entrenar", `
+  <header class="cabecera"><h1 class="t1">Entrenar</h1></header>
+  <p class="quien"><span class="suave">Hoy entrenas</span><strong>${icono("persona")} Solo, sin portero</strong><span class="suave peq">Balón, conos, pared y portería · 30 min</span><a class="enlace" href="#">Cambiar</a></p>
+  <p class="suave">Elige un fundamento. Mente y Flow está aparte, en el menú.</p>
+  ${html}`);
+</script>
+</body>
+</html>

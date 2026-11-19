@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenar · Performance Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { grupos, fundamentos, apartadosPase } = FV;
+const fila = (id) => { const f = fundamentos[id]; const sel = id === "pase";
+  const hoy = f.hoy === 0 ? `<span class="pocos">Ninguno solo</span>` : `<span class="medidor"><b><i style="width:${(f.hoy / f.total) * 100}%"></i></b><span class="cifra">${f.hoy}</span>&nbsp;posibles</span>`;
+  return `<tr${sel ? ' class="sel"' : ""}><th scope="row"><a href="#pase"${sel ? ' aria-current="true"' : ""}>${icono(id)}${f.nombre}</a></th>
+    <td class="desc suave peq">${f.desc}${f.pocos ? ' <span class="pocos">Pocos ejercicios todavía</span>' : ""}</td>
+    <td class="num cifra">${f.total}</td><td class="barra-hoy">${hoy}</td></tr>`; };
+const tabla = grupos.map((g) => `<table class="fundamentos"><caption>${g.nombre}</caption>
+  <thead><tr><th scope="col">Fundamento</th><th scope="col" class="desc">Qué trabaja</th><th scope="col" class="num">Total</th><th scope="col">Solo, hoy</th></tr></thead>
+  <tbody>${g.fundamentos.map(fila).join("")}</tbody></table>`).join("");
+const max = Math.max(...apartadosPase.map((a) => a.c));
+const apartados = apartadosPase.map((a) => `<li><span>${a.n}${a.c === 0 ? ' <span class="falta-txt">· falta</span>' : ""}</span>
+  <span class="cubierto ${a.c === 0 ? "vacio" : ""}" aria-hidden="true"><i style="width:${(a.c / max) * 100}%"></i></span>
+  <span class="cuantos cifra">${a.c}</span></li>`).join("");
+marco("entrenar", `
+  <header class="cabecera"><div><p class="suave">Elige qué trabajar y te preparamos la sesión</p><h1 class="t1">Entrenar</h1></div></header>
+  <div class="resumen-quien"><span>Hoy entrenas</span><strong>Solo · sin portero</strong><span class="suave peq">Balón, conos, pared y portería · 30 min</span><a class="enlace" href="#">Cambiar</a></div>
+  <div class="rejilla">
+    <section aria-labelledby="h-fund">
+      <h2 id="h-fund" class="t2">Fundamentos</h2>
+      <p class="suave" style="margin:6px 0 0">Mente y Flow, aparte, en el menú.</p>
+      ${tabla}
+    </section>
+    <section id="pase" class="bloque" aria-labelledby="h-pase">
+      <header><h2 id="h-pase" class="t2" style="display:flex;gap:10px;align-items:center">${icono("pase", "ico")}Pase</h2><span class="suave peq"><span class="cifra">6</span> ejercicios</span></header>
+      <p class="suave" style="margin:-4px 0 14px">Ejercicios por apartado. Un ejercicio puede estar en varios.</p>
+      <ul class="apartados">${apartados}</ul>
+      <p class="peq suave" style="margin:14px 0 18px">Los apartados sin ejercicios se completarán al ampliar la biblioteca.</p>
+      <p style="margin:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="boton accion" href="#">Preparar sesión de Pase</a><a class="enlace" href="biblioteca.html">Ver los 6 ejercicios</a></p>
+    </section>
+  </div>`);
+</script>
+</body>
+</html>

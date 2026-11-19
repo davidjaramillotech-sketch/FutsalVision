@@ -81,6 +81,9 @@ describe("taxonomía: ejercicios", () => {
     expect(ejerciciosDeArea(EJERCICIOS, "habilidad").filter((e) => e.id === "fin-pared-tiro")).toHaveLength(1);
     expect(ejerciciosDeArea(EJERCICIOS, "tiro").filter((e) => e.id === "fin-pared-tiro")).toHaveLength(1);
     expect(ejerciciosDeTema(EJERCICIOS, "hab-paredes").map((e) => e.id)).toContain("fin-pared-tiro");
+    // Un centro cruzado sin devolución no es una pared: «Llegada al segundo palo» es remate a la carrera.
+    expect(ejerciciosDeTema(EJERCICIOS, "hab-paredes").map((e) => e.id)).not.toContain("tiro-segundo-palo");
+    expect(ejerciciosDeTema(EJERCICIOS, "tiro-movimiento").map((e) => e.id)).toContain("tiro-segundo-palo");
   });
 
   it("los 30 ejercicios originales conservan su id", () => {

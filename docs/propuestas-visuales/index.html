@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuestas de rediseño · Futsal Vision</title>
+<style>
+  :root { --tinta: #0f2540; --suave: #4a5d78; --regla: #d3dbe5; --fondo: #f4f6f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 1rem/1.5 system-ui, "Segoe UI", sans-serif; color: var(--tinta); background: var(--fondo); }
+  main { max-width: 1280px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2.2rem; line-height: 1.1; margin: 0 0 8px; }
+  h2 { font-size: 1.6rem; margin: 0; }
+  h3 { font-size: 1.1rem; margin: 22px 0 10px; }
+  p { max-width: 70ch; }
+  .suave { color: var(--suave); }
+  nav.indice { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  nav.indice a { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--regla); color: inherit; font-weight: 600; text-decoration: none; }
+  section.propuesta { background: #fff; border: 1px solid var(--regla); border-radius: 12px; padding: 22px; margin-top: 28px; }
+  .cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; align-items: baseline; }
+  .muestras { display: flex; gap: 6px; }
+  .muestras i { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .15); }
+  .pantalla { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 900px) { .pantalla { grid-template-columns: 220px minmax(0, 1fr); } }
+  figure { margin: 0; }
+  figcaption { font-size: .85rem; color: var(--suave); margin-top: 4px; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--regla); border-radius: 6px; display: block; background: #fff; }
+  .movil img { max-height: 760px; object-fit: cover; object-position: top; }
+  .escritorio img { max-height: 760px; object-fit: cover; object-position: top; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { text-align: left; vertical-align: top; padding: 10px; border-top: 1px solid var(--regla); }
+  thead th { border-top: 0; font-size: .85rem; color: var(--suave); }
+  a { color: #144a86; }
+  :focus-visible { outline: 3px solid #ffc61a; outline-offset: 2px; box-shadow: 0 0 0 2px var(--tinta); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tres propuestas de rediseño deportivo</h1>
+  <p class="suave">Inicio, Entrenar y Biblioteca con la organización aprobada: nueve fundamentos en tres grupos y Mente y Flow aparte. Los ejercicios, recuentos y apartados son los reales de la biblioteca; el perfil de Dani, su plan y su progreso son de ejemplo. Cada maqueta se puede abrir y recorrer con el teclado.</p>
+  <nav class="indice" aria-label="Propuestas"><a href="#actual">Estado actual</a><a href="#pro">Performance Pro</a><a href="#arena">Futsal Arena</a><a href="#studio">Athlete Studio</a><a href="#comparar">Comparativa</a></nav>
+
+  <section class="propuesta" id="actual" aria-labelledby="h-actual">
+    <div class="cabeza"><h2 id="h-actual">Estado actual</h2><span class="suave">Auditoría completa en AUDITORIA.md</span></div>
+    <div class="pantalla" style="margin-top:14px">
+      <figure class="movil"><img src="capturas/actual-entrenar-movil.png" alt="Entrenar actual en móvil: formulario de quién entrena, sesión y lista de áreas al final"><figcaption>Entrenar, móvil</figcaption></figure>
+      <figure class="escritorio"><img src="capturas/actual-entrenar-habilidad-escritorio.png" alt="Página de Habilidad actual: 18 temas en fichas y listas largas con ejercicios repetidos"><figcaption>Habilidad, escritorio: 18 temas en una página de unos 5.900 px</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="propuesta" id="pro" aria-labelledby="h-pro">
+    <div class="cabeza"><h2 id="h-pro">Performance Pro</h2><span class="muestras" aria-hidden="true"><i style="background:#eef2f6"></i><i style="background:#0f2540"></i><i style="background:#1b5faa"></i><i style="background:#2f68ad"></i><i style="background:#ffc61a"></i></span></div>
+    <p>El cuaderno del preparador. Es una evolución del sistema actual (misma tipografía Archivo y la misma paleta) con más datos: la sesión de hoy como franja de carga minuto a minuto, fundamentos en tabla con «posibles hoy» y la cobertura de cada apartado de Pase. Es la propuesta con menor coste y menor riesgo.</p>
+    <p><a href="performance-pro/inicio.html">Inicio</a> · <a href="performance-pro/entrenar.html">Entrenar</a> · <a href="performance-pro/biblioteca.html">Biblioteca</a></p>
+    <h3>Inicio</h3><div class="pantalla"><figure class="movil"><img src="capturas/performance-pro-inicio-movil.png" alt="Performance Pro, Inicio en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/performance-pro-inicio-escritorio.png" alt="Performance Pro, Inicio en escritorio con indicadores, franja de la sesión, semana y fundamentos"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Entrenar</h3><div class="pantalla"><figure class="movil"><img src="capturas/performance-pro-entrenar-movil.png" alt="Performance Pro, Entrenar en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/performance-pro-entrenar-escritorio.png" alt="Performance Pro, Entrenar en escritorio: tabla de fundamentos por grupo y panel de Pase con sus diez apartados"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Biblioteca</h3><div class="pantalla"><figure class="movil"><img src="capturas/performance-pro-biblioteca-movil.png" alt="Performance Pro, Biblioteca en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/performance-pro-biblioteca-escritorio.png" alt="Performance Pro, Biblioteca en escritorio con filtros por fundamento, apartado, personas y portero, y tabla de resultados"><figcaption>Escritorio</figcaption></figure></div>
+  </section>
+
+  <section class="propuesta" id="arena" aria-labelledby="h-arena">
+    <div class="cabeza"><h2 id="h-arena">Futsal Arena</h2><span class="muestras" aria-hidden="true"><i style="background:#0b1f38"></i><i style="background:#13457a"></i><i style="background:#ffffff"></i><i style="background:#ffc61a"></i><i style="background:#ff8552"></i></span></div>
+    <p>Noche de partido. La cancha es la navegación: cada fundamento está en su zona (portero en su área, defensa en campo propio, control en el círculo central, pase y regate en ataque, tiro en el área rival), con las fichas de la pizarra como código: amarillo con balón, blanco sin balón y cuadrado naranja para el portero. Rótulos de pabellón con Big Shoulders Display y la duración de la sesión como un marcador. Es la propuesta más claramente de fútbol sala.</p>
+    <p><a href="futsal-arena/inicio.html">Inicio</a> · <a href="futsal-arena/entrenar.html">Entrenar</a> · <a href="futsal-arena/biblioteca.html">Biblioteca</a></p>
+    <h3>Inicio</h3><div class="pantalla"><figure class="movil"><img src="capturas/futsal-arena-inicio-movil.png" alt="Futsal Arena, Inicio en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/futsal-arena-inicio-escritorio.png" alt="Futsal Arena, Inicio en escritorio con marcador de la sesión de hoy y la sesión como alineación con fichas numeradas"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Entrenar</h3><div class="pantalla"><figure class="movil"><img src="capturas/futsal-arena-entrenar-movil.png" alt="Futsal Arena, Entrenar en móvil con la cancha en vertical"><figcaption>Móvil: la cancha gira a vertical</figcaption></figure><figure class="escritorio"><img src="capturas/futsal-arena-entrenar-escritorio.png" alt="Futsal Arena, Entrenar en escritorio: fundamentos colocados en las zonas de una cancha horizontal y pizarra de Pase"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Biblioteca</h3><div class="pantalla"><figure class="movil"><img src="capturas/futsal-arena-biblioteca-movil.png" alt="Futsal Arena, Biblioteca en móvil con fichas que indican cuántas personas hacen falta"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/futsal-arena-biblioteca-escritorio.png" alt="Futsal Arena, Biblioteca en escritorio"><figcaption>Escritorio</figcaption></figure></div>
+  </section>
+
+  <section class="propuesta" id="studio" aria-labelledby="h-studio">
+    <div class="cabeza"><h2 id="h-studio">Athlete Studio</h2><span class="muestras" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#17223b"></i><i style="background:#2251cc"></i><i style="background:#0b7a55"></i><i style="background:#b8420f"></i></span></div>
+    <p>Tu ficha de jugador. Blanco limpio, Bricolage Grotesque y un color por grupo (azul con balón, verde sin balón y en equipo, naranja específico), con pictogramas grandes por fundamento. Lo más cercano a una app de entrenamiento personal: muy táctil, con piezas grandes y la sesión de hoy como bloque protagonista.</p>
+    <p><a href="athlete-studio/inicio.html">Inicio</a> · <a href="athlete-studio/entrenar.html">Entrenar</a> · <a href="athlete-studio/biblioteca.html">Biblioteca</a></p>
+    <h3>Inicio</h3><div class="pantalla"><figure class="movil"><img src="capturas/athlete-studio-inicio-movil.png" alt="Athlete Studio, Inicio en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/athlete-studio-inicio-escritorio.png" alt="Athlete Studio, Inicio en escritorio con bloque azul de la sesión de Pase"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Entrenar</h3><div class="pantalla"><figure class="movil"><img src="capturas/athlete-studio-entrenar-movil.png" alt="Athlete Studio, Entrenar en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/athlete-studio-entrenar-escritorio.png" alt="Athlete Studio, Entrenar en escritorio: mosaico de fundamentos por grupo de color y detalle de Pase"><figcaption>Escritorio</figcaption></figure></div>
+    <h3>Biblioteca</h3><div class="pantalla"><figure class="movil"><img src="capturas/athlete-studio-biblioteca-movil.png" alt="Athlete Studio, Biblioteca en móvil"><figcaption>Móvil</figcaption></figure><figure class="escritorio"><img src="capturas/athlete-studio-biblioteca-escritorio.png" alt="Athlete Studio, Biblioteca en escritorio con tarjetas de ejercicio"><figcaption>Escritorio</figcaption></figure></div>
+  </section>
+
+  <section class="propuesta" id="comparar" aria-labelledby="h-comparar">
+    <h2 id="h-comparar">Comparativa</h2>
+    <div style="overflow-x:auto;margin-top:12px"><table>
+      <thead><tr><th scope="col"></th><th scope="col">Performance Pro</th><th scope="col">Futsal Arena</th><th scope="col">Athlete Studio</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Identidad de fútbol sala</th><td>Media: deportiva por los datos, no por la cancha</td><td><strong>Alta</strong>: cancha, fichas, marcador</td><td>Media: deportiva y personal, sin la cancha</td></tr>
+        <tr><th scope="row">Encontrar Pase y los demás fundamentos</th><td>Tabla clara y densa</td><td>Visual en la cancha y lista en móvil</td><td>Mosaico grande, muy táctil</td></tr>
+        <tr><th scope="row">Uso en la pista (al sol, con prisa)</th><td>Bien (fondo claro)</td><td>Peor al sol (fondo oscuro); muy bien en interior</td><td><strong>Muy bien</strong> (piezas grandes, fondo claro)</td></tr>
+        <tr><th scope="row">Coste de implantación</th><td><strong>Bajo</strong>: mismos tokens y tipografía</td><td>Medio: tema oscuro, cancha-navegación y revisar las 11 pantallas</td><td>Medio: nueva tipografía y color por grupo en todo</td></tr>
+        <tr><th scope="row">Riesgo</th><td>Que siga pareciendo una app de productividad</td><td>Que la cancha confunda si el fundamento no está en una zona clara (Táctica, Juego real y Físico van fuera)</td><td>Que se parezca a otras apps de fitness</td></tr>
+        <tr><th scope="row">Accesibilidad (axe, WCAG 2.2 AA)</th><td>0 infracciones</td><td>0 infracciones</td><td>0 infracciones</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

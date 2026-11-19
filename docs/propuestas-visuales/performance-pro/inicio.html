@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · Performance Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<script src="../comun/datos.js"></script>
+<script src="marco.js"></script>
+<script>
+const { hoy, progreso, sesion, semana, grupos, fundamentos, perfil } = FV;
+const total = sesion.reduce((t, s) => t + s.min, 0);
+const franja = sesion.map((s) => `<span class="int-${s.int}" style="flex:${s.min}" title="${s.t}, ${s.min} min">${s.min}′</span>`).join("");
+const filas = sesion.map((s, i) => `<li><span class="n cifra">${i + 1}</span><span>${s.t}<br><span class="peq suave">${s.bloque} · intensidad ${s.int}</span></span><span class="m cifra">${s.min} min</span></li>`).join("");
+const estado = { hecha: ["✓", "Hecha"], hoy: ["Hoy", "Hoy"], prevista: ["○", "Prevista"], "": ["", "Descanso"] };
+const dias = semana.map((d) => `<li class="${d.e}">${d.d}<span class="cifra">${d.n}</span><em><span aria-hidden="true">${estado[d.e][0] || "&nbsp;"}</span><span class="sr">${estado[d.e][1]}</span></em></li>`).join("");
+const fila = (id) => { const f = fundamentos[id]; return `<tr><th scope="row"><a href="entrenar.html">${icono(id)}${f.nombre}</a></th>
+  <td class="barra-hoy"><span class="medidor"><b><i style="width:${(f.hoy / Math.max(f.total, 1)) * 100}%"></i></b><span class="cifra">${f.hoy}</span>&nbsp;de ${f.total}</span></td></tr>`; };
+marco("inicio", `
+  <header class="cabecera">
+    <div><p class="suave">${hoy.fecha} · Semana ${hoy.semana} de ${hoy.semanas}</p><h1 class="t1">Hola, ${perfil.nombre}</h1></div>
+  </header>
+  <dl class="indicadores">
+    <div><dt>Sesiones hechas</dt><dd class="cifra">${progreso.sesiones}</dd></div>
+    <div><dt>Tiempo entrenado</dt><dd class="cifra">4<small>h</small> 35<small>min</small></dd></div>
+    <div><dt>Racha</dt><dd class="cifra">${progreso.racha}<small>semanas</small></dd></div>
+    <div><dt>Esta semana</dt><dd class="cifra">${progreso.semanaHechas}<small>de ${progreso.semanaPrevistas} sesiones</small></dd></div>
+  </dl>
+  <div class="rejilla" style="margin-top:28px">
+    <section class="bloque" aria-labelledby="h-hoy">
+      <header><h2 id="h-hoy" class="t2">Hoy: ${hoy.fundamento}</h2><span class="cifra" style="font-size:1.6rem">${total} min</span></header>
+      <p class="suave" style="margin:-6px 0 12px">${hoy.quien}. Cada bloque mide lo que dura.</p>
+      <div class="franja" role="img" aria-label="Sesión de ${total} minutos en 5 ejercicios, de intensidad baja y media">${franja}</div>
+      <p class="escala"><span><i class="int-baja"></i>Intensidad baja</span><span><i class="int-media"></i>Media</span><span><i class="int-alta"></i>Alta</span></p>
+      <ol class="filas">${filas}</ol>
+      <p style="margin:18px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="boton accion" href="#">${icono("play")}Empezar sesión</a><a class="enlace" href="entrenar.html">Cambiar el fundamento</a></p>
+    </section>
+    <div style="display:grid;gap:28px">
+      <section class="bloque" aria-labelledby="h-semana">
+        <header><h2 id="h-semana" class="t3">Esta semana</h2><a class="enlace peq" href="#">Calendario</a></header>
+        <ol class="semana">${dias}</ol>
+        <p class="peq suave" style="margin:10px 0 0">✓ hecha · ○ prevista · sin marca, descanso</p>
+      </section>
+      <section class="bloque" aria-labelledby="h-fund">
+        <header><h2 id="h-fund" class="t3">Qué puedes entrenar hoy</h2><a class="enlace peq" href="entrenar.html">Todos</a></header>
+        <table class="fundamentos"><caption class="sr">Ejercicios posibles hoy, solo y sin portero, por fundamento con balón</caption>
+          <tbody>${grupos[0].fundamentos.map(fila).join("")}</tbody></table>
+      </section>
+    </div>
+  </div>`);
+</script>
+</body>
+</html>

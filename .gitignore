@@ -68,3 +68,6 @@ desktop.ini
 .claude/settings.local.json
 .claude/settings.local.json.bak
 .claude/scheduled_tasks.lock
+
+# capturas de las propuestas visuales (pesadas; se regeneran con Playwright)
+/docs/propuestas-visuales/capturas/
