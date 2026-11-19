@@ -155,7 +155,10 @@ describe("demostraciones: coinciden con la ficha del ejercicio", () => {
     expect(g.figuras.length + (g.personasFuera ?? 0), "personas, contando a quien queda fuera de la imagen").toBe(minimo);
     expect(g.figuras.filter((f) => f.rol === "portero").length, "porteros dibujados").toBeLessThanOrEqual(Math.max(p.minPorteros, 0) || 0);
     if (g.objetos.some((o) => o.tipo === "balon")) expect(ej.material, "un balón dibujado exige balón en el material").toContain("balon");
-    if (g.objetos.some((o) => o.tipo === "pared")) expect(ej.material).toContain("pared");
+    // La pared puede venir en el material o en el propio texto de la ficha («tobillo contra la pared»).
+    if (g.objetos.some((o) => o.tipo === "pared")) {
+      expect(ej.material.includes("pared") || ej.explicacion.join(" ").toLowerCase().includes("pared"), "pared").toBe(true);
+    }
   });
 
   it.each(esquemas)("%s → %s: mismas personas, porteros y material que la ficha", (ejId, id) => {
@@ -186,10 +189,8 @@ const PENDIENTES = [
   // Hace falta una vista de tres cuartos o dibujar el pie que asoma por detrás (revisión deportiva).
   "por-caidas",
   // Ampliación, siguiente lote (ilustraciones del gesto): posturas y gestos del cuerpo.
-  "fis-core-planchas", "fis-core-bicho-muerto", "fis-equilibrio-unipodal", "fis-prevencion-aterrizajes",
-  "fis-prevencion-nordico", "fis-prevencion-aductores", "fis-potencia-saltos-horizontales", "fis-pliometria-laterales",
-  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "fis-movilidad-cadera-tobillo", "fis-elongacion-final",
-  "hab-control-aereo-pared", "hab-tecnica-cuadrado", "tiro-volea-suave",
+  "fis-prevencion-aterrizajes", "fis-prevencion-aductores", "fis-potencia-saltos-horizontales",
+  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "hab-control-aereo-pared", "hab-tecnica-cuadrado",
   // Finalizar con defensor encima: con 2 personas y sin pared en el material, la ficha no dice quién pasa.
   "tiro-espacio-reducido",
 ];

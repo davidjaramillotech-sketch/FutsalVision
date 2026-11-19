@@ -292,6 +292,231 @@ const aductoresIzquierda = frontal({
   ancla: "tobillo:0",
 });
 
+// ── Ampliación: núcleo (tumbado boca arriba y a cuatro patas) ──
+
+/** Hombros en el suelo, cabeza hacia −x: el ancla en el hombro evita que el tronco resbale. */
+const HOMBRO_SUELO: Punto = [-0.52, 0.08];
+const tumbado = (o: Omit<PosturaPorPuntos, "ancla">): Pose => construirPose({ ...o, ancla: "hombro" });
+
+const puenteAbajo = tumbado({
+  cadera: [0, 0.08],
+  tronco: -90,
+  cabeza: 10,
+  tobillos: [[0.55, TOBILLO], [0.55, TOBILLO]],
+  manos: [[0.14, 0.05], [0.14, 0.05]],
+});
+const puenteArriba = tumbado({
+  cadera: [-0.054, 0.31],
+  tronco: -116.2,
+  cabeza: 36,
+  tobillos: [[0.55, TOBILLO], [0.55, TOBILLO]],
+  manos: [[0.14, 0.05], [0.14, 0.05]],
+});
+
+const bichoBase = tumbado({
+  cadera: [0, 0.08],
+  tronco: -90,
+  cabeza: 10,
+  tobillos: [[0.43, 0.52], [0.43, 0.52]],
+  pies: [-90, -90],
+  manos: [[HOMBRO_SUELO[0], 0.74], [HOMBRO_SUELO[0], 0.74]],
+});
+/** Brazo de un lado hacia atrás y pierna del otro lado al frente, sin despegar la zona lumbar. */
+const bichoExtension = (brazo: 0 | 1) =>
+  tumbado({
+    cadera: [0, 0.08],
+    tronco: -90,
+    cabeza: 10,
+    tobillos: brazo === 0 ? [[0.43, 0.52], [0.856, 0.215]] : [[0.856, 0.215], [0.43, 0.52]],
+    pies: brazo === 0 ? [-90, -80] : [-80, -90],
+    manos: brazo === 0 ? [[-1.14, 0.306], [HOMBRO_SUELO[0], 0.74]] : [[HOMBRO_SUELO[0], 0.74], [-1.14, 0.306]],
+  });
+
+const CUADRUPEDIA_CADERA: Punto = [-0.25, 0.49];
+const cuadrupedia = (extiende?: 0 | 1) => {
+  const base: [Punto, Punto] = [[-0.68, 0.07], [-0.68, 0.07]];
+  const tobillos: [Punto, Punto] = [...base];
+  const manos: [Punto, Punto] = [[0.229, 0.04], [0.229, 0.04]];
+  const pies: [number, number] = [137, 137];
+  if (extiende !== undefined) {
+    // Brazo de un lado al frente y pierna del otro lado atrás, hasta la horizontal.
+    const pierna = (1 - extiende) as 0 | 1;
+    tobillos[pierna] = [-1.115, 0.5];
+    pies[pierna] = 120;
+    manos[extiende] = [0.88, 0.69];
+  }
+  return construirPose({ cadera: CUADRUPEDIA_CADERA, tronco: 67, tobillos, pies, manos, ancla: `rodilla:${extiende ?? 0}` });
+};
+
+// ── Ampliación: nórdico (de rodillas, el cuerpo recto cae hacia delante girando sobre las rodillas) ──
+
+const RODILLA_NORDICO: Punto = [0, 0.05];
+const nordico = (inclinacion: number, manos: [Punto, Punto]) => {
+  const r = (inclinacion * Math.PI) / 180;
+  return construirPose({
+    cadera: [RODILLA_NORDICO[0] + Math.sin(r) * HUESOS.muslo, RODILLA_NORDICO[1] + Math.cos(r) * HUESOS.muslo],
+    tronco: inclinacion,
+    tobillos: [[-0.43, 0.07], [-0.43, 0.07]],
+    pies: [130, 130],
+    manos,
+    ancla: "rodilla:0",
+  });
+};
+const nordicoArriba = nordico(0, [[0.25, 0.98], [0.25, 0.98]]);
+const nordicoBajando = nordico(45, [[0.95, 0.62], [0.95, 0.62]]);
+const nordicoManos = nordico(66, [[1.0, 0.04], [1.0, 0.04]]);
+
+// ── Ampliación: patinador (vista frontal) ──
+
+const patinadorDerecha = frontal({
+  cadera: [-0.45, 0.8],
+  tronco: -4,
+  tobillos: [[-0.48, 0.08], [-0.3, 0.35]],
+  manos: [[-0.85, 1.05], [-0.1, 1.05]],
+  ancla: "tobillo:0",
+});
+const patinadorImpulso = frontal({
+  cadera: [-0.45, 0.74],
+  tronco: -4,
+  tobillos: [[-0.48, 0.08], [-0.3, 0.33]],
+  manos: [[-0.85, 1.0], [-0.05, 1.0]],
+  ancla: "tobillo:0",
+});
+const patinadorVuelo = frontal({
+  cadera: [0, 0.95],
+  tronco: 0,
+  tobillos: [[-0.1, 0.3], [0.12, 0.28]],
+  manos: [[-0.45, 1.2], [0.45, 1.2]],
+});
+const patinadorContacto = frontal({
+  cadera: [0.42, 0.88],
+  tronco: 4,
+  tobillos: [[0.25, 0.33], [0.48, 0.08]],
+  manos: [[0.05, 1.05], [0.85, 1.05]],
+  ancla: "tobillo:1",
+});
+const patinadorIzquierda = frontal({
+  cadera: [0.42, 0.76],
+  tronco: 4,
+  tobillos: [[0.25, 0.33], [0.48, 0.08]],
+  manos: [[0.1, 1.0], [0.85, 1.0]],
+  ancla: "tobillo:1",
+});
+
+// ── Ampliación: equilibrio a una pierna con alcances (vista lateral) ──
+
+const equilibrio = (cadera: Punto, tronco: number, libre: Punto, pie: number) =>
+  construirPose({ cadera, tronco, tobillos: [[0.02, TOBILLO], libre], pies: [0, pie], manos: [[0.06, 0.93], [0.06, 0.93]], ancla: "tobillo:0" });
+const equilibrioCentro = equilibrio([0, 0.93], 5, [0.02, 0.36], 25);
+const equilibrioDelante = equilibrio([-0.06, 0.8], 10, [0.42, 0.11], -10);
+const equilibrioHaciaAtras = equilibrio([0.02, 0.83], 15, [-0.25, 0.32], 50);
+const equilibrioDetras = equilibrio([0.04, 0.8], 25, [-0.42, 0.17], 60);
+
+// ── Ampliación: movilidad de tobillo contra la pared y sentadilla profunda ──
+
+const PARED_TOBILLO = 0.35;
+const tobilloAtras = construirPose({
+  cadera: [-0.1, 0.8],
+  tronco: 8,
+  tobillos: [[0.06, TOBILLO], [-0.5, 0.18]],
+  pies: [0, 60],
+  manos: [[PARED_TOBILLO - 0.04, 1.02], [PARED_TOBILLO - 0.04, 1.02]],
+  ancla: "tobillo:0",
+});
+const tobilloPared = construirPose({
+  cadera: [-0.02, 0.73],
+  tronco: 10,
+  tobillos: [[0.06, TOBILLO], [-0.5, 0.18]],
+  pies: [0, 60],
+  manos: [[PARED_TOBILLO - 0.04, 1.0], [PARED_TOBILLO - 0.04, 1.0]],
+  ancla: "tobillo:0",
+});
+const sentadillaProfunda = construirPose({
+  cadera: [-0.2, 0.36],
+  tronco: 38,
+  tobillos: [[0, TOBILLO], [0, TOBILLO]],
+  manos: [[0.62, 0.62], [0.62, 0.62]],
+  ancla: "tobillo:0",
+});
+
+// ── Ampliación: estiramientos al terminar ──
+
+const PARED_GEMELO = 0.75;
+const gemeloPared = construirPose({
+  cadera: [0.0, 0.865],
+  tronco: 22,
+  tobillos: [[0.28, TOBILLO], [-0.38, TOBILLO]],
+  manos: [[PARED_GEMELO - 0.04, 1.35], [PARED_GEMELO - 0.04, 1.35]],
+  ancla: "tobillo:1",
+});
+const sentadoErguido = construirPose({
+  cadera: [0, 0.09],
+  tronco: 10,
+  tobillos: [[0.86, 0.06], [0.86, 0.06]],
+  pies: [-90, -90],
+  manos: [[-0.12, 0.06], [-0.12, 0.06]],
+  ancla: "cadera",
+});
+const sentadoInclinado = construirPose({
+  cadera: [0, 0.09],
+  tronco: 40,
+  tobillos: [[0.86, 0.06], [0.86, 0.06]],
+  pies: [-90, -90],
+  manos: [[0.72, 0.16], [0.68, 0.2]],
+  ancla: "cadera",
+});
+const mariposa = (abierta: number, altura: number) =>
+  frontal({
+    cadera: [0, 0.1],
+    tronco: 0,
+    rodillas: [[-abierta, altura], [abierta, altura]],
+    tobillos: [[-0.05, 0.08], [0.05, 0.08]],
+    manos: [[-0.04, 0.13], [0.04, 0.13]],
+    ancla: "cadera",
+  });
+
+// ── Ampliación: semivolea (vista lateral; la portería queda a 6 metros, fuera de la imagen) ──
+
+const voleaListo = construirPose({
+  cadera: [0.3, CADERA_DE_PIE - 0.02],
+  tronco: 4,
+  tobillos: [[0.3, TOBILLO], [0.38, TOBILLO]],
+  manos: [[0.52, 1.12], [0.5, 1.1]],
+  ancla: "tobillo:1",
+});
+const voleaLanza = construirPose({
+  cadera: [0.3, CADERA_DE_PIE - 0.02],
+  tronco: 2,
+  tobillos: [[0.3, TOBILLO], [0.38, TOBILLO]],
+  manos: [[0.55, 1.5], [0.53, 1.48]],
+  ancla: "tobillo:1",
+});
+const voleaArmado = construirPose({
+  cadera: [0.22, 0.9],
+  tronco: 8,
+  tobillos: [[-0.05, 0.42], [0.38, TOBILLO]],
+  pies: [60, 0],
+  manos: [[0.5, 1.05], [-0.12, 0.98]],
+  ancla: "tobillo:1",
+});
+const voleaContacto = construirPose({
+  cadera: [0.26, 0.9],
+  tronco: 12,
+  tobillos: [[0.52, 0.3], [0.38, TOBILLO]],
+  pies: [50, 0],
+  manos: [[0.0, 0.95], [0.62, 1.05]],
+  ancla: "tobillo:1",
+});
+const voleaFinal = construirPose({
+  cadera: [0.32, 0.92],
+  tronco: 6,
+  tobillos: [[0.92, 0.5], [0.38, TOBILLO]],
+  pies: [25, 0],
+  manos: [[-0.08, 1.0], [0.7, 1.08]],
+  ancla: "tobillo:1",
+});
+const BALON_VOLEA = junto(voleaContacto, "empeine:0", 0.1, 0.04);
+
 export const GESTOS: Gesto[] = [
   {
     id: "sentadilla",
@@ -664,6 +889,374 @@ export const GESTOS: Gesto[] = [
       { t: 4.0, texto: "Vuelve al centro y cambia de lado." },
     ],
     duracion: 7.4,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "puente-gluteo",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Puente de glúteo",
+    descripcion: "Tumbado boca arriba con las rodillas flexionadas y los pies apoyados, sube la cadera hasta alinear hombros, cadera y rodillas, y aguanta.",
+    ancho: 2.2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: puenteAbajo, apoyos: ["hombro", "cadera", "pie:0", "pie:1"] },
+          { t: 1.2, pose: puenteArriba, apoyos: ["hombro", "pie:0", "pie:1"] },
+          { t: 3.2, pose: puenteArriba, curva: "lineal", apoyos: ["hombro", "pie:0", "pie:1"] },
+          { t: 4.2, pose: puenteAbajo, apoyos: ["hombro", "cadera", "pie:0", "pie:1"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Puente de glúteo: tumbado boca arriba, rodillas flexionadas y pies apoyados." },
+      { t: 1.2, texto: "Sube la cadera y aguanta 20 segundos. La plancha lateral del circuito todavía no se dibuja." },
+      { t: 3.2, texto: "Baja despacio. Descansa al terminar las cuatro posiciones y repite." },
+    ],
+    duracion: 4.6,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "bicho-muerto",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Bicho muerto",
+    descripcion: "Tumbado boca arriba con los brazos al techo y las rodillas a 90°: se estiran a la vez un brazo hacia atrás y la pierna contraria al frente, sin despegar la zona lumbar.",
+    ancho: 2.6,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: bichoBase, apoyos: ["hombro", "cadera"] },
+          { t: 1.2, pose: bichoExtension(0), apoyos: ["hombro", "cadera"] },
+          { t: 2.1, pose: bichoBase, apoyos: ["hombro", "cadera"] },
+          { t: 3.3, pose: bichoExtension(1), apoyos: ["hombro", "cadera"] },
+          { t: 4.2, pose: bichoBase, apoyos: ["hombro", "cadera"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Tumbado boca arriba, brazos al techo y rodillas a 90°." },
+      { t: 0.2, texto: "Estira a la vez un brazo hacia atrás y la pierna contraria al frente, sin despegar la zona lumbar del suelo." },
+      { t: 2.1, texto: "Vuelve y cambia de lado. 8 repeticiones por lado, despacio." },
+    ],
+    duracion: 4.6,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "cuadrupedia",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Cuadrupedia",
+    descripcion: "A cuatro patas, se estiran un brazo y la pierna contraria hasta la horizontal, se aguantan 2 segundos y se cambia.",
+    ancho: 2.6,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: cuadrupedia(), apoyos: ["rodilla:0", "mano:0"] },
+          { t: 1.0, pose: cuadrupedia(0), apoyos: ["rodilla:0", "mano:1"] },
+          { t: 3.0, pose: cuadrupedia(0), curva: "lineal", apoyos: ["rodilla:0", "mano:1"] },
+          { t: 4.0, pose: cuadrupedia(), apoyos: ["rodilla:0", "mano:0"] },
+          { t: 5.0, pose: cuadrupedia(1), apoyos: ["rodilla:1", "mano:0"] },
+          { t: 7.0, pose: cuadrupedia(1), curva: "lineal", apoyos: ["rodilla:1", "mano:0"] },
+          { t: 8.0, pose: cuadrupedia(), apoyos: ["rodilla:0", "mano:0"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "A cuatro patas: manos bajo los hombros y rodillas bajo la cadera." },
+      { t: 0.2, texto: "Estira un brazo y la pierna contraria hasta la horizontal y aguanta 2 segundos." },
+      { t: 4.0, texto: "Cambia de lado. 8 repeticiones por lado, despacio." },
+    ],
+    duracion: 8.4,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "nordico",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Nórdico (isquiotibiales excéntricos)",
+    descripcion: "De rodillas, con los tobillos sujetos (por un compañero o bajo un mueble firme, que no se dibuja), el cuerpo recto cae hacia delante lo más lento posible y las manos frenan al final.",
+    ancho: 2.8,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: nordicoArriba, apoyos: ["rodilla:0", "rodilla:1"] },
+          { t: 0.4, pose: nordicoArriba, curva: "lineal", apoyos: ["rodilla:0", "rodilla:1"] },
+          { t: 2.9, pose: nordicoBajando, curva: "lineal", apoyos: ["rodilla:0", "rodilla:1"] },
+          { t: 3.5, pose: nordicoManos, curva: "baja", apoyos: ["rodilla:0", "rodilla:1", "mano:0"] },
+          { t: 3.9, pose: nordicoManos, curva: "lineal", apoyos: ["rodilla:0", "rodilla:1", "mano:0"] },
+          { t: 5.3, pose: nordicoArriba, apoyos: ["rodilla:0", "rodilla:1"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "De rodillas sobre una esterilla, con los tobillos sujetos por un compañero o bajo un mueble firme." },
+      { t: 0.4, texto: "Con el cuerpo recto de las rodillas a la cabeza, déjate caer hacia delante lo más lento que puedas." },
+      { t: 2.9, texto: "Cuando no puedas frenar más, para la caída con las manos." },
+      { t: 3.9, texto: "Vuelve a la posición inicial ayudándote con las manos. Esa es una repetición." },
+    ],
+    duracion: 5.6,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "patinador",
+    tipo: "gesto",
+    vista: "frontal",
+    titulo: "Salto lateral de patinador",
+    descripcion: "Visto de frente: apoyado en la pierna derecha, salto hacia la izquierda aterrizando solo sobre la pierna izquierda, aguantando un segundo.",
+    ancho: 2.2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: patinadorDerecha, apoyos: ["pie:0"] },
+          { t: 0.4, pose: patinadorImpulso, apoyos: ["pie:0"] },
+          { t: 0.65, pose: patinadorVuelo, curva: "sube" },
+          { t: 0.9, pose: patinadorContacto, curva: "baja", apoyos: ["pie:1"] },
+          { t: 1.2, pose: patinadorIzquierda, apoyos: ["pie:1"] },
+          { t: 2.2, pose: patinadorIzquierda, curva: "lineal", apoyos: ["pie:1"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Apoyado en la pierna derecha (la oscura), salta hacia su izquierda, que en la imagen es la derecha…" },
+      { t: 0.9, texto: "…y aterriza solo sobre la pierna izquierda." },
+      { t: 1.2, texto: "Aguanta el aterrizaje un segundo, con la rodilla en línea con el pie. Después, salta de vuelta hacia la derecha: cada salto es una repetición." },
+    ],
+    duracion: 2.5,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "equilibrio-alcances",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Equilibrio a una pierna con alcances",
+    descripcion: "Sobre una pierna con la rodilla ligeramente flexionada, la otra pierna toca suave el suelo lejos hacia delante y hacia atrás, sin apoyar el peso.",
+    ancho: 2.2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: equilibrioCentro, apoyos: ["pie:0"] },
+          { t: 0.9, pose: equilibrioDelante, apoyos: ["pie:0", "pie:1"] },
+          { t: 1.6, pose: equilibrioCentro, apoyos: ["pie:0"] },
+          { t: 2.05, pose: equilibrioHaciaAtras, apoyos: ["pie:0"] },
+          { t: 2.5, pose: equilibrioDetras, apoyos: ["pie:0", "pie:1"] },
+          { t: 2.85, pose: equilibrioHaciaAtras, apoyos: ["pie:0"] },
+          { t: 3.3, pose: equilibrioCentro, apoyos: ["pie:0"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Ponte sobre una pierna con la rodilla ligeramente flexionada." },
+      { t: 0.2, texto: "Con la otra, toca suave el suelo lo más lejos que puedas hacia delante y hacia atrás, sin apoyar el peso. El alcance hacia el lado se ve de frente y aquí no se dibuja." },
+      { t: 2.6, texto: "Rodilla de apoyo en línea con el pie y cadera nivelada. 5 alcances en cada dirección y cambia de pierna." },
+    ],
+    duracion: 3.6,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "tobillo-pared",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Movilidad de tobillo contra la pared",
+    descripcion: "Con el pie a unos 10 centímetros de la pared (un puño), la rodilla va a tocarla sin levantar el talón.",
+    ancho: 2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: tobilloAtras, apoyos: AMBOS },
+          { t: 0.9, pose: tobilloPared, apoyos: AMBOS },
+          { t: 1.4, pose: tobilloAtras, apoyos: AMBOS },
+          { t: 2.3, pose: tobilloPared, apoyos: AMBOS },
+          { t: 2.8, pose: tobilloAtras, apoyos: AMBOS },
+        ],
+      },
+    ],
+    objetos: [{ id: "pared", tipo: "pared", nombre: "Pared", inicio: [PARED_TOBILLO, 0] }],
+    pasos: [
+      { t: 0, texto: "Pie a unos 10 centímetros de la pared (un puño), con las manos apoyadas en ella." },
+      { t: 0.2, texto: "Lleva la rodilla a tocar la pared sin levantar el talón y vuelve. 10 veces por pierna." },
+      { t: 2.4, texto: "La zancada con giro y las aperturas de cadera no se dibujan; la sentadilla profunda va a continuación." },
+    ],
+    duracion: 3.2,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "sentadilla-profunda",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Sentadilla profunda",
+    descripcion: "Bajar a una sentadilla profunda con los talones apoyados y aguantar.",
+    ancho: 2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: dePie(), apoyos: AMBOS },
+          { t: 1.6, pose: sentadillaProfunda, apoyos: AMBOS },
+          { t: 3.6, pose: sentadillaProfunda, curva: "lineal", apoyos: AMBOS },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Baja despacio a una sentadilla profunda…" },
+      { t: 1.6, texto: "…con los talones apoyados, y aguanta 20 segundos." },
+    ],
+    duracion: 3.9,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "gemelo-pared",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Estiramiento de gemelo en la pared",
+    descripcion: "Manos en la pared y pierna de atrás estirada con el talón apoyado.",
+    ancho: 2.2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: dePie(-0.38, { ancla: "tobillo:1" }), apoyos: AMBOS },
+          { t: 1.0, pose: gemeloPared, apoyos: AMBOS },
+          { t: 3.0, pose: gemeloPared, curva: "lineal", apoyos: AMBOS },
+        ],
+      },
+    ],
+    objetos: [{ id: "pared", tipo: "pared", nombre: "Pared", inicio: [PARED_GEMELO, 0] }],
+    pasos: [
+      { t: 0, texto: "Frente a la pared, apoya las manos en ella y lleva una pierna atrás, estirada." },
+      { t: 1.0, texto: "Talón de atrás apoyado: aguanta 30 segundos por pierna, respirando lento. El cuádriceps se hace como en la vuelta a la calma." },
+    ],
+    duracion: 3.3,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "isquios-sentado",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Isquiotibiales sentado",
+    descripcion: "Sentado con una pierna estirada, inclinarse desde la cadera con la espalda recta.",
+    ancho: 2.2,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: sentadoErguido, apoyos: ["cadera", "pie:0"] },
+          { t: 1.4, pose: sentadoInclinado, apoyos: ["cadera", "pie:0"] },
+          { t: 3.4, pose: sentadoInclinado, curva: "lineal", apoyos: ["cadera", "pie:0"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Sentado con una pierna estirada; la otra, flexionada hacia un lado, queda detrás y desde aquí no se ve." },
+      { t: 1.4, texto: "Inclínate desde la cadera, con la espalda recta, y aguanta 30 segundos por pierna respirando lento." },
+    ],
+    duracion: 3.7,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "mariposa",
+    tipo: "gesto",
+    vista: "frontal",
+    titulo: "Aductores sentado (mariposa)",
+    descripcion: "Visto de frente: sentado con las plantas de los pies juntas, se bajan las rodillas suave hacia los lados.",
+    ancho: 1.6,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: mariposa(0.4, 0.28), apoyos: ["cadera"] },
+          { t: 1.6, pose: mariposa(0.42, 0.14), apoyos: ["cadera"] },
+          { t: 3.4, pose: mariposa(0.42, 0.14), curva: "lineal", apoyos: ["cadera"] },
+        ],
+      },
+    ],
+    objetos: [],
+    pasos: [
+      { t: 0, texto: "Sentado con las plantas de los pies juntas." },
+      { t: 1.6, texto: "Baja las rodillas suave y aguanta 30 segundos, respirando lento." },
+    ],
+    duracion: 3.7,
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "semivolea",
+    tipo: "gesto",
+    vista: "lateral",
+    titulo: "Semivolea con balón suave",
+    descripcion: "El jugador lanza el balón suave hacia arriba, lo deja botar una vez y lo golpea justo cuando sube, con el empeine y la rodilla por encima del balón; la portería queda a 6 metros, fuera de la imagen.",
+    ancho: 3,
+    figuras: [
+      {
+        id: "j",
+        nombre: "Jugador",
+        fotogramas: [
+          { t: 0, pose: voleaListo, apoyos: AMBOS },
+          { t: 0.35, pose: voleaLanza, apoyos: AMBOS },
+          { t: 1.0, pose: voleaArmado, apoyos: ["pie:1"] },
+          { t: 1.42, pose: voleaContacto, apoyos: ["pie:1"] },
+          { t: 1.75, pose: voleaFinal, apoyos: ["pie:1"] },
+        ],
+      },
+    ],
+    objetos: [
+      {
+        id: "balon",
+        tipo: "balon",
+        nombre: "Balón",
+        inicio: junto(voleaListo, "mano:0", 0.08, -0.04),
+        fotogramas: [
+          { t: 0.35, pos: junto(voleaLanza, "mano:0", 0.06, 0.06), contacto: { figura: "j", punto: "mano:0" } },
+          { t: 0.78, pos: [BALON_VOLEA[0] + 0.1, 1.95], curva: "sube" },
+          { t: 1.36, pos: [BALON_VOLEA[0] - 0.02, RADIO_BALON], curva: "baja" },
+          { t: 1.42, pos: BALON_VOLEA, curva: "sube", contacto: { figura: "j", punto: "empeine:0" } },
+          { t: 1.8, pos: [1.4, 0.45], curva: "lineal" },
+        ],
+      },
+    ],
+    pasos: [
+      { t: 0, texto: "A 6 metros de la portería (fuera de la imagen), lanza el balón suave hacia arriba con las manos." },
+      { t: 1.0, texto: "Semivolea: deja que bote una vez y golpéalo justo cuando sube…" },
+      { t: 1.42, texto: "…con el empeine y la rodilla por encima del balón. La volea se golpea antes de que bote, con el tobillo firme: alterna 4 y 4." },
+    ],
+    duracion: 2.1,
     fuentes: [],
     nivelEvidencia: "P",
   },

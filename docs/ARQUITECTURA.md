@@ -22,7 +22,7 @@ src/vistas/      una vista cliente por pantalla
 src/components/  sistema de diseño, navegación, cancha y reproductores
 src/lib/almacen  estado en el navegador (datos y sesión en curso); única pieza que toca localStorage
 src/domain/      reglas del producto, sin interfaz
-tests/unit/      806 pruebas del dominio (reglas deportivas, áreas y temas, guía, demostraciones, service worker y copias de seguridad incluidos)
+tests/unit/      831 pruebas del dominio (reglas deportivas, áreas y temas, guía, demostraciones, service worker y copias de seguridad incluidos)
 tests/e2e/       109 pruebas por proyecto (móvil y escritorio), con accesibilidad
 ```
 
@@ -147,6 +147,7 @@ Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una dem
   - Vista lateral (lado cercano claro, lejano oscuro) o frontal (caderas y hombros separados que giran con el tronco; la flexión se ve como escorzo).
   - En la vista frontal los ángulos son proyecciones: allí se comprueba que ningún hueso se vea más largo de lo que es, el suelo y los apoyos, pero no los rangos articulares.
   - Quien hace falta y no se dibuja (p. ej. quien lanza al portero desde 6 metros) cuenta en `personasFuera` y lo dicen la descripción y los pasos.
+  - Los ángulos de las extremidades se interpolan por el camino corto (un brazo no da la vuelta entera para pasar de 180° a −110°).
   - Huesos de longitud fija.
   - Rangos articulares (rodilla 0–155°, codo 0–150°, cadera −35–140°, tobillo −40–55°).
   - Nada bajo el suelo.
@@ -162,7 +163,7 @@ Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una dem
   - Contrastes por debajo de 3:1.
   - El foco perdido en «Paso siguiente».
   - La cancha táctica, que en móvil se dibujaba reflejada en lugar de girada.
-- **Sin demostración, documentados en `PENDIENTES`:** «Salidas a la señal» (dos personas y una carrera, que el modelo todavía no dibuja de forma fiable) y «Caída lateral desde rodillas» (retirada tras la revisión deportiva: de frente la figura parecía de pie y caía en bloque). De la ampliación faltan los gestos del cuerpo (siguiente lote de ilustraciones) y «Finalizar con defensor encima» (con 2 personas y sin pared en el material, la ficha no dice quién pasa: hay que corregir la ficha antes de dibujarlo).
+- **Sin demostración, documentados en `PENDIENTES`:** «Salidas a la señal» (dos personas y una carrera, que el modelo todavía no dibuja de forma fiable) y «Caída lateral desde rodillas» (retirada tras la revisión deportiva: de frente la figura parecía de pie y caía en bloque). De la ampliación faltan frenadas y aterrizajes, Copenhague, salto horizontal y arrancada, escalera, técnica de carrera, control aéreo y la rutina técnica en cuadrado (carreras, apoyos de pies o gestos que el modelo aún no dibuja de forma fiable), y «Finalizar con defensor encima» (con 2 personas y sin pared en el material, la ficha no dice quién pasa: hay que corregir la ficha antes de dibujarlo).
 - **Lo que un esquema no puede mostrar lo dice el paso con palabras:** el gesto de movilidad en la activación y las pisadas de suela desde arriba. Los ejercicios sin demostración todavía están listados en `PENDIENTES` de la prueba de calidad. Si uno no se puede representar bien, se documenta allí en lugar de inventarlo.
 
 ## Entrenador inteligente (`entrenador.ts`)
@@ -264,9 +265,9 @@ Rechaza, sin cambiar nada: archivos de más de 12 MB descifrados (el archivo cif
 
 ## Estado
 
-Comprobado en esta versión (demostraciones, lote 2a, 2026-11-18, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/F4c-*.log`, que no se versiona):
+Comprobado en esta versión (demostraciones, lote 2b, 2026-11-18, por tandas y con 1 worker de Playwright; los registros están en `registros-validacion/F4d-*.log`, que no se versiona):
 
-- **805 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 806 en total, 15 archivos).
+- **830 pruebas unitarias pasan** (1 pendiente a propósito: criterio para menores; 831 en total, 15 archivos).
 - **218 pruebas en Chromium pasan**, sin ninguna omitida ni fallida (109 por proyecto, móvil y escritorio): demostraciones de ejercicios (esquemas e ilustraciones del gesto; reproducción, paso a paso con movimiento reducido, anuncio del paso, axe a 360 y 1280 px, cancha en vertical sin reflejo), entrenamiento guiado (cuenta atrás, descanso, pausa y recarga con reloj simulado, confirmación al saltar, modo cancha, aviso en Inicio, axe a 360 y 1280 px), páginas de área y temas, sesión por área, modo sin conexión, sesión en curso y recarga, copias de seguridad (exportar, restaurar, cifrado, archivos corruptos, fallos de escritura, conflictos entre pestañas, accesibilidad a 360, 390 y 1280 px), bienvenida, perfil con plan y sesión completa, biblioteca por participantes, cancha animada, movimiento reducido, ajustes y navegación.
 - Accesibilidad con axe (WCAG 2.2 AA): sin infracciones en las pantallas probadas, con datos y vacías. No sustituye una prueba con lector de pantalla.
 - TypeScript, ESLint y compilación de producción (82 páginas) sin errores; `npm run build` genera `public/sw.js` con la versión de la caché igual al id del build.

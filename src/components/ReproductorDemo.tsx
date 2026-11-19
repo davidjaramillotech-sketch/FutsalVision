@@ -51,6 +51,7 @@ function DemoGesto({ demo }: { demo: Gesto }) {
             <li>{demo.figuras.map((f) => `${f.nombre}${f.etiqueta ? ` (${f.etiqueta})` : ""}`).join(" · ")}</li>
           ) : null}
           {demo.objetos.some((o) => o.tipo === "balon") ? <li>La línea discontinua es el recorrido del balón en este paso.</li> : null}
+          {demo.objetos.some((o) => o.tipo === "pared") ? <li>La zona gris es la pared.</li> : null}
         </ul>
       }
       pie={<Evidencia nivel={demo.nivelEvidencia} fuentes={demo.fuentes} />}

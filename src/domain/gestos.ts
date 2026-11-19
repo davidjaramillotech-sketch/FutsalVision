@@ -344,6 +344,8 @@ export function construirPose(o: PosturaPorPuntos): Pose {
 }
 
 const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
+/** Ángulos absolutos por el camino corto: una extremidad no da la vuelta entera para pasar de 180° a −110°. */
+const mezclaAngulo = (a: number, b: number, k: number) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
 
 function interpolar(a: Pose, b: Pose, k: number, vista: Vista): Pose {
   // El tramo se ancla en el punto que fija la postura de destino: si ese punto ya estaba en su sitio
@@ -351,7 +353,7 @@ function interpolar(a: Pose, b: Pose, k: number, vista: Vista): Pose {
   const ancla = b.ancla ?? "cadera";
   const desde = punto(articulaciones(a, vista), ancla);
   const pierna = (x: Pierna, y: Pierna): Pierna => ({
-    muslo: mezcla(x.muslo, y.muslo, k),
+    muslo: mezclaAngulo(x.muslo, y.muslo, k),
     rodilla: mezcla(x.rodilla, y.rodilla, k),
     pie: mezcla(x.pie ?? 0, y.pie ?? 0, k),
     escorzo: {
@@ -360,7 +362,7 @@ function interpolar(a: Pose, b: Pose, k: number, vista: Vista): Pose {
     },
   });
   const brazo = (x: Brazo, y: Brazo): Brazo => ({
-    brazo: mezcla(x.brazo, y.brazo, k),
+    brazo: mezclaAngulo(x.brazo, y.brazo, k),
     codo: mezcla(x.codo, y.codo, k),
     escorzo: {
       brazo: mezcla(x.escorzo?.brazo ?? 1, y.escorzo?.brazo ?? 1, k),
@@ -370,7 +372,7 @@ function interpolar(a: Pose, b: Pose, k: number, vista: Vista): Pose {
   return {
     ancla,
     raiz: [mezcla(desde[0], b.raiz[0], k), mezcla(desde[1], b.raiz[1], k)],
-    tronco: mezcla(a.tronco, b.tronco, k),
+    tronco: mezclaAngulo(a.tronco, b.tronco, k),
     cabeza: mezcla(a.cabeza ?? 0, b.cabeza ?? 0, k),
     piernas: [pierna(a.piernas[0], b.piernas[0]), pierna(a.piernas[1], b.piernas[1])],
     brazos: [brazo(a.brazos[0], b.brazos[0]), brazo(a.brazos[1], b.brazos[1])],
@@ -463,9 +465,12 @@ export function validarGesto(g: Gesto): string[] {
         rango(f.id, t, `rodilla ${i}`, l.rodilla, 0, 155);
         // Flexión plantar del tobillo respecto a la pierna: negativa es flexión dorsal (rodilla por delante del pie).
         rango(f.id, t, `tobillo ${i}`, l.muslo - l.rodilla + (l.pie ?? 0), -40, 55);
-        rango(f.id, t, `cadera ${i}`, l.muslo + pose.tronco, -35, 140);
+        // Ángulos relativos al tronco, llevados a un intervalo continuo: tumbado boca arriba, el brazo por
+        // encima de la cabeza da −190° con la fórmula y son 170° de flexión de hombro.
+        const enIntervalo = (v: number, desde: number) => ((((v - desde) % 360) + 360) % 360) + desde;
+        rango(f.id, t, `cadera ${i}`, enIntervalo(l.muslo + pose.tronco, -180), -35, 140);
         rango(f.id, t, `codo ${i}`, b.codo, 0, 150);
-        rango(f.id, t, `hombro ${i}`, b.brazo + pose.tronco, -70, 185);
+        rango(f.id, t, `hombro ${i}`, enIntervalo(b.brazo + pose.tronco, -90), -70, 185);
       }
       const a = colocar(f, articulaciones(pose, g.vista));
       for (const ap of apoyos ?? []) {

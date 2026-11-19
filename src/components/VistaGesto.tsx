@@ -111,7 +111,7 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
         .filter((o) => o.tipo === "pared")
         .map((o) => {
           const [x] = p(o.inicio);
-          return <rect key={o.id} x={x} y={0.05} width={0.14} height={ALTO_VISTA + 0.05} fill="#d7dde5" stroke={TINTA} strokeWidth={0.02} />;
+          return <rect key={o.id} x={x} y={0.05} width={Math.max(0.14, ancho - x)} height={ALTO_VISTA + 0.05} fill="#d7dde5" stroke={TINTA} strokeWidth={0.02} />;
         })}
       {gesto.objetos
         .filter((o) => o.tipo === "cono")
@@ -120,7 +120,7 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
           return <path key={o.id} d={`M${x} ${y - 0.3} L${x + 0.13} ${y} L${x - 0.13} ${y}z`} fill="#ffc61a" stroke={TINTA} strokeWidth={0.02} />;
         })}
 
-      {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras))}
+      {gesto.vista === "frontal" ? null : gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras))}
       {gesto.figuras.map((f) => cuerpo(f, s.figuras[f.id]))}
 
       {balon && largoRastro > 0.15 ? (
@@ -148,6 +148,7 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
           })()
         : null}
 
+      {gesto.vista === "frontal" ? gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras)) : null}
       {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], delante))}
     </svg>
   );
