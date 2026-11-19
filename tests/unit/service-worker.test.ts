@@ -14,7 +14,7 @@ const ORIGEN = "https://futsal.test";
 
 type Manejador = (e: unknown) => void;
 
-function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; red?: "ok" | "caida" | "404" } = {}) {
+function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; red?: "ok" | "caida" | "404"; fallaEn?: string } = {}) {
   const id = opciones.id ?? "build-A";
   const rutas = opciones.rutas ?? ["/", "/entrenar", "/offline.html"];
   const assets = opciones.assets ?? ["/_next/static/chunks/a.js"];
@@ -38,15 +38,31 @@ function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; r
         }
         for (const [k, v] of nuevas) m.set(k, v); // atómico, como Cache.addAll
       },
+      async add(p: Request | string) {
+        const req = typeof p === "string" ? new Request(new URL(p, ORIGEN)) : p;
+        const resp = await red(req);
+        if (!resp.ok) throw new TypeError(`precarga fallida: ${req.url}`); // como Cache.add
+        m.set(clave(req), resp);
+      },
     };
   };
   const llamadasRed: string[] = [];
   let estadoRed = opciones.red ?? "ok";
+  let enVuelo = 0;
+  let maximoEnVuelo = 0;
   async function red(req: Request): Promise<Response> {
-    llamadasRed.push(new URL(req.url).pathname);
-    if (estadoRed === "caida") throw new TypeError("Failed to fetch");
-    if (estadoRed === "404") return new Response("no existe", { status: 404 });
-    return new Response(`red:${new URL(req.url).pathname}`, { status: 200 });
+    const ruta = new URL(req.url).pathname;
+    llamadasRed.push(ruta);
+    enVuelo++;
+    maximoEnVuelo = Math.max(maximoEnVuelo, enVuelo);
+    try {
+      await new Promise((r) => setTimeout(r, 1)); // la red tarda: deja ver cuántas peticiones se solapan
+      if (estadoRed === "caida") throw new TypeError("Failed to fetch");
+      if (estadoRed === "404" || opciones.fallaEn === ruta) return new Response("no existe", { status: 404 });
+      return new Response(`red:${ruta}`, { status: 200 });
+    } finally {
+      enVuelo--;
+    }
   }
   const manejadores: Record<string, Manejador> = {};
   let saltado = false;
@@ -89,6 +105,7 @@ function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; r
   return {
     almacenes, llamadasRed, disparar, pedir, manejadores,
     estado: () => ({ saltado, reclamado }),
+    maximoEnVuelo: () => maximoEnVuelo,
     ponerRed: (e: "ok" | "caida" | "404") => { estadoRed = e; },
   };
 }
@@ -132,6 +149,23 @@ describe("service worker: instalación y actualización", () => {
   it("si una precarga falla, la instalación falla entera y no queda una caché a medias usable", async () => {
     const sw = entorno({ red: "404" });
     await expect(sw.disparar("install")).rejects.toThrow();
+    expect(sw.almacenes.has("fv-build-A")).toBe(false);
+  });
+
+  it("si falla una sola página entre muchas, se borra lo ya precargado de esa versión", async () => {
+    const rutas = Array.from({ length: 40 }, (_, i) => `/pagina-${i}`);
+    const sw = entorno({ rutas, fallaEn: "/pagina-25" });
+    await expect(sw.disparar("install")).rejects.toThrow();
+    expect(sw.almacenes.has("fv-build-A")).toBe(false);
+  });
+
+  it("precarga con pocas peticiones a la vez, para no agotar los recursos del navegador en un móvil modesto", async () => {
+    const rutas = Array.from({ length: 120 }, (_, i) => `/pagina-${i}`);
+    const sw = entorno({ rutas });
+    await sw.disparar("install");
+    expect(sw.almacenes.get("fv-build-A")!.size).toBe(121); // 120 páginas + 1 estático
+    expect(sw.maximoEnVuelo()).toBeGreaterThan(1); // sigue habiendo paralelismo
+    expect(sw.maximoEnVuelo()).toBeLessThanOrEqual(6);
   });
 
   it("al activar borra las cachés de otras versiones, y solo las suyas (prefijo fv-)", async () => {

@@ -12,6 +12,7 @@ description: Valida los vídeos, animaciones y recursos multimedia de Futsal Vis
 - Hay esquemas de ejercicio (`src/domain/esquemas.ts` y `esquemas-ampliacion.ts`, `multimedia.demos`): vista desde arriba de la zona real, con la orientación de cada persona, comprobados por `tests/unit/calidad-demostraciones.test.ts`. La ficha los rotula «Esquema del ejercicio · vista desde arriba» y aclara que no son vídeos.
 - Hay ilustraciones del gesto (`src/domain/gestos-datos.ts`, figura articulada lateral o frontal, validada por `src/domain/gestos.ts`). La ficha las rotula «Ilustración del gesto · vista lateral/frontal».
 - Una animación generada **no es una demostración técnicamente validada**: la valida un entrenador titulado.
+- **Audio (Mente y Flow, 2026-11-18):** no hay ningún audio grabado. Las 7 prácticas y los 6 podcasts de `src/domain/mente.ts` tienen solo guion, que se sigue con lectura guiada o con la voz sintética del dispositivo (Web Speech, solo voces `localService`). No presentes la voz del dispositivo como un audio ni un podcast grabado. No generes archivos con voces del sistema (Windows u otras) sin una licencia que permita redistribuirlos. Si una sesión declara `audio`, el archivo debe existir en `public/` (lo exige `tests/unit/mente.test.ts`) y validarse con ffprobe (duración, códec AAC/Opus, sonoridad).
 
 ## Validar archivos de vídeo
 

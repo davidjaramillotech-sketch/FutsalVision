@@ -25,16 +25,40 @@ const CACHE = "fv-__ID__";
 const PREFIJO = "fv-";
 const RESPALDO = "/offline.html";
 const ESPERA_RED_MS = 4000;
+/** Descargas simultáneas al precargar: las mismas conexiones por servidor que abre Chromium en HTTP/1.1. */
+const PRECARGA_SIMULTANEA = 6;
 const PRECARGA = [/*PRECARGA*/];
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(precargar());
 });
 
+/**
+ * Precarga todo o nada, con pocas descargas a la vez. `cache.addAll` lanzaría las ~120 peticiones
+ * de golpe: con poca memoria Chromium rechaza algunas (net::ERR_INSUFFICIENT_RESOURCES) y la
+ * instalación entera falla, así que un móvil modesto se quedaría sin modo sin conexión.
+ * Si algo falla, se borra lo ya descargado de esta versión y la instalación falla.
+ */
 async function precargar() {
   const cache = await caches.open(CACHE);
-  // `reload` evita copiar una versión antigua desde la caché HTTP del navegador.
-  await cache.addAll(PRECARGA.map((ruta) => new Request(new URL(ruta, self.location.origin), { cache: "reload" })));
+  const pendientes = PRECARGA.slice();
+  let fallo = null;
+  async function descargar() {
+    while (!fallo && pendientes.length > 0) {
+      const ruta = pendientes.shift();
+      try {
+        // `reload` evita copiar una versión antigua desde la caché HTTP del navegador.
+        await cache.add(new Request(new URL(ruta, self.location.origin), { cache: "reload" }));
+      } catch (error) {
+        fallo = fallo || error;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(PRECARGA_SIMULTANEA, pendientes.length) }, descargar));
+  if (fallo) {
+    await caches.delete(CACHE);
+    throw fallo;
+  }
 }
 
 self.addEventListener("activate", (evento) => {

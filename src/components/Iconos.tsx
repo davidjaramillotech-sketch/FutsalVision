@@ -29,6 +29,12 @@ export const IconoInicio = (p: P) => (
     <path d="M5.5 10v9.5h13V10" />
   </Icono>
 );
+export const IconoMente = (p: P) => (
+  <Icono {...p}>
+    <path d="M12 20.5c-4.7 0-8.5-3.4-8.5-7.8C3.5 8 7.3 3.5 12 3.5s8.5 4.5 8.5 9.2c0 4.4-3.8 7.8-8.5 7.8z" />
+    <path d="M8 13.5c1.3 1.4 2.6 2 4 2s2.7-.6 4-2M9 9.5h.01M15 9.5h.01" />
+  </Icono>
+);
 export const IconoEntrenar = (p: P) => (
   <Icono {...p}>
     <circle cx="12" cy="13" r="7.5" />

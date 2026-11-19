@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
  */
 
 const CLAVE = "futsal-vision:v1";
-const RUTAS = ["/", "/entrenar", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/perfil", "/ajustes", "/mas"];
+const RUTAS = ["/", "/entrenar", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/mente", "/perfil", "/ajustes", "/mas"];
 
 const datos = () => ({
   version: 1,
@@ -93,6 +93,8 @@ test("todas las pantallas se abren sin conexión, también al escribir la direcc
   }
   await page.goto("/biblioteca/mov-activacion");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.goto("/mente/respiracion-4-6");
+  await expect(page.getByRole("heading", { level: 1, name: "Respiración 4-6 para bajar revoluciones" })).toBeVisible();
   await conRed(context);
 });
 

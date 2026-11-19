@@ -93,10 +93,11 @@ const TONOS: Record<TonoAviso, string> = {
   ok: "border-ok bg-ok-clara",
 };
 
-export function Aviso({ tono = "info", titulo, children }: { tono?: TonoAviso; titulo?: string; children: ReactNode }) {
+/** `fijo`: texto permanente de la página (sin rol de estado, para que no se anuncie como un mensaje nuevo). */
+export function Aviso({ tono = "info", titulo, fijo = false, children }: { tono?: TonoAviso; titulo?: string; fijo?: boolean; children: ReactNode }) {
   return (
     <div
-      role={tono === "error" ? "alert" : "status"}
+      role={fijo ? undefined : tono === "error" ? "alert" : "status"}
       className={`rounded-(--radius-control) border-l-4 px-4 py-3 text-grada ${TONOS[tono]}`}
     >
       {titulo ? <p className="font-semibold">{titulo}</p> : null}

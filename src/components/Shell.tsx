@@ -7,7 +7,7 @@ import { useApp } from "@/lib/almacen";
 import { EstadoConexion } from "./EstadoConexion";
 import {
   IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCancha, IconoConceptos,
-  IconoEntrenar, IconoEstadisticas, IconoInicio, IconoMas, IconoPerfil,
+  IconoEntrenar, IconoEstadisticas, IconoInicio, IconoMas, IconoMente, IconoPerfil,
 } from "./Iconos";
 
 const RUTAS = [
@@ -18,6 +18,7 @@ const RUTAS = [
   { href: "/calendario", texto: "Calendario", Icono: IconoCalendario },
   { href: "/estadisticas", texto: "Estadísticas", Icono: IconoEstadisticas },
   { href: "/conceptos", texto: "Conceptos", Icono: IconoConceptos },
+  { href: "/mente", texto: "Mente y Flow", Icono: IconoMente },
   { href: "/perfil", texto: "Perfil", Icono: IconoPerfil },
   { href: "/ajustes", texto: "Ajustes", Icono: IconoAjustes },
 ] as const;
