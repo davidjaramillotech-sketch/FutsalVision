@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Big_Shoulders } from "next/font/google";
+import { SelectorTema } from "@/components/SelectorTema";
 import { Shell } from "@/components/Shell";
+import { REVISION_TEMA, SCRIPT_TEMA } from "@/lib/temas";
 import "./globals.css";
 
 // Texto: Archivo, legible a cualquier tamaño.
@@ -32,9 +34,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${archivo.variable} ${bigShoulders.variable} antialiased`}>
+    // suppressHydrationWarning: en las compilaciones de revisión, el script de tema añade `data-tema` a <html> antes de hidratar.
+    <html lang="es" className={`${archivo.variable} ${bigShoulders.variable} antialiased`} suppressHydrationWarning>
+      {REVISION_TEMA ? (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        </head>
+      ) : null}
       <body>
         <Shell>{children}</Shell>
+        {REVISION_TEMA ? <SelectorTema /> : null}
       </body>
     </html>
   );

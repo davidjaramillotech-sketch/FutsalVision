@@ -82,11 +82,11 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
         </marker>
       </defs>
 
-      <rect width={anchoVista} height={altoVista} fill="#144a86" />
+      <rect width={anchoVista} height={altoVista} fill="var(--color-cancha-marco)" />
       {(() => {
         const [x0, y0] = p([-mx, my]);
         const [x1, y1] = p([mx, -my]);
-        return <rect x={Math.min(x0, x1)} y={Math.min(y0, y1)} width={Math.abs(x1 - x0)} height={Math.abs(y1 - y0)} fill="#1b5faa" />;
+        return <rect x={Math.min(x0, x1)} y={Math.min(y0, y1)} width={Math.abs(x1 - x0)} height={Math.abs(y1 - y0)} fill="var(--color-cancha)" />;
       })()}
 
       {esquema.marcas

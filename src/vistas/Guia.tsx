@@ -112,7 +112,7 @@ export function PanelGuia({
         {conLimite ? (
           <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-pista-clara">
             <div
-              className={`h-full ${descanso ? "bg-blanco" : "bg-accion"} motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear`}
+              className={`h-full ${descanso ? "bg-seleccion" : "bg-accion"} motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear`}
               style={{ width: `${Math.round(progreso * 100)}%` }}
             />
           </div>

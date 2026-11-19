@@ -300,7 +300,7 @@ export function ReproductorGuion({ segmentos }: { segmentos: Segmento[] }) {
                 aria-describedby={m === "voz" ? explicacion : undefined}
                 onChange={() => cambiarModo(m)}
               />
-              <span className="flex min-h-11 cursor-pointer items-center rounded-(--radius-control) border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace peer-disabled:cursor-not-allowed">
+              <span className="flex min-h-11 cursor-pointer items-center rounded-(--radius-control) border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco peer-disabled:cursor-not-allowed">
                 {texto}
               </span>
             </label>
@@ -365,7 +365,7 @@ export function ReproductorGuion({ segmentos }: { segmentos: Segmento[] }) {
                   checked={velocidad === v.valor}
                   onChange={() => cambiarVelocidad(v.valor)}
                 />
-                <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-enlace">
+                <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-foco">
                   {v.texto}
                 </span>
               </label>

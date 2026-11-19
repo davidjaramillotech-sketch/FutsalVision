@@ -103,8 +103,8 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
     <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`0 0 ${ancho} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
       <title id={`${id}-titulo`}>{`Ilustración del gesto, vista ${gesto.vista}: ${gesto.titulo}`}</title>
       <desc id={`${id}-desc`}>{`${gesto.descripcion} Los pasos están explicados en la lista que acompaña a la ilustración.`}</desc>
-      <rect width={ancho} height={alto} fill="#144a86" />
-      <rect y={ALTO_VISTA + 0.1} width={ancho} height={SUELO} fill="#1b5faa" />
+      <rect width={ancho} height={alto} fill="var(--color-cancha-marco)" />
+      <rect y={ALTO_VISTA + 0.1} width={ancho} height={SUELO} fill="var(--color-cancha)" />
       <line x1={0} y1={ALTO_VISTA + 0.1} x2={ancho} y2={ALTO_VISTA + 0.1} stroke="#ffffff" strokeWidth={0.025} />
 
       {gesto.objetos

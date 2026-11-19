@@ -18,12 +18,12 @@ const TIPOS = Object.keys(NOMBRE_TIPO) as TipoConcepto[];
 
 export function VistaConceptos() {
   return (
-    <Pagina titulo="Conceptos de fútbol sala" ancho="amplio" entrada="Reglas, posiciones y táctica explicadas en corto, con su fuente y con ejercicios para practicarlas.">
-      <nav aria-label="Tipos de concepto" className="-mt-2 mb-6">
+    <Pagina titulo="Conceptos de fútbol sala" ancho="amplio" cabecera="pista" entrada="Reglas, posiciones y táctica explicadas en corto, con su fuente y con ejercicios para practicarlas.">
+      <nav aria-label="Tipos de concepto" className="mb-6">
         <ul className="flex flex-wrap gap-2">
           {TIPOS.map((tipo) => (
             <li key={tipo}>
-              <a href={`#tipo-${tipo}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-blanco">
+              <a href={`#tipo-${tipo}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-trazo">
                 {NOMBRE_TIPO[tipo]} <span className="cifra text-enlace">{CONCEPTOS.filter((c) => c.tipo === tipo).length}</span>
               </a>
             </li>

@@ -41,7 +41,7 @@ function EtiquetaAudio({ sesion }: { sesion: SesionMente }) {
 function TarjetaSesion({ sesion }: { sesion: SesionMente }) {
   return (
     <li>
-      <Link href={`/mente/${sesion.id}`} className="block rounded-(--radius-panel) border border-borde bg-linea p-4 hover:border-pista focus-visible:outline-3 focus-visible:outline-enlace">
+      <Link href={`/mente/${sesion.id}`} className="block rounded-(--radius-panel) border border-borde bg-linea p-4 hover:border-pista focus-visible:outline-3 focus-visible:outline-foco">
         <span className="block font-semibold text-enlace underline underline-offset-4">{sesion.titulo}</span>
         <span className="mt-1 block">{sesion.resumen}</span>
         <span className="mt-1 block text-sm">

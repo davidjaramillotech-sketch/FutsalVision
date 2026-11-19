@@ -105,7 +105,7 @@ function Calendario({ hoy, plan, registros }: { hoy: string; plan: Plan | null; 
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-sm text-grada-suave">Punto verde: sesión hecha. Círculo azul: sesión prevista en tu plan.</p>
+        <p className="mt-3 text-sm text-grada-suave">Punto relleno: sesión hecha. Círculo vacío: sesión prevista en tu plan.</p>
       </Panel>
 
       <Seccion titulo={fechaLarga(elegido).replace(/^./, (c) => c.toUpperCase())}>

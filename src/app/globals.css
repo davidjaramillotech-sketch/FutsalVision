@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
 /*
- * Sistema visual «Futsal Arena» (rediseño 2026-11): noche de partido.
- * Pabellón azul profundo, superficies de pista, líneas blancas de cancha, lima para la
- * acción principal y los enlaces, amarillo peto para el equipo propio y naranja para el
- * portero (en la cancha). Ver docs/DISENO.md.
+ * Sistema visual de Futsal Vision. Los nombres de token son SEMÁNTICOS (no «azul» ni «verde»), así que cambiar
+ * de paleta es cambiar valores: cada tema es un bloque `[data-tema="…"]` más abajo.
  *
- * Los nombres de token son SEMÁNTICOS: `pared` = fondo, `linea` = superficie de paneles y
- * controles, `grada` = texto. Así la variante clara de abajo solo cambia valores.
- * Contraste comprobado (WCAG AA): texto 4,5:1 y bordes de control 3:1 en todas las parejas usadas.
+ *   pared / linea ........ fondo de la app / superficie de paneles, tarjetas y controles
+ *   grada / grada-suave .. texto principal / secundario
+ *   accion / sobre-accion  la acción principal de cada pantalla (una sola) y su texto
+ *   enlace ............... enlaces y cifras destacadas sobre el fondo
+ *   destaque ............. cifras y acentos sobre paneles SIEMPRE oscuros (pista-oscura, noche)
+ *   pista / pista-oscura . selección con texto blanco / panel oscuro de marcador (texto blanco)
+ *   seleccion ............ chip o paso seleccionado (con sobre-seleccion como texto)
+ *   trazo / barra ........ líneas fuertes de la cancha y divisores / fondo de la navegación y de la búsqueda
+ *   foco / foco-gap ...... anillo de foco de dos tonos, visible sobre cualquier fondo
+ *   cancha / cancha-marco  superficie y marco de la cancha dibujada (las fichas no cambian: peto, blanco y portero)
+ *
+ * Contraste (WCAG AA) de cada tema comprobado con `node scripts/contraste-temas.mjs`.
+ * Variantes: Arena (por defecto, azul noche y lima), Elite, Pro, Academy y Premium. Ver docs/PALETAS.md.
  */
 @theme {
   --color-pared: #0b1f38;
@@ -29,14 +37,25 @@
   --color-alerta-fuerte: #b42318;
   --color-alerta-clara: #3d1513;
   --color-aviso-clara: #3a2d08;
-  /* Acción principal (una por pantalla) y texto encima; enlaces y cifras destacadas. */
+  --color-aviso: #ffc61a;
   --color-accion: #b6f05c;
   --color-accion-hover: #c8f77f;
   --color-sobre-accion: #0b1f38;
   --color-enlace: #b6f05c;
-  /* Fijos: no cambian con la variante. */
-  --color-blanco: #ffffff;
+  --color-destaque: #b6f05c;
+  --color-marca: #ffc61a;
+  --color-trazo: #ffffff;
+  --color-barra: #071629;
+  --color-seleccion: #ffffff;
+  --color-sobre-seleccion: #0b1f38;
+  --color-foco: #b6f05c;
+  --color-foco-gap: #071629;
+  --color-sobre-peto: #0b1f38;
   --color-noche: #071629;
+  --color-cancha: #1b5faa;
+  --color-cancha-marco: #144a86;
+  /* Fijo en todos los temas. */
+  --color-blanco: #ffffff;
 
   --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
   --font-rotulo: var(--font-big-shoulders), var(--font-archivo), "Segoe UI", sans-serif;
@@ -45,28 +64,144 @@
   --radius-panel: 12px;
 }
 
-/*
- * Variante clara PREPARADA (no activada todavía): para uso a pleno sol o alto contraste.
- * Se activaría con <html data-tema="claro">. Recupera los valores del sistema «pabellón».
- */
-[data-tema="claro"] {
-  --color-pared: #edf1f5;
+/* FUTSAL ELITE: verde cancha profundo, blanco cálido y detalles plateados. */
+[data-tema="elite"] {
+  --color-pared: #0a2118;
+  --color-linea: #0f2d1e;
+  --color-grada: #f4efe4;
+  --color-grada-suave: #b9cbbf;
+  --color-pista: #2d8554;
+  --color-pista-oscura: #0f4a2e;
+  --color-pista-clara: #1b4a34;
+  --color-borde: #2b5441;
+  --color-borde-control: #86ad96;
+  --color-ok: #17794c;
+  --color-ok-clara: #123a2a;
+  --color-alerta: #ff9f93;
+  --color-alerta-clara: #3d1b17;
+  --color-aviso-clara: #3a2f10;
+  --color-aviso: #f0c14b;
+  --color-accion: #f1e9d4;
+  --color-accion-hover: #fbf5e6;
+  --color-sobre-accion: #0a2118;
+  --color-enlace: #8fe3b3;
+  --color-destaque: #8fe3b3;
+  --color-marca: #8fe3b3;
+  --color-trazo: #f4efe4;
+  --color-barra: #061710;
+  --color-seleccion: #f4efe4;
+  --color-sobre-seleccion: #0a2118;
+  --color-foco: #9be8bd;
+  --color-foco-gap: #061710;
+  --color-sobre-peto: #0a2118;
+  --color-noche: #061710;
+  --color-cancha: #1c6b3c;
+  --color-cancha-marco: #12472b;
+}
+
+/* FUTSAL PRO: grafito, gris acero y naranja deportivo. */
+[data-tema="pro"] {
+  --color-pared: #14171b;
+  --color-linea: #1f242b;
+  --color-grada: #f5f6f8;
+  --color-grada-suave: #b4bbc7;
+  --color-pista: #4b76b7;
+  --color-pista-oscura: #2b3644;
+  --color-pista-clara: #343f4d;
+  --color-borde: #353d49;
+  --color-borde-control: #8b95a5;
+  --color-ok: #17794c;
+  --color-ok-clara: #133628;
+  --color-alerta: #ff9f93;
+  --color-alerta-clara: #3b1b18;
+  --color-aviso-clara: #382c10;
+  --color-aviso: #f2b84a;
+  --color-accion: #ff7a1a;
+  --color-accion-hover: #ff9144;
+  --color-sobre-accion: #14171b;
+  --color-enlace: #ff9a50;
+  --color-destaque: #ff9a50;
+  --color-marca: #ff8a3a;
+  --color-trazo: #e9ecf1;
+  --color-barra: #0c0e11;
+  --color-seleccion: #f5f6f8;
+  --color-sobre-seleccion: #14171b;
+  --color-foco: #ffb06b;
+  --color-foco-gap: #0c0e11;
+  --color-sobre-peto: #14171b;
+  --color-noche: #0c0e11;
+  --color-cancha: #36475d;
+  --color-cancha-marco: #26323f;
+}
+
+/* FUTSAL ACADEMY: claro (blanco hueso), verde cancha y carbón para el texto. */
+[data-tema="academy"] {
+  --color-pared: #f5f3ec;
   --color-linea: #ffffff;
-  --color-grada: #0f2540;
-  --color-grada-suave: #4a5d78;
-  --color-pista: #1b5faa;
-  --color-pista-oscura: #144a86;
-  --color-pista-clara: #d9e8f7;
-  --color-borde: #cbd5e1;
-  --color-borde-control: #7a8ba3;
-  --color-ok-clara: #dff3e8;
+  --color-grada: #1f2427;
+  --color-grada-suave: #505a60;
+  --color-pista: #1f6b43;
+  --color-pista-oscura: #134d31;
+  --color-pista-clara: #dcebe0;
+  --color-borde: #dad6c9;
+  --color-borde-control: #77837b;
+  --color-ok: #17794c;
+  --color-ok-clara: #e1f3e8;
   --color-alerta: #b42318;
   --color-alerta-clara: #fdeceb;
-  --color-aviso-clara: #fff4cc;
-  --color-accion: #ffc61a;
-  --color-accion-hover: #e0a800;
-  --color-enlace: #144a86;
-  --color-noche: #0f2540;
+  --color-aviso-clara: #fff4d1;
+  --color-aviso: #8a5a00;
+  --color-accion: #1f6b43;
+  --color-accion-hover: #17583a;
+  --color-sobre-accion: #ffffff;
+  --color-enlace: #165a38;
+  --color-destaque: #ffd75e;
+  --color-marca: #1f6b43;
+  --color-trazo: #1f2427;
+  --color-barra: #ffffff;
+  --color-seleccion: #1f6b43;
+  --color-sobre-seleccion: #ffffff;
+  --color-foco: #1f2427;
+  --color-foco-gap: #ffffff;
+  --color-sobre-peto: #14181f;
+  --color-noche: #14181f;
+  --color-cancha: #2a7a4b;
+  --color-cancha-marco: #1b5a37;
+}
+
+/* FUTSAL PREMIUM: azul pizarra, arena y blanco cálido. */
+[data-tema="premium"] {
+  --color-pared: #18212b;
+  --color-linea: #212c38;
+  --color-grada: #f7f3ea;
+  --color-grada-suave: #bcc5d0;
+  --color-pista: #5377ab;
+  --color-pista-oscura: #33475c;
+  --color-pista-clara: #36475a;
+  --color-borde: #3a4859;
+  --color-borde-control: #8799ad;
+  --color-ok: #17794c;
+  --color-ok-clara: #17382d;
+  --color-alerta: #ff9f93;
+  --color-alerta-clara: #3c1f1f;
+  --color-aviso-clara: #3a3015;
+  --color-aviso: #e3c27a;
+  --color-accion: #e6d5b0;
+  --color-accion-hover: #f1e4c6;
+  --color-sobre-accion: #18212b;
+  --color-enlace: #e6d5b0;
+  --color-destaque: #e6d5b0;
+  --color-marca: #e6d5b0;
+  --color-trazo: #f7f3ea;
+  --color-barra: #141c26;
+  --color-seleccion: #f7f3ea;
+  --color-sobre-seleccion: #18212b;
+  --color-foco: #f1e4c6;
+  --color-foco-gap: #141c26;
+  --color-sobre-peto: #18212b;
+  --color-noche: #141c26;
+  --color-cancha: #4a6480;
+  --color-cancha-marco: #354a61;
 }
 
 html {
@@ -74,7 +209,7 @@ html {
   color: var(--color-grada);
   color-scheme: dark;
 }
-[data-tema="claro"] {
+html[data-tema="academy"] {
   color-scheme: light;
 }
 
@@ -101,11 +236,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Foco visible sobre el fondo oscuro, sobre azul de pista y sobre la acción lima: anillo lima separado por un borde oscuro. */
+/* Foco visible: anillo de dos tonos (`foco` fuera, `foco-gap` pegado al elemento), legible sobre el fondo, sobre la pista y sobre la acción. */
 :focus-visible {
-  outline: 3px solid var(--color-enlace);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-noche);
+  box-shadow: 0 0 0 2px var(--color-foco-gap);
   border-radius: 4px;
 }
 

@@ -141,7 +141,7 @@ function DemoEsquema({ demo }: { demo: Esquema }) {
             <li className="flex items-center gap-2">
               {muestra(
                 <>
-                  <rect width="16" height="16" rx="2" fill="#1b5faa" />
+                  <rect width="16" height="16" rx="2" fill="var(--color-cancha)" />
                   <rect x="5.5" y="2" width="5" height="12" fill="rgb(255 255 255 / 0.22)" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
                 </>,
               )}

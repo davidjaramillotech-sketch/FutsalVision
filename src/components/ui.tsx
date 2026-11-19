@@ -45,18 +45,22 @@ export function Pagina({
   titulo,
   entrada,
   ancho = "normal",
+  cabecera = "simple",
   children,
 }: {
   titulo: string;
   entrada?: ReactNode;
   ancho?: "normal" | "amplio";
+  /** `pista`: el mismo título y la misma entrada dentro de un panel de pista (Academia, Cancha y Conceptos). */
+  cabecera?: "simple" | "pista";
   children: ReactNode;
 }) {
+  const pista = cabecera === "pista";
   return (
     <div className={`mx-auto w-full ${ancho === "amplio" ? "max-w-6xl" : "max-w-4xl"} px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10`}>
-      <header className="mb-6">
+      <header className={pista ? "panel-pista motivo-cancha mb-6" : "mb-6"}>
         <h1 className="titular text-4xl sm:text-6xl">{titulo}</h1>
-        {entrada ? <p className="mt-2 max-w-prose text-grada-suave">{entrada}</p> : null}
+        {entrada ? <p className={`mt-2 max-w-prose ${pista ? "text-blanco/90" : "text-grada-suave"}`}>{entrada}</p> : null}
       </header>
       {children}
     </div>
@@ -80,7 +84,7 @@ export function Seccion({
   const id = useId();
   return (
     <section id={ancla} aria-labelledby={id} className={`mt-8 scroll-mt-4 first:mt-0 ${className}`}>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-blanco/70 pb-2">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-trazo/70 pb-2">
         <h2 id={id} className="titular text-3xl">
           {titulo}
         </h2>
@@ -176,7 +180,7 @@ export function Campo({
 }
 
 const CHIP =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-borde-control bg-linea px-4 text-base peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace peer-focus-visible:shadow-[0_0_0_2px_var(--color-noche)]";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-borde-control bg-linea px-4 text-base peer-checked:border-pista peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco peer-focus-visible:shadow-[0_0_0_2px_var(--color-foco-gap)]";
 
 export function Grupo({ leyenda, ayuda, error, children }: { leyenda: string; ayuda?: string; error?: string; children: ReactNode }) {
   const id = useId();

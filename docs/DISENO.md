@@ -22,11 +22,27 @@ Tokens en `src/app/globals.css` (`@theme`), usados como clases de Tailwind (`bg-
 | `portero` | `#c63f14` | Portero (cuadrado), grupo «Específico» |
 | `borde` / `borde-control` | `#2c4b73` / `#7d97b8` | Bordes decorativos / de controles (3:1) |
 | `ok`, `alerta`, `alerta-fuerte` | `#17794c`, `#ff9a8f`, `#b42318` | Hecho; texto de error; fondo de error con texto blanco |
-| `blanco`, `noche` | `#ffffff`, `#071629` | Fijos (no cambian con la variante) |
+| `destaque` | `#b6f05c` | Cifras y acentos sobre paneles **siempre oscuros** (`pista-oscura`, `noche`) |
+| `marca` | `#ffc61a` | Rótulo «Vision» de la marca |
+| `aviso` | `#ffc61a` | Texto de aviso («Pocos ejercicios todavía») |
+| `seleccion` / `sobre-seleccion` | `#ffffff` / `#0b1f38` | Chip, paso o barra seleccionados y su texto |
+| `trazo` | `#ffffff` | Líneas fuertes: divisores de sección, marcos, borde de la navegación |
+| `barra` | `#071629` | Fondo de la navegación y del campo de búsqueda |
+| `foco` / `foco-gap` | `#b6f05c` / `#071629` | Anillo de foco de dos tonos, legible sobre cualquier fondo |
+| `sobre-peto` | `#0b1f38` | Número sobre la ficha amarilla |
+| `cancha` / `cancha-marco` | `#1b5faa` / `#144a86` | Superficie y marco de la cancha dibujada (las fichas no cambian) |
+| `blanco`, `noche` | `#ffffff`, `#071629` | `blanco` fijo; `noche` = panel siempre oscuro, cambia con el tema |
 
 Contraste comprobado con un script (WCAG AA): texto ≥ 4,5:1 y bordes de control ≥ 3:1 en todas las parejas usadas. axe (WCAG 2.2 AA) en las pruebas de navegador.
 
-**Variante clara preparada, no activada:** `<html data-tema="claro">` recupera los valores del sistema anterior (acción amarilla, enlaces azul oscuro). Pensada para uso a pleno sol o alto contraste; falta el ajuste para elegirla.
+## Temas de color (fase de color, 2026-11)
+
+Cada tema es un bloque `[data-tema="…"]` de `globals.css` que solo cambia valores de token; el valor por defecto (sin atributo) es **Arena**. Hay cinco: **Arena** (azul noche y lima), **Elite** (verde cancha, blanco cálido y plata), **Pro** (grafito, acero y naranja), **Academy** (claro hueso y verde cancha) y **Premium** (azul pizarra y arena). Valores, ventajas y desventajas en `docs/PALETAS.md`.
+
+- **Reglas que cumplen todos:** las fichas de la cancha no cambian (equipo propio amarillo peto, rival blanco, portero cuadrado naranja con borde blanco); solo cambian la superficie y el marco de la cancha. La forma y el texto acompañan siempre al color.
+- **Contraste:** `npm run contraste:temas` lee los valores de `globals.css` y comprueba texto 4,5:1, bordes y relleno de selección 3:1, foco 3:1 y las fichas sobre la cancha, en los cinco temas (sale con 1 si algo incumple).
+- **Revisar en local:** `npm run revisar:paleta` (o `…:dev`) compila con `NEXT_PUBLIC_REVISION_TEMA=1` y muestra un botón «Paleta» abajo a la derecha. También vale `http://localhost:3100/?tema=elite`. Sin esa variable (un `npm run build` normal) no hay selector ni se lee ninguna preferencia. La preferencia se guarda en su propia clave (`fv-revision-tema`), fuera de los datos de la persona, las copias de seguridad y «Borrar todos mis datos».
+- **Cabecera de pista:** `Pagina cabecera="pista"` pone el mismo título y la misma entrada dentro de un panel de pista (Academia, Cancha y Conceptos). Las fichas de aprendizaje llevan una cabecera de equipación.
 
 ## Tipografía
 

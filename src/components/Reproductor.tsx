@@ -142,7 +142,7 @@ export function Reproductor({
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-(--radius-panel) border-2 border-blanco/80 bg-pista-oscura">{dibujo(t, estrecha)}</div>
+        <div className="overflow-hidden rounded-(--radius-panel) border-2 border-trazo/80 bg-pista-oscura">{dibujo(t, estrecha)}</div>
 
         <label htmlFor={`${id}-momento`} className="mt-3 block text-sm font-semibold">
           {etiquetaMomento}
@@ -175,7 +175,7 @@ export function Reproductor({
                     checked={velocidad === v.valor}
                     onChange={() => setVelocidad(v.valor)}
                   />
-                  <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-enlace">
+                  <span className="flex min-h-11 cursor-pointer items-center bg-linea px-3 text-sm peer-checked:bg-pista peer-checked:font-semibold peer-checked:text-blanco peer-focus-visible:outline-3 peer-focus-visible:-outline-offset-3 peer-focus-visible:outline-foco">
                     {v.texto}
                   </span>
                 </label>

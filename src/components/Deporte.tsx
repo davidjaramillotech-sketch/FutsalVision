@@ -62,7 +62,7 @@ export function TarjetaFundamento({
       href={href}
       aria-current={actual ? "true" : undefined}
       className={`group flex min-h-28 flex-col justify-between gap-3 rounded-(--radius-panel) border-2 p-4 ${
-        actual ? "border-accion bg-pista-clara" : "border-borde bg-linea hover:border-blanco/80"
+        actual ? "border-accion bg-pista-clara" : "border-borde bg-linea hover:border-trazo/80"
       }`}
     >
       <span className="flex items-start justify-between gap-3">
@@ -83,7 +83,7 @@ export function TarjetaFundamento({
               <span className="cifra text-base text-grada">{posibles}</span> posibles hoy · {total} en total
             </>
           )}
-          {id === "defensa" ? <span className="mt-1 block font-semibold text-peto">Pocos ejercicios todavía</span> : null}
+          {id === "defensa" ? <span className="mt-1 block font-semibold text-aviso">Pocos ejercicios todavía</span> : null}
         </span>
       </span>
     </Link>
@@ -134,7 +134,7 @@ export function TarjetaEjercicio({ ejercicio, pie }: { ejercicio: Ejercicio; pie
   return (
     <Link
       href={`/biblioteca/${ejercicio.id}`}
-      className="flex h-full flex-col gap-1.5 rounded-(--radius-panel) border-2 border-borde bg-linea p-3 hover:border-blanco/80 sm:gap-2 sm:p-4"
+      className="flex h-full flex-col gap-1.5 rounded-(--radius-panel) border-2 border-borde bg-linea p-3 hover:border-trazo/80 sm:gap-2 sm:p-4"
     >
       <span className="flex items-start justify-between gap-3">
         <span className="titular text-xl leading-tight sm:text-2xl">{ejercicio.titulo}</span>

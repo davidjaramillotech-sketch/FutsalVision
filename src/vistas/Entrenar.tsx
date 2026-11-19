@@ -839,7 +839,7 @@ function Sesion({
                     <li key={id}>
                       <Link
                         href={`/academia/${id}`}
-                        className="flex min-h-14 items-center gap-2.5 rounded-(--radius-control) border-2 border-borde bg-linea px-3 py-2 hover:border-blanco/80"
+                        className="flex min-h-14 items-center gap-2.5 rounded-(--radius-control) border-2 border-borde bg-linea px-3 py-2 hover:border-trazo/80"
                       >
                         <IconoFundamento id={id} className="size-6 shrink-0 text-enlace" />
                         <span className="min-w-0 leading-tight">
@@ -894,7 +894,7 @@ function Sesion({
         <ol className="space-y-2">
           {sesion.ejercicios.map((item, i) => (
             <li key={item.ejercicio.id} className="flex items-start gap-3 rounded-(--radius-control) border border-borde bg-linea px-3 py-3">
-              <span aria-hidden="true" className="cifra grid size-9 shrink-0 place-items-center rounded-full bg-peto text-xl text-sobre-accion shadow-[0_0_0_2px_var(--color-noche),0_0_0_3.5px_var(--color-blanco)]">
+              <span aria-hidden="true" className="cifra grid size-9 shrink-0 place-items-center rounded-full bg-peto text-xl text-sobre-peto shadow-[0_0_0_2px_var(--color-noche),0_0_0_3.5px_var(--color-blanco)]">
                 {i + 1}
               </span>
               <div className="min-w-0">

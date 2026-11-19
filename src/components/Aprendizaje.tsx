@@ -33,12 +33,15 @@ export function FichaAprendizaje({
     <article
       id={id}
       aria-labelledby={idTitulo}
-      className={`scroll-mt-4 flex flex-col gap-3 rounded-(--radius-panel) border-2 border-borde bg-linea p-4 sm:p-5 ${ancha ? "sm:col-span-2" : ""}`}
+      className={`scroll-mt-4 flex flex-col overflow-hidden rounded-(--radius-panel) border-2 border-borde bg-linea ${ancha ? "sm:col-span-2" : ""}`}
     >
-      <p className="text-sm font-semibold text-enlace">{etiqueta}</p>
-      <h3 id={idTitulo} className="titular -mt-2 text-3xl leading-none">
-        {titulo}
-      </h3>
+      <header className="motivo-cancha bg-pista-oscura px-4 py-3 text-blanco sm:px-5">
+        <p className="text-sm font-semibold text-destaque">{etiqueta}</p>
+        <h3 id={idTitulo} className="titular text-3xl leading-none">
+          {titulo}
+        </h3>
+      </header>
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
       <p className="max-w-prose text-lg font-semibold">{resumen}</p>
       {children ? <div className="max-w-prose text-grada-suave">{children}</div> : null}
       {demostracion}
@@ -48,7 +51,7 @@ export function FichaAprendizaje({
           <ul className="flex flex-wrap gap-2">
             {relacionados.map((r) => (
               <li key={r.href}>
-                <Link href={r.href} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-borde-control px-4 font-semibold hover:border-blanco">
+                <Link href={r.href} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-borde-control px-4 font-semibold hover:border-trazo">
                   {r.texto}
                 </Link>
               </li>
@@ -57,6 +60,7 @@ export function FichaAprendizaje({
         </div>
       ) : null}
       {pie ? <div className="mt-auto border-t border-borde pt-3">{pie}</div> : null}
+      </div>
     </article>
   );
 }

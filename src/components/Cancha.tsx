@@ -66,10 +66,10 @@ export function Cancha({ escena, posiciones, vertical = false, mostrarRecorridos
         </marker>
       </defs>
 
-      <rect width={anchoVista} height={altoVista} fill="#144a86" />
+      <rect width={anchoVista} height={altoVista} fill="var(--color-cancha-marco)" />
 
       <g transform={transformacion}>
-        <rect x={-mx} y={-my} width={largo} height={ancho} {...linea} fill="#1b5faa" />
+        <rect x={-mx} y={-my} width={largo} height={ancho} {...linea} fill="var(--color-cancha)" />
         <line x1="0" y1={-my} x2="0" y2={my} {...linea} />
         <circle r="3" {...linea} />
         <circle r="0.18" fill="#ffffff" />

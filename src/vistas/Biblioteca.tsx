@@ -40,7 +40,7 @@ type FiltroModalidad = Modalidad | "";
 const POR_PAGINA = 12;
 
 const CHIP =
-  "inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-blanco peer-checked:bg-blanco peer-checked:font-semibold peer-checked:text-sobre-accion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace";
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-seleccion peer-checked:bg-seleccion peer-checked:font-semibold peer-checked:text-sobre-seleccion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco";
 
 function Listado({ habituales }: { habituales: Participantes }) {
   const [busqueda, setBusqueda] = useState("");
@@ -82,7 +82,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
 
   return (
     <Pagina titulo="Biblioteca de ejercicios" ancho="amplio" entrada="Busca, elige un fundamento y di con quién entrenas.">
-      <label className="flex min-h-13 items-center gap-3 rounded-full border-2 border-blanco/80 bg-noche px-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-enlace">
+      <label className="flex min-h-13 items-center gap-3 rounded-full border-2 border-trazo/80 bg-barra px-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-foco">
         <IconoBuscar className="shrink-0 text-grada-suave" />
         <span className="sr-only">Buscar</span>
         <input
@@ -211,7 +211,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
         </div>
       </div>
 
-      <p aria-live="polite" className="mt-6 mb-3 border-b-2 border-blanco/70 pb-2 font-semibold">
+      <p aria-live="polite" className="mt-6 mb-3 border-b-2 border-trazo/70 pb-2 font-semibold">
         {resultados.length === 1 ? "1 ejercicio" : `${resultados.length} ejercicios`}
         {soloPosibles ? ` para ${describirReparto(reparto)}` : ""}
       </p>
@@ -292,7 +292,7 @@ export function VistaEjercicio({ id }: { id: string }) {
       </p>
 
       {/* Marcador de la dosis: lo que se mira en la cancha, en cifras grandes. */}
-      <section aria-label="Dosis" className="motivo-cancha mb-6 rounded-(--radius-panel) border-2 border-blanco/80 bg-pista-oscura p-4 text-blanco sm:p-5">
+      <section aria-label="Dosis" className="motivo-cancha mb-6 rounded-(--radius-panel) border-2 border-trazo/80 bg-pista-oscura p-4 text-blanco sm:p-5">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
           <div>
             <dt className="text-sm text-blanco/85">Series</dt>
@@ -314,7 +314,7 @@ export function VistaEjercicio({ id }: { id: string }) {
           </div>
           <div>
             <dt className="text-sm text-blanco/85">En total</dt>
-            <dd className="cifra text-4xl text-enlace">
+            <dd className="cifra text-4xl text-destaque">
               {minutosEstimados(e)}
               <span className="ml-1 text-lg">min</span>
             </dd>
@@ -355,7 +355,7 @@ export function VistaEjercicio({ id }: { id: string }) {
             <ol className="max-w-prose space-y-3 text-lg">
               {e.explicacion.map((paso, i) => (
                 <li key={paso} className="flex gap-3">
-                  <span aria-hidden="true" className="cifra grid size-8 shrink-0 place-items-center rounded-full bg-peto text-lg text-sobre-accion">
+                  <span aria-hidden="true" className="cifra grid size-8 shrink-0 place-items-center rounded-full bg-peto text-lg text-sobre-peto">
                     {i + 1}
                   </span>
                   <span>{paso}</span>

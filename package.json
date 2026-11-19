@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "verificar": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "verificar": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "contraste:temas": "node scripts/contraste-temas.mjs",
+    "revisar:paleta": "node scripts/revisar-paleta.mjs",
+    "revisar:paleta:dev": "node scripts/revisar-paleta.mjs dev"
   },
   "dependencies": {
     "next": "16.4.6",

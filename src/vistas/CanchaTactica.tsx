@@ -28,6 +28,7 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
     <Pagina
       titulo="Cancha táctica"
       ancho="amplio"
+      cabecera="pista"
       entrada="Elige cuántos sois y verás solo las jugadas que podéis hacer. Cada ficha de la cancha es una persona real."
     >
       <Panel className="space-y-5">

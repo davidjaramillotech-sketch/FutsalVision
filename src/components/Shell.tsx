@@ -75,10 +75,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r-2 border-blanco/80 bg-noche px-3 py-6 lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r-2 border-trazo/80 bg-barra px-3 py-6 lg:flex"
       >
-        <Link href="/" className="titular mb-6 block px-3 text-4xl leading-none text-blanco">
-          Futsal <span className="text-peto">Vision</span>
+        <Link href="/" className="titular mb-6 block px-3 text-4xl leading-none text-grada">
+          Futsal <span className="text-marca">Vision</span>
         </Link>
         {GRUPOS.map((g) => (
           <div key={g.titulo ?? "principal"} className="mb-4">
@@ -118,7 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-blanco/80 bg-noche pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-trazo/80 bg-barra pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {PESTANAS.map(({ ruta, incluye }) => (

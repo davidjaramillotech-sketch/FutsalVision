@@ -32,7 +32,7 @@ function Accesos() {
       <ul className="grid grid-cols-2 gap-3">
         {ACCESOS.map(({ href, titulo, texto, Icono }) => (
           <li key={href}>
-            <Link href={href} className="flex h-full min-h-24 flex-col justify-between gap-2 rounded-(--radius-panel) border-2 border-borde bg-linea p-3 hover:border-blanco/80">
+            <Link href={href} className="flex h-full min-h-24 flex-col justify-between gap-2 rounded-(--radius-panel) border-2 border-borde bg-linea p-3 hover:border-trazo/80">
               <Icono className="size-7 text-enlace" />
               <span>
                 <span className="titular block text-xl leading-none">{titulo}</span>
@@ -62,9 +62,9 @@ export function VistaInicio() {
   const lunes = lunesDe(hoy);
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
   const minutos = (
-    <div className="shrink-0 rounded-(--radius-control) border-2 border-blanco/80 bg-noche px-4 py-2 text-center">
+    <div className="shrink-0 rounded-(--radius-control) border-2 border-trazo/80 bg-noche px-4 py-2 text-center">
       <span className="block text-sm text-blanco/85">Duración</span>
-      <span className="cifra block text-5xl text-enlace">{perfil.minutosPorSesion}</span>
+      <span className="cifra block text-5xl text-destaque">{perfil.minutosPorSesion}</span>
       <span className="block text-sm text-blanco/85">minutos</span>
     </div>
   );
@@ -185,7 +185,7 @@ export function VistaInicio() {
             })}
           </ol>
           <p className="mt-2 text-sm text-grada-suave">
-            Círculo vacío: sesión prevista. Círculo verde con marca: sesión hecha. Con borde lima: hoy.
+            Círculo vacío: sesión prevista. Círculo relleno con marca: sesión hecha. Con borde marcado: hoy.
           </p>
         </Seccion>
 
@@ -216,7 +216,7 @@ function Bienvenida() {
     <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10">
       <div className="grid items-center gap-6 lg:grid-cols-2">
         <div>
-          <p className="titular text-2xl text-peto">Futsal Vision</p>
+          <p className="titular text-2xl text-marca">Futsal Vision</p>
           <h1 className="titular mt-1 text-5xl sm:text-6xl">Entrena fútbol sala con quien tengas hoy</h1>
           <p className="mt-4 max-w-prose text-lg text-grada-suave">
             Futsal Vision arma tu sesión según cuántos sois y si hay portero: solo, en pareja o con el equipo. Con plan de
@@ -228,7 +228,7 @@ function Bienvenida() {
           </div>
         </div>
         <figure>
-          <div className="overflow-hidden rounded-(--radius-panel) border-2 border-blanco/80">
+          <div className="overflow-hidden rounded-(--radius-panel) border-2 border-trazo/80">
             <Cancha escena={escena} posiciones={posicionesEn(escena, 0)} />
           </div>
           <figcaption className="mt-2 text-sm text-grada-suave">
