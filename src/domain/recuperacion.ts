@@ -79,6 +79,32 @@ export const SENALES_DE_ALARMA: readonly string[] = [
   "Dolor en el pecho, falta de aire desproporcionada o desmayo: pide atención urgente.",
 ];
 
+/** Señales ante las que, además de no hacer la rutina, hay que pedir atención urgente (índices de la lista). */
+const SENALES_URGENTES = new Set([SENALES_DE_ALARMA[3], SENALES_DE_ALARMA[4]]);
+
+export interface ConsejoParar {
+  titulo: string;
+  mensaje: string;
+  urgente: boolean;
+}
+
+/**
+ * Con alguna señal de alarma marcada no se propone rutina: se explica a quién acudir. No diagnostica.
+ * Devuelve `null` si no hay ninguna señal reconocida.
+ */
+export function consejoPorSenales(marcadas: readonly string[]): ConsejoParar | null {
+  const reconocidas = marcadas.filter((s) => SENALES_DE_ALARMA.includes(s));
+  if (reconocidas.length === 0) return null;
+  const urgente = reconocidas.some((s) => SENALES_URGENTES.has(s));
+  return {
+    titulo: "Hoy no hagas la rutina ni entrenes",
+    mensaje: urgente
+      ? "Pide atención urgente ahora (emergencias o un servicio médico) y que te valore un profesional sanitario. No te quedes solo."
+      : "Para y pide que te valore un profesional sanitario antes de volver a entrenar. Si empeora o aparece dolor en el pecho, mareo o desmayo, pide atención urgente.",
+    urgente,
+  };
+}
+
 export interface ContextoRecuperacion {
   minutos: DuracionRecuperacion;
   momento: MomentoRecuperacion;

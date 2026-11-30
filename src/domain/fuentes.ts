@@ -23,6 +23,15 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "completa",
     url: "https://www.tff.org/Resources/TFF/Documents/MHK/2025-2026/futsal-laws-of-the-game.pdf",
   },
+  S24: {
+    id: "S24",
+    titulo: "Futsal Laws of the Game 2026-27",
+    organizacion: "FIFA (copia alojada por la Confederación Asiática, AFC)",
+    anio: "2026",
+    tipo: "Reglamento oficial, en vigor desde el 22 de octubre de 2026",
+    lectura: "consulta",
+    url: "https://assets.the-afc.com/downloads/referees/Futsal-Laws-of-the-Game-2026-2027_EN.pdf",
+  },
   S3: {
     id: "S3",
     titulo: "FIFA Futsal Coaching Manual",

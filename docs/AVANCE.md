@@ -24,3 +24,23 @@ Los registros completos de cada ejecución quedan en `registros-validacion/` (fu
 - **Pruebas:** TypeScript y ESLint limpios; 1191 unitarias (+1 `todo`); build; e2e móvil y escritorio de demostraciones, recorridos, áreas, responsive, offline y app (12/12). Revisión visual de capturas en móvil sin errores de consola.
 - **Pendiente:** revisión de un entrenador titulado; ejercicios de balón parado y portero-jugador.
 - **Siguiente:** Defensa colectiva.
+
+## Lotes 3 a 7 — cerrados (commit conjunto, 2026-11-30)
+
+El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El 2026-11-30 se completó la validación sobre el build final, por tandas y en primer plano: **13 suites e2e en móvil y escritorio, 261 pruebas en verde y 1 omitida a propósito** (registros `V2` a `V6`). La suite nueva `lecciones` tenía dos selectores ambiguos propios (no fallaba la app); se afinaron sin quitar comprobaciones. Los lotes van en un solo commit porque comparten `taxonomia.ts`, `fundamentos.ts`, `ejercicios.ts`, `esquemas.ts` y `Academia.tsx`.
+
+| Lote | Contenido | Archivos principales | Verificado |
+|---|---|---|---|
+| 3 · Defensa colectiva | 7 ejercicios (88 → 95) con esquema: basculación, cambio de marca, repliegue, segundo palo, pívot, rombo, presión alta. Temas `def-basculacion`, `def-repliegue`, `def-presion` | `ejercicios-defensa-colectiva.ts`, `esquemas-defensa-colectiva.ts`, `ampliacion-lote3.test.ts` | tsc, eslint, unitarias, build, capturas, e2e `demostraciones` (14/14) |
+| 4 · Microlecciones | 23 lecciones en `/lecciones` (4 niveles, 8 temas) con pregunta razonada; enlazadas desde Academia, fundamentos, fichas, Conceptos y menú. Fuente S24 (reglas 2026-27) | `lecciones.ts`, `vistas/Leccion*.tsx`, `app/lecciones/`, `lecciones.test.ts`, `e2e/lecciones.spec.ts` | tsc, eslint, unitarias, build, revisión móvil (axe 0, sin desbordamiento, sin errores de consola) |
+| 5 · Centro táctico | 9 jugadas nuevas (9 → 18), ficha por jugada (objetivo, claves, errores, práctica), filtro por tipo, «ver todas», 4 situaciones «Decide tú» (12 consecuencias); 3 ejercicios de balón parado y portero-jugador (95 → 98) | `escenas-ampliacion.ts`, `fichas-tacticas.ts`, `decisiones.ts`, `DecideTu.tsx`, `CanchaTactica.tsx`, `ejercicios-balon-parado.ts`, `centro-tactico.test.ts` | tsc, eslint, unitarias, build, revisión móvil |
+| 6 · Demostraciones | 3 esquemas (`vel-reaccion`, `hab-tecnica-cuadrado`, `tiro-espacio-reducido`): 89 de 98 con demostración | `esquemas-pendientes.ts` | unitarias, build, capturas |
+| 7 · Recuperación y Entrenar | Señales de alarma marcables que detienen la rutina; «Por qué» de cada ejercicio en la sesión | `recuperacion.ts`, `vistas/Recuperacion.tsx`, `motivos.ts`, `motivos.test.ts` | tsc, eslint, unitarias, build, revisión móvil de Recuperación (no de Entrenar) |
+
+**Revisión de solo lectura (tras los lotes 2–7), corregida:** regla del expulsado (no vuelve; entra un sustituto); 10 jugadas y esquemas en los que un pase o tiro atravesaba a un rival o al portero (ahora lo vigila `tests/unit/trayectorias.test.ts`); último defensor mal colocado en la presión alta; 2 contra 1 que pasaba demasiado tarde; lecciones mal asignadas a Tiro; texto y repetición de «Decide tú»; una errata. Además, en la sesión por fundamento los ejercicios principales van ya antes que los secundarios de cualquier foco. Estas correcciones tocan también archivos del lote 2 (`esquemas-juego-real.ts`) y del lote 1 (`sesion.ts`).
+
+**Estado final de las comprobaciones ligeras:** TypeScript y ESLint limpios; 1516 unitarias (+1 `todo`); build correcto (165 páginas en el service worker). Registros `N5` a `N10` en `registros-validacion/`.
+
+**Cómo correr las e2e en este equipo:** tandas de 2–4 suites en primer plano (cada una arranca y cierra su servidor); en segundo plano el sistema puede detenerlas por falta de memoria.
+
+**Pendientes conocidos:** 9 ejercicios sin demostración (documentados en `calidad-demostraciones.test.ts`); progreso de lecciones sin guardar (requiere cambiar la persistencia y las copias, con pruebas de compatibilidad); posiciones secundarias, espacio disponible e historial en la selección de la sesión; ningún contenido revisado por entrenador ni fisioterapeuta; la skill global `futsal-research-evidence` no registra S24 (no se tocó la configuración global).

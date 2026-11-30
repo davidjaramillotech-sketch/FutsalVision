@@ -1,3 +1,4 @@
+import { ESCENAS_AMPLIACION } from "./escenas-ampliacion";
 import type { NivelEvidencia, Posicion, Reparto } from "./types";
 
 /**
@@ -53,7 +54,7 @@ export interface Escena {
 
 const CANCHA = { largo: 40, ancho: 20 };
 
-export const ESCENAS: Escena[] = [
+const BASE: Escena[] = [
   {
     id: "zigzag-tiro",
     titulo: "Conducción en zigzag y tiro",
@@ -358,6 +359,9 @@ export const ESCENAS: Escena[] = [
     nivelEvidencia: "P",
   },
 ];
+
+/** Todas las jugadas: las originales y las del centro táctico (ampliación). */
+export const ESCENAS: Escena[] = [...BASE, ...ESCENAS_AMPLIACION];
 
 const POR_ID = new Map(ESCENAS.map((e) => [e.id, e]));
 

@@ -261,31 +261,32 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // Reparte los ejercicios principales alternando focos, sin pasarse del tiempo disponible.
   const omitidos: Ejercicio[] = [];
   const base = semilla(o.fecha);
-  // Dentro de cada foco, primero los ejercicios de tema principal del fundamento elegido (con un área o
-  // sin enfoque, todos lo son); cada grupo rota con la fecha para variar de un día a otro.
+  // Primero, en todos los focos, los ejercicios de tema principal del fundamento elegido; después los
+  // secundarios (con un área o sin enfoque, todos son principales). Cada grupo rota con la fecha.
   const rotar = (lista: Ejercicio[], i: number) => {
     const giro = lista.length ? (base + i) % lista.length : 0;
     return [...lista.slice(giro), ...lista.slice(0, giro)];
   };
-  const colas = utiles.map((c, i) => {
-    const lista = porCategoria(c);
-    return [...rotar(lista.filter(esPrincipal), i), ...rotar(lista.filter((e) => !esPrincipal(e)), i)];
-  });
-  let quedan = true;
-  while (quedan && principales.length < tope()) {
-    quedan = false;
-    for (const cola of colas) {
-      const e = cola.shift();
-      if (!e) continue;
-      quedan = true;
-      const item = ajustar(e);
-      if (!item) {
-        omitidos.push(e);
-        continue;
+  const tandas = [esPrincipal, (e: Ejercicio) => !esPrincipal(e)].map((vale) =>
+    utiles.map((c, i) => rotar(porCategoria(c).filter(vale), i)),
+  );
+  for (const colas of tandas) {
+    let quedan = true;
+    while (quedan && principales.length < tope()) {
+      quedan = false;
+      for (const cola of colas) {
+        const e = cola.shift();
+        if (!e) continue;
+        quedan = true;
+        const item = ajustar(e);
+        if (!item) {
+          omitidos.push(e);
+          continue;
+        }
+        principales.push(item);
+        minutos += minutosDeItem(item);
+        if (principales.length >= tope()) break;
       }
-      principales.push(item);
-      minutos += minutosDeItem(item);
-      if (principales.length >= tope()) break;
     }
   }
 

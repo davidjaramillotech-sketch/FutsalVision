@@ -1,0 +1,875 @@
+import type { IdFundamento } from "./fundamentos";
+import type { NivelEvidencia } from "./types";
+
+/**
+ * Microlecciones de la Academia (2 a 5 minutos). Cada una tiene objetivo, explicación sencilla,
+ * ejemplo de partido, errores comunes, ejercicios para practicarla, una pregunta de comprobación con
+ * respuesta razonada y relación con otras lecciones. La animación o el diagrama, cuando ayuda, es una
+ * jugada (`escenas.ts`) o una demostración de ejercicio (`catalogo-demos.ts`) que ya existe.
+ *
+ * Fuentes: las reglas citan S24 (Reglas de Juego de Futsal 2026-27); los principios tácticos, S3 y S4
+ * (manuales de FIFA) como contexto. Lo demás es práctica de campo [P], sin revisión de un entrenador
+ * titulado. Nada de esto está copiado de las fuentes: son explicaciones propias.
+ */
+
+export type NivelLeccion = "principiante" | "intermedio" | "avanzado" | "experto";
+
+export type TemaLeccion = "tecnica" | "pase" | "movimiento" | "ataque" | "defensa" | "transicion" | "portero" | "reglas";
+
+export const NIVELES_LECCION: readonly { id: NivelLeccion; nombre: string; descripcion: string }[] = [
+  { id: "principiante", nombre: "Principiante", descripcion: "Las bases: dónde ponerte, cómo recibir y las reglas que más se usan." },
+  { id: "intermedio", nombre: "Intermedio", descripcion: "Jugar en pareja y en equipo: combinar, cubrir y reaccionar." },
+  { id: "avanzado", nombre: "Avanzado", descripcion: "Sistemas, presión, superioridades y juego con pívot." },
+  { id: "experto", nombre: "Experto", descripcion: "Leer el partido y asumir riesgos con criterio." },
+];
+
+export const NOMBRE_TEMA_LECCION: Record<TemaLeccion, string> = {
+  tecnica: "Técnica y control",
+  pase: "Pase y recepción",
+  movimiento: "Sin balón y espacios",
+  ataque: "Ataque",
+  defensa: "Defensa",
+  transicion: "Transiciones",
+  portero: "Portero",
+  reglas: "Reglamento",
+};
+
+export interface OpcionRespuesta {
+  texto: string;
+  correcta: boolean;
+  /** Por qué sí o por qué no: se muestra al comprobar. */
+  explicacion: string;
+}
+
+export interface Leccion {
+  id: string;
+  titulo: string;
+  nivel: NivelLeccion;
+  tema: TemaLeccion;
+  /** Tiempo de lectura y práctica mental, no de ejercicio. */
+  minutos: 2 | 3 | 4 | 5;
+  objetivo: string;
+  /** La idea, en párrafos cortos y sin jerga innecesaria. */
+  explicacion: string[];
+  ejemplo: string;
+  /** Jugada sobre la cancha (`escenaId`) o demostración de ejercicio (`demoId`). Como mucho una. */
+  escenaId?: string;
+  demoId?: string;
+  errores: string[];
+  /** Ejercicios de la biblioteca para practicarlo. */
+  ejercicios: string[];
+  pregunta: { enunciado: string; opciones: OpcionRespuesta[] };
+  /** Lecciones relacionadas. */
+  relacionadas: string[];
+  fuentes: string[];
+  nivelEvidencia: NivelEvidencia;
+}
+
+export const LECCIONES: readonly Leccion[] = [
+  // ═════════════════ PRINCIPIANTE ═════════════════
+  {
+    id: "perfil-corporal",
+    titulo: "Perfílate antes de recibir",
+    nivel: "principiante",
+    tema: "tecnica",
+    minutos: 3,
+    objetivo: "Colocar el cuerpo para ver el balón y el campo a la vez antes de que llegue el pase.",
+    explicacion: [
+      "Si recibes de espaldas al juego, solo ves a quien te pasa. Si te colocas de lado, ves el balón y también a tus compañeros y rivales.",
+      "El momento es antes: mientras el balón viaja, abre un pie hacia donde quieres jugar y mira por encima del hombro.",
+    ],
+    ejemplo: "Eres ala en la banda y te llega el pase del cierre. De lado y con la pierna de fuera adelantada, controlas hacia delante en vez de devolver atrás.",
+    demoId: "control-orientado",
+    errores: [
+      "Mirar solo el balón y descubrir al rival cuando ya lo tienes encima.",
+      "Esperar quieto con los dos pies en paralelo.",
+      "Controlar hacia el lado del defensor porque no lo habías visto.",
+    ],
+    ejercicios: ["tec-control-orientado", "pas-largo-cambio-orientacion"],
+    pregunta: {
+      enunciado: "El balón viaja hacia ti en la banda. ¿Qué haces primero?",
+      opciones: [
+        { texto: "Miro por encima del hombro y me coloco de lado.", correcta: true, explicacion: "Así decides antes de tocar el balón y ganas tiempo." },
+        { texto: "Corro hacia el balón sin mirar nada más.", correcta: false, explicacion: "Llegas antes, pero sin saber si hay un rival detrás." },
+        { texto: "Espero a controlarlo y después miro.", correcta: false, explicacion: "Cuando miras, el defensor ya ha llegado." },
+      ],
+    },
+    relacionadas: ["pase-a-la-pierna", "apoyo-sin-balon"],
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "pase-a-la-pierna",
+    titulo: "Pasa a la pierna que toca",
+    nivel: "principiante",
+    tema: "pase",
+    minutos: 3,
+    objetivo: "Elegir a qué pie o a qué espacio va el pase según dónde esté el rival.",
+    explicacion: [
+      "Un buen pase no llega solo al compañero: le dice qué hacer. Al pie alejado del rival, le deja protegerlo; delante, le invita a correr.",
+      "En fútbol sala el pase suele ir raso y firme: el balón bota poco y un pase flojo se intercepta.",
+    ],
+    ejemplo: "El pívot tiene un defensor por su lado derecho: tu pase va a su pie izquierdo.",
+    demoId: "pase-largo-cambio",
+    errores: [
+      "Pasar al pie más cercano al defensor.",
+      "Pasar flojo en una zona con rivales.",
+      "Pasar al sitio donde estaba el compañero y no a donde va.",
+    ],
+    ejercicios: ["tec-pared-pases", "pas-suela-companero", "tec-rondo"],
+    pregunta: {
+      enunciado: "Tu compañero corre hacia el espacio libre. ¿Dónde le pasas?",
+      opciones: [
+        { texto: "Por delante, en su carrera.", correcta: true, explicacion: "Recibe sin frenar y mantiene la ventaja." },
+        { texto: "A sus pies, donde está ahora.", correcta: false, explicacion: "Cuando llegue el balón ya habrá pasado: tendrá que frenar o volver." },
+        { texto: "Alto, para que lo baje con el pecho.", correcta: false, explicacion: "Es más lento y más difícil de controlar." },
+      ],
+    },
+    relacionadas: ["perfil-corporal", "la-pared"],
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "la-suela",
+    titulo: "La suela: tu herramienta en la pista",
+    nivel: "principiante",
+    tema: "tecnica",
+    minutos: 2,
+    objetivo: "Saber cuándo parar, proteger o mover el balón con la planta del pie.",
+    explicacion: [
+      "Pisar el balón lo detiene en seco y lo deja siempre al alcance. Con la suela puedes esconderlo del rival o cambiar de dirección en poco espacio.",
+      "El peso se queda en la pierna de apoyo: la suela acaricia el balón, no lo aplasta.",
+    ],
+    ejemplo: "Un rival viene por tu derecha: pisas el balón y lo arrastras hacia la izquierda, poniendo tu cuerpo en medio.",
+    demoId: "proteccion-suela",
+    errores: [
+      "Cargar el peso encima del balón.",
+      "Pisarlo y quedarte mirándolo.",
+      "Usar siempre el mismo pie.",
+    ],
+    ejercicios: ["reg-suela", "hab-proteccion-suela", "pas-suela-companero"],
+    pregunta: {
+      enunciado: "Al pisar el balón, ¿dónde está tu peso?",
+      opciones: [
+        { texto: "En la pierna de apoyo.", correcta: true, explicacion: "Así puedes mover el balón y no te resbalas." },
+        { texto: "Encima del balón.", correcta: false, explicacion: "Te desequilibras y puedes torcerte el tobillo." },
+        { texto: "Repartido a medias.", correcta: false, explicacion: "Pierdes libertad para mover el pie que pisa." },
+      ],
+    },
+    relacionadas: ["perfil-corporal", "jugar-con-pivot"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "apoyo-sin-balon",
+    titulo: "Sin balón también juegas: ofrece una línea de pase",
+    nivel: "principiante",
+    tema: "movimiento",
+    minutos: 3,
+    objetivo: "Moverte para que quien tiene el balón pueda pasarte sin que un rival lo corte.",
+    explicacion: [
+      "Una línea de pase es el camino libre entre el balón y tú. Si un rival está en medio, no existes para el pase.",
+      "Muévete a un lado hasta que veas el balón sin nadie delante, y hazlo cuando tu compañero pueda mirarte.",
+    ],
+    ejemplo: "En un rondo, si el defensor te tapa, das dos pasos a un lado: ahora el pase entra.",
+    demoId: "rondo-3v1",
+    errores: [
+      "Quedarte escondido detrás de un defensor.",
+      "Pedir el balón pegado a quien lo tiene: un solo rival os tapa a los dos.",
+      "Pasar y quedarte quieto mirando.",
+    ],
+    ejercicios: ["tec-rondo", "jue-2v1-fijar", "tac-pared"],
+    pregunta: {
+      enunciado: "Un defensor está justo entre tú y quien tiene el balón. ¿Qué haces?",
+      opciones: [
+        { texto: "Me muevo a un lado hasta ver el balón libre.", correcta: true, explicacion: "Abres una línea de pase." },
+        { texto: "Pido el balón más fuerte.", correcta: false, explicacion: "El pase seguirá chocando con el defensor." },
+        { texto: "Me acerco al defensor.", correcta: false, explicacion: "Le facilitas tapar el pase." },
+      ],
+    },
+    relacionadas: ["amplitud-y-profundidad", "la-pared"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "saques-cuatro-segundos",
+    titulo: "Saques: cuatro segundos y cinco metros",
+    nivel: "principiante",
+    tema: "reglas",
+    minutos: 3,
+    objetivo: "Saber cómo se reanuda el juego en la banda, la esquina y la portería.",
+    explicacion: [
+      "El saque de banda se hace con el pie, con el balón quieto sobre la línea. Los rivales, a 5 metros como mínimo, y no vale gol directo.",
+      "En saques de banda, de esquina y de meta hay 4 segundos desde que el equipo está preparado o el árbitro lo indica.",
+      "El saque de meta lo lanza el portero con la mano desde cualquier punto de su área; los rivales esperan fuera hasta que el balón está en juego.",
+    ],
+    ejemplo: "Saque de banda: antes de poner el balón, ya sabéis quién pide, quién bloquea y quién queda atrás. Cuatro segundos pasan rápido.",
+    errores: [
+      "Colocar el balón sin tener a nadie preparado y agotar los 4 segundos.",
+      "Acercarse a menos de 5 metros en un saque rival.",
+      "Tirar directo a portería en un saque de banda.",
+    ],
+    ejercicios: ["jue-3v3-porteros", "jue-salida-presion"],
+    pregunta: {
+      enunciado: "Sacas de banda y tiras directamente a portería. El balón entra sin que nadie lo toque. ¿Qué pasa?",
+      opciones: [
+        { texto: "No es gol: de un saque de banda no se puede marcar directamente.", correcta: true, explicacion: "Tiene que tocarlo antes otro jugador." },
+        { texto: "Es gol.", correcta: false, explicacion: "El reglamento no permite gol directo de saque de banda." },
+        { texto: "Se repite el saque.", correcta: false, explicacion: "No se repite: no es gol y se reanuda según la regla." },
+      ],
+    },
+    relacionadas: ["faltas-acumuladas", "portero-pies-y-reloj"],
+    fuentes: ["S24"],
+    nivelEvidencia: "E",
+  },
+  {
+    id: "entre-balon-y-porteria",
+    titulo: "Defender: entre el balón y tu portería",
+    nivel: "principiante",
+    tema: "defensa",
+    minutos: 3,
+    objetivo: "Colocarte para que el atacante no tenga el camino directo a gol.",
+    explicacion: [
+      "Imagina una línea desde el balón hasta el centro de tu portería: tu sitio está sobre ella, a uno o dos pasos del atacante.",
+      "Con las rodillas flexionadas y el cuerpo de lado puedes seguirle sin cruzar los pies y empujarle hacia la banda.",
+    ],
+    ejemplo: "El rival conduce por la derecha: te colocas un poco por dentro y le dejas la banda, donde el ángulo de tiro es peor.",
+    demoId: "uno-v-uno-defensivo",
+    errores: [
+      "Lanzarte a por el balón y quedar superado.",
+      "Defender de frente, con los pies en paralelo.",
+      "Dejar libre el centro.",
+    ],
+    ejercicios: ["def-perfil-desplazamientos", "def-1v1-porteria", "def-temporizar-banda"],
+    pregunta: {
+      enunciado: "¿Hacia dónde conviene llevar al atacante?",
+      opciones: [
+        { texto: "Hacia la banda.", correcta: true, explicacion: "Allí tiene menos ángulo y menos opciones." },
+        { texto: "Hacia el centro.", correcta: false, explicacion: "Es donde más peligro tiene su tiro." },
+        { texto: "Da igual mientras no te regatee.", correcta: false, explicacion: "La posición también decide cuánto peligro crea." },
+      ],
+    },
+    relacionadas: ["presionar-y-cubrir", "temporizar"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+
+  // ═════════════════ INTERMEDIO ═════════════════
+  {
+    id: "la-pared",
+    titulo: "La pared: pasa y acelera",
+    nivel: "intermedio",
+    tema: "ataque",
+    minutos: 3,
+    objetivo: "Superar a un defensor combinando con un compañero que te devuelve al primer toque.",
+    explicacion: [
+      "Pasas y, nada más soltar el balón, corres al espacio por el otro lado del defensor.",
+      "Quien recibe devuelve a un toque y al espacio, no a tus pies.",
+    ],
+    ejemplo: "Ala con un defensor delante y pívot cerca: pase al pívot, acelera por la espalda del defensor y recibe de cara.",
+    escenaId: "pared",
+    errores: [
+      "Pasar y mirar cómo llega el balón antes de correr.",
+      "Devolver a los pies en vez de al espacio.",
+      "Correr por el mismo lado por el que está el defensor.",
+    ],
+    ejercicios: ["tac-pared", "fin-pared-tiro", "hab-paredes-movimiento"],
+    pregunta: {
+      enunciado: "¿Cuándo debe salir quien da el primer pase?",
+      opciones: [
+        { texto: "En cuanto suelta el balón.", correcta: true, explicacion: "El defensor mira el balón un instante: ahí ganas la ventaja." },
+        { texto: "Cuando el compañero controla.", correcta: false, explicacion: "El defensor ya habrá girado contigo." },
+        { texto: "Cuando recibe la devolución.", correcta: false, explicacion: "No habrá devolución al espacio si no te has movido." },
+      ],
+    },
+    relacionadas: ["paralela-y-diagonal", "jugar-con-pivot"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "paralela-y-diagonal",
+    titulo: "Paralela y diagonal: dos desmarques, dos mensajes",
+    nivel: "intermedio",
+    tema: "movimiento",
+    minutos: 3,
+    objetivo: "Elegir entre correr pegado a la banda o cortar hacia dentro según deje el defensor.",
+    explicacion: [
+      "La paralela corre junto a la banda y estira a la defensa. La diagonal corta hacia el centro, el espacio más peligroso.",
+      "Mira a tu defensor: si te da la banda, paralela; si te da el centro, diagonal.",
+    ],
+    ejemplo: "El cierre tiene el balón: un ala va en paralela y el otro en diagonal. La defensa debe elegir a quién seguir.",
+    escenaId: "paralela-diagonal",
+    errores: [
+      "Los dos al mismo espacio.",
+      "Desmarcarse antes de que el poseedor pueda pasar.",
+      "Correr siempre el mismo movimiento.",
+    ],
+    ejercicios: ["tac-paralela-diagonal", "jue-3v2-finalizar"],
+    pregunta: {
+      enunciado: "Tu defensor se coloca por dentro y te deja la banda. ¿Qué haces?",
+      opciones: [
+        { texto: "Una paralela por la banda.", correcta: true, explicacion: "Atacas el espacio que te ha dejado." },
+        { texto: "Una diagonal hacia su espalda por dentro.", correcta: false, explicacion: "Ahí está él: es más fácil que corte el pase." },
+        { texto: "Me quedo quieto esperando.", correcta: false, explicacion: "Sin movimiento no hay ventaja." },
+      ],
+    },
+    relacionadas: ["apoyo-sin-balon", "sistemas-juego"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "amplitud-y-profundidad",
+    titulo: "Ocupar la pista: amplitud y profundidad",
+    nivel: "intermedio",
+    tema: "movimiento",
+    minutos: 4,
+    objetivo: "Repartiros para que la defensa tenga que cubrir más espacio.",
+    explicacion: [
+      "Amplitud es ocupar las dos bandas; profundidad, tener a alguien adelantado que amenace la portería.",
+      "Si los cuatro os juntáis alrededor del balón, cuatro defensores bastan para taparos. Separados, aparecen huecos.",
+    ],
+    ejemplo: "Un cierre atrás, dos alas abiertas y un pívot arriba: entre cada par de defensores hay un pasillo posible.",
+    demoId: "jue-4v3",
+    errores: [
+      "Ir todos hacia el balón.",
+      "Pisar la misma altura que un compañero.",
+      "Abrirse tanto que el pase ya no llega con garantías.",
+    ],
+    ejercicios: ["jue-3v3-porteros", "jue-4v3-superioridad", "tac-rotacion-40"],
+    pregunta: {
+      enunciado: "¿Qué consigue tener a alguien abierto en el lado contrario del balón?",
+      opciones: [
+        { texto: "Obliga a un defensor a vigilarlo y abre espacio por dentro.", correcta: true, explicacion: "Además, es el destino del cambio de juego y del segundo palo." },
+        { texto: "Nada, está lejos del balón.", correcta: false, explicacion: "Estar lejos también influye: estira a la defensa." },
+        { texto: "Que descanse.", correcta: false, explicacion: "Sigue jugando: su posición condiciona a la defensa." },
+      ],
+    },
+    relacionadas: ["paralela-y-diagonal", "segundo-palo"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "presionar-y-cubrir",
+    titulo: "Presionar y cubrir: nunca solo",
+    nivel: "intermedio",
+    tema: "defensa",
+    minutos: 3,
+    objetivo: "Coordinar al defensor del balón con el compañero que protege su espalda.",
+    explicacion: [
+      "El más cercano presiona. El siguiente se coloca en diagonal por detrás: si superan al primero, llega él.",
+      "Cuando el balón cambia de atacante, los papeles se intercambian.",
+    ],
+    ejemplo: "2 contra 2 en la banda: tu compañero sale al balón y tú te quedas dos pasos por detrás y por dentro, viendo a tu atacante.",
+    escenaId: "cobertura-2v2",
+    errores: [
+      "Los dos al balón.",
+      "Cubrir en línea recta detrás del compañero.",
+      "No avisar: «voy» y «cubro» evitan dudas.",
+    ],
+    ejercicios: ["tac-cobertura", "def-cambio-marca", "def-basculacion"],
+    pregunta: {
+      enunciado: "Presiona tu compañero. ¿Dónde te colocas?",
+      opciones: [
+        { texto: "En diagonal por detrás, viendo balón y atacante.", correcta: true, explicacion: "Puedes cubrir si le superan sin perder a tu marca." },
+        { texto: "A su lado, a la misma altura.", correcta: false, explicacion: "Un pase o un regate os supera a los dos." },
+        { texto: "Pegado a mi atacante, sin mirar el balón.", correcta: false, explicacion: "Si le superan, nadie llega a tiempo." },
+      ],
+    },
+    relacionadas: ["entre-balon-y-porteria", "basculacion"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "temporizar",
+    titulo: "Temporizar: ganar tiempo cuando sois menos",
+    nivel: "intermedio",
+    tema: "defensa",
+    minutos: 3,
+    objetivo: "Frenar un ataque en inferioridad sin lanzarte, hasta que llegue ayuda.",
+    explicacion: [
+      "En 1 contra 2, ir a por el balón regala el pase al libre. Retrocede despacio por el centro, entre el balón y tu portería.",
+      "Amaga para que duden: cada segundo que ganas acerca a un compañero.",
+    ],
+    ejemplo: "Dos rivales salen al contraataque. Te colocas en medio, retrocedes y les obligas a pasarse lejos de la portería.",
+    demoId: "inferioridad-1v2",
+    errores: [
+      "Salir a por quien conduce.",
+      "Retroceder de golpe hasta la línea de gol.",
+      "Mirar solo el balón y perder al segundo atacante.",
+    ],
+    ejercicios: ["def-inferioridad-1v2", "def-repliegue", "jue-transicion-oleadas"],
+    pregunta: {
+      enunciado: "Estás solo ante dos atacantes y a 10 metros de tu portería. ¿Qué priorizas?",
+      opciones: [
+        { texto: "Proteger el centro y retroceder poco a poco.", correcta: true, explicacion: "Ganas tiempo y les dejas opciones peores." },
+        { texto: "Robar cuanto antes.", correcta: false, explicacion: "Si fallas, quedan dos contra el portero." },
+        { texto: "Marcar al que no tiene el balón.", correcta: false, explicacion: "El poseedor avanzaría libre hasta la portería." },
+      ],
+    },
+    relacionadas: ["primer-segundo", "entre-balon-y-porteria"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "primer-segundo",
+    titulo: "Transiciones: el primer segundo decide",
+    nivel: "intermedio",
+    tema: "transicion",
+    minutos: 3,
+    objetivo: "Cambiar de atacar a defender (y al revés) sin quedarte mirando.",
+    explicacion: [
+      "Al perder el balón, el más cercano presiona de inmediato para frenar la salida; los demás vuelven por el centro.",
+      "Al recuperarlo, mira primero hacia delante: si hay ventaja, atácala antes de que se ordenen.",
+    ],
+    ejemplo: "Tu tiro se para: en vez de lamentarte, tapas el saque rápido del portero.",
+    demoId: "jue-presion",
+    errores: [
+      "Quedarte mirando tu tiro o protestar.",
+      "Presionar todos sin que nadie quede atrás.",
+      "Recuperar y jugar atrás teniendo superioridad delante.",
+    ],
+    ejercicios: ["jue-presion-tras-perdida", "jue-transicion-oleadas", "def-repliegue"],
+    pregunta: {
+      enunciado: "Acabas de perder el balón cerca del área rival. ¿Qué haces?",
+      opciones: [
+        { texto: "Presiono al que lo tiene mientras un compañero queda atrás.", correcta: true, explicacion: "Puedes recuperarlo arriba sin dejar la espalda libre." },
+        { texto: "Espero a ver qué hace.", correcta: false, explicacion: "Le das tiempo para encontrar el pase de contraataque." },
+        { texto: "Vuelvo andando a mi sitio.", correcta: false, explicacion: "Tu equipo defiende con uno menos." },
+      ],
+    },
+    relacionadas: ["temporizar", "presion-alta"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "faltas-acumuladas",
+    titulo: "Faltas acumuladas: defender con la cabeza",
+    nivel: "intermedio",
+    tema: "reglas",
+    minutos: 3,
+    objetivo: "Entender qué cambia a partir de la sexta falta de tu equipo en un tiempo.",
+    explicacion: [
+      "Las faltas castigadas con tiro libre directo se acumulan por equipo y por tiempo.",
+      "Desde la sexta, el tiro libre directo se lanza sin barrera, en general desde la marca de 10 metros.",
+      "Si la falta fue fuera del área pero más cerca de la línea de fondo que esa marca, el equipo que ataca elige entre los 10 metros y el lugar de la falta.",
+    ],
+    ejemplo: "Lleváis cinco faltas y quedan tres minutos: se defiende con distancia y sin meter la pierna por detrás.",
+    errores: [
+      "No saber cuántas faltas lleva el equipo.",
+      "Cortar un contraataque lejano con una falta cuando ya lleváis cinco.",
+      "Protestar desde el banquillo.",
+    ],
+    ejercicios: ["def-temporizar-banda", "def-1v1-porteria"],
+    pregunta: {
+      enunciado: "Vuestra sexta falta del tiempo ocurre cerca del centro de la pista. ¿Cómo se saca?",
+      opciones: [
+        { texto: "Tiro libre directo sin barrera desde los 10 metros.", correcta: true, explicacion: "Es la ocasión que la regla da al rival por acumular faltas." },
+        { texto: "Tiro libre directo con barrera, donde fue la falta.", correcta: false, explicacion: "Desde la sexta ya no hay barrera." },
+        { texto: "Penalti desde 6 metros.", correcta: false, explicacion: "El penalti es para faltas dentro del área." },
+      ],
+    },
+    relacionadas: ["saques-cuatro-segundos", "temporizar"],
+    fuentes: ["S24"],
+    nivelEvidencia: "E",
+  },
+  {
+    id: "portero-pies-y-reloj",
+    titulo: "Portero: manos, pies y reloj",
+    nivel: "intermedio",
+    tema: "portero",
+    minutos: 4,
+    objetivo: "Decidir rápido respetando las limitaciones del portero.",
+    explicacion: [
+      "En su propia mitad, el portero no puede tener el balón más de 4 segundos, con las manos o con los pies.",
+      "Después de jugarlo, no puede volver a tocarlo en su mitad si un compañero se lo devuelve a propósito sin que lo haya tocado un rival.",
+      "Por eso conviene mirar antes de recibir: al salir de la portería ya sabes a quién jugar.",
+    ],
+    ejemplo: "Bloqueas un tiro: mientras te levantas, miras al ala que ya corre y sacas con la mano.",
+    demoId: "portero-pies-pared",
+    errores: [
+      "Empezar a mirar cuando ya corren los 4 segundos.",
+      "Recibir una cesión que no puedes tocar.",
+      "Sacar a un compañero con el rival encima.",
+    ],
+    ejercicios: ["por-pies-pared", "jue-salida-presion"],
+    pregunta: {
+      enunciado: "Sacas a un compañero, él te la devuelve sin que ningún rival la toque y estás en tu mitad. ¿Puedes tocarla?",
+      opciones: [
+        { texto: "No.", correcta: true, explicacion: "La regla no permite esa cesión en tu propia mitad." },
+        { texto: "Sí, con los pies.", correcta: false, explicacion: "Tampoco con los pies: la limitación es tocarla, de cualquier forma." },
+        { texto: "Sí, si estoy dentro del área.", correcta: false, explicacion: "El área no cambia la regla: cuenta toda tu mitad." },
+      ],
+    },
+    relacionadas: ["saques-cuatro-segundos", "salida-de-presion"],
+    fuentes: ["S24", "S4"],
+    nivelEvidencia: "E",
+  },
+
+  // ═════════════════ AVANZADO ═════════════════
+  {
+    id: "superioridad",
+    titulo: "Superioridad: fija y suelta",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 3,
+    objetivo: "Convertir un jugador de más en una ocasión clara.",
+    explicacion: [
+      "Con ventaja numérica, quien conduce avanza hacia un defensor hasta obligarle a salir: eso es fijarlo.",
+      "En ese instante, el balón va al compañero que ha quedado libre.",
+    ],
+    ejemplo: "3 contra 2: conduces por el centro, sale un defensor y pasas a la banda libre; el tercero llega al segundo palo.",
+    demoId: "jue-3v2",
+    errores: [
+      "Pasar sin haber atraído a nadie.",
+      "Conducir hasta chocar con el defensor.",
+      "Los compañeros se acercan al balón y los defensores bastan para todos.",
+    ],
+    ejercicios: ["jue-2v1-fijar", "jue-3v2-finalizar", "jue-4v3-superioridad"],
+    pregunta: {
+      enunciado: "2 contra 1: ¿cuál es la señal para pasar?",
+      opciones: [
+        { texto: "Cuando el defensor se compromete contigo.", correcta: true, explicacion: "Ya no puede llegar a tu compañero." },
+        { texto: "Nada más salir.", correcta: false, explicacion: "El defensor tiene tiempo de cambiar de marca." },
+        { texto: "Cuando estás encima del defensor.", correcta: false, explicacion: "Es fácil que intercepte el pase." },
+      ],
+    },
+    relacionadas: ["amplitud-y-profundidad", "segundo-palo"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "sistemas-juego",
+    titulo: "Sistemas 3-1, 4-0 y 2-2",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 5,
+    objetivo: "Reconocer cómo se reparten los cuatro jugadores de campo y qué pide cada reparto.",
+    explicacion: [
+      "En el 3-1 hay un pívot adelantado como referencia y tres que circulan detrás.",
+      "En el 4-0 no hay referencia fija: se basa en rotaciones y en atacar la espalda de la defensa.",
+      "En el 2-2 hay dos atrás y dos delante. Los equipos cambian de uno a otro durante el partido; no hay pruebas de que uno sea mejor que otro.",
+    ],
+    ejemplo: "Si vuestro pívot está marcado muy de cerca, pasáis a 4-0 para sacar a su defensor del área.",
+    escenaId: "rotacion-40",
+    errores: [
+      "Quedarse en la posición de salida sin rotar.",
+      "Rotar todos a la vez hacia el mismo sitio.",
+      "Elegir un sistema que no encaja con quienes juegan.",
+    ],
+    ejercicios: ["tac-rotacion-40", "jue-4v4-condicionado"],
+    pregunta: {
+      enunciado: "¿Qué define al 4-0?",
+      opciones: [
+        { texto: "No hay un pívot fijo: se juega con rotaciones.", correcta: true, explicacion: "La profundidad la da el que rompe en cada momento." },
+        { texto: "Cuatro defensas que nunca suben.", correcta: false, explicacion: "No describe posiciones defensivas, sino cómo se ataca." },
+        { texto: "Cuatro pívots delante.", correcta: false, explicacion: "Precisamente no hay referencia adelantada fija." },
+      ],
+    },
+    relacionadas: ["jugar-con-pivot", "paralela-y-diagonal"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "jugar-con-pivot",
+    titulo: "Jugar con el pívot",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 4,
+    objetivo: "Usar al pívot para girar, descargar o arrastrar defensores.",
+    explicacion: [
+      "El pívot recibe de espaldas y protege con el cuerpo. Tiene dos salidas: girar y tirar, o dejar el balón de cara a quien llega.",
+      "Quien pasa debe seguir la jugada: si se queda, el pívot no tiene a quién descargar.",
+    ],
+    ejemplo: "Pase al pie alejado del defensor, tú rompes por dentro y el pívot te la deja de primera.",
+    demoId: "jue-pivot",
+    errores: [
+      "Pasar al lado del defensor.",
+      "El pívot recibe erguido y sin mirar.",
+      "Nadie se acerca a apoyar tras el pase.",
+    ],
+    ejercicios: ["jue-pivot-apoyo", "def-pivot", "fin-pared-tiro"],
+    pregunta: {
+      enunciado: "El defensor del pívot se pega a su lado derecho. ¿Qué hace el pívot al recibir?",
+      opciones: [
+        { texto: "Gira o descarga por el lado izquierdo.", correcta: true, explicacion: "Usa el cuerpo para dejar al defensor en el otro lado." },
+        { texto: "Gira por la derecha.", correcta: false, explicacion: "Gira directamente contra el defensor." },
+        { texto: "Espera a que el defensor se aparte.", correcta: false, explicacion: "Llegarán ayudas y perderá la ventaja." },
+      ],
+    },
+    relacionadas: ["la-pared", "sistemas-juego"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "basculacion",
+    titulo: "Basculación: moverse con el balón",
+    nivel: "avanzado",
+    tema: "defensa",
+    minutos: 4,
+    objetivo: "Desplazar a todo el bloque defensivo mientras el balón viaja.",
+    explicacion: [
+      "Cuando el balón va a una banda, el equipo se inclina hacia ese lado: uno presiona, los cercanos cubren y el lejano cierra el centro y el segundo palo.",
+      "El desplazamiento empieza con el pase, no cuando el receptor ya controla.",
+    ],
+    ejemplo: "En rombo, balón al ala derecha rival: sale tu ala izquierda, el contrario se mete al centro y el cierre vigila al pívot.",
+    demoId: "def-basculacion",
+    errores: [
+      "Moverse tarde.",
+      "Quedar los tres en la misma línea.",
+      "El del lado contrario se queda abierto con su marca y el centro queda libre.",
+    ],
+    ejercicios: ["def-basculacion", "def-rombo"],
+    pregunta: {
+      enunciado: "El balón está en la banda contraria a la tuya. ¿Dónde debes estar?",
+      opciones: [
+        { texto: "Metido hacia el centro, viendo a tu marca y al balón.", correcta: true, explicacion: "Proteges lo más peligroso y llegas si cambian el juego." },
+        { texto: "Pegado a mi atacante en la banda.", correcta: false, explicacion: "Dejas el centro libre." },
+        { texto: "Junto al balón para ayudar.", correcta: false, explicacion: "Tu atacante queda solo en el segundo palo." },
+      ],
+    },
+    relacionadas: ["presionar-y-cubrir", "segundo-palo"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "presion-alta",
+    titulo: "Presión alta: todos o ninguno",
+    nivel: "avanzado",
+    tema: "defensa",
+    minutos: 4,
+    objetivo: "Presionar la salida rival de forma coordinada.",
+    explicacion: [
+      "Se presiona para forzar un pase difícil: quien salta orienta hacia la banda y los demás tapan las líneas cercanas.",
+      "Hace falta una señal común (el saque a una banda, un mal control) y alguien atrás vigilando al más adelantado.",
+      "En el saque de meta, los rivales esperan fuera del área hasta que el balón está en juego.",
+    ],
+    ejemplo: "El portero saca a la banda: tu ala salta, el primero corta el pase interior y robáis cerca del área.",
+    demoId: "def-presion-alta",
+    errores: [
+      "Presionar uno solo.",
+      "Dejar libre el pase por el centro.",
+      "Subir los cuatro sin nadie atrás.",
+    ],
+    ejercicios: ["def-presion-salida", "jue-presion-tras-perdida"],
+    pregunta: {
+      enunciado: "Tu compañero salta a presionar y tú no estás preparado. ¿Qué es mejor para el equipo?",
+      opciones: [
+        { texto: "Avisar y replegar juntos si no llegáis todos.", correcta: true, explicacion: "Una presión a medias deja huecos." },
+        { texto: "Saltar tarde igualmente.", correcta: false, explicacion: "Llegas cuando el balón ya ha salido y abres espacio." },
+        { texto: "Quedarte quieto donde estás.", correcta: false, explicacion: "Ni presionas ni proteges." },
+      ],
+    },
+    relacionadas: ["salida-de-presion", "primer-segundo"],
+    fuentes: ["S3", "S24"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "salida-de-presion",
+    titulo: "Salir de la presión",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 4,
+    objetivo: "Sacar el balón de tu campo cuando el rival presiona arriba.",
+    explicacion: [
+      "Abrid la pista: cuanto más separados, más lejos tiene que correr quien presiona.",
+      "Quien recibe se perfila y tiene dos opciones: un apoyo cercano y un compañero por delante.",
+    ],
+    ejemplo: "Saque a la banda, pase por dentro y devolución al espacio por la misma banda: superáis la primera línea.",
+    demoId: "jue-salida",
+    errores: [
+      "Bajar todos a pedirla y atraer la presión.",
+      "Recibir de espaldas sin mirar.",
+      "Arriesgar un pase por dentro sin ventaja.",
+    ],
+    ejercicios: ["jue-salida-presion", "pas-largo-cambio-orientacion"],
+    pregunta: {
+      enunciado: "Os presionan dos rivales en la salida. ¿Qué ayuda más?",
+      opciones: [
+        { texto: "Separarse, dar un apoyo cercano y otro adelantado.", correcta: true, explicacion: "El poseedor siempre tiene una salida." },
+        { texto: "Juntaros cerca del portero.", correcta: false, explicacion: "Dos rivales os tapan a todos." },
+        { texto: "Conducir hacia los dos rivales.", correcta: false, explicacion: "Perderás el balón cerca de tu portería." },
+      ],
+    },
+    relacionadas: ["presion-alta", "portero-pies-y-reloj"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "segundo-palo",
+    titulo: "El segundo palo: llegar y defenderlo",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 3,
+    objetivo: "Atacar el palo lejano cuando el balón entra por la banda contraria, y saber taparlo.",
+    explicacion: [
+      "Cuando un compañero llega al fondo por una banda, el del lado contrario va al palo lejano: allí suele aparecer el pase cruzado.",
+      "Al defender, quédate entre tu atacante y el balón, con el cuerpo abierto para ver a los dos.",
+    ],
+    ejemplo: "Ala por la izquierda hasta cerca del área; tu llegada por la derecha convierte el pase en un remate a puerta casi vacía.",
+    demoId: "def-segundo-palo",
+    errores: [
+      "Llegar demasiado pronto y quedar quieto junto al defensor.",
+      "No ir porque «no me la van a pasar».",
+      "Al defender, mirar solo el balón.",
+    ],
+    ejercicios: ["tiro-segundo-palo", "def-segundo-palo", "jue-4v3-superioridad"],
+    pregunta: {
+      enunciado: "Defiendes en el lado contrario del balón. ¿Cómo te colocas?",
+      opciones: [
+        { texto: "Abierto, viendo balón y atacante, un paso hacia la portería.", correcta: true, explicacion: "Llegas antes al pase cruzado." },
+        { texto: "De espaldas al balón, pegado al atacante.", correcta: false, explicacion: "No verás salir el pase." },
+        { texto: "En el primer palo con el portero.", correcta: false, explicacion: "Tu atacante queda solo." },
+      ],
+    },
+    relacionadas: ["basculacion", "superioridad"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+
+  // ═════════════════ EXPERTO ═════════════════
+  {
+    id: "leer-el-juego",
+    titulo: "Leer el juego antes de que llegue el balón",
+    nivel: "experto",
+    tema: "movimiento",
+    minutos: 4,
+    objetivo: "Decidir antes de recibir mirando tres cosas: rival cercano, compañero libre y espacio.",
+    explicacion: [
+      "Antes de que te pasen, echa dos miradas: ¿tengo un rival encima? ¿quién está libre? ¿dónde hay espacio?",
+      "Con esa información, el primer toque ya es parte de la decisión.",
+    ],
+    ejemplo: "Ves que tu defensor llega por dentro: controlas hacia la banda y juegas la pared con el pívot.",
+    demoId: "jue-2v2",
+    errores: [
+      "Decidir siempre después del control.",
+      "Mirar solo hacia delante y perder al rival que viene por detrás.",
+      "Cambiar de idea sin volver a mirar.",
+    ],
+    ejercicios: ["jue-2v2-porteros", "tec-rondo", "def-interceptar-lineas"],
+    pregunta: {
+      enunciado: "¿Cuándo conviene mirar a tu alrededor?",
+      opciones: [
+        { texto: "Mientras el balón viaja hacia ti, y antes.", correcta: true, explicacion: "Es el único momento en que mirar no te cuesta tiempo." },
+        { texto: "Cuando ya tienes el balón controlado.", correcta: false, explicacion: "Para entonces el rival está más cerca." },
+        { texto: "Solo si te lo gritan.", correcta: false, explicacion: "La ayuda de un compañero suma, pero no sustituye a mirar." },
+      ],
+    },
+    relacionadas: ["perfil-corporal", "superioridad"],
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "portero-jugador",
+    titulo: "Portero-jugador: ventaja con riesgo",
+    nivel: "experto",
+    tema: "ataque",
+    minutos: 4,
+    objetivo: "Entender qué se gana y qué se arriesga al atacar con cinco.",
+    explicacion: [
+      "Si el portero sube a atacar, hay un 5 contra 4 en campo rival: más pases libres y más tiempo.",
+      "El precio es la portería vacía: una pérdida puede acabar en gol desde lejos.",
+      "En su propia mitad, el portero sigue teniendo los 4 segundos y la limitación de las cesiones; en campo rival no.",
+    ],
+    ejemplo: "Perdéis por uno a falta de dos minutos: circuláis con paciencia en campo rival y tiráis solo con ventaja clara.",
+    errores: [
+      "Perder el balón en el centro con la portería vacía.",
+      "Tirar sin que nadie quede preparado para replegar.",
+      "Usarlo sin haberlo entrenado.",
+    ],
+    ejercicios: ["jue-4v3-superioridad", "por-pies-pared"],
+    pregunta: {
+      enunciado: "¿Cuál es el mayor riesgo del portero-jugador?",
+      opciones: [
+        { texto: "Perder el balón con la portería vacía.", correcta: true, explicacion: "Por eso se considera un recurso de alto riesgo." },
+        { texto: "Que haya demasiados pases libres.", correcta: false, explicacion: "Eso es la ventaja que se busca." },
+        { texto: "Que no se pueda tirar desde campo rival.", correcta: false, explicacion: "Sí se puede tirar." },
+      ],
+    },
+    relacionadas: ["superioridad", "portero-pies-y-reloj"],
+    fuentes: ["S3", "S24"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "gestionar-el-final",
+    titulo: "Gestionar el final: reloj, faltas y tiempo muerto",
+    nivel: "experto",
+    tema: "reglas",
+    minutos: 5,
+    objetivo: "Decidir en los últimos minutos con las reglas del reloj y de las faltas a la vista.",
+    explicacion: [
+      "Cada tiempo dura 20 minutos de juego efectivo: el reloj se para cuando el balón no está en juego.",
+      "Cada equipo puede pedir un tiempo muerto de un minuto en cada tiempo.",
+      "Un expulsado no vuelve a jugar: su equipo sigue con uno menos hasta que pasan 2 minutos de juego o, en ciertos casos, hasta que el rival marca; entonces puede entrar un sustituto.",
+    ],
+    ejemplo: "Ganáis por uno y quedan 90 segundos: posesión con apoyos, sin faltas innecesarias y con el tiempo muerto guardado para ordenar la última defensa.",
+    errores: [
+      "No saber si quedan faltas «libres».",
+      "Gastar el tiempo muerto sin un plan.",
+      "Creer que se pierde tiempo dejando el balón fuera: el reloj está parado.",
+    ],
+    ejercicios: ["jue-4v4-condicionado", "def-rombo"],
+    pregunta: {
+      enunciado: "Mandas el balón lejos fuera de la pista para «matar» el reloj. ¿Qué consigues?",
+      opciones: [
+        { texto: "Casi nada: el reloj se para cuando el balón no está en juego.", correcta: true, explicacion: "El tiempo es efectivo; solo ganas un respiro." },
+        { texto: "Que corran varios segundos.", correcta: false, explicacion: "En futsal el cronómetro se detiene." },
+        { texto: "Un saque de banda a favor.", correcta: false, explicacion: "Si tú lo sacas fuera, el saque es del rival." },
+      ],
+    },
+    relacionadas: ["faltas-acumuladas", "portero-jugador"],
+    fuentes: ["S24"],
+    nivelEvidencia: "E",
+  },
+];
+
+const POR_ID = new Map(LECCIONES.map((l) => [l.id, l]));
+
+export function leccionPorId(id: string): Leccion | undefined {
+  return POR_ID.get(id);
+}
+
+/**
+ * Opciones de la pregunta en el orden en que se muestran: rotadas según el id, para que la correcta no
+ * caiga siempre en el mismo sitio. Es determinista (igual en el servidor y en el navegador).
+ */
+export function opcionesEnOrden(l: Pick<Leccion, "id" | "pregunta">): OpcionRespuesta[] {
+  let semilla = 0;
+  for (const letra of l.id) semilla = (semilla * 31 + letra.charCodeAt(0)) >>> 0;
+  const o = l.pregunta.opciones;
+  const giro = semilla % o.length;
+  return [...o.slice(giro), ...o.slice(0, giro)];
+}
+
+/** Lecciones concretas que además acompañan a un fundamento, aunque su tema sea otro. */
+const EXTRA_DE_FUNDAMENTO: Readonly<Partial<Record<IdFundamento, readonly string[]>>> = {
+  tiro: ["segundo-palo"],
+  portero: ["portero-jugador"],
+};
+
+/** Temas de lección que acompañan a cada fundamento de la Academia. */
+export const TEMAS_DE_FUNDAMENTO: Readonly<Record<IdFundamento, readonly TemaLeccion[]>> = {
+  control: ["tecnica"],
+  pase: ["pase"],
+  regate: ["tecnica"],
+  tiro: [],
+  defensa: ["defensa"],
+  tactica: ["movimiento", "ataque"],
+  juego: ["transicion", "reglas"],
+  portero: ["portero"],
+  fisico: [],
+};
+
+export function leccionesDeFundamento(id: IdFundamento): Leccion[] {
+  return LECCIONES.filter((l) => TEMAS_DE_FUNDAMENTO[id].includes(l.tema) || (EXTRA_DE_FUNDAMENTO[id] ?? []).includes(l.id));
+}
+
+/** Lecciones que usan el ejercicio para practicarse. */
+export function leccionesDeEjercicio(ejercicioId: string): Leccion[] {
+  return LECCIONES.filter((l) => l.ejercicios.includes(ejercicioId));
+}
+
+/** La siguiente lección en el orden de la Academia; `undefined` en la última. */
+export function siguienteLeccion(id: string): Leccion | undefined {
+  const i = LECCIONES.findIndex((l) => l.id === id);
+  return i >= 0 ? LECCIONES[i + 1] : undefined;
+}

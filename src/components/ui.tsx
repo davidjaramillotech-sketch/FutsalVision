@@ -272,7 +272,16 @@ export function Contador({
   );
 }
 
-export function Evidencia({ nivel, fuentes }: { nivel: NivelEvidencia; fuentes: string[] }) {
+export function Evidencia({
+  nivel,
+  fuentes,
+  sinFuente = "Ejercicio habitual de entrenamiento, sin una fuente publicada concreta.",
+}: {
+  nivel: NivelEvidencia;
+  fuentes: string[];
+  /** Qué decir cuando no hay fuente (por defecto, el texto de un ejercicio). */
+  sinFuente?: string;
+}) {
   return (
     <p className="text-sm text-grada-suave">
       <span className="font-semibold text-grada">{ETIQUETA_EVIDENCIA[nivel]}.</span>{" "}
@@ -290,7 +299,7 @@ export function Evidencia({ nivel, fuentes }: { nivel: NivelEvidencia; fuentes: 
           .
         </>
       ) : (
-        "Ejercicio habitual de entrenamiento, sin una fuente publicada concreta."
+        sinFuente
       )}
     </p>
   );

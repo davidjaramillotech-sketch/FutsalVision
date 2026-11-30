@@ -85,3 +85,9 @@ Una revisión de solo lectura contrastó cada ficha con su demostración y encon
 Once situaciones nuevas, todas práctica de campo [P] con demostración 2D, sin repetir las existentes: `jue-2v1-fijar`, `jue-pivot-apoyo`, `jue-2v2-porteros`, `jue-3v2-finalizar`, `jue-3v3-porteros`, `jue-4v3-superioridad`, `jue-4v4-condicionado`, `jue-salida-presion`, `jue-transicion-oleadas`, `jue-presion-tras-perdida` y `jue-finalizar-perseguido`.
 
 Las demostraciones muestran **una** forma de resolver cada situación y pasan las mismas pruebas de física que el resto (velocidades, solapes, porterías, personas y material iguales a la ficha).
+
+## Lotes 3 a 7
+
+Ver el detalle y el estado de validación en `docs/AVANCE.md`. Resumen: Defensa colectiva (+7), microlecciones (23), centro táctico (18 jugadas con ficha y 4 situaciones con decisión), balón parado y portero-jugador (+3, 98 ejercicios en total), 89 ejercicios con demostración, y en Recuperación y Entrenar las señales de alarma que detienen la rutina y el motivo de cada ejercicio.
+
+**Reglamento:** las lecciones nuevas citan las Reglas de Juego de Futsal 2026-27 (S24, en vigor desde el 22 de octubre de 2026; copia alojada por la AFC, consultada por apartados). Las fichas y conceptos anteriores siguen citando S1 (2025-26): conviene revisarlos contra la edición nueva.

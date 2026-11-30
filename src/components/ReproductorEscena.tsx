@@ -6,7 +6,18 @@ import { Reproductor } from "./Reproductor";
 import { Evidencia } from "./ui";
 
 /** Jugada táctica sobre la cancha entera, con los controles comunes de reproducción. */
-export function ReproductorEscena({ escena, leyenda = true }: { escena: Escena; leyenda?: boolean }) {
+export function ReproductorEscena({
+  escena,
+  leyenda = true,
+  inicio,
+  etiquetaMomento = "Momento de la jugada",
+}: {
+  escena: Escena;
+  leyenda?: boolean;
+  /** Instante en que empieza (continuar desde el momento de una decisión). */
+  inicio?: number;
+  etiquetaMomento?: string;
+}) {
   const campo = escena.entidades.filter((e) => e.tipo === "campo");
   const hayRivales = campo.some((e) => e.equipo === "B");
   const hayPortero = escena.entidades.some((e) => e.tipo === "portero");
@@ -14,9 +25,10 @@ export function ReproductorEscena({ escena, leyenda = true }: { escena: Escena; 
 
   return (
     <Reproductor
+      inicio={inicio}
       duracion={escena.duracion}
       pasos={escena.pasos}
-      etiquetaMomento="Momento de la jugada"
+      etiquetaMomento={etiquetaMomento}
       dibujo={(t, estrecha) => (
         <Cancha escena={escena} posiciones={posicionesEn(escena, t)} vertical={estrecha} className={estrecha ? "max-h-[68dvh]" : ""} />
       )}

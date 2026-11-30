@@ -112,12 +112,17 @@ const TEMAS_DEF = {
   "tac-superioridades": { area: "tactica", nombre: "Superioridad e inferioridad", descripcion: "Aprovechar un jugador de más (2 contra 1, 3 contra 2, 4 contra 3) o resistir con uno de menos." },
   "tac-juego-reducido": { area: "tactica", nombre: "Juego reducido", descripcion: "Partidos con pocos jugadores y espacio pequeño: muchas decisiones por minuto." },
   "tac-salida-presion": { area: "tactica", nombre: "Salida de presión", descripcion: "Sacar el balón del propio campo cuando el rival presiona arriba." },
+  "tac-balon-parado": { area: "tactica", nombre: "Balón parado", descripcion: "Saques de esquina y de banda ensayados, respetando los 4 segundos y los 5 metros." },
   // Apartados del fundamento Defensa (propuesta de fundamentos, aprobada el 2026-11-19).
   "def-posicion": { area: "tactica", nombre: "Posición y distancia", descripcion: "Perfil, apoyos y distancia al atacante para no ser superado." },
   "def-temporizar": { area: "tactica", nombre: "Temporizar y orientar", descripcion: "Frenar al atacante sin lanzarse y llevarlo hacia la banda, lejos de la portería." },
   "def-robo": { area: "tactica", nombre: "Robo e interceptación", descripcion: "Anticiparse para cortar la línea de pase o entrar al balón en el momento justo." },
   "def-1v1": { area: "tactica", nombre: "1 contra 1 defensivo", descripcion: "Defender a un atacante que busca la portería sin dejarle el centro." },
   "def-inferioridad": { area: "tactica", nombre: "Defensa en inferioridad", descripcion: "Defender a más rivales de los que hay defensores: proteger la portería y ganar tiempo." },
+  // Defensa colectiva (lote 3 de la ampliación).
+  "def-basculacion": { area: "tactica", nombre: "Basculación y coberturas", descripcion: "Mover el bloque con el balón, cubrir al compañero y cambiar de marca en los cruces." },
+  "def-repliegue": { area: "tactica", nombre: "Repliegue", descripcion: "Volver tras perder el balón por el camino más corto y ocupar el hueco peligroso." },
+  "def-presion": { area: "tactica", nombre: "Presión", descripcion: "Saltar a la vez al rival para robar arriba o forzar un pase difícil." },
 } as const satisfies Record<string, InfoTema>;
 
 export type Tema = keyof typeof TEMAS_DEF;

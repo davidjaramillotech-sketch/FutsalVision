@@ -3,6 +3,8 @@ import { AMPLIACION } from "./ejercicios-ampliacion";
 import { PASE_DEFENSA } from "./ejercicios-pase-defensa";
 import { RECUPERACION } from "./ejercicios-recuperacion";
 import { JUEGO_REAL } from "./ejercicios-juego-real";
+import { DEFENSA_COLECTIVA } from "./ejercicios-defensa-colectiva";
+import { BALON_PARADO } from "./ejercicios-balon-parado";
 
 /**
  * Primera biblioteca de ejercicios.
@@ -398,7 +400,7 @@ const BASE: Ejercicio[] = [
     regresion: "Acerca la salida o deja que el balón bote dos veces.",
     adaptacionFatiga: "Reduce a 1 serie o sáltalo.",
     riesgos: [SUPERFICIE, { riesgo: "Choque con quien suelta el balón", precaucion: "Quien suelta se aparta hacia atrás al soltarlo." }],
-    multimedia: {},
+    multimedia: { demos: ["salida-senal"] },
     fuentes: [],
     nivelEvidencia: "P",
   },
@@ -901,7 +903,15 @@ const BASE: Ejercicio[] = [
 ];
 
 /** Biblioteca completa: la inicial más la ampliación de la Fase 2 (`ejercicios-ampliacion.ts`). */
-export const EJERCICIOS: Ejercicio[] = [...BASE, ...AMPLIACION, ...PASE_DEFENSA, ...RECUPERACION, ...JUEGO_REAL];
+export const EJERCICIOS: Ejercicio[] = [
+  ...BASE,
+  ...AMPLIACION,
+  ...PASE_DEFENSA,
+  ...RECUPERACION,
+  ...JUEGO_REAL,
+  ...DEFENSA_COLECTIVA,
+  ...BALON_PARADO,
+];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   movilidad: "Movilidad",

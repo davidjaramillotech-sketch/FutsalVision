@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { EtiquetaGrupo, IconoFundamento, TarjetaEjercicio, TarjetaFundamento } from "@/components/Deporte";
-import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoMente, IconoRecuperacion } from "@/components/Iconos";
+import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoRecuperacion } from "@/components/Iconos";
 import { EnlaceBoton, EstadoVacio, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS } from "@/domain/conceptos";
+import { LECCIONES, leccionesDeFundamento } from "@/domain/lecciones";
+import { TarjetaLeccion } from "./Lecciones";
 import { EJERCICIOS } from "@/domain/ejercicios";
 import { ESCENAS } from "@/domain/escenas";
 import {
@@ -21,12 +23,11 @@ const TOTAL = (id: IdFundamento) => ejerciciosDeFundamento(EJERCICIOS, id).lengt
 
 /** Lo que todavía falta, dicho con honestidad (ver docs/PROPUESTA-FUNDAMENTOS.md). */
 const PENDIENTE: Partial<Record<IdFundamento, string>> = {
-  defensa: "Todavía falta la presión tras pérdida y la defensa colectiva en 3 contra 3 y 4 contra 4.",
-  juego: "Todavía faltan ejercicios de balón parado (saques de banda y córners) y de portero-jugador.",
 };
 
 export function VistaAcademia() {
   const aprender = [
+    { href: "/lecciones", titulo: "Lecciones", texto: `${LECCIONES.length} lecciones de 2 a 5 minutos, de principiante a experto`, Icono: IconoLecciones },
     { href: "/conceptos", titulo: "Conceptos", texto: `${CONCEPTOS.length} conceptos: reglas, posiciones y táctica`, Icono: IconoConceptos },
     { href: "/cancha", titulo: "Cancha y táctica", texto: `${ESCENAS.length} jugadas animadas sobre la cancha`, Icono: IconoCancha },
     { href: "/biblioteca", titulo: "Biblioteca", texto: `Los ${EJERCICIOS.length} ejercicios, con filtros`, Icono: IconoBiblioteca },
@@ -90,6 +91,7 @@ export function VistaFundamento({ id }: { id: string }) {
   const temas = f.temas.map((t) => ({ t, n: lista.filter((e) => e.temas.includes(t)).length })).filter((x) => x.n > 0);
   const conceptos = (CONCEPTOS_RELACIONADOS[id] ?? []).map((c) => CONCEPTOS.find((x) => x.id === c)).filter((c) => c !== undefined);
   const sesion = `Preparar una sesión de ${f.nombre}`;
+  const lecciones = leccionesDeFundamento(f.id);
 
   return (
     <Pagina titulo={f.nombre} ancho="amplio" entrada={f.descripcion}>
@@ -151,6 +153,18 @@ export function VistaFundamento({ id }: { id: string }) {
                 <Link href={enlaceTema(t)} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 hover:border-trazo">
                   {TEMAS[t].nombre} <span className="cifra text-enlace">{n}</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      ) : null}
+
+      {lecciones.length > 0 ? (
+        <Seccion titulo="Lecciones">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {lecciones.map((l) => (
+              <li key={l.id}>
+                <TarjetaLeccion leccion={l} />
               </li>
             ))}
           </ul>

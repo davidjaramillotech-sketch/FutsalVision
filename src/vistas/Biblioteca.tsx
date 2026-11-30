@@ -15,10 +15,12 @@ import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "@/domain/etiquetas";
 import { FUNDAMENTOS, ejerciciosDeFundamento, modalidad, requierePortero, type IdFundamento, type Modalidad } from "@/domain/fundamentos";
 import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/domain/participantes";
+import { leccionesDeEjercicio } from "@/domain/lecciones";
 import { NOMBRE_ZONA } from "@/domain/sesion";
 import { AREAS, TEMAS, areaPrincipal, areasDe, infoArea, temasDeArea, type Area, type Tema } from "@/domain/taxonomia";
 import type { Ejercicio, Participantes, Posicion } from "@/domain/types";
 import { enlaceTema } from "@/vistas/Areas";
+import { TarjetaLeccion } from "@/vistas/Lecciones";
 import { useApp } from "@/lib/almacen";
 
 const POSICIONES = Object.keys(NOMBRE_POSICION) as Posicion[];
@@ -278,6 +280,7 @@ export function VistaEjercicio({ id }: { id: string }) {
   }
   const escena = e.multimedia.escenaId ? escenaPorId(e.multimedia.escenaId) : undefined;
   const demos = (e.multimedia.demos ?? []).map(demoPorId).filter((d) => d !== undefined);
+  const lecciones = leccionesDeEjercicio(e.id);
   const dosis = e.dosis.reps ? `${e.dosis.reps} repeticiones` : `${e.dosis.segundos} segundos`;
 
   return (
@@ -411,6 +414,18 @@ export function VistaEjercicio({ id }: { id: string }) {
           ) : null}
         </div>
       </div>
+
+      {lecciones.length > 0 ? (
+        <Seccion titulo="Entiende la idea">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {lecciones.map((l) => (
+              <li key={l.id}>
+                <TarjetaLeccion leccion={l} />
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      ) : null}
 
       <Seccion titulo="Ficha técnica">
         <Panel>

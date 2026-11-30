@@ -181,18 +181,15 @@ describe("demostraciones: coinciden con la ficha del ejercicio", () => {
  * demostración no se puede hacer bien, se deja aquí documentada en lugar de inventarla.
  */
 const PENDIENTES = [
-  // Salidas a la señal: dos personas, una salida de carrera de 3 metros y el bote del balón. El modelo de
-  // figura todavía no representa una carrera de forma fiable; antes que inventarla, se deja pendiente.
-  "vel-reaccion",
   // Caída lateral desde rodillas: de frente, la pierna que se aleja de la cámara no se ve y la figura
   // parece de pie; además el cuerpo caía en bloque y no se distinguía el orden muslo-cadera-costado.
   // Hace falta una vista de tres cuartos o dibujar el pie que asoma por detrás (revisión deportiva).
   "por-caidas",
-  // Ampliación, siguiente lote (ilustraciones del gesto): posturas y gestos del cuerpo.
+  // Posturas y gestos del cuerpo que la figura articulada todavía no representa con fidelidad
+  // (saltos horizontales, aductores de lado, escalera y técnica de carrera) y el control aéreo, que
+  // desde arriba no enseña la altura del balón.
   "fis-prevencion-aterrizajes", "fis-prevencion-aductores", "fis-potencia-saltos-horizontales",
-  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "hab-control-aereo-pared", "hab-tecnica-cuadrado",
-  // Finalizar con defensor encima: con 2 personas y sin pared en el material, la ficha no dice quién pasa.
-  "tiro-espacio-reducido",
+  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "hab-control-aereo-pared",
   // Recuperación (lote 1): el modelo de figura tiene el tronco rígido y solo dos vistas planas. No puede
   // dibujar la flexión y extensión de la columna (gato-camello) ni sus giros (libro abierto), ni la
   // rotación de cadera del 90/90. Antes que una figura que no se parece al ejercicio, se dejan sin ilustrar.

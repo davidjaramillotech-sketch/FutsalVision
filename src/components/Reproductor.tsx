@@ -45,6 +45,7 @@ export function Reproductor({
   leyenda,
   pie,
   nivelTitulo = 3,
+  inicio = 0,
 }: {
   duracion: number;
   pasos: Paso[];
@@ -55,11 +56,13 @@ export function Reproductor({
   pie?: ReactNode;
   /** Nivel del encabezado «Paso a paso»: 4 cuando el reproductor cuelga de otro h3. */
   nivelTitulo?: 3 | 4;
+  /** Instante en que empieza (para continuar una jugada desde un momento concreto). */
+  inicio?: number;
 }) {
-  const [t, setT] = useState(0);
+  const [t, setT] = useState(inicio);
   const [reproduciendo, setReproduciendo] = useState(false);
   const [velocidad, setVelocidad] = useState<number>(1);
-  const tRef = useRef(0);
+  const tRef = useRef(inicio);
   const id = useId();
   const estrecha = useMedia("(max-width: 639px)");
   const pideMenosMovimiento = useMedia("(prefers-reduced-motion: reduce)");
@@ -91,7 +94,8 @@ export function Reproductor({
   };
   const enElFinal = t >= duracion;
   const alternar = () => {
-    if (!reproduciendo && enElFinal) irA(0);
+    // Al repetir desde el final se vuelve al punto de partida (el momento de la decisión, si lo hay).
+    if (!reproduciendo && enElFinal) irA(inicio);
     setReproduciendo(!reproduciendo);
   };
   const reiniciar = () => {

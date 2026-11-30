@@ -58,8 +58,8 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   },
   {
     id: "defensa", nombre: "Defensa", corto: "Defensa", grupo: "equipo", area: "tactica",
-    descripcion: "Posición y distancia, temporizar, robar e interceptar, 1 contra 1, coberturas y defensa en inferioridad.",
-    temas: ["def-posicion", "def-temporizar", "def-robo", "def-1v1", "tac-defensa", "def-inferioridad"],
+    descripcion: "Individual y colectiva: posición, temporizar, robar, 1 contra 1, basculación, coberturas, repliegue y presión.",
+    temas: ["def-posicion", "def-temporizar", "def-robo", "def-1v1", "tac-defensa", "def-basculacion", "def-repliegue", "def-presion", "def-inferioridad"],
   },
   {
     id: "tactica", nombre: "Táctica", corto: "Táctica", grupo: "equipo", area: "tactica",
@@ -69,7 +69,7 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   {
     id: "juego", nombre: "Juego real", corto: "Juego real", grupo: "equipo", area: "tactica",
     descripcion: "Situaciones de partido: de 1 contra 1 a 4 contra 4, superioridades, salida de presión y transiciones.",
-    temas: ["tac-superioridades", "tac-juego-reducido", "tac-salida-presion"],
+    temas: ["tac-superioridades", "tac-juego-reducido", "tac-salida-presion", "tac-balon-parado"],
     ejercicios: [
       "reg-1v1", "fin-1v-portero", "tac-1v1-porteros", "por-salida-1v1", "tec-rondo", "res-2v2", "tac-cobertura", "tiro-espacio-reducido",
       "jue-pivot-apoyo", "jue-transicion-oleadas", "jue-presion-tras-perdida", "jue-finalizar-perseguido",

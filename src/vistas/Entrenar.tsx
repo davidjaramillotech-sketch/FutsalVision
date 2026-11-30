@@ -12,6 +12,7 @@ import { VERSION_BORRADOR, type BorradorSesion, type LecturaBorrador } from "@/d
 import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurridoMs, type Cronometro } from "@/domain/cronometro";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
+import { motivosDeEleccion } from "@/domain/motivos";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL } from "@/domain/etiquetas";
 import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, esFundamento, infoFundamento, type IdFundamento } from "@/domain/fundamentos";
 import { fechaLarga } from "@/domain/fechas";
@@ -943,6 +944,10 @@ function Sesion({
                 <p className="text-sm text-grada-suave">
                   {TEMAS[item.ejercicio.temas[0]].nombre}, {NOMBRE_INTENSIDAD[item.ejercicio.intensidad].toLowerCase()}.{" "}
                   {resumenItem(item)}.
+                </p>
+                <p className="text-sm text-grada-suave">
+                  <span className="font-semibold">Por qué:</span>{" "}
+                  {motivosDeEleccion(item.ejercicio, { area, fundamento, focos: sesion.focos, posicion: perfil.posicion, reparto: sesion.reparto }).join(" ")}
                 </p>
               </div>
             </li>

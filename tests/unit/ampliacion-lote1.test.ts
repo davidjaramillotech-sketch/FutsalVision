@@ -7,7 +7,7 @@ import { SESIONES_MENTE } from "@/domain/mente";
 import { encaja, repartoSeguro } from "@/domain/participantes";
 import {
   BIBLIOTECA_RECUPERACION, DURACIONES_RECUPERACION, MOMENTOS_RECUPERACION, PRACTICA_RESPIRACION, SENALES_DE_ALARMA,
-  RESPIRACION_MAXIMA, bibliotecaPorRegion, rutinaRecuperacion, type ContextoRecuperacion,
+  RESPIRACION_MAXIMA, bibliotecaPorRegion, consejoPorSenales, rutinaRecuperacion, type ContextoRecuperacion,
 } from "@/domain/recuperacion";
 import { candidatosPrincipales, construirSesion, ejerciciosDisponibles } from "@/domain/sesion";
 import type { Perfil, Posicion, Zona } from "@/domain/types";
@@ -142,6 +142,17 @@ describe("sesión por fundamento (decisión 1)", () => {
     }
   });
 
+  it("ningún ejercicio secundario va antes que uno de tema principal, aunque sean de focos distintos", () => {
+    for (const f of ["pase", "defensa", "juego", "tiro"] as const) {
+      for (const fecha of dias) {
+        const s = construirSesion({ perfil: perfil({ minutosPorSesion: 60 }), focos: [], participantes: { total: 9, porteros: 1 }, modo: "normal", fecha, fundamento: f });
+        const orden = principales(s).map((x) => temaPrincipalEn(x.ejercicio, f));
+        const primerSecundario = orden.indexOf(false);
+        if (primerSecundario >= 0) expect(orden.slice(primerSecundario).some(Boolean), `${f} ${fecha}`).toBe(false);
+      }
+    }
+  });
+
   it("con área y fundamento a la vez, manda el área", () => {
     const s = construirSesion({ perfil: perfil(), focos: [], participantes: { total: 2, porteros: 0 }, modo: "normal", fecha: "2026-03-02", area: "fisico", fundamento: "pase" });
     for (const x of principales(s)) expect(x.ejercicio.temas[0].startsWith("fis-"), x.ejercicio.id).toBe(true);
@@ -268,6 +279,20 @@ describe("rutinas de recuperación", () => {
     }
     const conEstiramientos = rutinaRecuperacion({ ...base, minutos: 20, momento: "tras-entreno", fatiga: 2 });
     expect(conEstiramientos.pasos.some((p) => p.tipo === "ejercicio" && p.ejercicio.id === "fis-elongacion-final")).toBe(true);
+  });
+
+  it("sin señales marcadas no se detiene; con cualquiera, sí; y dolor en el pecho o golpe en la cabeza piden atención urgente", () => {
+    expect(consejoPorSenales([])).toBeNull();
+    expect(consejoPorSenales(["no existe"])).toBeNull();
+    for (const s of SENALES_DE_ALARMA) {
+      const consejo = consejoPorSenales([s])!;
+      expect(consejo.titulo, s).toContain("Hoy no hagas la rutina");
+      expect(consejo.mensaje, s).toContain("profesional sanitario");
+      expect(consejo.urgente, s).toBe(/cabeza|pecho/.test(s));
+    }
+    const mezcla = consejoPorSenales([SENALES_DE_ALARMA[0], SENALES_DE_ALARMA[4]])!;
+    expect(mezcla.urgente).toBe(true);
+    expect(mezcla.mensaje).toContain("urgente");
   });
 
   it("hay señales de alarma explícitas, incluida la atención urgente", () => {

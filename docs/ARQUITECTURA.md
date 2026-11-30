@@ -329,3 +329,17 @@ Sin hacer:
 
 - `construirSesion({ …, fundamento })` usa los ejercicios del fundamento por tema principal o secundario (`ejerciciosDeFundamento`), primero los principales (`temaPrincipalEn`), con las mismas reglas que el enfoque por área. Si se pasan área y fundamento, manda el área.
 - Entrenar acepta `?fundamento=<id>`; las tarjetas de fundamentos son opciones del mismo grupo «enfoque» que las áreas. El registro de una sesión con área o fundamento no se asocia al plan (igual que antes con el área).
+
+## Microlecciones (`lecciones.ts`, `vistas/Lecciones.tsx`, `vistas/Leccion.tsx`, `/lecciones`)
+
+- Datos puros: nivel, tema, objetivo, explicación, ejemplo, demostración (jugada o demo existente), errores, ejercicios, pregunta y relacionadas. `opcionesEnOrden` rota las respuestas de forma determinista.
+- La pregunta no guarda nada: el progreso de lecciones queda pendiente porque exige ampliar la persistencia y las copias.
+
+## Centro táctico (`escenas*.ts`, `fichas-tacticas.ts`, `decisiones.ts`)
+
+- `FICHAS_TACTICAS` tiene exactamente una ficha por jugada (una prueba lo vigila).
+- Una situación «Decide tú» es una escena cortada en el momento de decidir; `escenaDeRama` le añade la consecuencia y ancla a quien se mueve en ese instante. `Reproductor` acepta `inicio`.
+
+## Motivos de la sesión (`motivos.ts`)
+
+- `motivosDeEleccion` explica lo que `construirSesion` ya eligió; no cambia la selección.

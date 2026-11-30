@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FichaAprendizaje } from "@/components/Aprendizaje";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Evidencia, Pagina, Seccion } from "@/components/ui";
@@ -19,6 +20,13 @@ const TIPOS = Object.keys(NOMBRE_TIPO) as TipoConcepto[];
 export function VistaConceptos() {
   return (
     <Pagina titulo="Conceptos de fútbol sala" ancho="amplio" cabecera="pista" entrada="Reglas, posiciones y táctica explicadas en corto, con su fuente y con ejercicios para practicarlas.">
+      <p className="mb-4 max-w-prose">
+        ¿Prefieres aprender paso a paso?{" "}
+        <Link href="/lecciones" className="font-semibold text-enlace underline underline-offset-4">
+          Haz una lección de 2 a 5 minutos
+        </Link>
+        , con ejemplo, ejercicio y pregunta.
+      </p>
       <nav aria-label="Tipos de concepto" className="mb-6">
         <ul className="flex flex-wrap gap-2">
           {TIPOS.map((tipo) => (
