@@ -22,7 +22,7 @@ const TOTAL = (id: IdFundamento) => ejerciciosDeFundamento(EJERCICIOS, id).lengt
 /** Lo que todavía falta, dicho con honestidad (ver docs/PROPUESTA-FUNDAMENTOS.md). */
 const PENDIENTE: Partial<Record<IdFundamento, string>> = {
   defensa: "Todavía falta la presión tras pérdida y la defensa colectiva en 3 contra 3 y 4 contra 4.",
-  juego: "Todavía faltan superioridades (2 contra 1, 3 contra 2), juego reducido con porteros y balón parado.",
+  juego: "Todavía faltan ejercicios de balón parado (saques de banda y córners) y de portero-jugador.",
 };
 
 export function VistaAcademia() {

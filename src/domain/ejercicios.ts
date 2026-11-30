@@ -2,6 +2,7 @@ import type { Categoria, Ejercicio } from "./types";
 import { AMPLIACION } from "./ejercicios-ampliacion";
 import { PASE_DEFENSA } from "./ejercicios-pase-defensa";
 import { RECUPERACION } from "./ejercicios-recuperacion";
+import { JUEGO_REAL } from "./ejercicios-juego-real";
 
 /**
  * Primera biblioteca de ejercicios.
@@ -900,7 +901,7 @@ const BASE: Ejercicio[] = [
 ];
 
 /** Biblioteca completa: la inicial más la ampliación de la Fase 2 (`ejercicios-ampliacion.ts`). */
-export const EJERCICIOS: Ejercicio[] = [...BASE, ...AMPLIACION, ...PASE_DEFENSA, ...RECUPERACION];
+export const EJERCICIOS: Ejercicio[] = [...BASE, ...AMPLIACION, ...PASE_DEFENSA, ...RECUPERACION, ...JUEGO_REAL];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   movilidad: "Movilidad",

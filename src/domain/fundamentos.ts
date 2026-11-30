@@ -68,9 +68,12 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   },
   {
     id: "juego", nombre: "Juego real", corto: "Juego real", grupo: "equipo", area: "tactica",
-    descripcion: "Situaciones de partido: 1 contra 1, rondos, 2 contra 2 y finalizar con defensor.",
-    temas: [],
-    ejercicios: ["reg-1v1", "fin-1v-portero", "tac-1v1-porteros", "por-salida-1v1", "tec-rondo", "res-2v2", "tac-cobertura", "tiro-espacio-reducido"],
+    descripcion: "Situaciones de partido: de 1 contra 1 a 4 contra 4, superioridades, salida de presión y transiciones.",
+    temas: ["tac-superioridades", "tac-juego-reducido", "tac-salida-presion"],
+    ejercicios: [
+      "reg-1v1", "fin-1v-portero", "tac-1v1-porteros", "por-salida-1v1", "tec-rondo", "res-2v2", "tac-cobertura", "tiro-espacio-reducido",
+      "jue-pivot-apoyo", "jue-transicion-oleadas", "jue-presion-tras-perdida", "jue-finalizar-perseguido",
+    ],
   },
   {
     id: "portero", nombre: "Portero", corto: "Portero", grupo: "especifico", area: "portero",

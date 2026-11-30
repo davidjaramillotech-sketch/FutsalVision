@@ -1,6 +1,7 @@
 import type { Esquema, Marca, Pieza } from "./demostraciones";
 import { ESQUEMAS_AMPLIACION } from "./esquemas-ampliacion";
 import { ESQUEMAS_PASE_DEFENSA, ESQUEMAS_RECUPERACION } from "./esquemas-pase-defensa";
+import { ESQUEMAS_JUEGO_REAL } from "./esquemas-juego-real";
 
 /**
  * Esquemas de ejercicio (vista desde arriba de la zona real) para los ejercicios que no son una jugada
@@ -503,7 +504,13 @@ const BASE: Esquema[] = [
 ];
 
 /** Todos los esquemas: los de los ejercicios originales y los de la ampliación. */
-export const ESQUEMAS: Esquema[] = [...BASE, ...ESQUEMAS_AMPLIACION, ...ESQUEMAS_PASE_DEFENSA, ...ESQUEMAS_RECUPERACION];
+export const ESQUEMAS: Esquema[] = [
+  ...BASE,
+  ...ESQUEMAS_AMPLIACION,
+  ...ESQUEMAS_PASE_DEFENSA,
+  ...ESQUEMAS_RECUPERACION,
+  ...ESQUEMAS_JUEGO_REAL,
+];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));
 

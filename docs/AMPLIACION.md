@@ -79,3 +79,9 @@ Una revisión de solo lectura contrastó cada ficha con su demostración y encon
 - **Recuperación:** con molestias se seguían proponiendo ejercicios que mueven la zona (calentamientos y estiramientos con `zonasCarga` vacío): ahora hay un mapa de zonas movidas. Ya no hay estiramientos mantenidos tras un partido ni con fatiga 4–5. La respiración no pasa de 5 minutos y la rutina se declara más corta cuando no hay ejercicios posibles. Dosis de tres fichas ajustadas a lo que de verdad tardan.
 - **Fichas:** explicación del rombo de pases y reparto de palos entre defensor y portero.
 - **Entrenar:** el número de «posibles» de cada fundamento usa el mismo filtro que la sesión (`candidatosPrincipales`).
+
+## Lote 2: Juego real (77 → 88)
+
+Once situaciones nuevas, todas práctica de campo [P] con demostración 2D, sin repetir las existentes: `jue-2v1-fijar`, `jue-pivot-apoyo`, `jue-2v2-porteros`, `jue-3v2-finalizar`, `jue-3v3-porteros`, `jue-4v3-superioridad`, `jue-4v4-condicionado`, `jue-salida-presion`, `jue-transicion-oleadas`, `jue-presion-tras-perdida` y `jue-finalizar-perseguido`.
+
+Las demostraciones muestran **una** forma de resolver cada situación y pasan las mismas pruebas de física que el resto (velocidades, solapes, porterías, personas y material iguales a la ficha).

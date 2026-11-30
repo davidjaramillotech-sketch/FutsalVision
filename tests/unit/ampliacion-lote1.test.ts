@@ -41,7 +41,7 @@ describe("lote 1: contenido", () => {
   it("añade 9 ejercicios de Pase y Defensa y 5 de recuperación, sin tocar ningún id anterior", () => {
     expect(PASE_DEFENSA).toHaveLength(9);
     expect(RECUPERACION).toHaveLength(5);
-    expect(EJERCICIOS).toHaveLength(63 + 9 + 5);
+    for (const e of [...PASE_DEFENSA, ...RECUPERACION]) expect(EJERCICIOS, e.id).toContain(e);
   });
 
   it("Pase cubre los siete apartados aprobados y Defensa sus cinco temas nuevos, cada uno con algún ejercicio", () => {

@@ -108,6 +108,10 @@ const TEMAS_DEF = {
   "tac-rotaciones": { area: "tactica", nombre: "Rotaciones y sistemas", descripcion: "Movimientos colectivos de ataque como la rotación en 4-0." },
   "tac-defensa": { area: "tactica", nombre: "Defensa y coberturas", descripcion: "Presionar al balón y cubrir al compañero." },
   "tac-transiciones": { area: "tactica", nombre: "Transiciones", descripcion: "Pasar de atacar a defender, y al revés, sin perder tiempo." },
+  // Situaciones de partido (lote 2 de la ampliación).
+  "tac-superioridades": { area: "tactica", nombre: "Superioridad e inferioridad", descripcion: "Aprovechar un jugador de más (2 contra 1, 3 contra 2, 4 contra 3) o resistir con uno de menos." },
+  "tac-juego-reducido": { area: "tactica", nombre: "Juego reducido", descripcion: "Partidos con pocos jugadores y espacio pequeño: muchas decisiones por minuto." },
+  "tac-salida-presion": { area: "tactica", nombre: "Salida de presión", descripcion: "Sacar el balón del propio campo cuando el rival presiona arriba." },
   // Apartados del fundamento Defensa (propuesta de fundamentos, aprobada el 2026-11-19).
   "def-posicion": { area: "tactica", nombre: "Posición y distancia", descripcion: "Perfil, apoyos y distancia al atacante para no ser superado." },
   "def-temporizar": { area: "tactica", nombre: "Temporizar y orientar", descripcion: "Frenar al atacante sin lanzarse y llevarlo hacia la banda, lejos de la portería." },
