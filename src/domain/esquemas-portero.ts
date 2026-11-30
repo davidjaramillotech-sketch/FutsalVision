@@ -1,0 +1,283 @@
+import type { Esquema, Marca, Movimiento, Pieza } from "./demostraciones";
+import type { Punto } from "./escenas";
+
+/**
+ * Esquemas (vista desde arriba) del lote de portero. Muestran colocación, desplazamientos y trayectorias
+ * del balón; la postura del cuerpo (figuras, posición base) no se ve desde arriba y la dicen los pasos o
+ * una ilustración de la figura (`gestos-portero.ts`). Práctica de campo [P].
+ *
+ * Orientación (`mira`): 0 = hacia +x, 90 = hacia +y. La portería está a 0,8 m del borde en +x.
+ */
+
+const cono = (id: string, x: number, y: number, nombre = "Cono"): Pieza => ({ id, tipo: "cono", etiqueta: "", nombre, inicio: [x, y] });
+const balon = (x: number, y: number): Pieza => ({ id: "balon", tipo: "balon", etiqueta: "", nombre: "Balón", inicio: [x, y] });
+const portero = (x: number, y: number, mira: number): Pieza => ({
+  id: "po", tipo: "portero", etiqueta: "PO", nombre: "Portero", equipo: "A", inicio: [x, y], mira,
+});
+const companero = (id: string, etiqueta: string, nombre: string, x: number, y: number, mira: number, equipo: "A" | "B" = "B"): Pieza => ({
+  id, tipo: "campo", etiqueta, nombre, equipo, inicio: [x, y], mira,
+});
+const porteria = (largo: number): Marca => ({ tipo: "porteria", desde: [largo / 2 - 0.8, -1.5], hasta: [largo / 2 - 0.8, 1.5] });
+const a = (t: number, pieza: string, pos: Punto, extra: Partial<Movimiento> = {}): Movimiento => ({ t, pieza, pos, ...extra });
+const mira = (t: number, pieza: string, grados: number): Movimiento => ({ t, pieza, mira: grados });
+const corre = (t: number, pieza: string, pos: Punto): Movimiento => a(t, pieza, pos, { mirando: "avance" });
+const toque = (t: number, pos: Punto): Movimiento => a(t, "balon", pos, { curva: "lineal" });
+const comun: Pick<Esquema, "tipo" | "fuentes" | "nivelEvidencia"> = { tipo: "esquema", fuentes: ["S4"], nivelEvidencia: "P" };
+
+export const ESQUEMAS_PORTERO: Esquema[] = [
+  {
+    ...comun,
+    id: "por-arco",
+    titulo: "Moverse en arco",
+    descripcion: "El atacante conduce de lado a lado y el portero se desplaza en arco, siempre entre el balón y la portería.",
+    zona: { largo: 14, ancho: 14 },
+    requisito: { campo: 1, porteros: 1 },
+    piezas: [companero("c", "A", "Compañero con balón", -2, 4, 340), portero(5.1, 0.9, 160), balon(-1.6, 3.85)],
+    marcas: [porteria(14)],
+    movimientos: [
+      a(0.4, "c", [-2, 4], { curva: "lineal" }),
+      a(3.4, "c", [-2, -4], { curva: "lineal" }),
+      mira(3.4, "c", 20),
+      toque(0.4, [-1.6, 3.85]),
+      toque(3.4, [-1.6, -3.85]),
+      a(0.4, "po", [5.1, 0.9], { curva: "lineal" }),
+      a(1.9, "po", [4.6, 0], { curva: "fluida" }),
+      mira(1.9, "po", 180),
+      a(3.4, "po", [5.1, -0.9]),
+      mira(3.4, "po", 200),
+      toque(4, [-1.6, -3.85]),
+      toque(4.6, [4.75, -1.05]),
+    ],
+    pasos: [
+      { t: 0, texto: "El portero se coloca entre el balón y el centro de la portería." },
+      { t: 0.4, texto: "El balón se mueve: el portero se desplaza en arco sin cruzar los pies." },
+      { t: 3.4, texto: "El balón se para: posición base, sin moverse." },
+      { t: 4, texto: "Tiro suave: llega colocado." },
+    ],
+    duracion: 5,
+  },
+  {
+    ...comun,
+    id: "por-salir-volver",
+    titulo: "Salir y volver mirando",
+    descripcion: "El portero sale hacia el cono, frena en posición base y retrocede sin girarse; después, en diagonal.",
+    zona: { largo: 12, ancho: 8 },
+    requisito: { campo: 0, porteros: 1 },
+    piezas: [portero(4.2, 0, 180), cono("ref", -4.5, 0, "Cono que hace de balón"), cono("paso", 1.5, 0, "Cono de salida")],
+    marcas: [porteria(12)],
+    movimientos: [
+      a(0.4, "po", [4.2, 0], { curva: "lineal" }),
+      a(1.6, "po", [2.2, 0]),
+      a(2.2, "po", [2.2, 0], { curva: "lineal" }),
+      a(3.6, "po", [4.2, 0]),
+      a(5, "po", [2.6, 1.7]),
+      mira(5, "po", 195),
+      a(6.4, "po", [4.2, 0]),
+      mira(6.4, "po", 180),
+    ],
+    pasos: [
+      { t: 0, texto: "Posición base mirando el cono lejano (el balón)." },
+      { t: 0.4, texto: "Sal con pasos cortos hasta el cono cercano y frena." },
+      { t: 2.2, texto: "Retrocede sin girarte ni dejar de mirar." },
+      { t: 3.6, texto: "Repite en diagonal, a cada lado." },
+    ],
+    duracion: 7,
+  },
+  {
+    ...comun,
+    id: "por-desvio",
+    titulo: "Desviar hacia la banda",
+    descripcion: "Ante un tiro que no puede atrapar, el portero lo desvía a la zona lateral y recupera la posición.",
+    zona: { largo: 16, ancho: 14 },
+    requisito: { campo: 1, porteros: 1 },
+    piezas: [
+      companero("c", "A", "Atacante", -2.4, 1.6, 350),
+      portero(6.2, 0, 180),
+      cono("l1", 6, 5.2),
+      cono("l2", 3.2, 5.2),
+      cono("r1", 6, -5.2),
+      cono("r2", 3.2, -5.2),
+      balon(-2, 1.55),
+    ],
+    marcas: [porteria(16)],
+    movimientos: [
+      toque(0.6, [-2, 1.55]),
+      toque(1.35, [5.8, 1.2]),
+      a(0.6, "po", [6.2, 0], { curva: "lineal" }),
+      a(1.3, "po", [6.1, 1.1]),
+      toque(1.95, [4.5, 6.1]),
+      a(2.1, "po", [6.1, 1.1], { curva: "lineal" }),
+      a(3, "po", [6, 0.8]),
+      mira(3, "po", 140),
+    ],
+    pasos: [
+      { t: 0, texto: "El atacante prepara un tiro a media fuerza." },
+      { t: 0.6, texto: "Tiro hacia un lado: el portero se desplaza." },
+      { t: 1.35, texto: "No puede atraparlo con seguridad: lo desvía a la zona lateral…" },
+      { t: 2.1, texto: "…y recupera la posición mirando el balón." },
+    ],
+    duracion: 3.6,
+  },
+  {
+    ...comun,
+    id: "por-blocar-sacar",
+    titulo: "Atrapar y reiniciar",
+    descripcion: "El portero atrapa el tiro, mira al compañero que se desmarca y saca con la mano antes de 4 segundos.",
+    zona: { largo: 20, ancho: 16 },
+    requisito: { campo: 2, porteros: 1 },
+    piezas: [
+      companero("t", "T", "Quien tira", 1, -1.5, 5),
+      companero("r", "R", "Quien recibe el saque", 2, 5.5, 190, "A"),
+      portero(8.2, 0, 180),
+      cono("g1", -0.5, 3.4),
+      cono("g2", -0.5, 7.4),
+      balon(1.4, -1.45),
+    ],
+    marcas: [porteria(20)],
+    movimientos: [
+      toque(0.4, [1.4, -1.45]),
+      toque(1.05, [7.8, -0.4]),
+      a(1, "po", [8.1, -0.35]),
+      toque(2.1, [7.8, -0.4]),
+      a(0.8, "r", [2, 5.5], { curva: "lineal" }),
+      corre(2.9, "r", [-3.8, 5.6]),
+      mira(1.8, "po", 150),
+      toque(3, [-3.4, 5.55]),
+      mira(3.1, "r", 340),
+    ],
+    pasos: [
+      { t: 0, texto: "Tiro al portero." },
+      { t: 1.05, texto: "Atrapa con las manos y el cuerpo por detrás." },
+      { t: 1.8, texto: "Mira al compañero que se desmarca…" },
+      { t: 2.1, texto: "…y saca con la mano antes de 4 segundos." },
+    ],
+    duracion: 3.8,
+    fuentes: ["S4", "S24"],
+  },
+  {
+    ...comun,
+    id: "por-saque-mano",
+    titulo: "Saque con la mano a puertas de conos",
+    descripcion: "El portero, desde un extremo, saca el balón rodado por una de las tres puertas.",
+    zona: { largo: 16, ancho: 8 },
+    requisito: { campo: 0, porteros: 1 },
+    piezas: [
+      portero(-6.8, -0.5, 0),
+      cono("a1", -1, 1.6),
+      cono("a2", -1, 2.6),
+      cono("b1", 2, -2.6),
+      cono("b2", 2, -1.6),
+      cono("c1", 5, 0.2),
+      cono("c2", 5, 1.2),
+      balon(-6.4, -0.5),
+    ],
+    marcas: [],
+    movimientos: [mira(0.6, "po", 16), toque(0.8, [-6.4, -0.5]), toque(2.1, [6, 0.85]), a(1.3, "po", [-6.2, -0.35])],
+    pasos: [
+      { t: 0, texto: "Tres puertas a distintas distancias: mira antes de decidir." },
+      { t: 0.8, texto: "Paso con la pierna contraria y saque hacia la puerta lejana." },
+      { t: 2.1, texto: "Repite con la cercana (rodado) y la media." },
+    ],
+    duracion: 3,
+  },
+  {
+    ...comun,
+    id: "por-segundo-balon",
+    titulo: "Parar y volver a colocarte",
+    descripcion: "El portero desvía el primer tiro, se recoloca frente al segundo atacante y detiene el remate.",
+    zona: { largo: 16, ancho: 14 },
+    requisito: { campo: 2, porteros: 1 },
+    piezas: [
+      companero("t1", "1", "Primer atacante", 0, 3.4, 345),
+      companero("t2", "2", "Segundo atacante", 0.6, -3.6, 25),
+      portero(6.2, 0.4, 165),
+      balon(0.4, 3.3),
+    ],
+    marcas: [porteria(16)],
+    movimientos: [
+      toque(0.4, [0.4, 3.3]),
+      toque(1.05, [5.8, 1.1]),
+      a(1, "po", [6.1, 1]),
+      toque(1.75, [1, -3.35]),
+      a(1.3, "po", [6.1, 1], { curva: "lineal" }),
+      a(2.5, "po", [6.1, -0.7]),
+      mira(2.5, "po", 205),
+      toque(2.8, [1, -3.35]),
+      toque(3.45, [5.75, -0.85]),
+    ],
+    pasos: [
+      { t: 0, texto: "Primer tiro." },
+      { t: 1.05, texto: "El portero lo detiene; el rechace va al segundo atacante." },
+      { t: 1.75, texto: "Se recoloca frente a él antes de hacer nada más." },
+      { t: 2.8, texto: "Segundo remate: ya está colocado." },
+    ],
+    duracion: 4.2,
+  },
+  {
+    ...comun,
+    id: "por-segundo-palo",
+    titulo: "Del primer palo al segundo",
+    descripcion: "El portero cubre el primer palo y, cuando sale el pase cruzado, se desplaza al palo lejano.",
+    zona: { largo: 16, ancho: 14 },
+    requisito: { campo: 2, porteros: 1 },
+    piezas: [
+      companero("p", "P", "Pasador en la banda", 3.4, 5.4, 335),
+      companero("f", "F", "Rematador al segundo palo", 3, -4.6, 25),
+      portero(6.2, 1.1, 130),
+      balon(3.8, 5.2),
+    ],
+    marcas: [porteria(16)],
+    movimientos: [
+      toque(0.8, [3.8, 5.2]),
+      toque(1.7, [4.9, -3]),
+      corre(1.6, "f", [4.6, -3.5]),
+      a(0.8, "po", [6.2, 1.1], { curva: "lineal" }),
+      a(1.9, "po", [6.3, -0.9]),
+      mira(1.9, "po", 215),
+      toque(2.1, [4.95, -3.05]),
+      toque(2.55, [6.05, -1.15]),
+    ],
+    pasos: [
+      { t: 0, texto: "Cubre el primer palo mirando el balón y de reojo al otro atacante." },
+      { t: 0.8, texto: "Sale el pase cruzado: desplazamiento sin cruzar los pies." },
+      { t: 1.9, texto: "Llega en posición base al segundo palo…" },
+      { t: 2.1, texto: "…y detiene el remate." },
+    ],
+    duracion: 3.4,
+  },
+  {
+    ...comun,
+    id: "por-pies-presion",
+    titulo: "Jugar con los pies bajo presión",
+    descripcion: "El portero recibe, controla alejando el balón del rival que presiona y devuelve al compañero que se ha movido.",
+    zona: { largo: 16, ancho: 14 },
+    requisito: { campo: 2, porteros: 1 },
+    piezas: [
+      companero("c", "C", "Compañero", 0, -5, 150, "A"),
+      companero("r", "R", "Rival que presiona", 1.2, 2.4, 200, "B"),
+      portero(-5, 0, 330),
+      balon(-0.35, -4.8),
+    ],
+    marcas: [],
+    movimientos: [
+      toque(0.5, [-0.35, -4.8]),
+      toque(1.2, [-4.6, -0.35]),
+      a(0.7, "r", [1.2, 2.4], { curva: "lineal" }),
+      corre(2.4, "r", [-3.4, 0.7]),
+      a(1.7, "po", [-5.1, -0.7]),
+      a(1.7, "balon", [-4.75, -1.15]),
+      corre(2.4, "c", [2.6, -5.4]),
+      toque(2.1, [-4.75, -1.2]),
+      toque(2.9, [2.2, -5.2]),
+      mira(3, "c", 160),
+    ],
+    pasos: [
+      { t: 0, texto: "El compañero pasa; el rival presiona en cuanto sale el balón." },
+      { t: 1.2, texto: "Control hacia el lado libre, lejos del rival." },
+      { t: 2.1, texto: "Devuelve al compañero, que ya se ha movido." },
+      { t: 2.9, texto: "No vuelve a tocarlo en su mitad: fin de la repetición." },
+    ],
+    duracion: 3.8,
+    fuentes: ["S4", "S24"],
+  },
+];

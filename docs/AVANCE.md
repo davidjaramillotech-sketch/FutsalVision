@@ -44,3 +44,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 **Cómo correr las e2e en este equipo:** tandas de 2–4 suites en primer plano (cada una arranca y cierra su servidor); en segundo plano el sistema puede detenerlas por falta de memoria.
 
 **Pendientes conocidos:** 9 ejercicios sin demostración (documentados en `calidad-demostraciones.test.ts`); progreso de lecciones sin guardar (requiere cambiar la persistencia y las copias, con pruebas de compatibilidad); posiciones secundarias, espacio disponible e historial en la selección de la sesión; ningún contenido revisado por entrenador ni fisioterapeuta; la skill global `futsal-research-evidence` no registra S24 (no se tocó la configuración global).
+
+## Lote 8: Portero — cerrado (2026-11-30)
+
+- **Investigación:** manual de porteros de FIFA (S4) leído en los capítulos de técnica y planes de sesión; páginas de The FA descartadas como respaldo (solo vídeo, no visto). Ver `INVESTIGACION.md`.
+- **Hecho:** 10 ejercicios de portero (98 → 108; portero 5 → 15): arco y colocación, salir y volver, la cruz, apertura en X, desvío a banda, atrapar y reiniciar, saque con la mano, segundo balón, segundo palo y juego con pies bajo presión. Temas `por-figuras` y `por-saque`. 8 esquemas y 2 ilustraciones de frente (cruz y apertura en X): 99 de 108 con demostración.
+- **Archivos:** `ejercicios-portero.ts`, `esquemas-portero.ts`, `gestos-portero.ts`, `ampliacion-portero.test.ts`.
+- **Pruebas:** tsc, ESLint, 1617 unitarias (+1 `todo`), build, revisión visual, e2e demostraciones, áreas y offline en móvil y escritorio (46/46).
+- **Pendiente:** revisión de un entrenador de porteros; caída desde de pie (necesita otra vista de la figura).
+- **Siguiente:** técnica individual (control, protección, fintas, pase y tiro con una sola variante).

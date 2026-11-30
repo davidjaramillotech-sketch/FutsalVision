@@ -103,6 +103,8 @@ const TEMAS_DEF = {
   "por-caidas": { area: "portero", nombre: "Caídas", descripcion: "Caer de lado sin hacerse daño." },
   "por-juego-pies": { area: "portero", nombre: "Juego con los pies", descripcion: "Pase y control del portero como un jugador más." },
   "por-1v1": { area: "portero", nombre: "Salidas y 1 contra 1", descripcion: "Cuándo y cómo salir para reducir el ángulo de tiro." },
+  "por-figuras": { area: "portero", nombre: "Figuras de bloqueo", descripcion: "La cruz y la apertura en X para tapar tiros cercanos haciendo el cuerpo grande." },
+  "por-saque": { area: "portero", nombre: "Saques y reinicio", descripcion: "Sacar con la mano, rápido y con precisión, para empezar el ataque." },
   // ───── Táctica ─────
   "tac-combinaciones": { area: "tactica", nombre: "Paredes y desmarques", descripcion: "Combinar con compañeros y moverse para recibir." },
   "tac-rotaciones": { area: "tactica", nombre: "Rotaciones y sistemas", descripcion: "Movimientos colectivos de ataque como la rotación en 4-0." },
