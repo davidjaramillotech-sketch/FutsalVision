@@ -72,6 +72,14 @@ const TEMAS_DEF = {
   "hab-bajo-presion": { area: "habilidad", nombre: "Técnica bajo presión", descripcion: "Ejecutar con un rival encima y poco tiempo." },
   "hab-recepcion-perfilada": { area: "habilidad", nombre: "Recepciones perfiladas", descripcion: "Colocar el cuerpo antes de recibir para ver el juego y salir rápido." },
   "hab-cambio-ritmo": { area: "habilidad", nombre: "Cambios de ritmo con balón", descripcion: "Pasar de conducir despacio a acelerar para ganar la espalda del rival." },
+  // Apartados del fundamento Pase (propuesta de fundamentos, aprobada el 2026-11-19).
+  "pas-corto": { area: "habilidad", nombre: "Pase corto", descripcion: "Pases rasos de 3 a 8 metros, el pase más frecuente en la pista." },
+  "pas-largo": { area: "habilidad", nombre: "Pase largo", descripcion: "Pases rasos y tensos de más de 10 metros para cambiar el juego de lado o buscar al pívot." },
+  "pas-interior": { area: "habilidad", nombre: "Pase con el interior", descripcion: "La superficie más segura para pasar raso y preciso." },
+  "pas-exterior": { area: "habilidad", nombre: "Pase con el exterior", descripcion: "Pasar sin cambiar el paso ni el perfil, en carrera o para sorprender." },
+  "pas-suela": { area: "habilidad", nombre: "Pase con la suela", descripcion: "Rodar el balón con la planta al compañero que llega: un pase corto propio del fútbol sala." },
+  "pas-primera": { area: "habilidad", nombre: "Pase de primera", descripcion: "Pasar al primer toque, sin controlar antes." },
+  "pas-precision": { area: "habilidad", nombre: "Precisión en el pase", descripcion: "Que el balón llegue a la pierna o al espacio elegidos." },
   // ───── Tiro al arco ─────
   "tiro-puntera": { area: "tiro", nombre: "Puntera", descripcion: "Golpeo con la punta del pie: sale rápido y sin preparación, muy útil en fútbol sala." },
   "tiro-empeine": { area: "tiro", nombre: "Empeine", descripcion: "Golpeo con los cordones para tirar fuerte." },
@@ -100,6 +108,12 @@ const TEMAS_DEF = {
   "tac-rotaciones": { area: "tactica", nombre: "Rotaciones y sistemas", descripcion: "Movimientos colectivos de ataque como la rotación en 4-0." },
   "tac-defensa": { area: "tactica", nombre: "Defensa y coberturas", descripcion: "Presionar al balón y cubrir al compañero." },
   "tac-transiciones": { area: "tactica", nombre: "Transiciones", descripcion: "Pasar de atacar a defender, y al revés, sin perder tiempo." },
+  // Apartados del fundamento Defensa (propuesta de fundamentos, aprobada el 2026-11-19).
+  "def-posicion": { area: "tactica", nombre: "Posición y distancia", descripcion: "Perfil, apoyos y distancia al atacante para no ser superado." },
+  "def-temporizar": { area: "tactica", nombre: "Temporizar y orientar", descripcion: "Frenar al atacante sin lanzarse y llevarlo hacia la banda, lejos de la portería." },
+  "def-robo": { area: "tactica", nombre: "Robo e interceptación", descripcion: "Anticiparse para cortar la línea de pase o entrar al balón en el momento justo." },
+  "def-1v1": { area: "tactica", nombre: "1 contra 1 defensivo", descripcion: "Defender a un atacante que busca la portería sin dejarle el centro." },
+  "def-inferioridad": { area: "tactica", nombre: "Defensa en inferioridad", descripcion: "Defender a más rivales de los que hay defensores: proteger la portería y ganar tiempo." },
 } as const satisfies Record<string, InfoTema>;
 
 export type Tema = keyof typeof TEMAS_DEF;

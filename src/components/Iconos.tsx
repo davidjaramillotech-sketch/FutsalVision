@@ -217,3 +217,9 @@ export const IconoFiltros = (p: P) => (
     <path d="M4 6h16M7 12h10M10 18h4" />
   </Icono>
 );
+export const IconoRecuperacion = (p: P) => (
+  <Icono {...p}>
+    <rect x="2.5" y="7" width="17" height="10" rx="2" />
+    <path d="M22 10.5v3M11.5 9l-2 3h3.5l-2 3" />
+  </Icono>
+);

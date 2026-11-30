@@ -193,6 +193,10 @@ const PENDIENTES = [
   "fis-coordinacion-escalera", "fis-coordinacion-carrera", "hab-control-aereo-pared", "hab-tecnica-cuadrado",
   // Finalizar con defensor encima: con 2 personas y sin pared en el material, la ficha no dice quién pasa.
   "tiro-espacio-reducido",
+  // Recuperación (lote 1): el modelo de figura tiene el tronco rígido y solo dos vistas planas. No puede
+  // dibujar la flexión y extensión de la columna (gato-camello) ni sus giros (libro abierto), ni la
+  // rotación de cadera del 90/90. Antes que una figura que no se parece al ejercicio, se dejan sin ilustrar.
+  "rec-movilidad-columna", "rec-cadera-90-90",
 ];
 
 describe("cobertura", () => {

@@ -3,6 +3,7 @@ import {
   HUESOS, RADIO_BALON, articulaciones, construirPose, punto, type FotogramaPose, type Gesto, type Pose, type PosturaPorPuntos,
   type PuntoCuerpo,
 } from "./gestos";
+import { GESTOS_RECUPERACION } from "./gestos-recuperacion";
 
 /**
  * Ilustraciones del gesto. Las posturas se escriben por puntos (dónde quedan la cadera, los tobillos y
@@ -517,7 +518,7 @@ const voleaFinal = construirPose({
 });
 const BALON_VOLEA = junto(voleaContacto, "empeine:0", 0.1, 0.04);
 
-export const GESTOS: Gesto[] = [
+const GESTOS_BASE: Gesto[] = [
   {
     id: "sentadilla",
     tipo: "gesto",
@@ -1261,6 +1262,8 @@ export const GESTOS: Gesto[] = [
     nivelEvidencia: "P",
   },
 ];
+
+export const GESTOS: Gesto[] = [...GESTOS_BASE, ...GESTOS_RECUPERACION];
 
 const POR_ID = new Map(GESTOS.map((g) => [g.id, g]));
 

@@ -794,7 +794,7 @@ export const AMPLIACION: Ejercicio[] = [
     id: "hab-paredes-movimiento",
     titulo: "Paredes con la pared en movimiento",
     categoria: "tecnica",
-    temas: ["hab-paredes", "hab-pase", "hab-primer-toque"],
+    temas: ["hab-paredes", "hab-pase", "hab-primer-toque", "pas-corto"],
     etiquetas: ["uno-dos", "pared", "pase y moverse"],
     posiciones: [],
     nivel: "intermedio",

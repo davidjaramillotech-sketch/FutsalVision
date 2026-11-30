@@ -318,3 +318,14 @@ Sin hacer:
 - `.claude/hooks/futsal-guard.mjs`: comprobaciones deportivas automáticas tras cada edición (RÁPIDO) y regresión completa con `--completo`. Detalle en la skill `futsal-regression-check`.
 - `.claude/skills/futsal-visual-design`: criterios visuales deportivos y `contraste-fichas.mjs` (contraste y daltonismo de las fichas).
 - `docs/REFERENCIAS-TACTICAS.md`: pizarras tácticas de código abierto estudiadas, licencias e ideas para el simulador.
+
+## Recuperación (`recuperacion.ts`, `vistas/Recuperacion.tsx`, ruta `/recuperacion`)
+
+- `rutinaRecuperacion(contexto)` compone una rutina de 5, 10, 15 o 20 minutos con ejercicios de la biblioteca (bajar la intensidad → movilidad por regiones según la posición → estiramientos si da el tiempo → respiración de Mente y Flow, enlazada). Excluye los ejercicios que mueven una zona con molestias y los que piden material que no hay. Dura exactamente lo elegido.
+- `BIBLIOTECA_RECUPERACION` asigna cada ejercicio a una región; `SENALES_DE_ALARMA` es el aviso de prudencia (recuperación general, no rehabilitación).
+- No guarda nada: lee el perfil (posición, molestias, material) y no escribe en los datos ni en las copias.
+
+## Sesión por fundamento (`sesion.ts`)
+
+- `construirSesion({ …, fundamento })` usa los ejercicios del fundamento por tema principal o secundario (`ejerciciosDeFundamento`), primero los principales (`temaPrincipalEn`), con las mismas reglas que el enfoque por área. Si se pasan área y fundamento, manda el área.
+- Entrenar acepta `?fundamento=<id>`; las tarjetas de fundamentos son opciones del mismo grupo «enfoque» que las áreas. El registro de una sesión con área o fundamento no se asocia al plan (igual que antes con el área).

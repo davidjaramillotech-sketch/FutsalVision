@@ -131,6 +131,8 @@ Los ejercicios no se mueven: siguen en su área y aparecen aquí por un tema-eti
 
 ## 5. Faltantes reales, por prioridad (ejercicios nuevos para la fase de ampliación)
 
+> **Estado (lote 1 de la ampliación, 2026-11):** hechos 1–5, 7, 11 y 13 (más «Perfil defensivo y desplazamientos», para entrenar la defensa solo). Pendientes: 6, 8, 9, 10 y 12, previstos para el lote de Juego real. Ver `docs/AMPLIACION.md`.
+
 Ninguno repite uno existente. Entre paréntesis, el mínimo de personas.
 
 **Alta**

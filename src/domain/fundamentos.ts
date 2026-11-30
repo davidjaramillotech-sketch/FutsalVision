@@ -43,8 +43,8 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   },
   {
     id: "pase", nombre: "Pase", corto: "Pase", grupo: "balon", area: "habilidad",
-    descripcion: "Pases rasos y tensos, paredes y combinaciones, con las dos piernas.",
-    temas: ["hab-pase", "hab-paredes"],
+    descripcion: "Corto y largo, con interior, exterior y suela, de primera, paredes y precisión, con las dos piernas.",
+    temas: ["hab-pase", "pas-corto", "pas-largo", "pas-interior", "pas-exterior", "pas-suela", "pas-primera", "pas-precision", "hab-paredes"],
   },
   {
     id: "regate", nombre: "Regate y conducción", corto: "Regate", grupo: "balon", area: "habilidad",
@@ -58,8 +58,8 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   },
   {
     id: "defensa", nombre: "Defensa", corto: "Defensa", grupo: "equipo", area: "tactica",
-    descripcion: "Presionar al balón y cubrir al compañero. Todavía hay pocos ejercicios.",
-    temas: ["tac-defensa"],
+    descripcion: "Posición y distancia, temporizar, robar e interceptar, 1 contra 1, coberturas y defensa en inferioridad.",
+    temas: ["def-posicion", "def-temporizar", "def-robo", "def-1v1", "tac-defensa", "def-inferioridad"],
   },
   {
     id: "tactica", nombre: "Táctica", corto: "Táctica", grupo: "equipo", area: "tactica",
@@ -147,4 +147,9 @@ export const CONCEPTOS_RELACIONADOS: Partial<Record<IdFundamento, readonly strin
 /** Fundamentos con los que se relaciona un concepto. */
 export function fundamentosDeConcepto(idConcepto: string): IdFundamento[] {
   return FUNDAMENTOS.filter((f) => (CONCEPTOS_RELACIONADOS[f.id] ?? []).includes(idConcepto)).map((f) => f.id);
+}
+
+/** El fundamento es el tema principal del ejercicio (o el ejercicio está en su lista explícita). */
+export function temaPrincipalEn(e: Pick<Ejercicio, "id" | "temas">, id: IdFundamento): boolean {
+  return principalEn(e, infoFundamento(id));
 }

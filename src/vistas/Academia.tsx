@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EtiquetaGrupo, IconoFundamento, TarjetaEjercicio, TarjetaFundamento } from "@/components/Deporte";
-import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoMente } from "@/components/Iconos";
+import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoMente, IconoRecuperacion } from "@/components/Iconos";
 import { EnlaceBoton, EstadoVacio, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS } from "@/domain/conceptos";
 import { EJERCICIOS } from "@/domain/ejercicios";
@@ -9,7 +9,7 @@ import {
   CONCEPTOS_RELACIONADOS, GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, esFundamento, infoFundamento, modalidad, requierePortero, type IdFundamento,
 } from "@/domain/fundamentos";
 import { SESIONES_MENTE } from "@/domain/mente";
-import { TEMAS, infoArea } from "@/domain/taxonomia";
+import { TEMAS } from "@/domain/taxonomia";
 import { enlaceTema } from "@/vistas/Areas";
 
 /**
@@ -21,8 +21,7 @@ const TOTAL = (id: IdFundamento) => ejerciciosDeFundamento(EJERCICIOS, id).lengt
 
 /** Lo que todavía falta, dicho con honestidad (ver docs/PROPUESTA-FUNDAMENTOS.md). */
 const PENDIENTE: Partial<Record<IdFundamento, string>> = {
-  pase: "Todavía no hay ejercicios de pase largo, pase con el exterior ni pase con la suela.",
-  defensa: "Todavía faltan ejercicios de defensa individual: posición, temporizar, robo e interceptación.",
+  defensa: "Todavía falta la presión tras pérdida y la defensa colectiva en 3 contra 3 y 4 contra 4.",
   juego: "Todavía faltan superioridades (2 contra 1, 3 contra 2), juego reducido con porteros y balón parado.",
 };
 
@@ -32,6 +31,7 @@ export function VistaAcademia() {
     { href: "/cancha", titulo: "Cancha y táctica", texto: `${ESCENAS.length} jugadas animadas sobre la cancha`, Icono: IconoCancha },
     { href: "/biblioteca", titulo: "Biblioteca", texto: `Los ${EJERCICIOS.length} ejercicios, con filtros`, Icono: IconoBiblioteca },
     { href: "/mente", titulo: "Mente y Flow", texto: `${SESIONES_MENTE.length} prácticas guiadas y podcasts con guion`, Icono: IconoMente },
+    { href: "/recuperacion", titulo: "Recuperación", texto: "Rutinas de 5 a 20 minutos y movilidad por zonas", Icono: IconoRecuperacion },
   ];
   return (
     <Pagina titulo="Academia" ancho="amplio" cabecera="pista" entrada="Los fundamentos del fútbol sala, de la técnica individual al juego en equipo. Elige uno para ver sus ejercicios.">
@@ -89,7 +89,7 @@ export function VistaFundamento({ id }: { id: string }) {
   }
   const temas = f.temas.map((t) => ({ t, n: lista.filter((e) => e.temas.includes(t)).length })).filter((x) => x.n > 0);
   const conceptos = (CONCEPTOS_RELACIONADOS[id] ?? []).map((c) => CONCEPTOS.find((x) => x.id === c)).filter((c) => c !== undefined);
-  const sesion = f.area === "habilidad" ? "Preparar una sesión de técnica individual" : `Preparar una sesión de ${infoArea(f.area).nombre}`;
+  const sesion = `Preparar una sesión de ${f.nombre}`;
 
   return (
     <Pagina titulo={f.nombre} ancho="amplio" entrada={f.descripcion}>
@@ -119,12 +119,12 @@ export function VistaFundamento({ id }: { id: string }) {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <EnlaceBoton href={`/entrenar?area=${f.area}`} variante="accion">
+        <EnlaceBoton href={`/entrenar?fundamento=${id}`} variante="accion">
           {sesion}
         </EnlaceBoton>
-        {f.area === "habilidad" ? (
-          <span className="max-w-prose text-sm text-grada-suave">La sesión mezcla control, pase y regate: la sesión solo de {f.nombre.toLowerCase()} llegará más adelante.</span>
-        ) : null}
+        <span className="max-w-prose text-sm text-grada-suave">
+          Con los ejercicios de {f.nombre.toLowerCase()} que puedas hacer hoy, primero los que lo trabajan como tema principal.
+        </span>
       </div>
 
       {PENDIENTE[id] ? <p className="mb-6 max-w-prose rounded-(--radius-control) border-l-4 border-peto bg-aviso-clara px-4 py-3">{PENDIENTE[id]}</p> : null}

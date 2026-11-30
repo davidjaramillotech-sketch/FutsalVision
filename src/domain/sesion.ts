@@ -1,4 +1,5 @@
 import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
+import { ejerciciosDeFundamento, infoFundamento, temaPrincipalEn, type IdFundamento } from "./fundamentos";
 import { encaja, repartoSeguro } from "./participantes";
 import { areaPrincipal, infoArea, type Area } from "./taxonomia";
 import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
@@ -37,6 +38,11 @@ export interface OpcionesSesion {
   fecha: string;
   /** Enfoque elegido por el jugador. Sin él, mandan los focos del plan. */
   area?: Area;
+  /**
+   * Fundamento elegido (Pase, Defensa…). Usa los ejercicios que lo tienen como tema principal o
+   * secundario, primero los principales. Si también hay `area`, manda el área.
+   */
+  fundamento?: IdFundamento;
   /** Hoy es semana de descarga en el plan: con un área elegida se quita la intensidad alta. */
   descarga?: boolean;
 }
@@ -53,6 +59,15 @@ function valePrincipal(e: Ejercicio, modo?: Modo): boolean {
   if (FIJOS.has(e.id)) return false;
   if (e.categoria !== "movilidad") return true;
   return modo === "recuperacion" && (e.temas[0] === "fis-recuperacion" || e.temas[0] === "fis-movilidad");
+}
+
+/**
+ * Ejercicios que pueden ser el trabajo principal de una sesión: de los disponibles, sin los fijos ni la
+ * movilidad (salvo en recuperación) y, en la semana de descarga, sin intensidad alta. Es lo que cuenta
+ * Entrenar como «posibles» al elegir un fundamento.
+ */
+export function candidatosPrincipales(disponibles: readonly Ejercicio[], modo?: Modo, descarga = false): Ejercicio[] {
+  return disponibles.filter((e) => valePrincipal(e, modo) && !(descarga && e.intensidad === "alta"));
 }
 
 /** Ejercicios de tiro por sesión: cada uno son 15–25 golpeos y muchos tiros seguidos cargan ingle y aductores. */
@@ -153,13 +168,21 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // molestias, menores y modo). Si no queda ninguno posible, se avisa y se usa la sesión habitual.
   // En la semana de descarga del plan, el área elegida no trae intensidad alta (el plan ya la evita).
   const quien = reparto.total === 1 ? "una persona" : `${reparto.total} personas`;
+  // Con un fundamento elegido (y sin área), igual que con un área: sus ejercicios, por tema principal o
+  // secundario (decisión 1 de la propuesta de fundamentos), primero los que lo tienen como principal.
+  const fundamento = o.area ? undefined : o.fundamento;
+  const validos = candidatosPrincipales(disponibles, o.modo, o.descarga);
   const delArea = o.area
-    ? disponibles.filter((e) => valePrincipal(e, o.modo) && areaPrincipal(e) === o.area && !(o.descarga && e.intensidad === "alta"))
-    : [];
+    ? validos.filter((e) => areaPrincipal(e) === o.area)
+    : fundamento
+      ? ejerciciosDeFundamento(validos, fundamento)
+      : [];
+  const nombreEnfoque = o.area ? infoArea(o.area).nombre : fundamento ? infoFundamento(fundamento).nombre : "";
+  const esPrincipal = (e: Ejercicio) => (fundamento ? temaPrincipalEn(e, fundamento) : true);
   const conArea = delArea.length > 0;
-  if (o.area && !conArea) {
+  if ((o.area || fundamento) && !conArea) {
     avisos.push(
-      `Hoy no hay ejercicios de ${infoArea(o.area).nombre} posibles con ${quien} y tu perfil (material, nivel, molestias o edad) en este modo. Te proponemos la sesión habitual.`,
+      `Hoy no hay ejercicios de ${nombreEnfoque} posibles con ${quien} y tu perfil (material, nivel, molestias o edad) en este modo. Te proponemos la sesión habitual.`,
     );
   }
   if (conArea && o.descarga) {
@@ -238,10 +261,15 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // Reparte los ejercicios principales alternando focos, sin pasarse del tiempo disponible.
   const omitidos: Ejercicio[] = [];
   const base = semilla(o.fecha);
-  const colas = utiles.map((c, i) => {
-    const lista = porCategoria(c);
+  // Dentro de cada foco, primero los ejercicios de tema principal del fundamento elegido (con un área o
+  // sin enfoque, todos lo son); cada grupo rota con la fecha para variar de un día a otro.
+  const rotar = (lista: Ejercicio[], i: number) => {
     const giro = lista.length ? (base + i) % lista.length : 0;
     return [...lista.slice(giro), ...lista.slice(0, giro)];
+  };
+  const colas = utiles.map((c, i) => {
+    const lista = porCategoria(c);
+    return [...rotar(lista.filter(esPrincipal), i), ...rotar(lista.filter((e) => !esPrincipal(e)), i)];
   });
   let quedan = true;
   while (quedan && principales.length < tope()) {
@@ -298,10 +326,10 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     ...principales,
     ...(itemCalma ? [itemCalma] : []),
   ];
-  if (conArea && o.area && minutos < presupuesto * 0.6) {
+  if (conArea && minutos < presupuesto * 0.6) {
     avisos.push(
-      `Con ${quien} y tu material, la sesión de ${infoArea(o.area).nombre} da para unos ${minutos} minutos de los ${Math.round(presupuesto)} previstos.` +
-        (o.area === "tiro"
+      `Con ${quien} y tu material, la sesión de ${nombreEnfoque} da para unos ${minutos} minutos de los ${Math.round(presupuesto)} previstos.` +
+        (o.area === "tiro" || fundamento === "tiro"
           ? " Además, limitamos los ejercicios de tiro a tres por sesión para no sobrecargar la ingle y los aductores."
           : " Si quieres entrenar más, completa con otra área."),
     );

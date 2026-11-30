@@ -26,7 +26,7 @@ Cubre, en `tests/e2e/responsive.spec.ts`:
 
 ## 2. Perfilado a fondo (opcional)
 
-El MCP `chrome-devtools` está definido en `.mcp.json` del proyecto (versión fijada, sin telemetría, perfil aislado y sin interfaz). Requiere que apruebes el servidor la primera vez que abras `claude` en este proyecto.
+El MCP `chrome-devtools` está definido en `.mcp.json` del proyecto (versión fijada, sin telemetría, perfil aislado y sin interfaz). Está aprobado en `.claude/settings.local.json` (configuración local de cada equipo); en otro equipo hay que aprobarlo al abrir `claude` en este proyecto o con `/mcp`.
 
 Con el build en marcha (`npx next start -p 3199`):
 

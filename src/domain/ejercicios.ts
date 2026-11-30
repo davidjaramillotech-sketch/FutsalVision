@@ -1,5 +1,7 @@
 import type { Categoria, Ejercicio } from "./types";
 import { AMPLIACION } from "./ejercicios-ampliacion";
+import { PASE_DEFENSA } from "./ejercicios-pase-defensa";
+import { RECUPERACION } from "./ejercicios-recuperacion";
 
 /**
  * Primera biblioteca de ejercicios.
@@ -91,7 +93,7 @@ const BASE: Ejercicio[] = [
     id: "tec-pared-pases",
     titulo: "Pases contra la pared",
     categoria: "tecnica",
-    temas: ["hab-pase", "hab-control-suelo", "hab-pierna-menos-habil"],
+    temas: ["hab-pase", "hab-control-suelo", "hab-pierna-menos-habil", "pas-corto", "pas-interior", "pas-precision"],
     posiciones: [],
     nivel: "iniciacion",
     intensidad: "media",
@@ -174,7 +176,7 @@ const BASE: Ejercicio[] = [
     id: "tec-rondo",
     titulo: "Rondo 3 contra 1",
     categoria: "tecnica",
-    temas: ["hab-bajo-presion", "hab-pase", "hab-primer-toque"],
+    temas: ["hab-bajo-presion", "hab-pase", "hab-primer-toque", "pas-corto"],
     posiciones: [],
     nivel: "intermedio",
     intensidad: "media",
@@ -585,7 +587,7 @@ const BASE: Ejercicio[] = [
     id: "fin-pared-tiro",
     titulo: "Pared y tiro",
     categoria: "finalizacion",
-    temas: ["tiro-primera", "hab-paredes"],
+    temas: ["tiro-primera", "hab-paredes", "pas-primera"],
     posiciones: ["ala", "pivot"],
     nivel: "intermedio",
     intensidad: "media",
@@ -615,7 +617,7 @@ const BASE: Ejercicio[] = [
     id: "tac-pared",
     titulo: "Pared y desmarque",
     categoria: "tactica",
-    temas: ["tac-combinaciones", "hab-paredes"],
+    temas: ["tac-combinaciones", "hab-paredes", "pas-primera", "pas-corto"],
     posiciones: [],
     nivel: "iniciacion",
     intensidad: "media",
@@ -898,7 +900,7 @@ const BASE: Ejercicio[] = [
 ];
 
 /** Biblioteca completa: la inicial más la ampliación de la Fase 2 (`ejercicios-ampliacion.ts`). */
-export const EJERCICIOS: Ejercicio[] = [...BASE, ...AMPLIACION];
+export const EJERCICIOS: Ejercicio[] = [...BASE, ...AMPLIACION, ...PASE_DEFENSA, ...RECUPERACION];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   movilidad: "Movilidad",

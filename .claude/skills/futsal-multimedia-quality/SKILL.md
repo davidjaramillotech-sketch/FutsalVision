@@ -49,7 +49,7 @@ Distingue siempre el tipo y dilo en la ficha:
 1. **Vídeo real grabado**: necesita permiso de quien aparece; sin música ni imágenes de terceros sin licencia.
 2. **Animación táctica**: datos en `escenas.ts`; ya existe.
 3. **Animación de técnica corporal**: requiere un modelo con esqueleto; Blender está instalado pero no hay modelos. Sin revisión de un entrenador, no es una demostración técnica.
-4. **Renderizado programático**: Remotion (instalado) puede producir vídeos de las animaciones tácticas. Validar el resultado con `check_media.py`.
+4. **Renderizado programático**: Remotion puede producir vídeos de las animaciones tácticas; en Claude Code está su plugin de skills, pero el paquete no es dependencia del proyecto (instalarlo requiere autorización). Validar el resultado con `check_media.py`.
 
 ## Límites
 

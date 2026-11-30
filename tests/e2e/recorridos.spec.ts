@@ -69,9 +69,11 @@ test("5. de un concepto se llega a practicarlo y a entrenar", async ({ page }) =
   await expect(pared).toBeVisible();
   await pared.getByRole("link", { name: "Pase" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pase" })).toBeVisible();
-  await page.getByRole("link", { name: "Preparar una sesión de técnica individual" }).click();
+  await page.getByRole("link", { name: "Preparar una sesión de Pase" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Entrenar" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Habilidad" })).toBeChecked();
+  // La sesión es solo de Pase (decisión 1): el fundamento queda elegido como enfoque, y ninguna área.
+  await expect(page.getByRole("radio", { name: /^Pase/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Habilidad" })).not.toBeChecked();
   await expect(page.getByRole("button", { name: "Empezar sesión" })).toBeEnabled();
 });
 

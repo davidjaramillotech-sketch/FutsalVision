@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
  */
 
 const CLAVE = "futsal-vision:v1";
-const RUTAS = ["/", "/entrenar", "/academia", "/academia/pase", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/mente", "/perfil", "/ajustes", "/mas"];
+const RUTAS = ["/", "/entrenar", "/academia", "/academia/pase", "/biblioteca", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/recuperacion", "/mente", "/perfil", "/ajustes", "/mas"];
 
 const datos = () => ({
   version: 1,

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EJERCICIOS } from "@/domain/ejercicios";
 import { AMPLIACION } from "@/domain/ejercicios-ampliacion";
+import { PASE_DEFENSA } from "@/domain/ejercicios-pase-defensa";
+import { RECUPERACION } from "@/domain/ejercicios-recuperacion";
 import { encaja } from "@/domain/participantes";
 import { construirSesion } from "@/domain/sesion";
 import {
@@ -35,12 +37,15 @@ describe("taxonomía: áreas y temas", () => {
     ]);
   });
 
-  it("Habilidad tiene las 18 categorías pedidas", () => {
+  it("Habilidad tiene las 18 categorías pedidas y los 7 apartados del pase aprobados", () => {
     expect(nombresDe("habilidad")).toEqual([
       "Coordinación con balón", "Regate", "Técnica individual", "Control del balón aéreo", "Control del balón en el suelo",
       "Control con suela", "Control orientado", "Pase", "Conducción", "Protección del balón", "Giros", "Fintas",
       "Primer toque", "Pierna menos hábil", "Paredes y combinaciones", "Técnica bajo presión", "Recepciones perfiladas",
       "Cambios de ritmo con balón",
+      // Apartados del fundamento Pase (propuesta de fundamentos aprobada el 2026-11-19).
+      "Pase corto", "Pase largo", "Pase con el interior", "Pase con el exterior", "Pase con la suela", "Pase de primera",
+      "Precisión en el pase",
     ]);
   });
 
@@ -99,8 +104,8 @@ describe("taxonomía: ejercicios", () => {
   });
 });
 
-describe("ampliación de la biblioteca (Fase 2)", () => {
-  it.each(AMPLIACION.map((e) => [e.id, e] as const))("%s trae espacio, alternativa individual, variante grupal y etiquetas", (_id, e) => {
+describe("ampliación de la biblioteca (Fase 2 y lotes de 2026-11)", () => {
+  it.each([...AMPLIACION, ...PASE_DEFENSA, ...RECUPERACION].map((e) => [e.id, e] as const))("%s trae espacio, alternativa individual, variante grupal y etiquetas", (_id, e) => {
     expect(e.espacio?.trim(), "espacio").toBeTruthy();
     expect(e.alternativaIndividual?.trim(), "alternativa individual").toBeTruthy();
     expect(e.varianteGrupal?.trim(), "variante grupal").toBeTruthy();

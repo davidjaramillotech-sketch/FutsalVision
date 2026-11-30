@@ -13,7 +13,7 @@ import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurrid
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL } from "@/domain/etiquetas";
-import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, infoFundamento } from "@/domain/fundamentos";
+import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, esFundamento, infoFundamento, type IdFundamento } from "@/domain/fundamentos";
 import { fechaLarga } from "@/domain/fechas";
 import {
   aGuardada, actualTrasCambio, deGuardada, estadoGuia, iniciarGuia, msHastaSiguienteSegundo, pasoDelTic, posicionActual,
@@ -22,7 +22,7 @@ import {
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_FASE, cicloDeFocos, sesionDelDia } from "@/domain/plan";
 import {
-  DESCRIPCION_MODO, NOMBRE_MODO, construirSesion, ejerciciosDisponibles, minutosDeItem, type EjercicioSesion, type SesionResuelta,
+  DESCRIPCION_MODO, NOMBRE_MODO, candidatosPrincipales, construirSesion, ejerciciosDisponibles, minutosDeItem, type EjercicioSesion, type SesionResuelta,
 } from "@/domain/sesion";
 import { AREAS, TEMAS, esArea, infoArea, type Area } from "@/domain/taxonomia";
 import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
@@ -240,8 +240,22 @@ function Sesion({
   // Enfoque por área. Se puede abrir ya elegido desde la página del área (`/entrenar?area=fisico`).
   // `useSearchParams` (y no `window.location`): en una navegación interna de Next la URL del
   // navegador todavía no ha cambiado cuando este componente se pinta por primera vez.
-  const pedida = useSearchParams().get("area");
+  // También por fundamento (`/entrenar?fundamento=pase`), desde la página del fundamento. El área manda.
+  const parametros = useSearchParams();
+  const pedida = parametros.get("area");
+  const pedidoFundamento = parametros.get("fundamento");
   const [area, setArea] = useState<Area | null>(() => (esArea(pedida) ? pedida : null));
+  const [fundamento, setFundamento] = useState<IdFundamento | null>(() =>
+    !esArea(pedida) && esFundamento(pedidoFundamento) ? pedidoFundamento : null,
+  );
+  const elegirArea = (a: Area | null) => {
+    setArea(a);
+    setFundamento(null);
+  };
+  const elegirFundamento = (f: IdFundamento) => {
+    setFundamento(f);
+    setArea(null);
+  };
   const [ahora, setAhora] = useState(() => ahoraMs());
   // Preferencias del modo guiado durante esta sesión (no se guardan en los datos ni en las copias).
   const [sonido, setSonido] = useState(true);
@@ -251,8 +265,11 @@ function Sesion({
   const focos = useMemo(() => sesionPlan?.focos ?? cicloDeFocos(perfil).slice(0, 2), [sesionPlan, perfil]);
   const sesion: SesionResuelta = useMemo(
     () =>
-      construirSesion({ perfil, focos, participantes, modo, fecha: hoy, area: area ?? undefined, descarga: sesionPlan?.fase === "descarga" }),
-    [perfil, focos, participantes, modo, hoy, area, sesionPlan?.fase],
+      construirSesion({
+        perfil, focos, participantes, modo, fecha: hoy, area: area ?? undefined, fundamento: fundamento ?? undefined,
+        descarga: sesionPlan?.fase === "descarga",
+      }),
+    [perfil, focos, participantes, modo, hoy, area, fundamento, sesionPlan?.fase],
   );
   const yaRegistrada = registros.some((r) => r.fecha === hoy);
 
@@ -380,7 +397,7 @@ function Sesion({
       id: nuevoId(),
       fecha: hoy,
       // Con un área elegida no es la sesión del plan, aunque hoy haya una prevista.
-      planId: sesionPlan && !area ? plan?.id : undefined,
+      planId: sesionPlan && !area && !fundamento ? plan?.id : undefined,
       modo,
       participantes: { total: sesion.reparto.total, porteros: sesion.reparto.porteros },
       minutosPlan: Math.max(1, sesion.minutos),
@@ -776,7 +793,12 @@ function Sesion({
     );
   }
 
-  const disponiblesHoy = ejerciciosDisponibles(perfil, repartoSeguro(participantes), modo).disponibles;
+  // Lo mismo que usará la sesión si se elige un fundamento: así el número de la tarjeta no promete de más.
+  const candidatosHoy = candidatosPrincipales(
+    ejerciciosDisponibles(perfil, repartoSeguro(participantes), modo).disponibles,
+    modo,
+    sesionPlan?.fase === "descarga",
+  );
 
   return (
     <Pagina
@@ -802,13 +824,21 @@ function Sesion({
       <Seccion titulo="¿Qué quieres mejorar?">
         <Grupo
           leyenda="Enfoque de la sesión"
-          ayuda={area ? infoArea(area).descripcion : sesionPlan ? "Los focos que tu plan tiene para hoy." : "Una sesión variada con tus objetivos del perfil."}
+          ayuda={
+            area
+              ? infoArea(area).descripcion
+              : fundamento
+                ? `${infoFundamento(fundamento).nombre}: ${infoFundamento(fundamento).descripcion}`
+                : sesionPlan
+                  ? "Los focos que tu plan tiene para hoy."
+                  : "Una sesión variada con tus objetivos del perfil."
+          }
         >
-          <Marca tipo="radio" name="enfoque" checked={area === null} onChange={() => setArea(null)}>
+          <Marca tipo="radio" name="enfoque" checked={area === null && fundamento === null} onChange={() => elegirArea(null)}>
             {sesionPlan ? "Lo que toca en tu plan" : "Tus objetivos"}
           </Marca>
           {AREAS.map((a) => (
-            <Marca key={a.id} tipo="radio" name="enfoque" checked={area === a.id} onChange={() => setArea(a.id)}>
+            <Marca key={a.id} tipo="radio" name="enfoque" checked={area === a.id} onChange={() => elegirArea(a.id)}>
               {a.nombre}
             </Marca>
           ))}
@@ -822,10 +852,13 @@ function Sesion({
         ) : null}
       </Seccion>
 
-      {/* 2. Fundamentos: ejercicios posibles hoy con quién entrenas, tu material, nivel y molestias. */}
-      <Seccion titulo="Fundamentos" accion={<Link href="/academia" className="font-semibold text-enlace underline underline-offset-4">Ver la Academia</Link>}>
-        <p className="mb-3 max-w-prose text-sm text-grada-suave">Cuántos ejercicios de cada fundamento puedes hacer hoy, con {describirReparto(repartoSeguro(participantes))}.</p>
-        <div className="space-y-3">
+      {/* 2. Fundamentos: ejercicios posibles hoy con quién entrenas, tu material, nivel y molestias. Elegir
+          uno hace una sesión solo de ese fundamento (mismo grupo de opciones que el enfoque de arriba). */}
+      <Seccion titulo="O entrena un fundamento" accion={<Link href="/academia" className="font-semibold text-enlace underline underline-offset-4">Ver la Academia</Link>}>
+        <p className="mb-3 max-w-prose text-sm text-grada-suave">
+          Elige uno para una sesión solo de ese fundamento. Debajo, cuántos ejercicios puedes hacer hoy, con {describirReparto(repartoSeguro(participantes))}.
+        </p>
+        <div role="radiogroup" aria-label="Fundamento de la sesión" className="space-y-3">
           {GRUPOS_FUNDAMENTO.map((g) => (
             <div key={g.id}>
               <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-grada-suave">
@@ -834,19 +867,25 @@ function Sesion({
               </p>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {g.fundamentos.map((id) => {
-                  const n = ejerciciosDeFundamento(disponiblesHoy, id).length;
+                  const n = ejerciciosDeFundamento(candidatosHoy, id).length;
                   return (
                     <li key={id}>
-                      <Link
-                        href={`/academia/${id}`}
-                        className="flex min-h-14 items-center gap-2.5 rounded-(--radius-control) border-2 border-borde bg-linea px-3 py-2 hover:border-trazo/80"
-                      >
-                        <IconoFundamento id={id} className="size-6 shrink-0 text-enlace" />
-                        <span className="min-w-0 leading-tight">
-                          <span className="block font-semibold">{infoFundamento(id).corto}</span>
-                          <span className="block text-xs text-grada-suave">{n === 0 ? "ninguno hoy" : n === 1 ? "1 posible" : `${n} posibles`}</span>
+                      <label className="relative block h-full cursor-pointer">
+                        <input
+                          type="radio"
+                          name="enfoque"
+                          checked={fundamento === id}
+                          onChange={() => elegirFundamento(id)}
+                          className="peer sr-only"
+                        />
+                        <span className="flex h-full min-h-14 items-center gap-2.5 rounded-(--radius-control) border-2 border-borde bg-linea px-3 py-2 hover:border-trazo/80 peer-checked:border-pista peer-checked:bg-seleccion peer-checked:text-sobre-seleccion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco peer-focus-visible:shadow-[0_0_0_2px_var(--color-foco-gap)]">
+                          <IconoFundamento id={id} className="size-6 shrink-0" />
+                          <span className="min-w-0 leading-tight">
+                            <span className="block font-semibold">{infoFundamento(id).corto}</span>
+                            <span className="block text-xs">{n === 0 ? "ninguno hoy" : n === 1 ? "1 posible" : `${n} posibles`}</span>
+                          </span>
                         </span>
-                      </Link>
+                      </label>
                     </li>
                   );
                 })}
