@@ -199,7 +199,7 @@ export const LECCIONES: readonly Leccion[] = [
     minutos: 3,
     objetivo: "Saber cómo se reanuda el juego en la banda, la esquina y la portería.",
     explicacion: [
-      "El saque de banda se hace con el pie, con el balón quieto sobre la línea. Los rivales, a 5 metros como mínimo, y no vale gol directo.",
+      "El saque de banda se hace con el pie, con el balón quieto sobre la línea. Los rivales, a 5 metros como mínimo, y no vale gol directo. También se saca de banda si el balón toca el techo, desde el punto de la banda más cercano.",
       "En saques de banda, de esquina y de meta hay 4 segundos desde que el equipo está preparado o el árbitro lo indica.",
       "El saque de meta lo lanza el portero con la mano desde cualquier punto de su área; los rivales esperan fuera hasta que el balón está en juego.",
     ],

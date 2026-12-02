@@ -4,7 +4,7 @@ import { recorrido, type Escena, type Punto } from "@/domain/escenas";
 /**
  * Cancha de fútbol sala en vista superior (SVG).
  *
- * Medidas según las Reglas de Juego (fuente S1): 40 × 20 m, círculo central de
+ * Medidas según las Reglas de Juego 2026-27 (fuente S24, comprobadas; iguales en la edición 2025-26): 40 × 20 m, círculo central de
  * 3 m de radio, área con cuartos de círculo de 6 m unidos por una línea de
  * 3,16 m, punto penal a 6 m, segundo punto penal a 10 m y portería de 3 m.
  * Las fichas y el grosor de las líneas se dibujan más grandes que a escala

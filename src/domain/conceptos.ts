@@ -22,7 +22,8 @@ export const NOMBRE_TIPO: Record<TipoConcepto, string> = {
 };
 
 /**
- * Conceptos de futsal. Las reglas proceden del reglamento FIFA (S1) y la táctica
+ * Conceptos de futsal. Las reglas proceden de las Reglas de Juego de Futsal 2026-27 de la FIFA (S24, en vigor desde
+ * el 22 de octubre de 2026; comprobadas apartado a apartado el 2026-12-02) y la táctica
  * del manual de entrenamiento FIFA (S3, S4), parafraseados. Lo que no tiene
  * fuente se marca como práctica de campo.
  */
@@ -33,8 +34,8 @@ export const CONCEPTOS: Concepto[] = [
     titulo: "La cancha",
     resumen: "Entre 25 y 42 metros de largo y entre 16 y 25 de ancho.",
     detalle:
-      "En partidos internacionales mide de 38 a 42 metros de largo y de 20 a 25 de ancho. La cancha táctica de la app usa 40 × 20 metros, dentro de ese rango.",
-    fuentes: ["S1"],
+      "En partidos internacionales mide de 38 a 42 metros de largo y de 20 a 25 de ancho, y cada competición puede fijar la medida exacta dentro de esos límites. La cancha táctica de la app usa 40 × 20 metros, dentro de ese rango.",
+    fuentes: ["S24"],
     nivelEvidencia: "E",
   },
   {
@@ -43,8 +44,8 @@ export const CONCEPTOS: Concepto[] = [
     titulo: "Cinco por equipo",
     resumen: "Cada equipo juega con un máximo de cinco jugadores, uno de ellos portero.",
     detalle:
-      "Los cambios son ilimitados y se hacen sin parar el juego. Un partido no empieza ni continúa si un equipo tiene menos de tres jugadores.",
-    fuentes: ["S1"],
+      "Los cambios son ilimitados y se hacen sin parar el juego. Un partido no empieza ni continúa si un equipo tiene menos de tres jugadores (sin contar las reducciones numéricas de dos minutos por una expulsión).",
+    fuentes: ["S24"],
     nivelEvidencia: "E",
   },
   {
@@ -53,8 +54,8 @@ export const CONCEPTOS: Concepto[] = [
     titulo: "Dos tiempos de 20 minutos",
     resumen: "El reloj se para cuando el balón no está en juego.",
     detalle:
-      "Según el reglamento de la FIFA son 20 minutos de juego efectivo por tiempo, así que un partido dura bastante más de 40 minutos de reloj. Muchas ligas de base y aficionadas usan otros formatos.",
-    fuentes: ["S1"],
+      "Según el reglamento de la FIFA son dos tiempos iguales de 20 minutos de juego efectivo, así que un partido dura bastante más de 40 minutos de reloj. Las competiciones pueden reducirlos, y muchas ligas de base y aficionadas usan otros formatos.",
+    fuentes: ["S24"],
     nivelEvidencia: "E",
   },
   {
@@ -64,7 +65,7 @@ export const CONCEPTOS: Concepto[] = [
     resumen: "El portero no puede controlar el balón más de cuatro segundos en su propia mitad.",
     detalle:
       "Por eso el portero necesita decidir rápido y jugar bien con los pies. Hay además restricciones para volver a tocar el balón tras soltarlo.",
-    fuentes: ["S1", "S4"],
+    fuentes: ["S24", "S4"],
     nivelEvidencia: "E",
   },
   {
@@ -73,8 +74,8 @@ export const CONCEPTOS: Concepto[] = [
     titulo: "Faltas acumuladas",
     resumen: "Desde la sexta falta acumulada de un equipo en un tiempo, el rival lanza un tiro libre directo sin barrera.",
     detalle:
-      "Se acumulan las faltas castigadas con tiro libre directo, por equipo y por tiempo. A partir de la sexta, el tiro se lanza sin barrera, normalmente desde el segundo punto penal, a 10 metros. Por eso defender sin hacer falta es parte de la táctica.",
-    fuentes: ["S1"],
+      "Se acumulan las faltas castigadas con tiro libre directo, por equipo y por tiempo. A partir de la sexta, el tiro se lanza sin barrera, desde la marca de 10 metros (el segundo punto penal), y quien lo lanza debe intentar marcar. Si la falta ocurrió entre la línea de fondo y una línea imaginaria a 10 metros de ella, puede lanzarse también desde el lugar de la falta. Por eso defender sin hacer falta es parte de la táctica.",
+    fuentes: ["S24"],
     nivelEvidencia: "E",
   },
   {
@@ -82,8 +83,8 @@ export const CONCEPTOS: Concepto[] = [
     tipo: "regla",
     titulo: "El balón",
     resumen: "Más pequeño y con menos bote que el de fútbol.",
-    detalle: "Tiene entre 62 y 64 centímetros de circunferencia y pesa entre 400 y 440 gramos. Al botar poco, favorece el juego raso y el control con la suela.",
-    fuentes: ["S1"],
+    detalle: "Tiene entre 62 y 64 centímetros de circunferencia y pesa entre 400 y 440 gramos. Al soltarlo desde 2 metros no puede botar menos de 50 ni más de 65 centímetros: bota poco, lo que favorece el juego raso y el control con la suela.",
+    fuentes: ["S24"],
     nivelEvidencia: "E",
   },
   {

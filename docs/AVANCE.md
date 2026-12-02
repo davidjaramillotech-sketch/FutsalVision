@@ -92,3 +92,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** las comprobaciones generales de física, solapes y trayectorias (que no deja atravesar a rivales ni portero) pasan para las dos jugadas y las tres ramas; 1859 unitarias (+1 `todo`); tsc, ESLint y build limpios; e2e nuevas del centro táctico (3 × 2 proyectos) y regresión de app y responsive (32). Registros `W5-*`. Se corrigió la geometría de las jugadas hasta pasar esas pruebas (un jugador atravesaba a otro; el que pasaba no era el más cercano al balón).
 - **Pendiente:** jugadas de 2-2 con 1 contra 1 por banda, 1-3, presión y repliegue, inferioridades y balón parado ampliado; revisión de un entrenador de las consecuencias de «Decide tú».
 - **Siguiente:** academia y conceptos (microlecciones nuevas) y recuperación.
+
+## Lote 14: Reglamento 2026-27 — cerrado (2026-12-02)
+
+- **Hecho:** se verificaron contra el texto oficial 2026-27 (S24, en vigor desde el 22-10-2026) las 8 afirmaciones de reglas de la app (cancha, jugadores, tiempo, 4 segundos, faltas acumuladas, balón, saque de banda y de meta): todas correctas. Los 6 conceptos de reglas pasan de S1 (2025-26) a S24 y ganan matices verificados (reducciones de dos minutos, lugar de lanzamiento de la sexta falta, rebote del balón); la lección de saques añade que el techo también da saque de banda. Detalle en `INVESTIGACION.md`.
+- **Límite:** la edición 2025-26 ya no se puede descargar (403), así que no se comparó entre ediciones; no se leyó el reglamento completo.
+- **Pruebas:** tsc, ESLint, 1859 unitarias, build y e2e de lecciones y app en móvil y escritorio (26) en verde. Registros `W6-*`.

@@ -75,3 +75,20 @@ También leída y no usada aún: «Passing to keep possession» (Graeme Dell).
 **Descartadas como duplicado:** plancha lateral (ya está en `fis-core-planchas`), cuadrado de agilidad (cubierto por `agi-t`), recuperación tras tiro (cubierta por `jue-finalizar-perseguido`), «Role of the pivot» (cubierto por `jue-pivot-apoyo`).
 
 **Páginas no accesibles:** `fifatrainingcentre.com/en/practice/futsal/index.php` devuelve 404; el listado real carga con JavaScript, por lo que las sesiones se localizaron por búsqueda.
+
+## Verificación del reglamento 2026-27 (2026-12-02)
+
+Se descargó la edición 2026-27 (S24, copia de la AFC, 7 MB, «Effective from 22 October 2026») a una carpeta temporal y se comprobó, apartado a apartado, cada afirmación de reglas de la app. La edición 2025-26 (S1, copia de la TFF) **no se pudo volver a abrir**: el servidor responde «403 Forbidden» a las descargas automáticas; por eso las comprobaciones se hacen solo contra 2026-27, que es la vigente.
+
+| Afirmación de la app | Resultado en S24 |
+|---|---|
+| Cancha 25-42 × 16-25 m (38-42 × 20-25 internacional) | Correcta; la competición puede fijar la medida exacta dentro de esos límites (añadido) |
+| Cinco por equipo; cambios ilimitados; con menos de tres no se juega | Correcta; no cuenta la reducción numérica de dos minutos (añadido) |
+| Dos tiempos de 20 minutos de juego efectivo | Correcta; las competiciones pueden reducirlos (añadido) |
+| Portero: máximo 4 s controlando el balón en su mitad | Correcta |
+| Sexta falta acumulada: directo sin barrera desde la marca de 10 m | Correcta; quien lanza debe intentar marcar, y si la falta fue entre la línea de fondo y una línea imaginaria a 10 m puede lanzarse desde el lugar de la falta (añadido) |
+| Balón 62-64 cm y 400-440 g | Correcta; no puede botar menos de 50 ni más de 65 cm al soltarlo desde 2 m (añadido) |
+| Saque de banda: con el pie, balón quieto, rivales a 5 m, 4 s, sin gol directo | Correcta; también se saca de banda cuando el balón toca el techo (añadido a la lección) |
+| Saque de meta: lo lanza el portero con la mano desde su área, 4 s, rivales fuera del área | Correcta |
+
+No se ha encontrado ninguna afirmación incorrecta. Los conceptos de reglas pasan a citar S24 en lugar de S1. Las cifras del dibujo de la cancha (círculo de 3 m, área de 6 m, marcas de 10 m y portería de 3 m) coinciden con el plano del reglamento. **No se ha leído el reglamento completo**: solo estos apartados y la tabla de contenidos.
