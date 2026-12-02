@@ -81,11 +81,19 @@ function participantes(x: unknown, campo: string): Participantes {
   return { total, porteros };
 }
 
+/** Posiciones secundarias: sin repetidas ni la principal; si no queda ninguna, el campo no aparece. */
+function secundarias(x: unknown, principal: Posicion): { posicionesSecundarias?: Posicion[] } {
+  if (x === undefined || x === null) return {};
+  const validas = varios(x, "perfil.posicionesSecundarias", POSICIONES).filter((p) => p !== principal);
+  return validas.length > 0 ? { posicionesSecundarias: validas } : {};
+}
+
 function perfil(x: unknown): Perfil {
   const o = objeto(x, "perfil");
   return {
     nombre: texto(o.nombre, "perfil.nombre", 60),
     posicion: uno(o.posicion, "perfil.posicion", POSICIONES),
+    ...secundarias(o.posicionesSecundarias, uno(o.posicion, "perfil.posicion", POSICIONES)),
     nivel: uno(o.nivel, "perfil.nivel", NIVELES),
     experienciaAnios: numero(o.experienciaAnios, "perfil.experienciaAnios", 0, 80),
     menorDeEdad: o.menorDeEdad === true,

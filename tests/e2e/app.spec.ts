@@ -69,7 +69,8 @@ test("la bienvenida invita a crear el perfil", async ({ page }) => {
 test("crear perfil, plan y registrar una sesión con 4 personas y 1 portero", async ({ page }) => {
   await page.goto("/perfil");
   await page.getByLabel("Nombre").fill("Dani");
-  await chip(page, "Cierre").click();
+  // Hay dos grupos con «Cierre» (posición principal y otras posiciones): se elige la principal.
+  await page.getByRole("group", { name: "Posición", exact: true }).locator("label").filter({ hasText: /^Cierre$/ }).click();
   await chip(page, "Intermedio").click();
   await chip(page, "Regate y agilidad").click();
   await chip(page, "Conos").click();

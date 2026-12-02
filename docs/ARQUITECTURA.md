@@ -356,3 +356,26 @@ Une la Academia con el entrenamiento mediante ids estables (lección → `ejerci
 - **Sesión (`sesion.ts`):** `leccion` (de `/entrenar?leccion=…`) hace una sesión con los ejercicios de esa lección que se puedan hacer hoy (mandan el área y el fundamento); si ninguno es posible, avisa y usa la sesión habitual. `practicaPendiente` coloca primero **un** ejercicio de una lección empezada y sin practicar, pasando por las mismas reglas (personas, material, nivel, molestias, modo, tiempo, tope de intensidad alta y de tiro). Sin lecciones empezadas, la sesión es idéntica a la de antes (lo vigila una prueba).
 - **Copias:** al combinar, el progreso se une (gana la respuesta más reciente; contadores mayores).
 - **No hace:** no estima habilidad con modelos ocultos ni evalúa la técnica; solo cuenta respuestas y sesiones reales.
+
+## Personalización de la sesión (`personalizacion.ts`)
+
+Motor determinista que decide el **orden** de los ejercicios posibles de cada foco, nunca cuáles son posibles (eso lo siguen fijando las restricciones de `sesion.ts`: personas, material, nivel, molestias, edad, modo y tiempo). Una prueba vigila que, con cualquier historial, ningún ejercicio excluido entra.
+
+Cada punto que suma o resta es una **señal** con texto y **fuente**, para distinguir lo que sale de los datos de la persona de lo que es criterio general:
+
+| Señal | Fuente | Puntos | Cuándo |
+|---|---|---|---|
+| Posición principal / otra posición que juega | perfil | +2 / +1 | el ejercicio la lista en `posiciones` |
+| Objetivo declarado | perfil | +1 | la categoría coincide con un objetivo |
+| Nivel | perfil | +0,5 | mismo nivel que el suyo |
+| No lo ha hecho nunca | historial | +1,5 | solo si hay al menos una sesión registrada |
+| Lo hizo hace ≤ 3 días | historial | −3 | alguna serie hecha |
+| Hace ≥ 8 días que no lo hace | historial | +1 | |
+| Prueba física sin mejorar | evaluaciones | +2 | dos últimas medidas; menos es mejor en tiempos, más en saltos y toques |
+| Sesión reciente (≤ 2 días) con fatiga ≥ 4 o esfuerzo ≥ 9 | historial | −3 intensa, −0,5 media, +1 suave | |
+
+- **No inventa nada:** sin sesiones no hay señales de historial; con una sola evaluación no se afirma estancamiento; no hay baremos ni «niveles normales» (la app no tiene fuente publicada para ello). Los umbrales (3 y 8 días, fatiga 4, esfuerzo 9) son decisiones de producto prudentes, no valores científicos.
+- **Perfil:** `posicionesSecundarias?` es opcional, sin repetidas y sin la principal; los datos anteriores siguen válidos.
+- **Explicación:** `explicarEleccion` devuelve cada motivo con su fuente y separa los **avisos** («Lo hiciste hace 2 días») de las razones. En Entrenar, cada ejercicio muestra «Por qué» y «Ojo», y un desplegable «Cómo se ha preparado esta sesión» lista qué datos se han usado y cuáles faltan.
+- **Orden de prioridad en la sesión:** práctica pendiente de una lección (un ejercicio, ver «Aprendizaje») → ejercicios por puntuación dentro de cada foco → relleno, también por puntuación.
+- **Sin datos de espacio aún:** el espacio de cada ejercicio es texto libre; filtrar por el espacio disponible exigiría clasificarlo (pendiente).

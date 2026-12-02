@@ -2,6 +2,7 @@ import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
 import { ejerciciosDeFundamento, infoFundamento, temaPrincipalEn, type IdFundamento } from "./fundamentos";
 import { leccionPorId, type Leccion } from "./lecciones";
 import { encaja, repartoSeguro } from "./participantes";
+import { ordenarPorPuntos, type ContextoPersonal } from "./personalizacion";
 import { areaPrincipal, infoArea, type Area } from "./taxonomia";
 import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
 
@@ -55,6 +56,12 @@ export interface OpcionesSesion {
    * entre los principales, si cumple todas las demás reglas. Nunca añade más de uno ni salta ningún límite.
    */
   practicaPendiente?: ReadonlyMap<string, Leccion>;
+  /**
+   * Datos de la persona (perfil, historial, evaluaciones; ver `personalizacion.ts`). Solo cambian el ORDEN en que
+   * se prueban los ejercicios posibles de cada foco: no hacen posible nada que las restricciones excluyan.
+   * Sin él, el orden es el de siempre (rotación por fecha).
+   */
+  personal?: ContextoPersonal;
   /** Hoy es semana de descarga en el plan: con un área elegida se quita la intensidad alta. */
   descarga?: boolean;
 }
@@ -301,7 +308,7 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     }
   }
   const tandas = [esPrincipal, (e: Ejercicio) => !esPrincipal(e)].map((vale) =>
-    utiles.map((c, i) => rotar(porCategoria(c).filter((e) => vale(e) && !inyectados.has(e.id)), i)),
+    utiles.map((c, i) => ordenarPorPuntos(rotar(porCategoria(c).filter((e) => vale(e) && !inyectados.has(e.id)), i), o.personal)),
   );
   for (const colas of tandas) {
     let quedan = true;
@@ -331,8 +338,9 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
       reparto.campo > 0 ? ["tecnica", "regate", "finalizacion", "tactica", "agilidad"] : ["fuerza", "agilidad"];
     const elegidos = new Set(principales.map((x) => x.ejercicio.id));
     // Con un área elegida, el relleno también es de esa área.
-    const relleno = (conArea ? delArea : categoriasRelleno.flatMap(porCategoria)).filter(
-      (e) => e.intensidad !== "alta" && !elegidos.has(e.id),
+    const relleno = ordenarPorPuntos(
+      (conArea ? delArea : categoriasRelleno.flatMap(porCategoria)).filter((e) => e.intensidad !== "alta" && !elegidos.has(e.id)),
+      o.personal,
     );
     for (const e of relleno) {
       if (principales.length >= tope()) break;

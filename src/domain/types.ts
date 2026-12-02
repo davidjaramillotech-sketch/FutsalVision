@@ -145,6 +145,11 @@ export interface Evaluacion {
 export interface Perfil {
   nombre: string;
   posicion: Posicion;
+  /**
+   * Otras posiciones que también juega. Opcional y nunca incluye la principal: los datos anteriores no la
+   * tienen y siguen siendo válidos. Solo sirve para dar prioridad a ejercicios útiles para ellas.
+   */
+  posicionesSecundarias?: Posicion[];
   nivel: Nivel;
   /** Años jugando a fútbol sala. */
   experienciaAnios: number;

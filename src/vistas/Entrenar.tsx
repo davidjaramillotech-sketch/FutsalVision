@@ -14,7 +14,8 @@ import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurrid
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
 import { leccionPorId, type Leccion } from "@/domain/lecciones";
-import { motivosDeEleccion } from "@/domain/motivos";
+import { NOMBRE_FUENTE_MOTIVO, explicarEleccion, type Motivo } from "@/domain/motivos";
+import { prepararContexto, resumenDeDatos } from "@/domain/personalizacion";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL } from "@/domain/etiquetas";
 import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, esFundamento, infoFundamento, type IdFundamento } from "@/domain/fundamentos";
 import { fechaLarga } from "@/domain/fechas";
@@ -28,7 +29,7 @@ import {
   DESCRIPCION_MODO, NOMBRE_MODO, candidatosPrincipales, construirSesion, ejerciciosDisponibles, minutosDeItem, type EjercicioSesion, type SesionResuelta,
 } from "@/domain/sesion";
 import { AREAS, TEMAS, esArea, infoArea, type Area } from "@/domain/taxonomia";
-import type { Dosis, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
+import type { Dosis, Evaluacion, ItemRegistro, Modo, Participantes, Perfil, Plan, RegistroSesion } from "@/domain/types";
 import { AccesosAreas } from "@/vistas/Areas";
 import { PanelGuia } from "@/vistas/Guia";
 import { actualizar, descartarBorrador, guardarBorrador, leerBorrador, nuevoId, registroGuardado, useApp } from "@/lib/almacen";
@@ -38,7 +39,7 @@ import { CLAVE_BORRADOR } from "@/domain/borrador";
 export function VistaEntrenar() {
   const app = useApp();
   if (!app) return <Cargando />;
-  const { perfil, plan, registros, aprendizaje } = app.datos;
+  const { perfil, plan, registros, aprendizaje, evaluaciones } = app.datos;
 
   if (!perfil) {
     return (
@@ -52,11 +53,11 @@ export function VistaEntrenar() {
       </Pagina>
     );
   }
-  return <Sesiones perfil={perfil} plan={plan} registros={registros} aprendizaje={aprendizaje} hoy={app.hoy} />;
+  return <Sesiones perfil={perfil} plan={plan} registros={registros} evaluaciones={evaluaciones} aprendizaje={aprendizaje} hoy={app.hoy} />;
 }
 
 /** Decide si hay una sesión pendiente de una carga anterior antes de mostrar la sesión de hoy. */
-function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: RegistroSesion[]; aprendizaje?: ProgresoAprendizaje; hoy: string }) {
+function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: RegistroSesion[]; evaluaciones: Evaluacion[]; aprendizaje?: ProgresoAprendizaje; hoy: string }) {
   const [lectura, setLectura] = useState<LecturaBorrador>(() => {
     const l = leerBorrador();
     // Si el registro con este id ya está guardado en el navegador (la pestaña se cerró justo después),
@@ -219,12 +220,61 @@ function siguienteEjercicio(items: ItemRegistro[], p: Posicion | null): Posicion
   return destino && destino.ejercicio !== p.ejercicio ? destino : null;
 }
 
+/** «Por qué» de un ejercicio: cada motivo con su fuente (tu perfil, tu historial, tus evaluaciones o criterio general) y, aparte, los avisos. */
+function MotivosDeEjercicio({ motivos }: { motivos: Motivo[] }) {
+  const razones = motivos.filter((m) => !m.aviso);
+  const avisos = motivos.filter((m) => m.aviso);
+  return (
+    <div className="text-sm text-grada-suave">
+      <p>
+        <span className="font-semibold">Por qué:</span>{" "}
+        {razones.map((m) => (
+          <span key={m.texto}>
+            {m.texto} <span className="text-xs">({NOMBRE_FUENTE_MOTIVO[m.fuente].toLowerCase()})</span>{" "}
+          </span>
+        ))}
+      </p>
+      {avisos.length > 0 ? (
+        <p>
+          <span className="font-semibold">Ojo:</span>{" "}
+          {avisos.map((m) => (
+            <span key={m.texto}>
+              {m.texto} <span className="text-xs">({NOMBRE_FUENTE_MOTIVO[m.fuente].toLowerCase()})</span>{" "}
+            </span>
+          ))}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Qué datos de la persona ha usado la app hoy para ordenar los ejercicios, y cuáles faltan para afinar más. */
+function DatosUsados({ datos }: { datos: { usados: string[]; faltan: string[] } }) {
+  return (
+    <details className="mb-4 max-w-prose rounded-(--radius-control) border border-borde bg-linea px-3 py-2">
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold">Cómo se ha preparado esta sesión</summary>
+      <p className="text-sm text-grada-suave">
+        Las restricciones (personas, material, nivel, molestias, edad y tiempo) deciden qué ejercicios son posibles. Estos datos solo cambian el orden entre los posibles.
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+        {datos.usados.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+        {datos.faltan.map((t) => (
+          <li key={t} className="text-grada-suave">{t}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Sesion({
-  perfil, plan, registros, aprendizaje, hoy, inicial, avisoLectura, alHaberPendiente,
+  perfil, plan, registros, evaluaciones, aprendizaje, hoy, inicial, avisoLectura, alHaberPendiente,
 }: {
   perfil: Perfil;
   plan: Plan | null;
   registros: RegistroSesion[];
+  evaluaciones: Evaluacion[];
   aprendizaje?: ProgresoAprendizaje;
   hoy: string;
   inicial: BorradorSesion | null;
@@ -269,6 +319,8 @@ function Sesion({
   };
   // Ejercicios de lecciones ya empezadas que aún no se han practicado: la sesión abre con uno si encaja.
   const practica = useMemo(() => practicaPendiente(aprendizaje, registros, hoy), [aprendizaje, registros, hoy]);
+  // Perfil, historial y evaluaciones ordenan los ejercicios posibles de cada foco (no añaden ninguno que no encaje).
+  const personal = useMemo(() => prepararContexto({ perfil, registros, evaluaciones, hoy }), [perfil, registros, evaluaciones, hoy]);
   const [ahora, setAhora] = useState(() => ahoraMs());
   // Preferencias del modo guiado durante esta sesión (no se guardan en los datos ni en las copias).
   const [sonido, setSonido] = useState(true);
@@ -280,9 +332,9 @@ function Sesion({
     () =>
       construirSesion({
         perfil, focos, participantes, modo, fecha: hoy, area: area ?? undefined, fundamento: fundamento ?? undefined,
-        leccion: leccion?.id, practicaPendiente: practica, descarga: sesionPlan?.fase === "descarga",
+        leccion: leccion?.id, practicaPendiente: practica, personal, descarga: sesionPlan?.fase === "descarga",
       }),
-    [perfil, focos, participantes, modo, hoy, area, fundamento, leccion, practica, sesionPlan?.fase],
+    [perfil, focos, participantes, modo, hoy, area, fundamento, leccion, practica, personal, sesionPlan?.fase],
   );
   const yaRegistrada = registros.some((r) => r.fecha === hoy);
 
@@ -945,6 +997,7 @@ function Sesion({
 
       {/* 5. Resumen y comienzo. */}
       <Seccion titulo={`Tu sesión: unos ${sesion.minutos} minutos`}>
+        <DatosUsados datos={resumenDeDatos(personal, evaluaciones)} />
         <ol className="space-y-2">
           {sesion.ejercicios.map((item, i) => (
             <li key={item.ejercicio.id} className="flex items-start gap-3 rounded-(--radius-control) border border-borde bg-linea px-3 py-3">
@@ -959,10 +1012,7 @@ function Sesion({
                   {TEMAS[item.ejercicio.temas[0]].nombre}, {NOMBRE_INTENSIDAD[item.ejercicio.intensidad].toLowerCase()}.{" "}
                   {resumenItem(item)}.
                 </p>
-                <p className="text-sm text-grada-suave">
-                  <span className="font-semibold">Por qué:</span>{" "}
-                  {motivosDeEleccion(item.ejercicio, { area, fundamento, leccion: area || fundamento ? null : leccion, practica, focos: sesion.focos, posicion: perfil.posicion, reparto: sesion.reparto }).join(" ")}
-                </p>
+                <MotivosDeEjercicio motivos={explicarEleccion(item.ejercicio, { area, fundamento, leccion: area || fundamento ? null : leccion, practica, personal, focos: sesion.focos, posicion: perfil.posicion, reparto: sesion.reparto })} />
               </div>
             </li>
           ))}

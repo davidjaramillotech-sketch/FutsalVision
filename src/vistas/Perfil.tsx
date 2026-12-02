@@ -63,8 +63,10 @@ function FormularioPerfil({ inicial }: { inicial: Perfil | null }) {
       return;
     }
     setErrorDias("");
+    const { posicionesSecundarias, ...resto } = p;
     const perfil: Perfil = {
-      ...p,
+      ...resto,
+      ...((posicionesSecundarias ?? []).length > 0 ? { posicionesSecundarias } : {}),
       nombre: p.nombre.trim(),
       experienciaAnios: Number.isFinite(p.experienciaAnios) ? Math.min(80, Math.max(0, p.experienciaAnios)) : 0,
       participantesHabituales:
@@ -96,7 +98,24 @@ function FormularioPerfil({ inicial }: { inicial: Perfil | null }) {
 
         <Grupo leyenda="Posición">
           {(Object.keys(NOMBRE_POSICION) as Posicion[]).map((pos) => (
-            <Marca key={pos} tipo="radio" name="posicion" checked={p.posicion === pos} onChange={() => cambiar({ posicion: pos })}>
+            <Marca key={pos} tipo="radio" name="posicion" checked={p.posicion === pos} onChange={() => cambiar({ posicion: pos, posicionesSecundarias: (p.posicionesSecundarias ?? []).filter((x) => x !== pos) })}>
+              {NOMBRE_POSICION[pos]}
+            </Marca>
+          ))}
+        </Grupo>
+
+        <Grupo
+          leyenda="Otras posiciones que juegas"
+          ayuda="Opcional. Los ejercicios útiles para ellas ganan algo de prioridad, después de los de tu posición principal."
+        >
+          {(Object.keys(NOMBRE_POSICION) as Posicion[]).filter((pos) => pos !== p.posicion).map((pos) => (
+            <Marca
+              key={pos}
+              tipo="checkbox"
+              name="posiciones-secundarias"
+              checked={(p.posicionesSecundarias ?? []).includes(pos)}
+              onChange={(marcado) => cambiar({ posicionesSecundarias: alternar(p.posicionesSecundarias ?? [], pos, marcado) })}
+            >
               {NOMBRE_POSICION[pos]}
             </Marca>
           ))}
