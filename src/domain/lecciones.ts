@@ -726,6 +726,70 @@ export const LECCIONES: readonly Leccion[] = [
     nivelEvidencia: "P",
   },
 
+  {
+    id: "pivot-proteger-girar",
+    titulo: "Pívot: proteger, girar o descargar",
+    nivel: "avanzado",
+    tema: "ataque",
+    minutos: 4,
+    objetivo: "Recibir de espaldas con un defensor pegado, proteger el balón y elegir entre girar y tirar o descargar a quien llega.",
+    explicacion: [
+      "El pívot recibe casi siempre de espaldas a la portería y con un defensor encima. Lo primero es proteger: el cuerpo entre el defensor y el balón, y un brazo que mide la distancia sin empujar.",
+      "Con el cuerpo de lado puedes girar hacia el lado libre y tirar; con el cuerpo abierto puedes descargar a un compañero que llega. Elige según dónde esté tu defensor y quién se acerca.",
+      "Mientras tanto, el jugador más retrasado se coloca atrás por si se pierde el balón: el pívot gira con la espalda cubierta.",
+    ],
+    ejemplo: "Recibes con el defensor a tu espalda y tu cierre sube por detrás: proteges, esperas a que llegue y le descargas de cara, o giras hacia fuera si el defensor se queda del lado equivocado.",
+    escenaId: "pivot-girar-y-tirar",
+    errores: [
+      "Girar de golpe antes de proteger y regalar el balón al defensor.",
+      "Recibir con el cuerpo de frente al pase, sin ver la portería ni al compañero que llega.",
+      "Que nadie cubra atrás cuando el pívot gira.",
+    ],
+    ejercicios: ["jue-pivot-apoyo", "hab-giros-espalda", "hab-proteccion-cono"],
+    pregunta: {
+      enunciado: "Recibes de espaldas con el defensor pegado y tu cierre llega desde atrás. ¿Qué haces primero?",
+      opciones: [
+        { texto: "Proteger el balón con el cuerpo y decidir entre girar o descargar.", correcta: true, explicacion: "Proteger te da tiempo para elegir y deja que tu compañero llegue." },
+        { texto: "Girar de golpe hacia donde esté el defensor.", correcta: false, explicacion: "Sin proteger, el defensor pegado te quita el balón." },
+        { texto: "Tirar de espaldas sin mirar la portería.", correcta: false, explicacion: "Sin ángulo ni fuerza, el defensor bloquea el tiro." },
+      ],
+    },
+    relacionadas: ["jugar-con-pivot", "perfil-corporal"],
+    fuentes: ["S31"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "marcaje-al-hombre",
+    titulo: "Marcaje al hombre: vaciar y entrar",
+    nivel: "avanzado",
+    tema: "movimiento",
+    minutos: 4,
+    objetivo: "Usar que cada defensor sigue a su atacante: uno se abre para llevarse a su marca y otro entra en el hueco que deja.",
+    explicacion: [
+      "Con marcaje al hombre, cada defensor sigue a un atacante. Si el atacante se mueve, su marca lo sigue, y eso se puede aprovechar.",
+      "Quien se abre arrastra a su defensor y vacía una zona; otro atacante entra en ese hueco justo cuando se abre, y el pase va al hueco, no a los pies.",
+      "Evita entrar en un espacio que ya ocupa un compañero, y ofrece paralelas, diagonales y triángulos alrededor del balón.",
+    ],
+    ejemplo: "Tu marca te sigue a la banda: te abres con decisión, el centro queda vacío y tu compañero corta en diagonal para rematar de primera.",
+    escenaId: "marcaje-vaciar-y-entrar",
+    errores: [
+      "Dos atacantes entran en el mismo espacio y se estorban.",
+      "Abrirse sin convicción: la marca no te sigue y no se crea el hueco.",
+      "Pasar a los pies de quien entra, que frena y deja llegar a su marca.",
+    ],
+    ejercicios: ["tac-paralela-diagonal", "tac-pared", "jue-2v1-fijar"],
+    pregunta: {
+      enunciado: "Tu marca te sigue a todas partes. ¿Cómo lo aprovechas?",
+      opciones: [
+        { texto: "Te abres para llevártelo y un compañero entra en el hueco.", correcta: true, explicacion: "Tu marca sale contigo y deja libre justo el espacio que otro puede atacar." },
+        { texto: "Te quedas quieto para que se canse.", correcta: false, explicacion: "Quieto no mueves a nadie: la defensa sigue ordenada." },
+        { texto: "Pides siempre el balón a los pies, pegado a tu marca.", correcta: false, explicacion: "Con la marca encima, recibes sin ventaja y pierdes tiempo." },
+      ],
+    },
+    relacionadas: ["paralela-y-diagonal", "amplitud-y-profundidad"],
+    fuentes: ["S32"],
+    nivelEvidencia: "P",
+  },
   // ═════════════════ EXPERTO ═════════════════
   {
     id: "leer-el-juego",

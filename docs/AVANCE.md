@@ -98,3 +98,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Hecho:** se verificaron contra el texto oficial 2026-27 (S24, en vigor desde el 22-10-2026) las 8 afirmaciones de reglas de la app (cancha, jugadores, tiempo, 4 segundos, faltas acumuladas, balón, saque de banda y de meta): todas correctas. Los 6 conceptos de reglas pasan de S1 (2025-26) a S24 y ganan matices verificados (reducciones de dos minutos, lugar de lanzamiento de la sexta falta, rebote del balón); la lección de saques añade que el techo también da saque de banda. Detalle en `INVESTIGACION.md`.
 - **Límite:** la edición 2025-26 ya no se puede descargar (403), así que no se comparó entre ediciones; no se leyó el reglamento completo.
 - **Pruebas:** tsc, ESLint, 1859 unitarias, build y e2e de lecciones y app en móvil y escritorio (26) en verde. Registros `W6-*`.
+
+## Lote 15: Microlecciones de sistemas — cerrado (2026-12-02)
+
+- **Hecho:** 2 microlecciones (23 → 25): «Pívot: proteger, girar o descargar» y «Marcaje al hombre: vaciar y entrar», enlazadas con las jugadas del lote 13, ejercicios y lecciones relacionadas. Fuentes S31 y S32.
+- **Pruebas:** tsc, ESLint, 1865 unitarias (+1 `todo`), build y **todas** las suites e2e en móvil y escritorio: tandas A (52) y B (133, 1 omitida a propósito) el 2026-12-02 (`W7-*`). La tanda C se cortó al terminar la sesión (fallos en cascada a 0 ms); se repitió archivo por archivo y pasó completa (94/94, `W8-*`).
+- **Siguiente:** recuperación guiada por duración.
