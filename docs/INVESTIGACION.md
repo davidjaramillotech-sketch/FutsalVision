@@ -44,3 +44,18 @@ Las fuentes que la app muestra al usuario están en `src/domain/fuentes.ts` (S1,
 - Manual de entrenamiento de FIFA (S3): planes de sesión de jugadores de campo (pase, control, regate, finalización).
 - Materiales de UEFA y de federaciones de Brasil y España.
 - Vídeos de entrenadores especializados: enlazarlos solo después de verlos y comprobar sus condiciones.
+
+## Usadas en el lote de técnica (2026-11-30)
+
+Páginas leídas completas del FIFA Training Centre, sección futsal, «Technical training» (29-08-2023). © FIFA, todos los derechos reservados: se cita la idea que trabaja cada sesión; los montajes, textos y dosis de la app son propios.
+
+| ID | Sesión y autor | URL | Qué respalda | Límites | Ejercicios |
+|---|---|---|---|---|---|
+| S25 | Control under pressure · José Venancio López | …/practice/futsal/block-1/control-under-pressure.php | Control orientado con suela y empeine, perfil corporal, mirar antes de recibir, fingir el pase | Sin dosis ni notas de seguridad | `tec-mirar-antes`, `tec-posesion-dos-toques`, `pas-triangulo-mirar` |
+| S26 | Dribbling to beat an opponent · Jorge Braz | …/block-1/dribbling-to-beat-an-opponent.php | Regate por franjas laterales, fintas, cambio de ritmo | Formato 5 contra 5; adaptado a 2 contra 2 | `reg-2v2-calle` |
+| S27 | Passing to progress play · Graeme Dell | …/block-1/passing-to-progress-play.php | Priorizar el pase hacia delante y abrir líneas con superioridad | La página no menciona futsal en el texto, está en su sección | `pas-progresar-zonas` |
+| S28 | Shooting in tight spaces · Graeme Dell | …/block-1/shooting-in-tight-spaces.php | Finalizar rápido en poco espacio y atacar el rechace | Igual que S27 | `tiro-juego-zonas` |
+
+(Base de las URL: `https://www.fifatrainingcentre.com/en/practice/futsal/block-1/`.)
+
+También leída y no usada aún: «Passing to keep possession» (Graeme Dell).

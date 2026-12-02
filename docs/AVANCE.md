@@ -53,3 +53,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 1617 unitarias (+1 `todo`), build, revisión visual, e2e demostraciones, áreas y offline en móvil y escritorio (46/46).
 - **Pendiente:** revisión de un entrenador de porteros; caída desde de pie (necesita otra vista de la figura).
 - **Siguiente:** técnica individual (control, protección, fintas, pase y tiro con una sola variante).
+
+## Lote 9: Técnica individual y juegos técnicos — cerrado (2026-12-02)
+
+- **Origen:** lote escrito y sin confirmar al final de la sesión anterior; se revisó el contenido y se validó antes de confirmarlo.
+- **Hecho:** 9 ejercicios (108 → 117) con demostración: mirar antes de recibir, posesión 4c4 con comodín, protección alrededor del cono, 2c2 con calle lateral, pase de primera contra pared, triángulo con señal, control con suela y tiro, juego de zonas 3c1 con tiro rápido, pasar para avanzar 3c2. Fuentes S25–S28 (FIFA Training Centre, leídas completas; los montajes son propios). Control orientado y protección ya se pueden entrenar en solitario.
+- **Archivos:** `ejercicios-tecnica.ts`, `esquemas-tecnica.ts`, `ampliacion-tecnica.test.ts`.
+- **Pruebas:** tsc y ESLint limpios; 1719 unitarias (+1 `todo`); build (184 páginas en el service worker); e2e de demostraciones, áreas y offline en móvil y escritorio con 1 worker (24 + 22 en verde). Registros `W1-*`.

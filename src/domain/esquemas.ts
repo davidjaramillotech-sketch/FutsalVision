@@ -5,6 +5,7 @@ import { ESQUEMAS_JUEGO_REAL } from "./esquemas-juego-real";
 import { ESQUEMAS_DEFENSA_COLECTIVA } from "./esquemas-defensa-colectiva";
 import { ESQUEMAS_PENDIENTES } from "./esquemas-pendientes";
 import { ESQUEMAS_PORTERO } from "./esquemas-portero";
+import { ESQUEMAS_TECNICA } from "./esquemas-tecnica";
 
 /**
  * Esquemas de ejercicio (vista desde arriba de la zona real) para los ejercicios que no son una jugada
@@ -516,6 +517,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_DEFENSA_COLECTIVA,
   ...ESQUEMAS_PENDIENTES,
   ...ESQUEMAS_PORTERO,
+  ...ESQUEMAS_TECNICA,
 ];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));
