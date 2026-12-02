@@ -6,7 +6,8 @@ import { AvisoSesionPendiente } from "@/components/AvisoSesionPendiente";
 import { Cancha } from "@/components/Cancha";
 import { TarjetaFundamento } from "@/components/Deporte";
 import { IconoAcademia, IconoCancha, IconoConceptos, IconoEstadisticas, IconoHecho } from "@/components/Iconos";
-import { Aviso, Cargando, Dato, EnlaceBoton, Seccion } from "@/components/ui";
+import { Aviso, Cargando, Dato, EnlaceBoton, Panel, Seccion } from "@/components/ui";
+import { siguientePaso } from "@/domain/aprendizaje";
 import { EJERCICIOS, NOMBRE_CATEGORIA } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
 import { escenaPorId, posicionesEn } from "@/domain/escenas";
@@ -58,6 +59,7 @@ export function VistaInicio() {
   const hechaHoy = registros.some((r) => r.fecha === hoy);
   const proxima = proximaSesion(plan, sumarDias(hoy, 1));
   const sugerencias = motorDeReglas.sugerir({ perfil, plan, registros, hoy });
+  const paso = siguientePaso({ aprendizaje: datos.aprendizaje, registros, hoy, nivel: perfil.nivel });
   const resumen = resumir(registros, plan, hoy);
   const lunes = lunesDe(hoy);
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
@@ -145,6 +147,19 @@ export function VistaInicio() {
             </Aviso>
           ))}
         </div>
+      ) : null}
+
+      {paso ? (
+        <section aria-labelledby="siguiente-paso" className="mt-4">
+          <Panel>
+            <h2 id="siguiente-paso" className="titular text-2xl">Tu siguiente paso en la Academia</h2>
+            <p className="mt-1 font-semibold">{paso.leccion.titulo}</p>
+            <p className="max-w-prose text-grada-suave">{paso.motivo}</p>
+            <p className="mt-3">
+              <EnlaceBoton href={paso.href} variante={paso.tipo === "nueva" ? "secundario" : "primario"}>{paso.accion}</EnlaceBoton>
+            </p>
+          </Panel>
+        </section>
       ) : null}
 
       {!plan ? (

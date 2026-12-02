@@ -1,0 +1,103 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Primera experiencia completa de aprendizaje: estudiar una lección, responder, ver la explicación, practicar un
+ * ejercicio relacionado, registrar el resultado y que la app conserve el avance y lo tenga en cuenta después.
+ * Datos sembrados en el localStorage de la prueba: nunca toca datos reales.
+ */
+
+const CLAVE = "futsal-vision:v1";
+
+const datos = {
+  version: 1,
+  perfil: {
+    nombre: "Dani", posicion: "ala", nivel: "intermedio", experienciaAnios: 3, menorDeEdad: false,
+    objetivos: ["regate", "tactica"], material: ["balon", "conos", "pared", "porteria"], dias: [0, 1, 2, 3, 4, 5, 6],
+    minutosPorSesion: 30, molestias: [], participantesHabituales: { total: 1, porteros: 0 },
+  },
+  plan: null, registros: [], evaluaciones: [], ajustes: { reducirMovimiento: false },
+};
+
+async function sembrar(page: Page) {
+  await page.addInitScript(
+    ([clave, valor]) => {
+      if (!window.localStorage.getItem(clave)) window.localStorage.setItem(clave, valor);
+    },
+    [CLAVE, JSON.stringify(datos)] as const,
+  );
+}
+const guardado = (page: Page) => page.evaluate((c) => JSON.parse(window.localStorage.getItem(c) ?? "null"), CLAVE);
+
+test("estudiar, responder, practicar, registrar y que la siguiente sesión lo recuerde", async ({ page }) => {
+  await sembrar(page);
+
+  // 1-3. Estudia, responde (mal a propósito) y recibe la explicación.
+  await page.goto("/lecciones/la-pared");
+  await page.getByText("Cuando recibe la devolución.", { exact: true }).click();
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "No es esa" })).toBeVisible();
+  // Probar otra opción no cambia la puntuación: solo cuenta la primera comprobación de la visita.
+  await page.getByText("En cuanto suelta el balón.", { exact: true }).click();
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Correcto" })).toBeVisible();
+  const tras = await guardado(page);
+  expect(tras.aprendizaje.lecciones).toHaveLength(1);
+  expect(tras.aprendizaje.lecciones[0]).toMatchObject({ leccionId: "la-pared", intentos: 1, aciertos: 0, ultimaCorrecta: false });
+  // El resto de los datos no se toca.
+  expect(tras.perfil.nombre).toBe("Dani");
+
+  // 6. El avance se conserva al recargar y se ve en la lección y en la lista.
+  await page.reload();
+  await expect(page.getByText(/Tu progreso: Para repasar/)).toBeVisible();
+  await page.goto("/lecciones");
+  await expect(page.locator('[data-estado-leccion="repasar"]')).toHaveCount(1);
+
+  // Inicio lo propone como siguiente paso (repasar lo fallado).
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Tu siguiente paso en la Academia" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Repasar la lección" })).toBeVisible();
+
+  // Vuelve a la lección y responde bien (primera comprobación de esta visita): pasa a «Falta practicarla».
+  await page.goto("/lecciones/la-pared");
+  await page.getByText("En cuanto suelta el balón.", { exact: true }).click();
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Correcto" })).toBeVisible();
+  await expect(page.getByText(/Tu progreso: Falta practicarla · 1 de 2 respuestas correctas/)).toBeVisible();
+
+  // 4. Practica un ejercicio relacionado: la sesión usa los ejercicios de la lección.
+  await page.getByRole("link", { name: "Practicar esta lección ahora" }).click();
+  await expect(page).toHaveURL(/\/entrenar\?leccion=la-pared/);
+  await expect(page.getByText(/Práctica de la lección «La pared: pasa y acelera»/)).toBeVisible();
+  await expect(page.getByText(/Practica la lección «La pared: pasa y acelera», que has elegido\./).first()).toBeVisible();
+  await page.getByRole("button", { name: "Empezar sesión" }).click();
+
+  // 5. Registra el resultado: marca todas las series de los ejercicios y termina.
+  const series = page.getByRole("checkbox");
+  const total = await series.count();
+  expect(total).toBeGreaterThan(0);
+  for (let i = 0; i < total; i++) await series.nth(i).check();
+  await expect(page.getByText(`${total} de ${total} series hechas`)).toBeVisible();
+  await page.getByRole("button", { name: "Terminar sesión" }).click();
+  await page.getByRole("button", { name: "Guardar sesión" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sesión guardada" })).toBeVisible();
+  await expect.poll(async () => (await guardado(page)).registros.length).toBe(1);
+
+  // 7. La lección ya cuenta como practicada.
+  await page.goto("/lecciones/la-pared");
+  await expect(page.getByText(/Tu progreso: Al día/)).toBeVisible();
+});
+
+test("la lección y su lista no tienen problemas de accesibilidad con progreso guardado", async ({ page }) => {
+  await sembrar(page);
+  await page.goto("/lecciones/la-pared");
+  await page.getByRole("radio").first().check({ force: true });
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByText(/Tu progreso:/)).toBeVisible();
+  for (const ruta of ["/lecciones/la-pared", "/lecciones", "/entrenar?leccion=la-pared", "/"]) {
+    await page.goto(ruta);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(r.violations, ruta).toEqual([]);
+  }
+});

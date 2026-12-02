@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { TarjetaEjercicio } from "@/components/Deporte";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Boton, EnlaceBoton, EstadoVacio, Evidencia, Pagina, Panel, Seccion } from "@/components/ui";
+import { NOMBRE_ESTADO_LECCION, estadoDeLeccion, progresoDe, registrarRespuesta } from "@/domain/aprendizaje";
 import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
 import { ejercicioPorId } from "@/domain/ejercicios";
+import { aISO } from "@/domain/fechas";
 import { escenaPorId } from "@/domain/escenas";
 import {
   NIVELES_LECCION, NOMBRE_TEMA_LECCION, leccionPorId, opcionesEnOrden, siguienteLeccion, type Leccion,
 } from "@/domain/lecciones";
+import { actualizar, useApp } from "@/lib/almacen";
 import { TarjetaLeccion } from "./Lecciones";
 
 export function VistaLeccion({ id }: { id: string }) {
@@ -89,6 +92,7 @@ function Contenido({ leccion }: { leccion: Leccion }) {
       </Seccion>
 
       <Seccion titulo="Practícalo">
+        <PasoPractica leccion={leccion} />
         <ul className="grid gap-3 sm:grid-cols-2">
           {ejercicios.map((e) => (
             <li key={e.id}>
@@ -125,18 +129,67 @@ function Contenido({ leccion }: { leccion: Leccion }) {
   );
 }
 
-/** Pregunta de comprobación: elegir, comprobar y ver por qué. No guarda nada. */
+/**
+ * Dónde está la persona con esta lección y qué hacer ahora. El estado sale de lo guardado (respuestas) y de
+ * las sesiones reales (¿ha entrenado alguno de sus ejercicios después de responder?).
+ */
+function PasoPractica({ leccion }: { leccion: Leccion }) {
+  const app = useApp();
+  if (!app) return null;
+  const progreso = progresoDe(app.datos.aprendizaje, leccion.id);
+  const estado = estadoDeLeccion(app.datos.aprendizaje, leccion, app.datos.registros, app.hoy);
+  const texto: Record<typeof estado, string> = {
+    nueva: "Responde primero la pregunta de arriba: así la app sabe por dónde vas y puede proponerte lo siguiente.",
+    repasar: "La última vez fallaste la pregunta. Relee «La idea» y vuelve a responder; practicar los ejercicios también ayuda.",
+    "por-practicar": "Ya has respondido. Ahora toca llevarlo al campo: la sesión usará los ejercicios de esta lección que puedas hacer hoy.",
+    "toca-repaso": "Ha pasado un tiempo desde tu última respuesta: responde otra vez para fijarla.",
+    "al-dia": "Has respondido y practicado esta lección. Te volveremos a preguntar pasado un tiempo.",
+  };
+  return (
+    <div className="mb-4 max-w-prose rounded-(--radius-control) border-l-4 border-pista bg-pista-clara px-4 py-3" data-estado-leccion={estado}>
+      <p className="font-semibold">
+        Tu progreso: {NOMBRE_ESTADO_LECCION[estado]}
+        {progreso ? ` · ${progreso.aciertos} de ${progreso.intentos} ${progreso.intentos === 1 ? "respuesta correcta" : "respuestas correctas"}` : ""}
+      </p>
+      <p>{texto[estado]}</p>
+      {estado !== "nueva" ? (
+        <p className="mt-3">
+          <EnlaceBoton href={`/entrenar?leccion=${leccion.id}`} variante={estado === "por-practicar" ? "accion" : "secundario"}>
+            Practicar esta lección ahora
+          </EnlaceBoton>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Pregunta de comprobación: elegir, comprobar y ver por qué. Solo la PRIMERA comprobación de cada visita
+ * cuenta para el progreso (si no, probar las cuatro opciones daría siempre un acierto); las demás sirven para
+ * entender la explicación.
+ */
 function Pregunta({ leccion }: { leccion: Leccion }) {
   const opciones = opcionesEnOrden(leccion);
   const [elegida, setElegida] = useState<number | null>(null);
   const [comprobada, setComprobada] = useState(false);
   const [falta, setFalta] = useState(false);
+  const [guardado, setGuardado] = useState<"si" | "no" | null>(null);
+  const contada = useRef(false);
   const id = useId();
   const respuesta = comprobada && elegida !== null ? opciones[elegida] : null;
 
   const comprobar = () => {
-    if (elegida === null) setFalta(true);
-    else setComprobada(true);
+    if (elegida === null) {
+      setFalta(true);
+      return;
+    }
+    setComprobada(true);
+    if (contada.current) return;
+    contada.current = true;
+    const correcta = opciones[elegida].correcta;
+    // Se guarda en el momento (sin esperar a salir de la página). Si el navegador no puede, se avisa y la pregunta sigue funcionando.
+    const dia = aISO(new Date());
+    setGuardado(actualizar((d) => ({ ...d, aprendizaje: registrarRespuesta(d.aprendizaje, leccion.id, correcta, dia) })) ? "si" : "no");
   };
 
   return (
@@ -183,6 +236,7 @@ function Pregunta({ leccion }: { leccion: Leccion }) {
           <div className={`max-w-prose rounded-(--radius-control) border-l-4 px-4 py-3 ${respuesta.correcta ? "border-ok bg-ok-clara" : "border-peto-oscuro bg-aviso-clara"}`}>
             <p className="font-semibold">{respuesta.correcta ? "Correcto" : "No es esa. Prueba otra."}</p>
             <p>{respuesta.explicacion}</p>
+            {guardado === "no" ? <p className="mt-2 font-semibold">No se ha podido guardar tu respuesta en este navegador.</p> : null}
           </div>
         ) : null}
       </div>

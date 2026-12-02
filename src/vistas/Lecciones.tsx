@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion } from "@/components/ui";
+import { NOMBRE_ESTADO_LECCION, estadoDeLeccion } from "@/domain/aprendizaje";
 import {
   LECCIONES, NIVELES_LECCION, NOMBRE_TEMA_LECCION, type Leccion, type NivelLeccion, type TemaLeccion,
 } from "@/domain/lecciones";
+import { useApp } from "@/lib/almacen";
 
 const TEMAS = Object.keys(NOMBRE_TEMA_LECCION) as TemaLeccion[];
 
 /** Tarjeta de una lección: título, tema y duración. */
 export function TarjetaLeccion({ leccion }: { leccion: Leccion }) {
+  const app = useApp();
+  // El estado sale del progreso guardado y de las sesiones reales; una lección sin empezar no lleva etiqueta.
+  const estado = app ? estadoDeLeccion(app.datos.aprendizaje, leccion, app.datos.registros, app.hoy) : "nueva";
   return (
     <Link
       href={`/lecciones/${leccion.id}`}
@@ -21,6 +26,12 @@ export function TarjetaLeccion({ leccion }: { leccion: Leccion }) {
       </span>
       <span className="font-semibold text-enlace underline underline-offset-4">{leccion.titulo}</span>
       <span className="text-sm text-grada-suave">{leccion.objetivo}</span>
+      {estado !== "nueva" ? (
+        <span className="mt-1 text-sm font-semibold" data-estado-leccion={estado}>
+          {estado === "al-dia" ? "✓ " : ""}
+          {NOMBRE_ESTADO_LECCION[estado]}
+        </span>
+      ) : null}
     </Link>
   );
 }

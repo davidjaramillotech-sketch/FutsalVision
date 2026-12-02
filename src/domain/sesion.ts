@@ -1,5 +1,6 @@
 import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
 import { ejerciciosDeFundamento, infoFundamento, temaPrincipalEn, type IdFundamento } from "./fundamentos";
+import { leccionPorId, type Leccion } from "./lecciones";
 import { encaja, repartoSeguro } from "./participantes";
 import { areaPrincipal, infoArea, type Area } from "./taxonomia";
 import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
@@ -43,6 +44,17 @@ export interface OpcionesSesion {
    * secundario, primero los principales. Si también hay `area`, manda el área.
    */
   fundamento?: IdFundamento;
+  /**
+   * Lección elegida («Practícala ahora»): la sesión usa los ejercicios de esa lección que se puedan hacer hoy.
+   * Si también hay `area` o `fundamento`, mandan ellos.
+   */
+  leccion?: string;
+  /**
+   * Ejercicios de lecciones estudiadas que aún no se han practicado (ver `practicaPendiente` en
+   * `aprendizaje.ts`), con la lección que los pide. Sin enfoque elegido, uno de ellos se coloca el primero
+   * entre los principales, si cumple todas las demás reglas. Nunca añade más de uno ni salta ningún límite.
+   */
+  practicaPendiente?: ReadonlyMap<string, Leccion>;
   /** Hoy es semana de descarga en el plan: con un área elegida se quita la intensidad alta. */
   descarga?: boolean;
 }
@@ -172,15 +184,24 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // secundario (decisión 1 de la propuesta de fundamentos), primero los que lo tienen como principal.
   const fundamento = o.area ? undefined : o.fundamento;
   const validos = candidatosPrincipales(disponibles, o.modo, o.descarga);
+  const leccion = o.area || fundamento || !o.leccion ? undefined : leccionPorId(o.leccion);
   const delArea = o.area
     ? validos.filter((e) => areaPrincipal(e) === o.area)
     : fundamento
       ? ejerciciosDeFundamento(validos, fundamento)
-      : [];
-  const nombreEnfoque = o.area ? infoArea(o.area).nombre : fundamento ? infoFundamento(fundamento).nombre : "";
+      : leccion
+        ? validos.filter((e) => leccion.ejercicios.includes(e.id))
+        : [];
+  const nombreEnfoque = o.area
+    ? infoArea(o.area).nombre
+    : fundamento
+      ? infoFundamento(fundamento).nombre
+      : leccion
+        ? `la lección «${leccion.titulo}»`
+        : "";
   const esPrincipal = (e: Ejercicio) => (fundamento ? temaPrincipalEn(e, fundamento) : true);
   const conArea = delArea.length > 0;
-  if ((o.area || fundamento) && !conArea) {
+  if ((o.area || fundamento || leccion) && !conArea) {
     avisos.push(
       `Hoy no hay ejercicios de ${nombreEnfoque} posibles con ${quien} y tu perfil (material, nivel, molestias o edad) en este modo. Te proponemos la sesión habitual.`,
     );
@@ -267,8 +288,20 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     const giro = lista.length ? (base + i) % lista.length : 0;
     return [...lista.slice(giro), ...lista.slice(0, giro)];
   };
+  // Práctica pendiente de una lección estudiada: sin enfoque elegido, uno de sus ejercicios abre la sesión.
+  // Pasa por `ajustar` como cualquier otro (tiempo, intensidad alta y tope de tiro) y sale ya de las colas.
+  const inyectados = new Set<string>();
+  if (!conArea && o.practicaPendiente && o.practicaPendiente.size > 0) {
+    const pendiente = rotar(validos.filter((e) => o.practicaPendiente!.has(e.id)), 0)[0];
+    const item = pendiente ? ajustar(pendiente) : null;
+    if (pendiente && item) {
+      principales.push(item);
+      minutos += minutosDeItem(item);
+      inyectados.add(pendiente.id);
+    }
+  }
   const tandas = [esPrincipal, (e: Ejercicio) => !esPrincipal(e)].map((vale) =>
-    utiles.map((c, i) => rotar(porCategoria(c).filter(vale), i)),
+    utiles.map((c, i) => rotar(porCategoria(c).filter((e) => vale(e) && !inyectados.has(e.id)), i)),
   );
   for (const colas of tandas) {
     let quedan = true;

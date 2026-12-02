@@ -4,6 +4,7 @@
  * para poder reutilizarlo tal cual en una app Expo/React Native.
  */
 
+import type { ProgresoAprendizaje } from "./aprendizaje";
 import type { Tema } from "./taxonomia";
 
 export type Posicion = "ala" | "cierre" | "pivot" | "portero";
@@ -213,4 +214,9 @@ export interface DatosApp {
   registros: RegistroSesion[];
   evaluaciones: Evaluacion[];
   ajustes: Ajustes;
+  /**
+   * Progreso de las lecciones (ver `aprendizaje.ts`). Opcional a propósito: los datos y las copias
+   * anteriores no lo tienen y siguen siendo válidos sin migrar nada.
+   */
+  aprendizaje?: ProgresoAprendizaje;
 }

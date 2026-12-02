@@ -1,4 +1,5 @@
 import { CLAVE, DATOS_VACIOS, validarDatos } from "./almacenamiento";
+import { combinarAprendizaje } from "./aprendizaje";
 import { CLAVE_BORRADOR, validarBorrador, type BorradorSesion } from "./borrador";
 import type { DatosApp, Evaluacion, RegistroSesion } from "./types";
 
@@ -197,7 +198,7 @@ export async function leerCopia(texto: string, hash: Resumen): Promise<Resultado
   }
 }
 
-/** Datos de la copia que no tienes todavía. Perfil, plan y ajustes actuales no se tocan si ya existen. */
+/** Datos de la copia que no tienes todavía. Perfil, plan y ajustes actuales no se tocan si ya existen; el progreso de lecciones se une. */
 export function combinarDatos(actual: DatosApp, copia: DatosApp): { datos: DatosApp; nuevosRegistros: number; nuevasEvaluaciones: number } {
   const ids = new Set(actual.registros.map((r) => r.id));
   const nuevos = copia.registros.filter((r) => !ids.has(r.id));
@@ -209,7 +210,15 @@ export function combinarDatos(actual: DatosApp, copia: DatosApp): { datos: Datos
     throw new Error("Al combinar se superaría el máximo de sesiones o evaluaciones que admite la app.");
   }
   return {
-    datos: { ...actual, perfil: actual.perfil ?? copia.perfil, plan: actual.plan ?? copia.plan, registros, evaluaciones },
+    datos: {
+      ...actual,
+      perfil: actual.perfil ?? copia.perfil,
+      plan: actual.plan ?? copia.plan,
+      registros,
+      evaluaciones,
+      // El progreso de lecciones se une (gana la respuesta más reciente de cada una); sin él en ninguno, el campo no aparece.
+      ...(actual.aprendizaje || copia.aprendizaje ? { aprendizaje: combinarAprendizaje(actual.aprendizaje, copia.aprendizaje) } : {}),
+    },
     nuevosRegistros: nuevos.length,
     nuevasEvaluaciones: nuevasEv.length,
   };

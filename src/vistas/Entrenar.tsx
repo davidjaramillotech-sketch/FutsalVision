@@ -8,10 +8,12 @@ import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import {
   Aviso, Boton, Campo, Cargando, Confirmar, EnlaceBoton, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion,
 } from "@/components/ui";
+import { practicaPendiente, type ProgresoAprendizaje } from "@/domain/aprendizaje";
 import { VERSION_BORRADOR, type BorradorSesion, type LecturaBorrador } from "@/domain/borrador";
 import { cronometroNuevo, formatoReloj, pausar, reanudar, restaurar, transcurridoMs, type Cronometro } from "@/domain/cronometro";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { motorDeReglas } from "@/domain/entrenador";
+import { leccionPorId, type Leccion } from "@/domain/lecciones";
 import { motivosDeEleccion } from "@/domain/motivos";
 import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL } from "@/domain/etiquetas";
 import { GRUPOS_FUNDAMENTO, ejerciciosDeFundamento, esFundamento, infoFundamento, type IdFundamento } from "@/domain/fundamentos";
@@ -36,7 +38,7 @@ import { CLAVE_BORRADOR } from "@/domain/borrador";
 export function VistaEntrenar() {
   const app = useApp();
   if (!app) return <Cargando />;
-  const { perfil, plan, registros } = app.datos;
+  const { perfil, plan, registros, aprendizaje } = app.datos;
 
   if (!perfil) {
     return (
@@ -50,11 +52,11 @@ export function VistaEntrenar() {
       </Pagina>
     );
   }
-  return <Sesiones perfil={perfil} plan={plan} registros={registros} hoy={app.hoy} />;
+  return <Sesiones perfil={perfil} plan={plan} registros={registros} aprendizaje={aprendizaje} hoy={app.hoy} />;
 }
 
 /** Decide si hay una sesión pendiente de una carga anterior antes de mostrar la sesión de hoy. */
-function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: RegistroSesion[]; hoy: string }) {
+function Sesiones(props: { perfil: Perfil; plan: Plan | null; registros: RegistroSesion[]; aprendizaje?: ProgresoAprendizaje; hoy: string }) {
   const [lectura, setLectura] = useState<LecturaBorrador>(() => {
     const l = leerBorrador();
     // Si el registro con este id ya está guardado en el navegador (la pestaña se cerró justo después),
@@ -218,11 +220,12 @@ function siguienteEjercicio(items: ItemRegistro[], p: Posicion | null): Posicion
 }
 
 function Sesion({
-  perfil, plan, registros, hoy, inicial, avisoLectura, alHaberPendiente,
+  perfil, plan, registros, aprendizaje, hoy, inicial, avisoLectura, alHaberPendiente,
 }: {
   perfil: Perfil;
   plan: Plan | null;
   registros: RegistroSesion[];
+  aprendizaje?: ProgresoAprendizaje;
   hoy: string;
   inicial: BorradorSesion | null;
   avisoLectura: string | null;
@@ -249,14 +252,23 @@ function Sesion({
   const [fundamento, setFundamento] = useState<IdFundamento | null>(() =>
     !esArea(pedida) && esFundamento(pedidoFundamento) ? pedidoFundamento : null,
   );
+  // También por lección (`/entrenar?leccion=perfil-corporal`), desde «Practícalo ahora». El área y el fundamento mandan.
+  const pedidaLeccion = parametros.get("leccion");
+  const [leccion, setLeccion] = useState<Leccion | null>(() =>
+    !esArea(pedida) && !esFundamento(pedidoFundamento) && pedidaLeccion ? (leccionPorId(pedidaLeccion) ?? null) : null,
+  );
   const elegirArea = (a: Area | null) => {
     setArea(a);
     setFundamento(null);
+    setLeccion(null);
   };
   const elegirFundamento = (f: IdFundamento) => {
     setFundamento(f);
     setArea(null);
+    setLeccion(null);
   };
+  // Ejercicios de lecciones ya empezadas que aún no se han practicado: la sesión abre con uno si encaja.
+  const practica = useMemo(() => practicaPendiente(aprendizaje, registros, hoy), [aprendizaje, registros, hoy]);
   const [ahora, setAhora] = useState(() => ahoraMs());
   // Preferencias del modo guiado durante esta sesión (no se guardan en los datos ni en las copias).
   const [sonido, setSonido] = useState(true);
@@ -268,9 +280,9 @@ function Sesion({
     () =>
       construirSesion({
         perfil, focos, participantes, modo, fecha: hoy, area: area ?? undefined, fundamento: fundamento ?? undefined,
-        descarga: sesionPlan?.fase === "descarga",
+        leccion: leccion?.id, practicaPendiente: practica, descarga: sesionPlan?.fase === "descarga",
       }),
-    [perfil, focos, participantes, modo, hoy, area, fundamento, sesionPlan?.fase],
+    [perfil, focos, participantes, modo, hoy, area, fundamento, leccion, practica, sesionPlan?.fase],
   );
   const yaRegistrada = registros.some((r) => r.fecha === hoy);
 
@@ -398,7 +410,7 @@ function Sesion({
       id: nuevoId(),
       fecha: hoy,
       // Con un área elegida no es la sesión del plan, aunque hoy haya una prevista.
-      planId: sesionPlan && !area && !fundamento ? plan?.id : undefined,
+      planId: sesionPlan && !area && !fundamento && !leccion ? plan?.id : undefined,
       modo,
       participantes: { total: sesion.reparto.total, porteros: sesion.reparto.porteros },
       minutosPlan: Math.max(1, sesion.minutos),
@@ -830,12 +842,14 @@ function Sesion({
               ? infoArea(area).descripcion
               : fundamento
                 ? `${infoFundamento(fundamento).nombre}: ${infoFundamento(fundamento).descripcion}`
-                : sesionPlan
+                : leccion
+                  ? `Práctica de la lección «${leccion.titulo}»: ${leccion.objetivo}`
+                  : sesionPlan
                   ? "Los focos que tu plan tiene para hoy."
                   : "Una sesión variada con tus objetivos del perfil."
           }
         >
-          <Marca tipo="radio" name="enfoque" checked={area === null && fundamento === null} onChange={() => elegirArea(null)}>
+          <Marca tipo="radio" name="enfoque" checked={area === null && fundamento === null && leccion === null} onChange={() => elegirArea(null)}>
             {sesionPlan ? "Lo que toca en tu plan" : "Tus objetivos"}
           </Marca>
           {AREAS.map((a) => (
@@ -947,7 +961,7 @@ function Sesion({
                 </p>
                 <p className="text-sm text-grada-suave">
                   <span className="font-semibold">Por qué:</span>{" "}
-                  {motivosDeEleccion(item.ejercicio, { area, fundamento, focos: sesion.focos, posicion: perfil.posicion, reparto: sesion.reparto }).join(" ")}
+                  {motivosDeEleccion(item.ejercicio, { area, fundamento, leccion: area || fundamento ? null : leccion, practica, focos: sesion.focos, posicion: perfil.posicion, reparto: sesion.reparto }).join(" ")}
                 </p>
               </div>
             </li>

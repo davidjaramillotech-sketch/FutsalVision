@@ -1,5 +1,7 @@
+import { MAX_LECCIONES_GUARDADAS, type ProgresoAprendizaje, type ProgresoLeccion } from "./aprendizaje";
 import { ejercicioPorId } from "./ejercicios";
 import { esISO } from "./fechas";
+import { leccionPorId } from "./lecciones";
 import { MAX_PARTICIPANTES, MAX_PORTEROS } from "./participantes";
 import type {
   Categoria, DatosApp, DiaSemana, Evaluacion, Fase, Material, Modo, Nivel, Objetivo,
@@ -161,7 +163,31 @@ function evaluacion(x: unknown): Evaluacion {
   };
 }
 
-export type ResultadoValidacion = { ok: true; datos: DatosApp } | { ok: false; error: string };
+/**
+ * Progreso de lecciones. Una lección que ya no existe (otra versión de la app) se ignora en silencio: perder
+ * su progreso es preferible a rechazar todos los datos. Los valores sí se validan con rigor.
+ */
+function aprendizaje(x: unknown): ProgresoAprendizaje {
+  const o = objeto(x, "aprendizaje");
+  const vistos = new Set<string>();
+  const lecciones: ProgresoLeccion[] = [];
+  for (const l of lista(o.lecciones ?? [], "aprendizaje.lecciones", MAX_LECCIONES_GUARDADAS)) {
+    const lo = objeto(l, "aprendizaje.lecciones");
+    const leccionId = texto(lo.leccionId, "aprendizaje.lecciones.leccionId", 80);
+    const primera = fecha(lo.primera, "aprendizaje.lecciones.primera");
+    const ultima = fecha(lo.ultima, "aprendizaje.lecciones.ultima");
+    const intentos = entero(lo.intentos, "aprendizaje.lecciones.intentos", 1, 9999);
+    const aciertos = entero(lo.aciertos, "aprendizaje.lecciones.aciertos", 0, intentos);
+    const racha = entero(lo.racha, "aprendizaje.lecciones.racha", 0, aciertos);
+    if (ultima < primera) fallo("aprendizaje.lecciones.ultima");
+    if (!leccionPorId(leccionId) || vistos.has(leccionId)) continue;
+    vistos.add(leccionId);
+    lecciones.push({ leccionId, primera, ultima, intentos, aciertos, racha, ultimaCorrecta: racha > 0 });
+  }
+  return { lecciones: lecciones.sort((a, b) => a.leccionId.localeCompare(b.leccionId)) };
+}
+
+export type ResultadoValidacion ={ ok: true; datos: DatosApp } | { ok: false; error: string };
 
 /**
  * Valida y reconstruye datos que vienen de fuera (almacenamiento o un archivo
@@ -181,6 +207,8 @@ export function validarDatos(x: unknown): ResultadoValidacion {
         registros: lista(o.registros ?? [], "registros", 5000).map(registro),
         evaluaciones: lista(o.evaluaciones ?? [], "evaluaciones", 1000).map(evaluacion),
         ajustes: { reducirMovimiento: ajustes.reducirMovimiento === true },
+        // Solo si viene: así los datos antiguos y los nuevos sin progreso son idénticos.
+        ...(o.aprendizaje == null ? {} : { aprendizaje: aprendizaje(o.aprendizaje) }),
       },
     };
   } catch (e) {

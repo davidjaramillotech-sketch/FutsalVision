@@ -343,3 +343,16 @@ Sin hacer:
 ## Motivos de la sesión (`motivos.ts`)
 
 - `motivosDeEleccion` explica lo que `construirSesion` ya eligió; no cambia la selección.
+
+## Aprendizaje: lección → pregunta → práctica → progreso (`aprendizaje.ts`)
+
+Une la Academia con el entrenamiento mediante ids estables (lección → `ejercicios[]` → `ejercicioId` de los registros), sin duplicar datos.
+
+- **Qué se guarda:** `DatosApp.aprendizaje?.lecciones[]`, un elemento por lección: `primera`, `ultima`, `intentos`, `aciertos`, `racha`, `ultimaCorrecta`. Es un campo **opcional** de `DatosApp` (versión 1 sin cambios): los datos y las copias anteriores no lo tienen y siguen válidos; las copias nuevas lo llevan dentro de `datos` y, por tanto, del hash de integridad; una app antigua que lea una copia nueva simplemente lo descarta (solo copia campos conocidos).
+- **Validación (`almacenamiento.ts`):** fechas ISO, `0 ≤ racha ≤ aciertos ≤ intentos ≤ 9999`, `ultima ≥ primera`. Un valor inválido invalida los datos y el almacén conserva lo guardado en `…:ilegible` (comportamiento de siempre). Una lección que ya no existe, o repetida, se ignora sin invalidar el resto.
+- **Qué se calcula:** el estado de cada lección (`nueva`, `repasar`, `por-practicar`, `toca-repaso`, `al-dia`). «Practicada» = alguna sesión desde la primera respuesta con una serie hecha de un ejercicio de la lección. Repaso espaciado a 3, 7, 21 y 60 días según la racha.
+- **Qué cuenta como respuesta:** solo la **primera comprobación de cada visita** a la lección (probar las cuatro opciones no da un acierto). Las demás sirven para leer la explicación.
+- **Siguiente paso (Inicio):** repasar lo fallado → practicar lo estudiado → repaso por tiempo → siguiente lección nueva del nivel. Una sola propuesta, con su motivo.
+- **Sesión (`sesion.ts`):** `leccion` (de `/entrenar?leccion=…`) hace una sesión con los ejercicios de esa lección que se puedan hacer hoy (mandan el área y el fundamento); si ninguno es posible, avisa y usa la sesión habitual. `practicaPendiente` coloca primero **un** ejercicio de una lección empezada y sin practicar, pasando por las mismas reglas (personas, material, nivel, molestias, modo, tiempo, tope de intensidad alta y de tiro). Sin lecciones empezadas, la sesión es idéntica a la de antes (lo vigila una prueba).
+- **Copias:** al combinar, el progreso se une (gana la respuesta más reciente; contadores mayores).
+- **No hace:** no estima habilidad con modelos ocultos ni evalúa la técnica; solo cuenta respuestas y sesiones reales.
