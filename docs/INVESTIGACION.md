@@ -59,3 +59,19 @@ Páginas leídas completas del FIFA Training Centre, sección futsal, «Technica
 (Base de las URL: `https://www.fifatrainingcentre.com/en/practice/futsal/block-1/`.)
 
 También leída y no usada aún: «Passing to keep possession» (Graeme Dell).
+
+## Usadas en el lote 12: físico, pase y sistemas (2026-12-02)
+
+| ID | Fuente | URL | Qué respalda | Límites | Ejercicios |
+|---|---|---|---|---|---|
+| S29 | FIFA Futsal Fitness Manual (FIFA, 2024). PDF de 8,4 MB descargado a una carpeta temporal y leído como texto | …/resources/futsal/FIFA_Futsal_Fitness_Manual_EN.pdf | Demandas del partido: acciones de alta intensidad, aceleraciones, frenadas y cambios de dirección en espacios reducidos; las frenadas cargan más mecánicamente que las aceleraciones. Ideas de las sesiones de la sección 8: reacción a una señal con sprint, pase con contacto visual con varios balones | Leído: índice, introducción, apartado 2.1 y la sección 8 (planes de sesión) casi entera; **no** leídos los apartados 3-7 salvo búsquedas por palabras. No da dosis para jugadores no profesionales. © FIFA: se cita la idea; montajes y textos son propios | `vel-reaccion-color`, `vel-frenada-controlada`, `fis-calentamiento-neuromuscular`, `pas-multibalon-contacto-visual` |
+| S30 | FIFA Training Centre, «1-3 system: space and verticality» (16-01-2024) | …/practice/futsal/block-5/1-3-system-space-and-verticality.php | Elegir entre dos balones y atacar con superioridad aprovechando el ancho, con dos atacantes a un toque | Página leída completa. Muestra la organización sin dosis. Las instrucciones de la app son adaptadas y propias | `jue-1-3-dos-balones` |
+| S10 | Revisión «Effects of Exercise-Based Programmes on Injury Incidence and Physical Outcomes in Futsal» (Healthcare, 2026) | https://pmc.ncbi.nlm.nih.gov/articles/PMC13512685/ | Se leyeron resumen, métodos y resultados: 12 estudios aleatorizados con 405 personas; los programas se aplican de media 2,3 veces por semana, unos 25 min y como calentamiento; un estudio con FIFA 11+ midió menos lesiones (6,5 frente a 11,6 por 1000 horas) y otro no mostró diferencia significativa; el equilibrio mejoró de forma inconsistente | Los estudios son pocos y heterogéneos; no prueba que la rutina de la app prevenga lesiones. **No es el programa FIFA 11+**: es un calentamiento neuromuscular propio de 10 minutos | `fis-calentamiento-neuromuscular` |
+
+(Base de las URL de FIFA: `https://www.fifatrainingcentre.com/…`.)
+
+**Leídas y aún sin usar:** «3-1 system: role of the pivot» (el pívot adapta el cuerpo para proteger y girar o descargar), «4-0 system: creating space in behind» (paralelas, diagonales y triángulos con marcaje al hombre) y «2-2 system: 1v1 situations» (4 contra 4 en mitades con salida del portero), todas de FIFA Training Centre (16-01-2024), páginas completas. Quedan para jugadas del Centro táctico.
+
+**Descartadas como duplicado:** plancha lateral (ya está en `fis-core-planchas`), cuadrado de agilidad (cubierto por `agi-t`), recuperación tras tiro (cubierta por `jue-finalizar-perseguido`), «Role of the pivot» (cubierto por `jue-pivot-apoyo`).
+
+**Páginas no accesibles:** `fifatrainingcentre.com/en/practice/futsal/index.php` devuelve 404; el listado real carga con JavaScript, por lo que las sesiones se localizaron por búsqueda.

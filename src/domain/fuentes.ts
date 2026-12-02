@@ -68,6 +68,24 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "completa",
     url: "https://www.fifatrainingcentre.com/en/practice/futsal/block-1/shooting-in-tight-spaces.php",
   },
+  S29: {
+    id: "S29",
+    titulo: "FIFA Futsal Fitness Manual",
+    organizacion: "FIFA Global Football Development Division",
+    anio: "2024",
+    tipo: "Manual oficial de preparación física de futsal",
+    lectura: "consulta",
+    url: "https://www.fifatrainingcentre.com/media/native/community-area-document/resources/futsal/FIFA_Futsal_Fitness_Manual_EN.pdf",
+  },
+  S30: {
+    id: "S30",
+    titulo: "Futsal: 1-3 system, space and verticality",
+    organizacion: "FIFA Training Centre",
+    anio: "2024",
+    tipo: "Sesión de entrenamiento oficial de futsal",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/en/practice/futsal/block-5/1-3-system-space-and-verticality.php",
+  },
   S3: {
     id: "S3",
     titulo: "FIFA Futsal Coaching Manual",
@@ -110,7 +128,7 @@ export const FUENTES: Record<string, Fuente> = {
     organizacion: "Healthcare",
     anio: "2026",
     tipo: "Revisión sistemática y metaanálisis",
-    lectura: "resumen",
+    lectura: "consulta",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13512685/",
   },
   S17: {

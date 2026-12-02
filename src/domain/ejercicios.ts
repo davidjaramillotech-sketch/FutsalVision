@@ -7,6 +7,7 @@ import { DEFENSA_COLECTIVA } from "./ejercicios-defensa-colectiva";
 import { BALON_PARADO } from "./ejercicios-balon-parado";
 import { PORTERO } from "./ejercicios-portero";
 import { TECNICA } from "./ejercicios-tecnica";
+import { FISICO_SISTEMAS } from "./ejercicios-fisico-sistemas";
 
 /**
  * Primera biblioteca de ejercicios.
@@ -915,6 +916,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...BALON_PARADO,
   ...PORTERO,
   ...TECNICA,
+  ...FISICO_SISTEMAS,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
