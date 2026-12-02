@@ -62,7 +62,7 @@ export interface OpcionesSesion {
    * Sin él, el orden es el de siempre (rotación por fecha).
    */
   personal?: ContextoPersonal;
-  /** Hoy es semana de descarga en el plan: con un área elegida se quita la intensidad alta. */
+  /** Hoy es semana de descarga en el plan: se excluye la intensidad alta del trabajo principal. */
   descarga?: boolean;
 }
 
@@ -185,7 +185,6 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // Enfoque por área (Físico, Habilidad, Tiro al arco…): los ejercicios principales salen solo de esa
   // área, por su tema principal, sin saltarse ninguna otra regla (personas, material, nivel,
   // molestias, menores y modo). Si no queda ninguno posible, se avisa y se usa la sesión habitual.
-  // En la semana de descarga del plan, el área elegida no trae intensidad alta (el plan ya la evita).
   const quien = reparto.total === 1 ? "una persona" : `${reparto.total} personas`;
   // Con un fundamento elegido (y sin área), igual que con un área: sus ejercicios, por tema principal o
   // secundario (decisión 1 de la propuesta de fundamentos), primero los que lo tienen como principal.
@@ -232,7 +231,7 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
     if (o.modo === "recuperacion") focos = [...new Set([...focos, "tecnica" as Categoria, "regate" as Categoria])];
   }
 
-  const candidatos = conArea ? delArea : disponibles.filter((e) => valePrincipal(e, o.modo));
+  const candidatos = conArea ? delArea : validos;
   const porCategoria = (c: Categoria) => candidatos.filter((e) => e.categoria === c);
   const sinOpciones = focos.filter((c) => porCategoria(c).length === 0);
   if (sinOpciones.length > 0 && o.modo !== "recuperacion") {

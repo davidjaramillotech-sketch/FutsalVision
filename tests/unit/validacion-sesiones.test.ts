@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { generarPlan } from "@/domain/plan";
-import { MAX_MINUTOS_SESION, MIN_MINUTOS_SESION, construirSesion, minutosCalentamiento, minutosDeItem } from "@/domain/sesion";
+import { leccionPorId } from "@/domain/lecciones";
+import { encaja } from "@/domain/participantes";
+import { generarPlan, sesionDelDia } from "@/domain/plan";
+import { MAX_MINUTOS_SESION, MIN_MINUTOS_SESION, construirSesion, minutosCalentamiento, minutosDeItem, type OpcionesSesion } from "@/domain/sesion";
 import type { Categoria, Modo, Nivel, Perfil } from "@/domain/types";
 
 /**
@@ -244,6 +246,82 @@ describe("planes: coherencia de 4, 8 y 12 semanas", () => {
     const p = perfil({ objetivos: ["velocidad", "fuerza"], dias: [3] });
     const plan = generarPlan(p, 8, FECHA);
     expect(plan.sesiones.filter((s) => s.fase === "descarga").length).toBe(2);
+  });
+});
+
+
+describe("semanas de descarga: selección de ejercicios", () => {
+  const fecha = "2026-12-02";
+  const grupo = { total: 6, porteros: 1 };
+  const perfilDePlan = perfil({ objetivos: ["regate"], minutosPorSesion: 60, participantesHabituales: grupo });
+
+  it("la sesión habitual de la cuarta semana excluye la intensidad alta", () => {
+    const plan = generarPlan(perfilDePlan, 4, "2026-11-09");
+    const dia = sesionDelDia(plan, fecha)!;
+    expect(dia.fase).toBe("descarga");
+    const sesion = construirSesion({
+      perfil: perfilDePlan, focos: dia.focos, participantes: grupo, modo: "normal", fecha, descarga: dia.fase === "descarga",
+    });
+    expect(sesion.ejercicios.length).toBeGreaterThan(2);
+    expect(sesion.ejercicios.filter(({ ejercicio }) => ejercicio.intensidad === "alta")).toEqual([]);
+  });
+
+  it("fuera de descarga conserva la selección habitual y admite intensidad alta", () => {
+    const opciones = { perfil: perfilDePlan, focos: ["regate", "agilidad"], participantes: grupo, modo: "normal", fecha } satisfies OpcionesSesion;
+    const sesion = construirSesion(opciones);
+    expect(construirSesion({ ...opciones, descarga: false })).toEqual(sesion);
+    expect(sesion.ejercicios.some(({ ejercicio }) => ejercicio.intensidad === "alta")).toBe(true);
+  });
+
+  const casos = [
+    { nombre: "ala en grupo con material completo", perfil: perfilDePlan, participantes: grupo, focos: ["regate", "agilidad"] },
+    { nombre: "cierre en solitario sin material", perfil: perfil({ posicion: "cierre", material: [] }), participantes: { total: 1, porteros: 0 }, focos: ["tactica"] },
+    { nombre: "pívot en pareja con balón y pared", perfil: perfil({ posicion: "pivot", material: ["balon", "pared"], minutosPorSesion: 15 }), participantes: { total: 2, porteros: 0 }, focos: ["resistencia"] },
+    { nombre: "portero en solitario con balón y conos", perfil: perfil({ posicion: "portero", material: ["balon", "conos"] }), participantes: { total: 1, porteros: 1 }, focos: ["portero"] },
+  ] satisfies ({ nombre: string } & Pick<OpcionesSesion, "perfil" | "participantes" | "focos">)[];
+
+  describe.each(casos)("$nombre", ({ perfil, participantes, focos }) => {
+    it.each(MODOS)("en modo %s selecciona trabajo compatible y sin intensidad alta", (modo) => {
+      const sesion = construirSesion({ perfil, participantes, focos, modo, fecha, descarga: true });
+      expect(sesion.ejercicios.length).toBeGreaterThan(2);
+      for (const { ejercicio } of sesion.ejercicios) {
+        expect(ejercicio.intensidad, ejercicio.id).not.toBe("alta");
+        if (modo === "recuperacion") expect(ejercicio.intensidad, ejercicio.id).toBe("baja");
+        expect(ejercicio.material.every((material) => perfil.material.includes(material)), ejercicio.id).toBe(true);
+        expect(encaja(ejercicio.participantes, sesion.reparto), ejercicio.id).toBe(true);
+      }
+    });
+  });
+
+  const enfoquesImposibles = [
+    ["área de tiro", { area: "tiro" }],
+    ["fundamento de pase", { fundamento: "pase" }],
+    ["lección de superioridad", { leccion: "superioridad" }],
+  ] satisfies [string, Pick<OpcionesSesion, "area" | "fundamento" | "leccion">][];
+
+  it.each(enfoquesImposibles)("%s sin ejercicios compatibles vuelve a una sesión sin intensidad alta", (_nombre, enfoque) => {
+    const sesion = construirSesion({
+      perfil: perfil({ posicion: "cierre", material: [] }), focos: ["tactica"], participantes: { total: 1, porteros: 0 },
+      modo: "normal", fecha, descarga: true, ...enfoque,
+    });
+    expect(sesion.avisos).toContainEqual(expect.stringContaining("Te proponemos la sesión habitual"));
+    expect(sesion.ejercicios.length).toBeGreaterThan(2);
+    expect(sesion.ejercicios.filter(({ ejercicio }) => ejercicio.intensidad === "alta")).toEqual([]);
+  });
+
+  it("la práctica pendiente de una lección filtra los ejercicios intensos y conserva los compatibles", () => {
+    const leccion = leccionPorId("superioridad")!;
+    const opciones = {
+      perfil: perfilDePlan, focos: ["tecnica"], participantes: grupo, modo: "normal", fecha,
+      practicaPendiente: new Map([["jue-3v2-finalizar", leccion]]),
+    } satisfies OpcionesSesion;
+    expect(construirSesion(opciones).ejercicios[1].ejercicio.id).toBe("jue-3v2-finalizar");
+    expect(construirSesion({ ...opciones, descarga: true }).ejercicios.map(({ ejercicio }) => ejercicio.id))
+      .not.toContain("jue-3v2-finalizar");
+    const practicaPendiente = new Map([["jue-2v1-fijar", leccion], ...opciones.practicaPendiente]);
+    const sesion = construirSesion({ ...opciones, descarga: true, practicaPendiente });
+    expect(sesion.ejercicios[1].ejercicio.id).toBe("jue-2v1-fijar");
+    expect(sesion.ejercicios.filter(({ ejercicio }) => ejercicio.intensidad === "alta")).toEqual([]);
   });
 });
 
