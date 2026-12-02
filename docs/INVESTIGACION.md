@@ -70,7 +70,7 @@ También leída y no usada aún: «Passing to keep possession» (Graeme Dell).
 
 (Base de las URL de FIFA: `https://www.fifatrainingcentre.com/…`.)
 
-**Leídas y aún sin usar:** «3-1 system: role of the pivot» (el pívot adapta el cuerpo para proteger y girar o descargar), «4-0 system: creating space in behind» (paralelas, diagonales y triángulos con marcaje al hombre) y «2-2 system: 1v1 situations» (4 contra 4 en mitades con salida del portero), todas de FIFA Training Centre (16-01-2024), páginas completas. Quedan para jugadas del Centro táctico.
+**Leídas:** «3-1 system: role of the pivot» (S31, usada en la jugada `pivot-girar-y-tirar` y en `decide-pivot`), «4-0 system: creating space in behind» (S32, usada en `marcaje-vaciar-y-entrar`) y «2-2 system: 1v1 situations» (4 contra 4 en mitades con salida del portero; **aún sin usar**: ya existe `sistema-22`), todas de FIFA Training Centre (16-01-2024), páginas completas. La sesión describe la idea y la organización; los dibujos, los tiempos y las consecuencias de la app son propios.
 
 **Descartadas como duplicado:** plancha lateral (ya está en `fis-core-planchas`), cuadrado de agilidad (cubierto por `agi-t`), recuperación tras tiro (cubierta por `jue-finalizar-perseguido`), «Role of the pivot» (cubierto por `jue-pivot-apoyo`).
 

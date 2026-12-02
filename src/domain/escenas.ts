@@ -1,4 +1,5 @@
 import { ESCENAS_AMPLIACION } from "./escenas-ampliacion";
+import { ESCENAS_SISTEMAS } from "./escenas-sistemas";
 import type { NivelEvidencia, Posicion, Reparto } from "./types";
 
 /**
@@ -361,7 +362,7 @@ const BASE: Escena[] = [
 ];
 
 /** Todas las jugadas: las originales y las del centro táctico (ampliación). */
-export const ESCENAS: Escena[] = [...BASE, ...ESCENAS_AMPLIACION];
+export const ESCENAS: Escena[] = [...BASE, ...ESCENAS_AMPLIACION, ...ESCENAS_SISTEMAS];
 
 const POR_ID = new Map(ESCENAS.map((e) => [e.id, e]));
 

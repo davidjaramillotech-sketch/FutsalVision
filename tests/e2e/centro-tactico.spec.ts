@@ -1,0 +1,51 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Centro táctico (lote 13): jugadas de sistemas con su ficha y la situación «Decide tú» del pívot.
+ */
+
+test("las jugadas de sistemas se estudian con su ficha, el paso a paso y las claves para decidir", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
+  for (const [titulo, clave, ultimoPaso] of [
+    ["Pívot: proteger, girar y tirar", /Girar hacia el lado por el que el defensor no puede cerrar/, /Tiro cruzado a la media vuelta/],
+    ["Contra marcaje al hombre: vaciar el centro y entrar", /El pase va al hueco/, /Remate de primera, antes de que su marca/],
+  ] as const) {
+    await page.getByRole("group", { name: "Jugada" }).getByText(titulo, { exact: true }).click();
+    await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeVisible();
+    await expect(page.getByText(clave)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Errores habituales" })).toBeVisible();
+    // Paso a paso: el último paso coloca la jugada hacia su final.
+    const momento = page.getByLabel("Momento de la jugada");
+    await expect(momento).toHaveValue("0");
+    await page.getByRole("button", { name: ultimoPaso }).click();
+    expect(Number(await momento.inputValue())).toBeGreaterThan(1.5);
+  }
+  await expect(page.getByText(/Hoy no sois suficientes para practicarla/)).toBeVisible();
+});
+
+test("«Decide tú»: el pívot de espaldas explica cada decisión y la correcta se reconoce", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByRole("group", { name: "Situación" }).getByText("Pívot de espaldas", { exact: true }).click();
+  await expect(page.getByText(/Recibes de espaldas con el defensor pegado/)).toBeVisible();
+
+  await page.getByText("Girar de golpe", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("que está pegado, se lo lleva");
+  await page.getByText("Tirar de espaldas", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("lo bloquea");
+  await page.getByText("Proteger y descargar al cierre que llega", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("tira con ventaja");
+  await page.getByRole("button", { name: "Volver a la situación" }).click();
+  await expect(page.getByText("Mira la jugada y elige. Después verás la consecuencia.")).toBeVisible();
+});
+
+test("la cancha táctica con las jugadas nuevas no tiene infracciones de accesibilidad", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
+  await page.getByRole("group", { name: "Jugada" }).getByText("Pívot: proteger, girar y tirar", { exact: true }).click();
+  await page.getByRole("group", { name: "Situación" }).getByText("Pívot de espaldas", { exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cancha táctica" })).toBeVisible();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});

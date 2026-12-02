@@ -24,6 +24,36 @@ export interface FichaTactica {
 }
 
 export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
+  "pivot-girar-y-tirar": {
+    tipo: "ataque",
+    objetivo: "Que el pívot reciba de espaldas con un defensor encima, conserve el balón y gire hacia el lado libre para tirar, sin dejar al equipo expuesto a un contraataque.",
+    claves: [
+      "Cuerpo entre el defensor y el balón al recibir, con el brazo libre midiendo la distancia sin empujar.",
+      "Girar hacia el lado por el que el defensor no puede cerrar, no hacia donde tiene el cuerpo.",
+      "El jugador más retrasado se coloca atrás para cubrir si se pierde el balón.",
+    ],
+    errores: [
+      "Girar de golpe antes de proteger el balón y dejárselo al defensor.",
+      "Recibir con el cuerpo de frente al pase y sin ver la portería.",
+      "Que nadie cubra atrás cuando el pívot gira.",
+    ],
+    ejercicios: ["jue-pivot-apoyo", "hab-giros-espalda", "hab-proteccion-cono"],
+  },
+  "marcaje-vaciar-y-entrar": {
+    tipo: "ataque",
+    objetivo: "Crear espacio contra un marcaje al hombre: uno se lleva a su marca fuera y otro entra en el hueco que deja.",
+    claves: [
+      "Quien se abre lo hace con convicción, para que su marca lo siga de verdad.",
+      "El que entra arranca justo cuando el espacio se abre, no antes ni después.",
+      "El pase va al hueco, a la carrera del compañero, y no a sus pies.",
+    ],
+    errores: [
+      "Dos atacantes entran en el mismo espacio y se estorban.",
+      "Abrirse despacio: la marca no sigue y no se crea el hueco.",
+      "Pasar a los pies de quien entra, que frena y deja llegar a su marca.",
+    ],
+    ejercicios: ["tac-paralela-diagonal", "tac-pared", "jue-2v1-fijar"],
+  },
   "zigzag-tiro": {
     tipo: "ataque",
     objetivo: "Conducir cambiando de dirección y terminar en tiro sin perder el control.",

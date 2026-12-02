@@ -84,3 +84,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc y ESLint limpios; 1837 unitarias (+1 `todo`), incluidas las de física y colisiones de los esquemas nuevos; build (192 páginas en el service worker); e2e de demostraciones, áreas y offline en móvil y escritorio (24 + 36 en verde); revisión visual en móvil de los esquemas nuevos (se acortó una etiqueta tapada por el jugador). Registros `W4-*`.
 - **Pendiente:** revisión de un entrenador y de un profesional de la preparación física; ilustraciones del gesto para antirrotación y sentadilla a una pierna; permitir varios balones en los esquemas.
 - **Siguiente:** centro táctico (jugadas con las sesiones de sistemas leídas) y «Decide tú».
+
+## Lote 13: Centro táctico (sistemas) — cerrado (2026-12-02)
+
+- **Hecho:** 2 jugadas nuevas (18 → 20): «Pívot: proteger, girar y tirar» (3-1, con cobertura atrás) y «Contra marcaje al hombre: vaciar el centro y entrar» (4-0), cada una con su ficha pedagógica (objetivo, claves, errores, práctica); 1 situación «Decide tú» nueva (4 → 5): «Pívot de espaldas», con tres consecuencias explicadas. Fuentes S31 y S32 (FIFA Training Centre, páginas leídas completas).
+- **Archivos:** `escenas-sistemas.ts`, `decisiones-sistemas.ts`, `fichas-tacticas.ts`, `tests/e2e/centro-tactico.spec.ts`.
+- **Pruebas:** las comprobaciones generales de física, solapes y trayectorias (que no deja atravesar a rivales ni portero) pasan para las dos jugadas y las tres ramas; 1859 unitarias (+1 `todo`); tsc, ESLint y build limpios; e2e nuevas del centro táctico (3 × 2 proyectos) y regresión de app y responsive (32). Registros `W5-*`. Se corrigió la geometría de las jugadas hasta pasar esas pruebas (un jugador atravesaba a otro; el que pasaba no era el más cercano al balón).
+- **Pendiente:** jugadas de 2-2 con 1 contra 1 por banda, 1-3, presión y repliegue, inferioridades y balón parado ampliado; revisión de un entrenador de las consecuencias de «Decide tú».
+- **Siguiente:** academia y conceptos (microlecciones nuevas) y recuperación.

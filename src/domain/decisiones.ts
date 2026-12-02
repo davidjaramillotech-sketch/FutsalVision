@@ -1,4 +1,5 @@
 import { atacante, defensor, pelota, porteroDe, ruta } from "./escenas-ampliacion";
+import { SITUACIONES_SISTEMAS } from "./decisiones-sistemas";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
 /**
@@ -49,7 +50,7 @@ export function escenaDeRama(s: Situacion, rama: RamaDecision): Escena {
   };
 }
 
-export const SITUACIONES: readonly Situacion[] = [
+const SITUACIONES_BASE: readonly Situacion[] = [
   {
     id: "decide-2v1",
     titulo: "2 contra 1",
@@ -384,3 +385,5 @@ export const SITUACIONES: readonly Situacion[] = [
     ],
   },
 ];
+
+export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS];
