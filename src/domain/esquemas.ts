@@ -7,6 +7,7 @@ import { ESQUEMAS_PENDIENTES } from "./esquemas-pendientes";
 import { ESQUEMAS_PORTERO } from "./esquemas-portero";
 import { ESQUEMAS_TECNICA } from "./esquemas-tecnica";
 import { ESQUEMAS_FISICO_SISTEMAS } from "./esquemas-fisico-sistemas";
+import { ESQUEMAS_MARCAJE_FINTAS } from "./esquemas-marcaje-fintas";
 import { ESQUEMAS_REGATE_DUELOS } from "./esquemas-regate-duelos";
 
 /**
@@ -522,6 +523,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_TECNICA,
   ...ESQUEMAS_FISICO_SISTEMAS,
   ...ESQUEMAS_REGATE_DUELOS,
+  ...ESQUEMAS_MARCAJE_FINTAS,
 ];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));

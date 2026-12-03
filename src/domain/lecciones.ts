@@ -178,7 +178,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Pedir el balón pegado a quien lo tiene: un solo rival os tapa a los dos.",
       "Pasar y quedarte quieto mirando.",
     ],
-    ejercicios: ["tec-rondo", "jue-2v1-fijar", "tac-pared"],
+    ejercicios: ["tec-rondo", "jue-amaga-y-pide", "jue-2v1-fijar", "tac-pared"],
     pregunta: {
       enunciado: "Un defensor está justo entre tú y quien tiene el balón. ¿Qué haces?",
       opciones: [
@@ -428,7 +428,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Cubrir en línea recta detrás del compañero.",
       "No avisar: «voy» y «cubro» evitan dudas.",
     ],
-    ejercicios: ["tac-cobertura", "def-cambio-marca", "def-basculacion"],
+    ejercicios: ["tac-cobertura", "def-2v2-porterias-diagonales", "def-cambio-marca", "def-basculacion"],
     pregunta: {
       enunciado: "Presiona tu compañero. ¿Dónde te colocas?",
       opciones: [
@@ -584,7 +584,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Colocarte de frente, con los pies en paralelo.",
       "Meter el pie cuando el atacante controla bien el balón.",
     ],
-    ejercicios: ["def-1v1-porteria", "def-temporizar-banda", "reg-1v1"],
+    ejercicios: ["def-1v1-porteria", "def-temporizar-banda", "def-1v1-apoyo-diagonal", "reg-1v1"],
     pregunta: {
       enunciado: "El atacante tiene el balón controlado y te encara. ¿Qué haces?",
       opciones: [
@@ -646,7 +646,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Hacer el amago y no acelerar después.",
       "Seguir regateando cuando ya hay un compañero libre.",
     ],
-    ejercicios: ["reg-frena-arranca-suela", "reg-pie-a-pie", "reg-2v2-calle"],
+    ejercicios: ["reg-frena-arranca-suela", "reg-pie-a-pie", "hab-control-con-finta", "reg-2v2-calle"],
     pregunta: {
       enunciado: "Eres el último jugador de campo y te presionan. ¿Qué es más prudente?",
       opciones: [
@@ -898,7 +898,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Dejar libre el pase por el centro.",
       "Subir los cuatro sin nadie atrás.",
     ],
-    ejercicios: ["def-presion-salida", "jue-presion-tras-perdida"],
+    ejercicios: ["def-presion-salida", "def-salto-cambio-par", "jue-presion-tras-perdida"],
     pregunta: {
       enunciado: "Tu compañero salta a presionar y tú no estás preparado. ¿Qué es mejor para el equipo?",
       opciones: [

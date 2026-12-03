@@ -122,3 +122,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Fuentes:** contexto S3, S4, S24, S25, S26, S28, S34, S35; textos propios, práctica de campo [P].
 - **Posible conflicto con `codex/copias-concurrencia` (`8538c4f`):** esa rama cambia 2–3 líneas de `Leccion.tsx` (guardar con `actualizar` asíncrono); aquí se añaden dos líneas en otras zonas. No se ha fusionado.
 - **Siguiente:** ejercicios de defensa, técnica y portero.
+
+## Lote 18: Marcaje, coberturas, salto de presión y fintas — cerrado (2026-12-03)
+
+- **Investigación:** S36–S40 (transcripciones automáticas leídas; imágenes no vistas). Detalle en `INVESTIGACION.md`.
+- **Hecho:** 6 ejercicios (130 → 136) con esquema propio, enlazados desde cinco lecciones.
+- **Archivos:** `ejercicios-marcaje-fintas.ts`, `esquemas-marcaje-fintas.ts`, `fuentes.ts`, `lecciones.ts`, `ampliacion-marcaje-fintas.test.ts`.
+- **Pruebas:** tsc, ESLint, 2061 unitarias (+1 `todo`), build; capturas en móvil de los 6 esquemas en 4 instantes (sin errores de consola ni desbordamiento); e2e de demostraciones, app, áreas, recorridos y personalización en móvil y escritorio (59, 1 omitida a propósito). Registros `L18-*`.
+- **Pendiente:** revisión de un entrenador.
+- **Siguiente:** técnica y finalización poco cubiertas, y portero.

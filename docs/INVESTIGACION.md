@@ -104,3 +104,19 @@ No se ha encontrado ninguna afirmación incorrecta. Los conceptos de reglas pasa
 | S35 | «Cómo regatear en fútbol sala», DT Gabriel Villalba (2025) | https://www.youtube.com/watch?v=8X5j57YHPSw | Pisada para frenar al defensor y arrancar; «pie a pie» lateral con recorte hacia dentro | `reg-frena-arranca-suela`, `reg-pie-a-pie` |
 
 **Descartado:** el tercer regate de S35 (caño con el exterior), porque depende de ver el gesto; 4 de las 5 tareas de S34 (necesitan muchos comodines o repiten ejercicios existentes); «retornos» de S33 que ya cubre `jue-transicion-oleadas`.
+
+## Vídeos de YouTube (lote 18, 2026-12-03)
+
+Mismo método que en el lote 16: `yt-dlp` para metadatos, descripción y subtítulos automáticos (sin descargar vídeo ni audio), en una carpeta temporal. Se leyó **completa** la transcripción automática de los cinco usados (puede tener errores de reconocimiento). **Las imágenes no se vieron.** Todos son del canal «Fútbol-Sala: La casa del entrenador», así que representan el criterio de un solo autor.
+
+| ID | Vídeo | URL | Qué se tomó | Ejercicios |
+|---|---|---|---|---|
+| S36 | Coberturas en fútbol sala (2025) | https://www.youtube.com/watch?v=g4DSicux4jA | 2 contra 2 con miniporterías: la diagonal vale 3 puntos y la paralela 1, para provocar la cobertura | `def-2v2-porterias-diagonales` |
+| S37 | 5 ejercicios para mejorar la defensa (2026) | https://www.youtube.com/watch?v=7A6gm2_IQxQ | 1 contra 1 con apoyo en diagonal (dos toques, una vez por jugada) para enseñar a cerrar el centro | `def-1v1-apoyo-diagonal` |
+| S38 | Defensa individual (2025) | https://www.youtube.com/watch?v=iknsNTGAy7g | Apoyos de banda con devolución obligatoria al pasador; entrar en el espacio del defensor antes de soltar | `jue-apoyo-devuelve-al-pasador` |
+| S39 | Presión alta (2026) | https://www.youtube.com/watch?v=ImgBM-YKtVQ | Salto defensivo con el pase, como máximo a 5 m, con dos cambios de par (no un 2 contra 1) | `def-salto-cambio-par` |
+| S40 | Fintas (2025) | https://www.youtube.com/watch?v=I2AZq3zbs5U | Fintar solo con el defensor cerca; control con finta; desmarque para recibir sin pegarse al pasador | `hab-control-con-finta`, `jue-amaga-y-pide`, `jue-apoyo-devuelve-al-pasador` |
+
+**Visto solo el título (no se usó):** el resto de resultados de búsqueda (coberturas y permutas, portero en regresiones, fintas de otros canales). La transcripción de «Regresiones con portero» (`H6JLkHBGg1o`) se descargó pero no se leyó ni se usó. Los subtítulos en portugués dieron «429 Too Many Requests» y no se reintentó.
+
+**Descartado:** la tarea de «quedarse en línea» de S39 (zona prohibida y reparto difícil de representar sin ver las imágenes) y la de reposiciones con balones de apoyo de S37 (necesita demasiada organización para esta app). Las medidas de S37 (20 × 20 m) se redujeron para tres personas.
