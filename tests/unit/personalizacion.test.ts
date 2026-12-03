@@ -180,6 +180,8 @@ describe("orden y sesión", () => {
           personal: prepararContexto({ perfil: rico, registros: [reg("x", ayer, [], { fatiga: 5 })], evaluaciones: [], hoy }),
         });
         expect(con.ejercicios.filter((x) => x.ejercicio.intensidad === "alta").length, `${hoy} ${focos}`).toBeLessThanOrEqual(sin.ejercicios.filter((x) => x.ejercicio.intensidad === "alta").length);
+        expect(con.ejercicios.filter((x) => x.ejercicio.intensidad === "alta"), `${hoy} ${focos}`).toEqual([]);
+        expect(con.avisos.join(" ")).toContain("no se proponen ejercicios de intensidad alta");
         sinTotal += carga(sin);
         conTotal += carga(con);
       }

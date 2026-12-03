@@ -268,10 +268,18 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
 
   const principales: EjercicioSesion[] = [];
 
+  // Tras una sesión reciente con mucha carga no entra ningún ejercicio intenso. Reordenar no basta:
+  // al cambiar el orden cambia lo que cabe en el tiempo y podría colarse más trabajo intenso.
+  const cargado = Boolean(o.personal?.carga);
+  const maxAlta = cargado ? 0 : MAX_ALTA[o.modo];
+  if (cargado && o.modo !== "recuperacion") {
+    avisos.push("Tu última sesión terminó con mucha carga: hoy no se proponen ejercicios de intensidad alta.");
+  }
+
   // Una candidata entra con las series previstas o, si no caben, con menos (mínimo una). Los
   // descansos no se recortan: acortarlos subiría la intensidad para compensar el tiempo.
   const ajustar = (e: Ejercicio): EjercicioSesion | null => {
-    if (e.intensidad === "alta" && principales.filter((p) => p.ejercicio.intensidad === "alta").length >= MAX_ALTA[o.modo]) return null;
+    if (e.intensidad === "alta" && principales.filter((p) => p.ejercicio.intensidad === "alta").length >= maxAlta) return null;
     if (e.categoria === "finalizacion" && principales.filter((p) => p.ejercicio.categoria === "finalizacion").length >= MAX_FINALIZACION) return null;
     for (let series = seriesDe(e); series >= 1; series--) {
       const item = { ejercicio: e, series };
@@ -355,11 +363,14 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   let excedida = false;
   if (principales.length === 0 && omitidos.length > 0) {
     const masCorto = omitidos
+      .filter((e) => !(cargado && e.intensidad === "alta"))
       .map((e) => ({ ejercicio: e, series: 1 }))
       .sort((a, b) => minutosDeItem(a) - minutosDeItem(b))[0];
-    principales.push(masCorto);
-    minutos += minutosDeItem(masCorto);
-    excedida = minutos > presupuesto;
+    if (masCorto) {
+      principales.push(masCorto);
+      minutos += minutosDeItem(masCorto);
+      excedida = minutos > presupuesto;
+    }
   }
 
   const ejercicios: EjercicioSesion[] = [

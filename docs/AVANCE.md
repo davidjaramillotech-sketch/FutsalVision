@@ -104,3 +104,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Hecho:** 2 microlecciones (23 → 25): «Pívot: proteger, girar o descargar» y «Marcaje al hombre: vaciar y entrar», enlazadas con las jugadas del lote 13, ejercicios y lecciones relacionadas. Fuentes S31 y S32.
 - **Pruebas:** tsc, ESLint, 1865 unitarias (+1 `todo`), build y **todas** las suites e2e en móvil y escritorio: tandas A (52) y B (133, 1 omitida a propósito) el 2026-12-02 (`W7-*`). La tanda C se cortó al terminar la sesión (fallos en cascada a 0 ms); se repitió archivo por archivo y pasó completa (94/94, `W8-*`).
 - **Siguiente:** recuperación guiada por duración.
+
+## Lote 16: Regate, duelos y repliegue (vídeo especializado) — cerrado (2026-12-02)
+
+- **Investigación:** tres vídeos de futsal en YouTube (S33–S35), transcripción automática leída completa; **imágenes no vistas**. Método y descartes en `INVESTIGACION.md`.
+- **Hecho:** 5 ejercicios (125 → 130) con esquema propio: pie a pie y recorte, frenar con la suela y arrancar, duelo a un balón lanzado, 2 contra 1 a la portería elegida con repliegue y 3 contra 3 con cambio al fallar.
+- **Motor corregido:** tras una sesión reciente con mucha carga, la sesión podía llevar *más* trabajo intenso (solo reordenaba). Ahora no entra ningún ejercicio intenso y se avisa; la prueba lo exige.
+- **Pruebas:** tsc, ESLint, 1941 unitarias (+1 `todo`), build, capturas en móvil de los 5 esquemas y e2e de demostraciones, personalización, app, áreas, recorridos y offline en móvil y escritorio. Un tiempo agotado en «la navegación lleva a todas las pantallas» (0,75 GB libres) no se reprodujo en 4 repeticiones. Registros `W9-*`.
+- **Pendiente:** revisión de un entrenador; la sesión no avisa por qué quedan fuera los intensos más allá del mensaje general.
+- **Siguiente:** microlecciones de defensa 1 contra 1 y de 3 contra 2.

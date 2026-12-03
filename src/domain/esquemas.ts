@@ -7,6 +7,7 @@ import { ESQUEMAS_PENDIENTES } from "./esquemas-pendientes";
 import { ESQUEMAS_PORTERO } from "./esquemas-portero";
 import { ESQUEMAS_TECNICA } from "./esquemas-tecnica";
 import { ESQUEMAS_FISICO_SISTEMAS } from "./esquemas-fisico-sistemas";
+import { ESQUEMAS_REGATE_DUELOS } from "./esquemas-regate-duelos";
 
 /**
  * Esquemas de ejercicio (vista desde arriba de la zona real) para los ejercicios que no son una jugada
@@ -520,6 +521,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_PORTERO,
   ...ESQUEMAS_TECNICA,
   ...ESQUEMAS_FISICO_SISTEMAS,
+  ...ESQUEMAS_REGATE_DUELOS,
 ];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));

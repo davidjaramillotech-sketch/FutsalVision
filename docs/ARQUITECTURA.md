@@ -372,7 +372,7 @@ Cada punto que suma o resta es una **señal** con texto y **fuente**, para disti
 | Lo hizo hace ≤ 3 días | historial | −3 | alguna serie hecha |
 | Hace ≥ 8 días que no lo hace | historial | +1 | |
 | Prueba física sin mejorar | evaluaciones | +2 | dos últimas medidas; menos es mejor en tiempos, más en saltos y toques |
-| Sesión reciente (≤ 2 días) con fatiga ≥ 4 o esfuerzo ≥ 9 | historial | −3 intensa, −0,5 media, +1 suave | |
+| Sesión reciente (≤ 2 días) con fatiga ≥ 4 o esfuerzo ≥ 9 | historial | −3 intensa, −0,5 media, +1 suave | Además, regla fija en `sesion.ts`: no entra ningún ejercicio intenso y se avisa |
 
 - **No inventa nada:** sin sesiones no hay señales de historial; con una sola evaluación no se afirma estancamiento; no hay baremos ni «niveles normales» (la app no tiene fuente publicada para ello). Los umbrales (3 y 8 días, fatiga 4, esfuerzo 9) son decisiones de producto prudentes, no valores científicos.
 - **Perfil:** `posicionesSecundarias?` es opcional, sin repetidas y sin la principal; los datos anteriores siguen válidos.

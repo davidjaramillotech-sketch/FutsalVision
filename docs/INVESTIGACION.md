@@ -92,3 +92,15 @@ Se descargó la edición 2026-27 (S24, copia de la AFC, 7 MB, «Effective from 2
 | Saque de meta: lo lanza el portero con la mano desde su área, 4 s, rivales fuera del área | Correcta |
 
 No se ha encontrado ninguna afirmación incorrecta. Los conceptos de reglas pasan a citar S24 en lugar de S1. Las cifras del dibujo de la cancha (círculo de 3 m, área de 6 m, marcas de 10 m y portería de 3 m) coinciden con el plano del reglamento. **No se ha leído el reglamento completo**: solo estos apartados y la tabla de contenidos.
+
+## Vídeos de YouTube (lote 16, 2026-12-02)
+
+**Método:** con `yt-dlp` se consultaron solo metadatos, descripción y subtítulos (sin descargar vídeo ni audio). De cada vídeo usado se leyó **completa la transcripción automática** (puede tener errores de reconocimiento). **Las imágenes no se vieron**: no se afirma nada sobre distancias, posiciones o gestos que solo se aprecien en pantalla. Medidas, dosis, seguridad, progresiones y esquemas son propios. Todo queda como práctica de campo [P], sin revisión de un entrenador.
+
+| ID | Vídeo | URL | Qué se tomó | Ejercicios |
+|---|---|---|---|---|
+| S33 | «Cómo entrenar la velocidad en fútbol sala», Fútbol-Sala: La casa del entrenador (2025) | https://www.youtube.com/watch?v=OtsdH11G5gw | Duelo a un balón lanzado y variantes de salida; recuperación de 1 a 3 min en velocidad máxima; 2 contra 1 a una de dos porterías con repliegue; «cambio al fallo» en 3 contra 3 | `vel-duelo-balon-lanzado`, `jue-2v1-repliegue-dos-porterias`, `jue-3v3-cambio-al-fallo` |
+| S34 | «5 tareas para entrenar el 3vs2», mismo canal (2026) | https://www.youtube.com/watch?v=IakY8aoNjWc | Conducir por el eje, dar amplitud, ocupar segundo palo y rechace; relevo tras la pérdida y temporización en inferioridad | `jue-3v3-cambio-al-fallo` |
+| S35 | «Cómo regatear en fútbol sala», DT Gabriel Villalba (2025) | https://www.youtube.com/watch?v=8X5j57YHPSw | Pisada para frenar al defensor y arrancar; «pie a pie» lateral con recorte hacia dentro | `reg-frena-arranca-suela`, `reg-pie-a-pie` |
+
+**Descartado:** el tercer regate de S35 (caño con el exterior), porque depende de ver el gesto; 4 de las 5 tareas de S34 (necesitan muchos comodines o repiten ejercicios existentes); «retornos» de S33 que ya cubre `jue-transicion-oleadas`.
