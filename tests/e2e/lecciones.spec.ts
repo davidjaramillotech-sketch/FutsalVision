@@ -57,3 +57,21 @@ test("lista y lección sin problemas de accesibilidad automáticos", async ({ pa
     expect(resultado.violations, ruta).toEqual([]);
   }
 });
+
+test("una lección avanzada dice qué conviene ver antes y recuerda lo ya respondido", async ({ page }) => {
+  await page.goto("/lecciones/uno-contra-uno-defensivo");
+  const antes = page.getByRole("navigation", { name: "Antes conviene ver" });
+  await expect(antes.getByRole("link", { name: /Defender: entre el balón/ })).toBeVisible();
+  await expect(antes.getByText("ya la has respondido")).toHaveCount(0);
+
+  await antes.getByRole("link", { name: /Defender: entre el balón/ }).click();
+  await expect(page).toHaveURL(/\/lecciones\/entre-balon-y-porteria$/);
+  await page.getByText("Hacia la banda.", { exact: true }).click();
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Correcto" })).toBeVisible();
+
+  await page.goto("/lecciones/uno-contra-uno-defensivo");
+  await expect(antes.getByText("ya la has respondido")).toBeVisible();
+  const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(resultado.violations).toEqual([]);
+});

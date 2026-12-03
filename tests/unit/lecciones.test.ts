@@ -66,7 +66,7 @@ describe("microlecciones: cada una es una experiencia completa", () => {
     expect(leccionesDeEjercicio("no-existe")).toEqual([]);
     for (const f of FUNDAMENTOS.filter((x) => x.id !== "fisico")) expect(leccionesDeFundamento(f.id).length, f.id).toBeGreaterThan(0);
     // Bajo «Tiro» solo lo que trata de finalizar; portero-jugador también es cosa del portero.
-    expect(leccionesDeFundamento("tiro").map((l) => l.id)).toEqual(["segundo-palo"]);
+    expect(leccionesDeFundamento("tiro").map((l) => l.id)).toEqual(["elegir-remate", "segundo-palo"]);
     expect(leccionesDeFundamento("portero").map((l) => l.id)).toContain("portero-jugador");
   });
 

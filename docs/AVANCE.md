@@ -113,3 +113,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 1941 unitarias (+1 `todo`), build, capturas en móvil de los 5 esquemas y e2e de demostraciones, personalización, app, áreas, recorridos y offline en móvil y escritorio. Un tiempo agotado en «la navegación lleva a todas las pantallas» (0,75 GB libres) no se reprodujo en 4 repeticiones. Registros `W9-*`.
 - **Pendiente:** revisión de un entrenador; la sesión no avisa por qué quedan fuera los intensos más allá del mensaje general.
 - **Siguiente:** microlecciones de defensa 1 contra 1 y de 3 contra 2.
+
+## Lote 17: Academia, 1 contra 1, inferioridad, regate, remate y portero — cerrado (2026-12-03)
+
+- **Hecho:** 12 microlecciones (26 → 38) con representación ya existente, ejercicios enlazados y pregunta razonada: control orientado, ángulo del portero, 1 contra 1 defensivo, interceptar, regatear, elegir remate, repliegue, córner, tercer hombre, defender al pívot, defender en inferioridad y salida del portero. Campo nuevo de **prerrequisitos** (mapa en `lecciones.ts`, sin bloquear nada, sin datos nuevos guardados), mostrado en la lección con «ya la has respondido».
+- **Archivos:** `lecciones.ts`, `components/Prerrequisitos.tsx`, `vistas/Leccion.tsx` (solo importar y colocar el componente), `lecciones-prerrequisitos.test.ts`, `e2e/lecciones.spec.ts`. La prueba de lecciones de «Tiro» pasa a esperar también «elegir-remate».
+- **Pruebas:** tsc, ESLint, 1992 unitarias (+1 `todo`), build y e2e de lecciones y aprendizaje en móvil y escritorio (14/14). Registros `L17-*`.
+- **Fuentes:** contexto S3, S4, S24, S25, S26, S28, S34, S35; textos propios, práctica de campo [P].
+- **Posible conflicto con `codex/copias-concurrencia` (`8538c4f`):** esa rama cambia 2–3 líneas de `Leccion.tsx` (guardar con `actualizar` asíncrono); aquí se añaden dos líneas en otras zonas. No se ha fusionado.
+- **Siguiente:** ejercicios de defensa, técnica y portero.

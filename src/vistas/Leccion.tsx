@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { TarjetaEjercicio } from "@/components/Deporte";
+import { Prerrequisitos } from "@/components/Prerrequisitos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Boton, EnlaceBoton, EstadoVacio, Evidencia, Pagina, Panel, Seccion } from "@/components/ui";
@@ -51,6 +52,7 @@ function Contenido({ leccion }: { leccion: Leccion }) {
         <p className="text-sm font-semibold text-grada-suave">Al terminar sabrás</p>
         <p className="max-w-prose text-lg font-semibold">{leccion.objetivo}</p>
       </Panel>
+      <Prerrequisitos id={leccion.id} />
 
       <Seccion titulo="La idea" className="mt-8">
         <div className="max-w-prose space-y-3">
