@@ -163,3 +163,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Archivos:** `ejercicios-control-balon-parado.ts`, `esquemas-control-balon-parado.ts`, `ejercicios.ts`, `esquemas.ts`, `lecciones.ts`, `ampliacion-control-balon-parado.test.ts`.
 - **Pruebas:** tsc, ESLint, 2196 unitarias (+1 `todo`), build, capturas de los 3 esquemas (se añadió la línea de banda) y e2e de demostraciones y lecciones en móvil y escritorio (24/24). Registros `L22-*`.
 - **Límite de la representación:** vista desde arriba; la altura del balón y el apoyo a una pierna los explican los pasos.
+
+## Ramas de Codex pendientes de integrar (revisado 2026-12-04, sin fusionar)
+
+| Rama | Commit | Toca |
+|---|---|---|
+| `codex/copias-concurrencia` | `8538c4f` | almacén, copias, respaldo y cinco vistas; hace asíncronos `actualizar`, `guardarBorrador` y `descartarBorrador` |
+| `codex/estabilidad-offline` | `ab3680d` | `scripts/generar-sw.ts`, `scripts/sw-plantilla.js`, `offline.spec.ts`, `service-worker.test.ts`, `ARQUITECTURA.md` |
+
+`git merge-tree` no detecta conflictos de texto con `main` (`00ba378`) ni entre las dos. Eso **no** prueba que funcionen juntas: falta ejecutar la suite sobre la fusión. Sus correcciones **no** están en `main`.
