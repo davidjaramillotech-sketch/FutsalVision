@@ -214,6 +214,9 @@ export function tramoDelPaso(e: { pasos: Paso[]; duracion: number }, t: number):
   return [e.pasos[i].t, e.pasos[i + 1]?.t ?? e.duracion];
 }
 
+/** Más balones que estos no se leen en la pantalla de un móvil. */
+const MAX_BALONES = 6;
+
 /** Comprueba la coherencia de un esquema. Devuelve los errores (vacío si es válido). */
 export function validarEsquema(e: Esquema): string[] {
   const errores: string[] = [];
@@ -226,7 +229,7 @@ export function validarEsquema(e: Esquema): string[] {
   const cuenta = (tipo: Pieza["tipo"]) => e.piezas.filter((p) => p.tipo === tipo).length;
   if (cuenta("campo") !== e.requisito.campo) errores.push(`Hay ${cuenta("campo")} jugadores de campo y el requisito dice ${e.requisito.campo}`);
   if (cuenta("portero") !== e.requisito.porteros) errores.push(`Hay ${cuenta("portero")} porteros y el requisito dice ${e.requisito.porteros}`);
-  if (cuenta("balon") > 1) errores.push(`Como mucho un balón; hay ${cuenta("balon")}`);
+  if (cuenta("balon") > MAX_BALONES) errores.push(`Como mucho ${MAX_BALONES} balones; hay ${cuenta("balon")}`);
 
   for (const p of e.piezas) {
     if (!dentro(p.inicio)) errores.push(`${p.id}: posición inicial fuera de la zona`);

@@ -27,12 +27,16 @@ describe("lote 12: físico, pase y sistemas", () => {
     expect(FUENTES.S30.lectura).toBe("completa");
   });
 
-  it("los que tienen demostración la tienen real y los otros cuatro están identificados como pendientes", () => {
+  // El lote 26 dibuja los dos de varios balones: quedan dos pendientes.
+  it("los que tienen demostración la tienen real y los otros dos están identificados como pendientes", () => {
     const con = FISICO_SISTEMAS.filter((e) => (e.multimedia.demos ?? []).length > 0);
     const sin = FISICO_SISTEMAS.filter((e) => (e.multimedia.demos ?? []).length === 0).map((e) => e.id).sort();
-    expect(con.map((e) => e.id).sort()).toEqual(["fis-calentamiento-neuromuscular", "pas-interior-diana", "vel-frenada-controlada", "vel-reaccion-color"]);
+    expect(con.map((e) => e.id).sort()).toEqual([
+      "fis-calentamiento-neuromuscular", "jue-1-3-dos-balones", "pas-interior-diana", "pas-multibalon-contacto-visual",
+      "vel-frenada-controlada", "vel-reaccion-color",
+    ]);
     for (const e of con) for (const d of e.multimedia.demos!) expect(demoPorId(d), `${e.id} ${d}`).toBeDefined();
-    expect(sin).toEqual(["fis-estabilidad-antirrotacion-banda", "fue-sentadilla-bulgara", "jue-1-3-dos-balones", "pas-multibalon-contacto-visual"]);
+    expect(sin).toEqual(["fis-estabilidad-antirrotacion-banda", "fue-sentadilla-bulgara"]);
   });
 
   it("cubren los huecos: estabilidad, fuerza sin máquinas, nivel avanzado, y se pueden hacer solos o en grupo", () => {

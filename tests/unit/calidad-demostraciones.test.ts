@@ -121,10 +121,10 @@ describe("esquemas: coherencia y física", () => {
     }
   });
 
-  it.each(casos)("%s: al empezar, el balón está en los pies de alguien", (_id, e) => {
-    const b = e.piezas.find((p) => p.tipo === "balon");
-    if (!b) return;
-    expect(Math.min(...personas(e).map((p) => dist(p.inicio, b.inicio)))).toBeLessThanOrEqual(0.6);
+  it.each(casos)("%s: al empezar, cada balón está en los pies de alguien o junto a otro que lo está", (_id, e) => {
+    const balones = e.piezas.filter((p) => p.tipo === "balon");
+    const enPies = balones.filter((b) => Math.min(...personas(e).map((p) => dist(p.inicio, b.inicio))) <= 0.6);
+    for (const b of balones) expect(Math.min(...enPies.map((a) => dist(a.inicio, b.inicio))), b.id).toBeLessThanOrEqual(1.2);
   });
 });
 
@@ -195,9 +195,8 @@ const PENDIENTES = [
   // rotación de cadera del 90/90. Antes que una figura que no se parece al ejercicio, se dejan sin ilustrar.
   "rec-movilidad-columna", "rec-cadera-90-90",
   // Lote 12: antirrotación con banda y sentadilla a una pierna con el pie trasero apoyado (la figura no dibuja
-  // la banda ni el apoyo en la silla), multibalón (el esquema admite un solo balón y el ejercicio es justo
-  // tener varios) y «elige el balón» (dos balones). Mejor sin demostración que con una engañosa.
-  "fis-estabilidad-antirrotacion-banda", "fue-sentadilla-bulgara", "pas-multibalon-contacto-visual", "jue-1-3-dos-balones",
+  // la banda ni el apoyo en la silla). Mejor sin demostración que con una engañosa.
+  "fis-estabilidad-antirrotacion-banda", "fue-sentadilla-bulgara",
 ];
 
 describe("cobertura", () => {

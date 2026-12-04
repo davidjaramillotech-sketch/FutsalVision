@@ -34,7 +34,7 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
   const estado = estadoEsquema(esquema, t);
   const [desde, hasta] = tramoDelPaso(esquema, t);
   const personas = esquema.piezas.filter((x) => x.tipo === "campo" || x.tipo === "portero");
-  const balon = esquema.piezas.find((x) => x.tipo === "balon");
+  const balones = esquema.piezas.filter((x) => x.tipo === "balon");
 
   const recorrido = (x: Pieza) => {
     const puntos = recorridoEsquema(esquema, x.id, desde, hasta);
@@ -168,7 +168,7 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
         );
       })}
 
-      {balon ? recorrido(balon) : null}
+      {balones.map(recorrido)}
 
       {/* Hacia dónde mira cada persona: triángulo blanco macizo por fuera de la ficha. */}
       {personas.map((x) => {
@@ -188,12 +188,10 @@ export function VistaEsquema({ esquema, t, vertical = false }: { esquema: Esquem
         );
       })}
 
-      {balon
-        ? (() => {
-            const [cx, cy] = p(estado[balon.id].pos);
-            return <circle cx={cx} cy={cy} r={Math.max(0.16, r * 0.42)} fill={BLANCO} stroke={TINTA} strokeWidth={0.06} />;
-          })()
-        : null}
+      {balones.map((x) => {
+        const [cx, cy] = p(estado[x.id].pos);
+        return <circle key={x.id} cx={cx} cy={cy} r={Math.max(0.16, r * 0.42)} fill={BLANCO} stroke={TINTA} strokeWidth={0.06} />;
+      })}
     </svg>
   );
 }

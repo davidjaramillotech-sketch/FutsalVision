@@ -18,6 +18,8 @@ const dist = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 interface Jugada {
   personas: { id: string; equipo?: "A" | "B" }[];
   balon: { t: number; pos: Punto }[];
+  /** Id de la pieza cuyo vuelo se mira; «balon» si solo hay uno. */
+  idBalon?: string;
   en: (t: number) => Record<string, Punto>;
   /** El punto está al otro lado de una línea de gol (el balón ha entrado). */
   esGol: (p: Punto) => boolean;
@@ -44,7 +46,7 @@ function atraviesa(j: Jugada): string[] {
       let cuando = a.t;
       for (let t = a.t; t <= b.t + 1e-9; t += DT) {
         const s = j.en(t);
-        const d = dist(s[x.id], s.balon);
+        const d = dist(s[x.id], s[j.idBalon ?? "balon"]);
         if (d < minimo) [minimo, cuando] = [d, t];
       }
       if (minimo < MARGEN) fallos.push(`el balón atraviesa a ${x.id} a ${cuando.toFixed(2)} s (${minimo.toFixed(2)} m)`);
@@ -72,15 +74,17 @@ describe("trayectorias del balón: jugadas de cancha entera y situaciones", () =
 });
 
 describe("trayectorias del balón: esquemas de ejercicio", () => {
-  const conBalon = ESQUEMAS.filter((e) => e.piezas.some((p) => p.tipo === "balon"));
-  it.each(conBalon.map((e) => [e.id, e] as const))("%s: ningún pase ni tiro atraviesa a un rival", (_id, e) => {
-    const inicio = e.piezas.find((p) => p.tipo === "balon")!.inicio;
-    const marcos = e.movimientos.filter((m) => m.pieza === "balon" && m.pos).sort((a, b) => a.t - b.t);
+  // Un caso por balón: con varios, cada vuelo se comprueba por separado.
+  const balones = ESQUEMAS.flatMap((e) => e.piezas.filter((p) => p.tipo === "balon").map((b) => [`${e.id} (${b.id})`, e, b] as const));
+  it.each(balones)("%s: ningún pase ni tiro atraviesa a un rival", (_id, e, b) => {
+    const inicio = b.inicio;
+    const marcos = e.movimientos.filter((m) => m.pieza === b.id && m.pos).sort((a, b) => a.t - b.t);
     const porterias = e.marcas.filter((m) => m.tipo === "porteria");
     expect(
       atraviesa({
         personas: e.piezas.filter((x) => x.tipo === "campo" || x.tipo === "portero"),
         balon: [{ t: 0, pos: inicio }, ...marcos.map((m) => ({ t: m.t, pos: m.pos! }))],
+        idBalon: b.id,
         en: (t) => Object.fromEntries(Object.entries(estadoEsquema(e, t)).map(([id, s]) => [id, s.pos])),
         esGol: (p) => porterias.some((g) => Math.abs(p[0]) > Math.abs(g.desde[0]) && Math.sign(p[0]) === Math.sign(g.desde[0])),
       }),

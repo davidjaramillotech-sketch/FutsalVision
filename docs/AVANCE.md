@@ -195,3 +195,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2238 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: calentamiento 6 (incluye sin conexión con caché HTTP vaciada), recuperación 6, responsive 14, app 18, offline 22, recorridos 9 (+1 omitida a propósito) y guía 12. Captura móvil sin errores de consola. Registros `L25-*`.
 - **Base:** orden y minutos son práctica de campo [P]; no se afirma que evite lesiones.
 - **Pendiente:** revisión de un preparador físico.
+
+## Lote 26: Dos demostraciones con varios balones — cerrado (2026-12-04)
+
+- **Hecho:** esquemas para «Multibalón: mira a los ojos y pasa» (6 jugadores, 3 balones) y «Elige el balón y ataca 4 contra 2» (6 de campo, 2 porteros, 2 balones). Quedan 11 ejercicios sin demostración (antes 13). El esquema admite ahora hasta 6 balones (antes 1): cambio de contrato deliberado, con su prueba actualizada; las comprobaciones de «sale de los pies» y «no atraviesa a un rival» miran cada balón.
+- **Archivos:** `esquemas-dos-balones.ts` (nuevo), `demostraciones.ts`, `VistaEsquema.tsx`, `esquemas.ts`, `ejercicios-fisico-sistemas.ts` (solo `multimedia`), y pruebas `demostraciones`, `calidad-demostraciones`, `trayectorias` y `ampliacion-fisico-sistemas`.
+- **Pruebas:** tsc, ESLint, 2260 unitarias (+1 `todo`), build, e2e de demostraciones 14 y lecciones 10 (un worker, móvil y escritorio) y capturas de los dos dibujos en 4 instantes, sin desbordamiento ni errores. Registros `L26-*`.
+- **Límite:** cada dibujo muestra una ronda posible, no la única; práctica de campo [P], sin revisión de un entrenador.
+- **Siguen sin demostración:** los demás necesitan altura, apoyos o giros que ni la figura ni la vista cenital representan con fidelidad (motivos en `calidad-demostraciones.test.ts`).

@@ -106,6 +106,13 @@ describe("esquemas: validación", () => {
     expect(validarEsquema(base())).toEqual([]);
   });
 
+  it("admite varios balones, cada uno con su propio recorrido", () => {
+    const e = base();
+    const dos: Esquema = { ...e, piezas: [...e.piezas, { id: "b2", tipo: "balon", etiqueta: "", nombre: "Segundo balón", inicio: [0, 0] }], movimientos: [...e.movimientos, { t: 1, pieza: "b2", pos: [1, 0] }] };
+    expect(validarEsquema(dos)).toEqual([]);
+    expect(estadoEsquema(dos, 1).b2.pos).toEqual([1, 0]);
+  });
+
   it("detecta piezas o marcas fuera de la zona, conos que se mueven y recuentos que no cuadran", () => {
     const e = base();
     const casos: [string, Esquema, RegExp][] = [
@@ -115,7 +122,8 @@ describe("esquemas: validación", () => {
       ["campo", { ...e, requisito: { campo: 2, porteros: 0 } }, /jugadores de campo/],
       ["porteros", { ...e, requisito: { campo: 1, porteros: 1 } }, /porteros/],
       ["mira", { ...e, piezas: e.piezas.map((p) => (p.id === "j" ? { ...p, mira: undefined } : p)) }, /orientación/],
-      ["balones", { ...e, piezas: [...e.piezas, { id: "b2", tipo: "balon", etiqueta: "", nombre: "Otro", inicio: [0, 0] }] }, /balón/],
+      // Lote 26: hay ejercicios con varios balones; el tope pasa de uno a seis.
+      ["balones", { ...e, piezas: [...e.piezas, ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `b${n}`, tipo: "balon" as const, etiqueta: "", nombre: "Otro", inicio: [0, 0] as [number, number] }))] }, /balón|balones/],
       ["pasos", { ...e, pasos: [{ t: 1, texto: "b" }, { t: 0, texto: "a" }] }, /pasos/],
       ["tiempo", { ...e, movimientos: [{ t: 3, pieza: "j", pos: [0, 0] }] }, /duración/],
       ["pieza", { ...e, movimientos: [{ t: 1, pieza: "nadie", pos: [0, 0] }] }, /no existe/],
