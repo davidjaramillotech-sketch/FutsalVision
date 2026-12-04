@@ -49,3 +49,19 @@ test("la cancha táctica con las jugadas nuevas no tiene infracciones de accesib
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("las jugadas defensivas se filtran por tipo y «Decide tú» explica el lado lejano", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
+  await page.getByRole("group", { name: "Qué quieres ver" }).getByText("Defensa", { exact: true }).click();
+  for (const titulo of ["Defender en bloque: bascular con el balón", "1 contra 2: temporizar y empujar fuera"]) {
+    await page.getByRole("group", { name: "Jugada" }).getByText(titulo, { exact: true }).click();
+    await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeVisible();
+  }
+
+  await page.getByRole("group", { name: "Situación" }).getByText("Defiendes lejos del balón", { exact: true }).click();
+  await page.getByText("Quedarme pegado a mi marca", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("nadie cubre el centro");
+  await page.getByText("Cerrarme hacia el centro viendo balón y marca", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("llegas a cubrir");
+});

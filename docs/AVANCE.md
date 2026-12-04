@@ -140,3 +140,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2107 unitarias (+1 `todo`), build; capturas de los 4 esquemas en 4 instantes (se corrigió la orientación del atacante, que terminaba de lado a la portería); e2e de demostraciones, app, recorridos, personalización y lecciones en móvil y escritorio (59 pasan, 1 omitida a propósito). Registros `L19-*`.
 - **Fallo intermitente:** en «desde Entrenar se llega a un área» (móvil) la lista de áreas tardó más de 5 s en aparecer con 0,47 GB libres. El archivo repetido dos veces dio 20/20; no se cambió la prueba. Si reaparece, mirar la hidratación de `/entrenar` en equipos lentos.
 - **Pendiente:** revisión de un entrenador de porteros.
+
+## Lote 20: Táctica defensiva y «Decide tú» — cerrado (2026-12-04)
+
+- **Hecho:** 4 jugadas (20 → 24): bascular en bloque, 1 contra 2 temporizando, aislar al ala y repliegue 3 contra 2, cada una con ficha (objetivo, claves, errores y ejercicios que existen). 3 situaciones «Decide tú» (5 → 8): lado lejano, reacción tras perder y dejar espacio al compañero.
+- **Fuentes:** dibujos y textos propios, práctica de campo [P]; S3 solo como contexto. No se ha visto vídeo para este lote.
+- **Archivos:** `escenas-defensa.ts`, `decisiones-defensa.ts`, `escenas.ts`, `decisiones.ts`, `fichas-tacticas.ts`, `e2e/centro-tactico.spec.ts`.
+- **Pruebas:** tsc, ESLint, 2159 unitarias (+1 `todo`), build; capturas en móvil de las 4 jugadas y las 9 ramas (se corrigieron tiros por dentro del portero, un pase a través de un jugador, una carrera de 9,5 m/s y dos finales con el balón sin dueño); e2e de centro táctico, app y recorridos (35 pasan, 1 omitida a propósito). Registros `L20-*`.
+- **Pendiente:** revisión de un entrenador; con 24 jugadas la lista de la cancha táctica empieza a ser larga (valorar agruparla).
+- **Siguiente:** personalización (explicar el aviso de carga) y ejercicios de físico.

@@ -1,4 +1,5 @@
 import { atacante, defensor, pelota, porteroDe, ruta } from "./escenas-ampliacion";
+import { SITUACIONES_DEFENSA } from "./decisiones-defensa";
 import { SITUACIONES_SISTEMAS } from "./decisiones-sistemas";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
@@ -386,4 +387,4 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   },
 ];
 
-export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS];
+export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA];

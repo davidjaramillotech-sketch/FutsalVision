@@ -54,6 +54,66 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ],
     ejercicios: ["tac-paralela-diagonal", "tac-pared", "jue-2v1-fijar"],
   },
+  "basculacion-bloque": {
+    tipo: "defensa",
+    objetivo: "Que los cuatro defensores se muevan juntos con el balón: uno aprieta y los demás se cierran para que no haya paso por el centro.",
+    claves: [
+      "Moverse mientras el balón viaja, no cuando ya ha llegado.",
+      "Solo uno aprieta al poseedor; el resto se coloca detrás y más hacia el centro.",
+      "Ver a la vez el balón y al atacante que tienes cerca.",
+    ],
+    errores: [
+      "Salir dos a por el mismo atacante.",
+      "Quedarse pegado a un rival lejano y dejar el centro abierto.",
+      "Esperar a que el pase llegue para empezar a moverse.",
+    ],
+    ejercicios: ["def-basculacion", "def-rombo", "def-salto-cambio-par"],
+  },
+  "inferioridad-temporizar": {
+    tipo: "defensa",
+    objetivo: "Ganar tiempo cuando defiendes solo contra dos: impedir el pase fácil y dejar un tiro lejano o con poco ángulo.",
+    claves: [
+      "Retroceder entre los dos atacantes, sin lanzarse a por el balón.",
+      "Tapar con la posición la línea de pase al segundo atacante.",
+      "Empujar al poseedor hacia la banda y dejar su tiro al portero.",
+    ],
+    errores: [
+      "Entrar a por el balón y quedar superado con un solo pase.",
+      "Retroceder hasta encima del portero y taparle la visión.",
+      "Irse del todo con el poseedor y dejar libre al otro en el centro.",
+    ],
+    ejercicios: ["def-inferioridad-1v2", "def-temporizar-banda", "def-interceptar-lineas"],
+  },
+  "aislar-ala": {
+    tipo: "ataque",
+    objetivo: "Dar a un buen regateador un uno contra uno sin ayudas, llevando a los demás defensores al lado contrario.",
+    claves: [
+      "Marcharse con decisión para que las marcas sigan de verdad.",
+      "El ala espera a que el espacio esté libre antes de encarar.",
+      "Alguien debe poder equilibrar atrás si se pierde el balón.",
+    ],
+    errores: [
+      "Acercarse al ala a pedirle el balón y traerle otro defensor.",
+      "Encarar antes de que los compañeros se hayan ido.",
+      "Irse todos arriba y dejar el contraataque sin vigilancia.",
+    ],
+    ejercicios: ["def-1v1-apoyo-diagonal", "jue-2v1-fijar", "jue-amaga-y-pide"],
+  },
+  "repliegue-3v2": {
+    tipo: "transicion",
+    objetivo: "Volver a defender cuando atacan con uno más: proteger primero el centro y después frenar el balón.",
+    claves: [
+      "Correr hacia la portería mirando el balón.",
+      "El primero en llegar protege el centro, no persigue al balón.",
+      "Quien está más cerca del poseedor lo frena sin entrar.",
+    ],
+    errores: [
+      "Correr los dos a por el balón.",
+      "Dar la espalda a la jugada al replegar.",
+      "Dejar el centro libre por seguir a un atacante de banda.",
+    ],
+    ejercicios: ["def-repliegue", "jue-2v1-repliegue-dos-porterias", "def-inferioridad-1v2"],
+  },
   "zigzag-tiro": {
     tipo: "ataque",
     objetivo: "Conducir cambiando de dirección y terminar en tiro sin perder el control.",
