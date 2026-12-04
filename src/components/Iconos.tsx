@@ -223,6 +223,11 @@ export const IconoLecciones = (p: P) => (
     <path d="M12 6.500v13" />
   </Icono>
 );
+export const IconoCalentamiento = (p: P) => (
+  <Icono {...p}>
+    <path d="M12 3c.5 3.500 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 1.500.5 2.500 1.500 3C10 8.500 11 5.500 12 3z" />
+  </Icono>
+);
 export const IconoRecuperacion = (p: P) => (
   <Icono {...p}>
     <rect x="2.5" y="7" width="17" height="10" rx="2" />

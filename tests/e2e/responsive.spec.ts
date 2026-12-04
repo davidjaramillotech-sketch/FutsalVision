@@ -11,7 +11,7 @@ const ANCHOS = [
   { ancho: 1280, alto: 900 },
 ] as const;
 
-const RUTAS = ["/", "/perfil", "/entrenar", "/academia", "/academia/pase", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/lecciones", "/lecciones/la-pared", "/recuperacion", "/ajustes", "/mas"];
+const RUTAS = ["/", "/perfil", "/entrenar", "/academia", "/academia/pase", "/biblioteca", "/biblioteca/tac-paralela-diagonal", "/cancha", "/calendario", "/estadisticas", "/conceptos", "/lecciones", "/lecciones/la-pared", "/calentamiento", "/recuperacion", "/ajustes", "/mas"];
 
 for (const { ancho, alto } of ANCHOS) {
   test(`sin desbordamiento horizontal ni controles táctiles pequeños a ${ancho}px`, async ({ page }) => {

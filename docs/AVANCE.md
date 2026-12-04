@@ -187,3 +187,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Archivos:** `fichas-tacticas.ts`, `CanchaTactica.tsx`, `cancha-categorias.test.ts` (nuevo, visto fallar antes), `e2e/centro-tactico.spec.ts` (una prueba más: grupos, filtro, enlaces, desbordamiento y axe).
 - **Pruebas:** tsc, ESLint, 2206 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: centro táctico 10, responsive 14, guía 12, app 18, demostraciones 14 y offline 22 (90/90). Captura móvil de la lista sin errores de consola. Registros `L24-*`.
 - **Codex:** `codex/copias-concurrencia` (`8538c4f`) y `codex/estabilidad-offline` (`ab3680d`) siguen sin integrar; no se tocaron sus archivos.
+
+## Lote 25: Calentamiento de 5 a 20 minutos — cerrado (2026-12-04)
+
+- **Hecho:** pantalla nueva `/calentamiento` (Academia, menú y «Más»): 5, 10, 15 o 20 minutos, jugador de campo o portero, adaptada a nivel, material y molestias del perfil, con las mismas señales de alarma que Recuperación. Solo usa fichas ya publicadas. El neuromuscular (con saltos) no entra en iniciación ni con molestias en las piernas. No guarda nada.
+- **Archivos:** `domain/calentamiento.ts`, `vistas/Calentamiento.tsx`, `app/calentamiento/page.tsx`, `components/SenalesAlarma.tsx` (sacado de Recuperación), `Shell.tsx`, `Academia.tsx`, `Iconos.tsx`, `calentamiento.test.ts` (visto fallar antes), `e2e/calentamiento.spec.ts`, ruta añadida a `app.spec` y `responsive.spec`.
+- **Pruebas:** tsc, ESLint, 2238 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: calentamiento 6 (incluye sin conexión con caché HTTP vaciada), recuperación 6, responsive 14, app 18, offline 22, recorridos 9 (+1 omitida a propósito) y guía 12. Captura móvil sin errores de consola. Registros `L25-*`.
+- **Base:** orden y minutos son práctica de campo [P]; no se afirma que evite lesiones.
+- **Pendiente:** revisión de un preparador físico.

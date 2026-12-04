@@ -6,7 +6,7 @@ import { useEffect, type ComponentType, type ReactNode, type SVGProps } from "re
 import { useApp } from "@/lib/almacen";
 import { EstadoConexion } from "./EstadoConexion";
 import {
-  IconoAcademia, IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCancha, IconoConceptos,
+  IconoAcademia, IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCalentamiento, IconoCancha, IconoConceptos,
   IconoEntrenar, IconoEstadisticas, IconoInicio, IconoLecciones, IconoMas, IconoMente, IconoPerfil, IconoRecuperacion,
 } from "./Iconos";
 
@@ -32,6 +32,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
       { href: "/cancha", texto: "Cancha y táctica", Icono: IconoCancha },
       { href: "/conceptos", texto: "Conceptos", Icono: IconoConceptos },
       { href: "/mente", texto: "Mente y Flow", Icono: IconoMente },
+      { href: "/calentamiento", texto: "Calentamiento", Icono: IconoCalentamiento },
       { href: "/recuperacion", texto: "Recuperación", Icono: IconoRecuperacion },
     ],
   },
@@ -48,7 +49,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
 /** Pestañas de móvil y las rutas que las dejan marcadas (una sección vive dentro de su pestaña). */
 const PESTANAS: { ruta: Ruta & { corto?: string }; incluye: string[] }[] = [
   { ruta: INICIO, incluye: ["/"] },
-  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/biblioteca", "/cancha", "/conceptos", "/mente", "/recuperacion"] },
+  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
   { ruta: ENTRENAR, incluye: ["/entrenar"] },
   { ruta: { ...PROGRESO, corto: "Progreso" }, incluye: ["/estadisticas"] },
   { ruta: { href: "/mas", texto: "Más", Icono: IconoMas }, incluye: ["/mas", "/calendario", "/perfil", "/ajustes"] },
