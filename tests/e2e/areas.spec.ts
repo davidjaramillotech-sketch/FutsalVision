@@ -116,3 +116,15 @@ for (const ancho of [360, 1280]) {
     }
   });
 }
+
+test("el buscador admite palabras sueltas y conserva los filtros al volver de una ficha", async ({ page }) => {
+  await page.goto("/biblioteca");
+  await page.getByText("Mostrar solo los que podemos hacer hoy").click();
+  await page.getByLabel("Buscar").fill("tiro paredes");
+  const ficha = page.getByRole("link", { name: /Pared y tiro/ }).first();
+  await ficha.click();
+  await expect(page.getByRole("heading", { level: 2, name: "Cómo se hace" })).toBeVisible();
+  await page.getByRole("link", { name: "Volver a la biblioteca" }).click();
+  await expect(page.getByLabel("Buscar")).toHaveValue("tiro paredes");
+  await expect(page.getByLabel("Mostrar solo los que podemos hacer hoy")).not.toBeChecked();
+});

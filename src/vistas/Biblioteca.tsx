@@ -9,6 +9,7 @@ import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
+import { coincideBusqueda } from "@/domain/busqueda";
 import { EJERCICIOS, ejercicioPorId, minutosEstimados } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
@@ -18,18 +19,12 @@ import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/d
 import { leccionesDeEjercicio } from "@/domain/lecciones";
 import { NOMBRE_ZONA } from "@/domain/sesion";
 import { AREAS, TEMAS, areaPrincipal, areasDe, infoArea, temasDeArea, type Area, type Tema } from "@/domain/taxonomia";
-import type { Ejercicio, Participantes, Posicion } from "@/domain/types";
+import type { Participantes, Posicion } from "@/domain/types";
 import { enlaceTema } from "@/vistas/Areas";
 import { TarjetaLeccion } from "@/vistas/Lecciones";
 import { useApp } from "@/lib/almacen";
 
 const POSICIONES = Object.keys(NOMBRE_POSICION) as Posicion[];
-
-const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-/** Texto en el que busca el buscador: título, objetivo, temas y etiquetas. */
-const textoBuscable = (e: Ejercicio) =>
-  sinAcentos([e.titulo, e.objetivo, ...e.temas.map((t) => TEMAS[t].nombre), ...(e.etiquetas ?? [])].join(" "));
 
 export function VistaBiblioteca() {
   const app = useApp();
@@ -44,22 +39,37 @@ const POR_PAGINA = 12;
 const CHIP =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-seleccion peer-checked:bg-seleccion peer-checked:font-semibold peer-checked:text-sobre-seleccion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco";
 
+/**
+ * Filtros recordados mientras la app sigue abierta, para que volver de una ficha no los borre. Solo en
+ * memoria: no se guarda nada en el equipo y al recargar se empieza de cero.
+ */
+const recordados = new Map<string, unknown>();
+
+function useRecordado<T>(clave: string, inicial: T) {
+  const [valor, setValor] = useState<T>(() => (recordados.has(clave) ? (recordados.get(clave) as T) : inicial));
+  const cambiar = (nuevo: T) => {
+    recordados.set(clave, nuevo);
+    setValor(nuevo);
+  };
+  return [valor, cambiar] as const;
+}
+
 function Listado({ habituales }: { habituales: Participantes }) {
-  const [busqueda, setBusqueda] = useState("");
-  const [fundamento, setFundamento] = useState<IdFundamento | "">("");
-  const [modo, setModo] = useState<FiltroModalidad>("");
-  const [conPortero, setConPortero] = useState(false);
-  const [area, setArea] = useState<Area | "">("");
-  const [tema, setTema] = useState<Tema | "">("");
-  const [posicion, setPosicion] = useState<Posicion | "">("");
-  const [masFiltros, setMasFiltros] = useState(false);
-  const [soloPosibles, setSoloPosibles] = useState(true);
-  const [participantes, setParticipantes] = useState<Participantes>(habituales);
+  const [busqueda, setBusqueda] = useRecordado("busqueda", "");
+  const [fundamento, setFundamento] = useRecordado<IdFundamento | "">("fundamento", "");
+  const [modo, setModo] = useRecordado<FiltroModalidad>("modo", "");
+  const [conPortero, setConPortero] = useRecordado("conPortero", false);
+  const [area, setArea] = useRecordado<Area | "">("area", "");
+  const [tema, setTema] = useRecordado<Tema | "">("tema", "");
+  const [posicion, setPosicion] = useRecordado<Posicion | "">("posicion", "");
+  const [masFiltros, setMasFiltros] = useRecordado("masFiltros", false);
+  const [soloPosibles, setSoloPosibles] = useRecordado("soloPosibles", true);
+  const [participantes, setParticipantes] = useRecordado<Participantes>("participantes", habituales);
   const idMas = useId();
-  const [pagina, setPagina] = useState<{ clave: string; n: number }>({ clave: "", n: POR_PAGINA });
+  const [pagina, setPagina] = useRecordado<{ clave: string; n: number }>("pagina", { clave: "", n: POR_PAGINA });
 
   const reparto = repartoSeguro(participantes);
-  const texto = sinAcentos(busqueda.trim());
+  const texto = busqueda.trim();
   const base = fundamento ? ejerciciosDeFundamento(EJERCICIOS, fundamento) : EJERCICIOS;
   const resultados = base.filter((e) => {
     if (modo && modalidad(e) !== modo) return false;
@@ -68,8 +78,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
     if (tema && !e.temas.includes(tema)) return false;
     if (posicion && e.posiciones.length > 0 && !e.posiciones.includes(posicion)) return false;
     if (soloPosibles && !encaja(e.participantes, reparto)) return false;
-    if (texto && !textoBuscable(e).includes(texto)) return false;
-    return true;
+    return coincideBusqueda(e, texto);
   });
   const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || area || tema || posicion);
   // De 12 en 12 para que la lista no sea interminable; al cambiar un filtro vuelve a empezar.
@@ -147,7 +156,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
             type="button"
             aria-expanded={masFiltros}
             aria-controls={idMas}
-            onClick={() => setMasFiltros((v) => !v)}
+            onClick={() => setMasFiltros(!masFiltros)}
             className="inline-flex min-h-11 items-center gap-2 rounded-(--radius-control) px-2 font-semibold text-enlace underline underline-offset-4"
           >
             <IconoFiltros />

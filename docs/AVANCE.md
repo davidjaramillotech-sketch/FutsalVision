@@ -172,3 +172,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 | `codex/estabilidad-offline` | `ab3680d` | `scripts/generar-sw.ts`, `scripts/sw-plantilla.js`, `offline.spec.ts`, `service-worker.test.ts`, `ARQUITECTURA.md` |
 
 `git merge-tree` no detecta conflictos de texto con `main` (`00ba378`) ni entre las dos. Eso **no** prueba que funcionen juntas: falta ejecutar la suite sobre la fusión. Sus correcciones **no** están en `main`.
+
+## Lote 23: Buscador de la biblioteca — cerrado (2026-12-04)
+
+- **Hecho:** cada palabra se busca por separado y en cualquier orden, un plural encuentra el singular («paredes» → «pared») y también se busca en la categoría. Los filtros, la búsqueda y la paginación se conservan al volver de una ficha, solo en memoria: no se guarda nada en el equipo y al recargar se empieza de cero.
+- **Archivos:** `domain/busqueda.ts` (nuevo), `vistas/Biblioteca.tsx`, `busqueda.test.ts` (nuevo), `e2e/areas.spec.ts` (una prueba más).
+- **Pruebas:** tsc, ESLint, 2202 unitarias (+1 `todo`) con un proceso, build y e2e con un worker en móvil y escritorio: áreas 12/12 y app 18/18 (incluye axe en `/biblioteca`). Registros `L23-*`.
+- **Memoria:** la primera compilación falló con «JavaScript heap out of memory» (0,13–0,39 GB de RAM libre). El reintento figura como detenido por Claude Code por memoria crítica, pero sus registros están completos: compilación y las dos e2e terminaron antes, y ningún fuente cambió después, así que no se repitieron.
+- **Siguiente (no empezado):** agrupar la lista de la cancha táctica, calentamiento y recuperación, y más demostraciones pendientes.
