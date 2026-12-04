@@ -65,3 +65,26 @@ test("las jugadas defensivas se filtran por tipo y «Decide tú» explica el lad
   await page.getByText("Cerrarme hacia el centro viendo balón y marca", { exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("llegas a cubrir");
 });
+
+test("las jugadas se presentan por categorías y se puede ir y volver entre la lista y la elegida", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
+  const lista = page.getByRole("group", { name: "Jugada" });
+  for (const nombre of [/^Ataque \(\d+\)$/, /^Defensa \(\d+\)$/, /^Sistemas \(4\)$/, /^Transiciones \(\d+\)$/, /^Balón parado \(\d+\)$/, /^Portero \(1\)$/]) {
+    await expect(lista.getByRole("group", { name: nombre })).toBeVisible();
+  }
+
+  const filtro = page.getByRole("group", { name: "Qué quieres ver" });
+  await filtro.getByText("Sistemas", { exact: true }).click();
+  await expect(lista.getByRole("radio")).toHaveCount(4);
+  await lista.getByText("2-2: cortar en diagonal y equilibrar", { exact: true }).click();
+
+  await page.getByRole("link", { name: "Ver la jugada elegida" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "2-2: cortar en diagonal y equilibrar" })).toBeInViewport();
+  await page.getByRole("link", { name: "Volver a la lista de jugadas" }).click();
+  await expect(lista.getByText("2-2: cortar en diagonal y equilibrar", { exact: true })).toBeInViewport();
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});

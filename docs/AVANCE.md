@@ -180,3 +180,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2202 unitarias (+1 `todo`) con un proceso, build y e2e con un worker en móvil y escritorio: áreas 12/12 y app 18/18 (incluye axe en `/biblioteca`). Registros `L23-*`.
 - **Memoria:** la primera compilación falló con «JavaScript heap out of memory» (0,13–0,39 GB de RAM libre). El reintento figura como detenido por Claude Code por memoria crítica, pero sus registros están completos: compilación y las dos e2e terminaron antes, y ningún fuente cambió después, así que no se repitieron.
 - **Siguiente (no empezado):** agrupar la lista de la cancha táctica, calentamiento y recuperación, y más demostraciones pendientes.
+
+## Lote 24: Cancha táctica por categorías — cerrado (2026-12-04)
+
+- **Hecho:** filtros y lista agrupada en Ataque (10), Defensa (4), Sistemas (4), Transiciones (3), Balón parado (2) y Portero (1). Enlaces para ir de la lista a la jugada elegida y volver. «Sistemas» es un tipo nuevo (rotación 4-0, 3-1, 2-2 y portero-jugador, antes en Ataque). No cambian IDs, escenas, animaciones ni datos guardados.
+- **Archivos:** `fichas-tacticas.ts`, `CanchaTactica.tsx`, `cancha-categorias.test.ts` (nuevo, visto fallar antes), `e2e/centro-tactico.spec.ts` (una prueba más: grupos, filtro, enlaces, desbordamiento y axe).
+- **Pruebas:** tsc, ESLint, 2206 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: centro táctico 10, responsive 14, guía 12, app 18, demostraciones 14 y offline 22 (90/90). Captura móvil de la lista sin errores de consola. Registros `L24-*`.
+- **Codex:** `codex/copias-concurrencia` (`8538c4f`) y `codex/estabilidad-offline` (`ab3680d`) siguen sin integrar; no se tocaron sus archivos.

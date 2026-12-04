@@ -9,12 +9,19 @@ import { Aviso, Cargando, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion } fr
 import { SITUACIONES } from "@/domain/decisiones";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { ESCENAS, escenasPara, type Escena } from "@/domain/escenas";
-import { FICHAS_TACTICAS, NOMBRE_TIPO_JUGADA, type TipoJugada } from "@/domain/fichas-tacticas";
+import {
+  agruparPorTipo,
+  FICHAS_TACTICAS,
+  NOMBRE_GRUPO_JUGADA,
+  NOMBRE_TIPO_JUGADA,
+  ORDEN_TIPOS_JUGADA,
+  type TipoJugada,
+} from "@/domain/fichas-tacticas";
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import type { Participantes } from "@/domain/types";
 import { useApp } from "@/lib/almacen";
 
-const TIPOS = Object.keys(NOMBRE_TIPO_JUGADA) as TipoJugada[];
+const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
 
 export function VistaCancha() {
   const app = useApp();
@@ -52,22 +59,38 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
           <Marca tipo="radio" name="tipo-jugada" checked={tipo === null} onChange={() => setTipo(null)}>
             Todo
           </Marca>
-          {TIPOS.map((t) => (
+          {ORDEN_TIPOS_JUGADA.map((t) => (
             <Marca key={t} tipo="radio" name="tipo-jugada" checked={tipo === t} onChange={() => setTipo(t)}>
-              {NOMBRE_TIPO_JUGADA[t]}
+              {NOMBRE_GRUPO_JUGADA[t]}
             </Marca>
           ))}
         </Grupo>
         <Marca tipo="checkbox" name="todas-las-jugadas" checked={todas} onChange={setTodas}>
           Ver también las que necesitan más gente
         </Marca>
-        <Grupo leyenda="Jugada">
-          {escenas.map((e) => (
-            <Marca key={e.id} tipo="radio" name="escena" checked={escena?.id === e.id} onChange={() => setElegida(e.id)}>
-              {e.titulo}
-            </Marca>
-          ))}
-        </Grupo>
+        <div id="lista-jugadas" className="scroll-mt-4">
+          <Grupo leyenda="Jugada">
+            {agruparPorTipo(escenas).map((grupo) => (
+              <div key={grupo.tipo} role="group" aria-labelledby={`grupo-${grupo.tipo}`} className="w-full">
+                <p id={`grupo-${grupo.tipo}`} className="mt-2 mb-2 text-sm font-semibold text-grada-suave">
+                  {NOMBRE_GRUPO_JUGADA[grupo.tipo]} ({grupo.escenas.length})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {grupo.escenas.map((e) => (
+                    <Marca key={e.id} tipo="radio" name="escena" checked={escena?.id === e.id} onChange={() => setElegida(e.id)}>
+                      {e.titulo}
+                    </Marca>
+                  ))}
+                </div>
+                {grupo.escenas.some((e) => e.id === escena?.id) ? (
+                  <a href="#jugada" className={ENLACE}>
+                    Ver la jugada elegida
+                  </a>
+                ) : null}
+              </div>
+            ))}
+          </Grupo>
+        </div>
       </Panel>
 
       {escena ? (
@@ -102,7 +125,7 @@ function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
   const ejercicios = ficha.ejercicios.map(ejercicioPorId).filter((e) => e !== undefined);
   const { campo, porteros } = escena.requisito;
   return (
-    <Seccion titulo={escena.titulo}>
+    <Seccion titulo={escena.titulo} ancla="jugada">
       <p className="mb-1 text-sm font-semibold text-enlace">
         {NOMBRE_TIPO_JUGADA[ficha.tipo]} · {describirReparto({ total: campo + porteros, campo, porteros })}
       </p>
@@ -113,6 +136,9 @@ function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
         </div>
       )}
       <ReproductorEscena key={escena.id} escena={escena} />
+      <a href="#lista-jugadas" className={ENLACE}>
+        Volver a la lista de jugadas
+      </a>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div>

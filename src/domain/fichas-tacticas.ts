@@ -3,12 +3,26 @@
  * para decidir, los errores habituales y con qué ejercicios se practica. Práctica de campo [P].
  */
 
-export type TipoJugada = "ataque" | "defensa" | "transicion" | "balon-parado" | "portero";
+export type TipoJugada = "ataque" | "defensa" | "sistema" | "transicion" | "balon-parado" | "portero";
 
 export const NOMBRE_TIPO_JUGADA: Record<TipoJugada, string> = {
   ataque: "Ataque",
   defensa: "Defensa",
+  sistema: "Sistema",
   transicion: "Transición",
+  "balon-parado": "Balón parado",
+  portero: "Portero",
+};
+
+/** Orden en que la cancha táctica presenta las categorías. */
+export const ORDEN_TIPOS_JUGADA: readonly TipoJugada[] = ["ataque", "defensa", "sistema", "transicion", "balon-parado", "portero"];
+
+/** Nombre de cada categoría en los filtros y en los grupos de la lista. */
+export const NOMBRE_GRUPO_JUGADA: Record<TipoJugada, string> = {
+  ataque: "Ataque",
+  defensa: "Defensa",
+  sistema: "Sistemas",
+  transicion: "Transiciones",
   "balon-parado": "Balón parado",
   portero: "Portero",
 };
@@ -143,7 +157,7 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ejercicios: ["tac-paralela-diagonal"],
   },
   "rotacion-40": {
-    tipo: "ataque",
+    tipo: "sistema",
     objetivo: "Mantener la posesión y abrir espacios sin un pívot fijo.",
     claves: ["Quien pasa se mueve y otro ocupa su sitio.", "Siempre hay alguien por detrás como seguridad."],
     errores: ["Rotar todos a la vez al mismo sitio.", "Pasar y quedarse."],
@@ -199,14 +213,14 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ejercicios: ["jue-pivot-apoyo", "tac-pared"],
   },
   "sistema-31": {
-    tipo: "ataque",
+    tipo: "sistema",
     objetivo: "Usar al pívot como referencia para hundir a la defensa y llegar desde atrás.",
     claves: ["Circular hasta abrir el pase al pívot.", "El que llega y el ala contraria se mueven a la vez."],
     errores: ["Pasar al pívot sin apoyo cercano.", "Nadie queda por detrás tras el pase."],
     ejercicios: ["jue-pivot-apoyo", "jue-4v3-superioridad"],
   },
   "sistema-22": {
-    tipo: "ataque",
+    tipo: "sistema",
     objetivo: "Cambiar posiciones en un 2-2 sin perder el reparto en la pista.",
     claves: ["Corte en diagonal tras pasar.", "El delantero contrario baja a ocupar el sitio libre."],
     errores: ["Cortar los dos a la vez.", "Quedar tres arriba y uno atrás."],
@@ -234,10 +248,17 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ejercicios: ["jue-banda-pantalla"],
   },
   "portero-jugador-5v4": {
-    tipo: "ataque",
+    tipo: "sistema",
     objetivo: "Aprovechar la superioridad de cinco contra cuatro sin perder el balón.",
     claves: ["Circulación paciente hasta que aparezca el segundo palo.", "Tirar solo con ventaja clara."],
     errores: ["Pérdida en el centro con la portería vacía.", "Tiro lejano con un defensor delante."],
     ejercicios: ["jue-portero-jugador"],
   },
 };
+
+/** Las jugadas agrupadas por categoría, en el orden de la cancha táctica y sin grupos vacíos. */
+export function agruparPorTipo<T extends { id: string }>(escenas: readonly T[]): { tipo: TipoJugada; escenas: T[] }[] {
+  return ORDEN_TIPOS_JUGADA.map((tipo) => ({ tipo, escenas: escenas.filter((e) => FICHAS_TACTICAS[e.id].tipo === tipo) })).filter(
+    (g) => g.escenas.length > 0,
+  );
+}
