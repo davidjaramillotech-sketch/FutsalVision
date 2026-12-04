@@ -138,7 +138,7 @@ export function prepararContexto(e: EntradaPersonal): ContextoPersonal {
   };
 }
 
-const hace = (d: number) => (d === 0 ? "hoy" : d === 1 ? "hace 1 día" : `hace ${d} días`);
+export const hace = (d: number) => (d === 0 ? "hoy" : d === 1 ? "hace 1 día" : `hace ${d} días`);
 
 /** Todo lo que suma o resta a un ejercicio. Es lo único que mueve el orden. */
 export function senales(e: Ejercicio, c: ContextoPersonal): Senal[] {

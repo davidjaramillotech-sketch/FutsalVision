@@ -2,7 +2,7 @@ import { EJERCICIOS, NOMBRE_CATEGORIA, minutosEstimados } from "./ejercicios";
 import { ejerciciosDeFundamento, infoFundamento, temaPrincipalEn, type IdFundamento } from "./fundamentos";
 import { leccionPorId, type Leccion } from "./lecciones";
 import { encaja, repartoSeguro } from "./participantes";
-import { ordenarPorPuntos, type ContextoPersonal } from "./personalizacion";
+import { hace, ordenarPorPuntos, type ContextoPersonal } from "./personalizacion";
 import { areaPrincipal, infoArea, type Area } from "./taxonomia";
 import type { Categoria, Ejercicio, Modo, Nivel, Participantes, Perfil, Reparto, Zona } from "./types";
 
@@ -272,8 +272,11 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // al cambiar el orden cambia lo que cabe en el tiempo y podría colarse más trabajo intenso.
   const cargado = Boolean(o.personal?.carga);
   const maxAlta = cargado ? 0 : MAX_ALTA[o.modo];
-  if (cargado && o.modo !== "recuperacion") {
-    avisos.push("Tu última sesión terminó con mucha carga: hoy no se proponen ejercicios de intensidad alta.");
+  const reciente = o.personal?.carga;
+  if (reciente && o.modo !== "recuperacion") {
+    avisos.push(
+      `Tu última sesión terminó con mucha carga (${hace(reciente.dias)}: fatiga ${reciente.fatiga} de 5, esfuerzo ${reciente.rpe} de 10): hoy no se proponen ejercicios de intensidad alta.`,
+    );
   }
 
   // Una candidata entra con las series previstas o, si no caben, con menos (mínimo una). Los

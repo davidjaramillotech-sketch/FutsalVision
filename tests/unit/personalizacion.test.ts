@@ -190,6 +190,26 @@ describe("orden y sesión", () => {
   });
 });
 
+describe("aviso de carga", () => {
+  const rico: Perfil = { ...perfil, nivel: "avanzado", objetivos: ["regate", "tecnica", "finalizacion"] };
+  const reparto = { total: 1, campo: 1, porteros: 0 };
+  const construir = (fecha: string, fatiga: 4 | 5, hoy: string) =>
+    construirSesion({
+      perfil: rico, focos: ["velocidad"], participantes: reparto, modo: "normal", fecha: hoy,
+      personal: prepararContexto({ perfil: rico, registros: [reg("x", fecha, [], { fatiga })], evaluaciones: [], hoy }),
+    }).avisos.join(" ");
+
+  it("dice con qué datos de la persona se ha decidido: cuándo, fatiga y esfuerzo", () => {
+    const aviso = construir("2026-12-09", 5, "2026-12-10");
+    expect(aviso).toMatch(/hace 1 día: fatiga 5 de 5, esfuerzo \d+ de 10/);
+    expect(aviso).toContain("no se proponen ejercicios de intensidad alta");
+  });
+
+  it("distingue una sesión del mismo día", () => {
+    expect(construir("2026-12-10", 4, "2026-12-10")).toContain("(hoy: fatiga 4 de 5");
+  });
+});
+
 describe("explicación", () => {
   const reparto = { total: 8, campo: 6, porteros: 2 };
   it("sin datos personales los motivos son los de siempre", () => {

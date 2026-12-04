@@ -149,3 +149,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2159 unitarias (+1 `todo`), build; capturas en móvil de las 4 jugadas y las 9 ramas (se corrigieron tiros por dentro del portero, un pase a través de un jugador, una carrera de 9,5 m/s y dos finales con el balón sin dueño); e2e de centro táctico, app y recorridos (35 pasan, 1 omitida a propósito). Registros `L20-*`.
 - **Pendiente:** revisión de un entrenador; con 24 jugadas la lista de la cancha táctica empieza a ser larga (valorar agruparla).
 - **Siguiente:** personalización (explicar el aviso de carga) y ejercicios de físico.
+
+## Lote 21: El aviso de carga dice con qué datos — cerrado (2026-12-04)
+
+- **Hecho:** el aviso «terminó con mucha carga» ahora indica cuándo fue la sesión, la fatiga y el esfuerzo que lo activaron. No cambia la selección de ejercicios ni los datos guardados.
+- **Archivos:** `sesion.ts`, `personalizacion.ts` (se exporta `hace`), `personalizacion.test.ts` (2 pruebas, vistas fallar antes).
+- **Pruebas:** tsc, ESLint, 2161 unitarias (+1 `todo`), build y e2e de personalización (7/8; el caso restante cayó con `ERR_NETWORK_IO_SUSPENDED` y repetido pasa en móvil y escritorio).
