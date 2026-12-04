@@ -120,3 +120,15 @@ Mismo método que en el lote 16: `yt-dlp` para metadatos, descripción y subtít
 **Visto solo el título (no se usó):** el resto de resultados de búsqueda (coberturas y permutas, portero en regresiones, fintas de otros canales). La transcripción de «Regresiones con portero» (`H6JLkHBGg1o`) se descargó pero no se leyó ni se usó. Los subtítulos en portugués dieron «429 Too Many Requests» y no se reintentó.
 
 **Descartado:** la tarea de «quedarse en línea» de S39 (zona prohibida y reparto difícil de representar sin ver las imágenes) y la de reposiciones con balones de apoyo de S37 (necesita demasiada organización para esta app). Las medidas de S37 (20 × 20 m) se redujeron para tres personas.
+
+## Vídeos de YouTube (lote 19, 2026-12-04)
+
+Mismo método: solo metadatos y subtítulos automáticos; **las imágenes no se vieron**.
+
+| ID | Vídeo | URL | Qué se tomó | Ejercicios |
+|---|---|---|---|---|
+| S41 | El «pasito» del portero (Análisis Portero Futsal, 2021) | https://www.youtube.com/watch?v=4fHDFZrqnn4 | Paso corto hacia delante cuando el atacante gana el interior, plantado antes del golpeo | `por-pasito-antes-del-tiro` |
+| S42 | Pase y control del portero (Filó Futsal, 2023, portugués) | https://www.youtube.com/watch?v=3tnBwiZ41vg | Pase a pared, control con la suela, cambio de pierna y pase entre dos obstáculos | `por-pisar-cambiar-pie` |
+| S43 | Técnica de disparo, 5 ejercicios (Futsal Training, 2023) | https://www.youtube.com/watch?v=h88qrSc-M-Y | Descarga con la suela y tiro de primera; correr la banda y cortar al centro. La transcripción describe poco: la organización es propia | `tiro-pase-atras-suela`, `tiro-banda-corte-centro` |
+
+**Leídas y no usadas:** `ejCq4-d12zU` (golpeo con interior, empeine y puntera; ya cubierto por las fichas de tiro) y `LDeL7ef1E64` (juego de reposición del portero; la transcripción automática es ininteligible, así que no se dedujo nada de ella).

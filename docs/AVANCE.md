@@ -131,3 +131,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2061 unitarias (+1 `todo`), build; capturas en móvil de los 6 esquemas en 4 instantes (sin errores de consola ni desbordamiento); e2e de demostraciones, app, áreas, recorridos y personalización en móvil y escritorio (59, 1 omitida a propósito). Registros `L18-*`.
 - **Pendiente:** revisión de un entrenador.
 - **Siguiente:** técnica y finalización poco cubiertas, y portero.
+
+## Lote 19: El «pasito» del portero, pies del portero y dos finalizaciones — cerrado (2026-12-04)
+
+- **Investigación:** S41–S43 (transcripciones automáticas leídas completas; imágenes no vistas). Detalle en `INVESTIGACION.md`.
+- **Hecho:** 4 ejercicios (136 → 140) con esquema propio: pasito antes del tiro, pisar y cambiar de pie, pase atrás con la suela y tiro de primera, y banda-corte-tiro. Enlazados desde dos lecciones de portero.
+- **Archivos:** `ejercicios-portero-finalizacion.ts`, `esquemas-portero-finalizacion.ts`, `fuentes.ts`, `lecciones.ts`, `ampliacion-portero-finalizacion.test.ts`.
+- **Pruebas:** tsc, ESLint, 2107 unitarias (+1 `todo`), build; capturas de los 4 esquemas en 4 instantes (se corrigió la orientación del atacante, que terminaba de lado a la portería); e2e de demostraciones, app, recorridos, personalización y lecciones en móvil y escritorio (59 pasan, 1 omitida a propósito). Registros `L19-*`.
+- **Fallo intermitente:** en «desde Entrenar se llega a un área» (móvil) la lista de áreas tardó más de 5 s en aparecer con 0,47 GB libres. El archivo repetido dos veces dio 20/20; no se cambió la prueba. Si reaparece, mirar la hidratación de `/entrenar` en equipos lentos.
+- **Pendiente:** revisión de un entrenador de porteros.

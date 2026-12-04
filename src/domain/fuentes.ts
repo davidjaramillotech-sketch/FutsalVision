@@ -239,6 +239,33 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "consulta",
     url: "https://www.youtube.com/watch?v=I2AZq3zbs5U",
   },
+  S41: {
+    id: "S41",
+    titulo: "Técnicas del portero de futsal: el «pasito»",
+    organizacion: "Análisis Portero Futsal (YouTube)",
+    anio: "2021",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=4fHDFZrqnn4",
+  },
+  S42: {
+    id: "S42",
+    titulo: "4 dicas de treinos para melhorar o passe e controle do goleiro de futsal",
+    organizacion: "Filó Futsal (YouTube, en portugués)",
+    anio: "2023",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=3tnBwiZ41vg",
+  },
+  S43: {
+    id: "S43",
+    titulo: "Cómo mejorar tu técnica de disparo en fútbol sala: 5 ejercicios",
+    organizacion: "Futsal Training (YouTube)",
+    anio: "2023",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=h88qrSc-M-Y",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

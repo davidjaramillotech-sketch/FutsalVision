@@ -9,6 +9,7 @@ import { PORTERO } from "./ejercicios-portero";
 import { TECNICA } from "./ejercicios-tecnica";
 import { FISICO_SISTEMAS } from "./ejercicios-fisico-sistemas";
 import { MARCAJE_FINTAS } from "./ejercicios-marcaje-fintas";
+import { PORTERO_FINALIZACION } from "./ejercicios-portero-finalizacion";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
 
 /**
@@ -921,6 +922,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...FISICO_SISTEMAS,
   ...REGATE_DUELOS,
   ...MARCAJE_FINTAS,
+  ...PORTERO_FINALIZACION,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {

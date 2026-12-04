@@ -302,7 +302,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Cruzar los pies al desplazarte.",
       "Seguir en movimiento cuando sale el tiro.",
     ],
-    ejercicios: ["por-arco-posicion", "por-salir-volver", "por-desvio-banda"],
+    ejercicios: ["por-arco-posicion", "por-salir-volver", "por-pasito-antes-del-tiro", "por-desvio-banda"],
     pregunta: {
       enunciado: "¿Qué conviene hacer justo cuando el atacante va a golpear?",
       opciones: [
@@ -553,7 +553,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Recibir una cesión que no puedes tocar.",
       "Sacar a un compañero con el rival encima.",
     ],
-    ejercicios: ["por-pies-pared", "jue-salida-presion"],
+    ejercicios: ["por-pies-pared", "por-pisar-cambiar-pie", "jue-salida-presion"],
     pregunta: {
       enunciado: "Sacas a un compañero, él te la devuelve sin que ningún rival la toque y estás en tu mitad. ¿Puedes tocarla?",
       opciones: [
