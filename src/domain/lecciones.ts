@@ -209,7 +209,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Acercarse a menos de 5 metros en un saque rival.",
       "Tirar directo a portería en un saque de banda.",
     ],
-    ejercicios: ["jue-3v3-porteros", "jue-salida-presion"],
+    ejercicios: ["bp-banda-atras-tiro", "jue-3v3-porteros", "jue-salida-presion"],
     pregunta: {
       enunciado: "Sacas de banda y tiras directamente a portería. El balón entra sin que nadie lo toque. ¿Qué pasa?",
       opciones: [
@@ -271,7 +271,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Un toque demasiado largo, que lo deja al alcance del rival.",
       "Orientarlo siempre hacia el mismo lado.",
     ],
-    ejercicios: ["tec-mirar-antes", "tec-control-orientado", "tiro-control-suela"],
+    ejercicios: ["tec-mirar-antes", "tec-control-orientado", "hab-control-aereo-dos-puertas", "tiro-control-suela"],
     pregunta: {
       enunciado: "¿Cuándo conviene decidir hacia dónde orientar el control?",
       opciones: [

@@ -155,3 +155,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Hecho:** el aviso «terminó con mucha carga» ahora indica cuándo fue la sesión, la fatiga y el esfuerzo que lo activaron. No cambia la selección de ejercicios ni los datos guardados.
 - **Archivos:** `sesion.ts`, `personalizacion.ts` (se exporta `hace`), `personalizacion.test.ts` (2 pruebas, vistas fallar antes).
 - **Pruebas:** tsc, ESLint, 2161 unitarias (+1 `todo`), build y e2e de personalización (7/8; el caso restante cayó con `ERR_NETWORK_IO_SUSPENDED` y repetido pasa en móvil y escritorio).
+
+## Lote 22: Control aéreo, equilibrio con pases y saque de banda — cerrado (2026-12-04)
+
+- **Hecho:** 3 ejercicios (140 → 143) con esquema propio: controlar un lanzamiento y salir por una puerta, devolver pases a la pata coja y saque de banda jugado atrás con tiro. Enlazados desde las lecciones de saques y de control orientado.
+- **Fuentes:** el saque de banda cita S24 (reglas comprobadas en el lote 14). Los otros dos no citan ninguna fuente: práctica de campo [P] sin respaldo propio.
+- **Archivos:** `ejercicios-control-balon-parado.ts`, `esquemas-control-balon-parado.ts`, `ejercicios.ts`, `esquemas.ts`, `lecciones.ts`, `ampliacion-control-balon-parado.test.ts`.
+- **Pruebas:** tsc, ESLint, 2196 unitarias (+1 `todo`), build, capturas de los 3 esquemas (se añadió la línea de banda) y e2e de demostraciones y lecciones en móvil y escritorio (24/24). Registros `L22-*`.
+- **Límite de la representación:** vista desde arriba; la altura del balón y el apoyo a una pierna los explican los pasos.
