@@ -100,25 +100,36 @@ function conTiempo(promesa, ms) {
   return Promise.race([promesa, limite]).finally(() => clearTimeout(temporizador));
 }
 
+// En ejecución, la caché es opcional. La instalación sigue exigiendo la precarga completa.
+async function intentarCache(operacion) {
+  try {
+    return await operacion();
+  } catch {
+    return undefined;
+  }
+}
+
 async function navegacion(peticion, url) {
-  const cache = await caches.open(CACHE);
+  const cache = await intentarCache(() => caches.open(CACHE));
   try {
     const respuesta = await conTiempo(fetch(peticion), ESPERA_RED_MS);
     // Solo se guardan páginas correctas; un 404 del servidor se muestra tal cual y no se conserva.
-    if (respuesta.ok) await cache.put(clave(url), respuesta.clone());
+    if (respuesta.ok && cache) await intentarCache(() => cache.put(clave(url), respuesta.clone()));
     return respuesta;
   } catch {
-    return (await cache.match(clave(url))) || (await cache.match(RESPALDO)) || Response.error();
+    return (await intentarCache(() => cache?.match(clave(url))))
+      || (await intentarCache(() => cache?.match(RESPALDO)))
+      || Response.error();
   }
 }
 
 async function estatico(peticion) {
-  const cache = await caches.open(CACHE);
-  const guardada = await cache.match(peticion);
+  const cache = await intentarCache(() => caches.open(CACHE));
+  const guardada = await intentarCache(() => cache?.match(peticion));
   if (guardada) return guardada;
   try {
     const respuesta = await fetch(peticion);
-    if (respuesta.ok) await cache.put(peticion, respuesta.clone());
+    if (respuesta.ok && cache) await intentarCache(() => cache.put(peticion, respuesta.clone()));
     return respuesta;
   } catch {
     // Un error de red limpio: una página HTML servida como script rompería la app de forma confusa.
@@ -135,8 +146,7 @@ async function rsc(peticion) {
 }
 
 async function generico(peticion) {
-  const cache = await caches.open(CACHE);
-  const guardada = await cache.match(peticion);
+  const guardada = await intentarCache(async () => (await caches.open(CACHE)).match(peticion));
   if (guardada) return guardada;
   try {
     return await fetch(peticion);

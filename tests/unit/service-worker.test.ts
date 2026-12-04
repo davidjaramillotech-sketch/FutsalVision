@@ -22,12 +22,20 @@ function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; r
 
   const almacenes = new Map<string, Map<string, Response>>();
   const clave = (r: Request | string) => new URL(typeof r === "string" ? r : r.url, ORIGEN).pathname + new URL(typeof r === "string" ? r : r.url, ORIGEN).search;
+  let falloCache: "abrir" | "leer" | "escribir" | undefined;
   const abrir = (nombre: string) => {
+    if (falloCache === "abrir") throw new DOMException("Caché no disponible", "InvalidStateError");
     if (!almacenes.has(nombre)) almacenes.set(nombre, new Map());
     const m = almacenes.get(nombre)!;
     return {
-      async put(r: Request | string, resp: Response) { m.set(clave(r), resp); },
-      async match(r: Request | string) { return m.get(clave(r))?.clone(); },
+      async put(r: Request | string, resp: Response) {
+        if (falloCache === "escribir") throw new DOMException("Caché llena", "QuotaExceededError");
+        m.set(clave(r), resp);
+      },
+      async match(r: Request | string) {
+        if (falloCache === "leer") throw new DOMException("Caché no disponible", "InvalidStateError");
+        return m.get(clave(r))?.clone();
+      },
       async addAll(peticiones: (Request | string)[]) {
         const nuevas: [string, Response][] = [];
         for (const p of peticiones) {
@@ -107,6 +115,7 @@ function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; r
     estado: () => ({ saltado, reclamado }),
     maximoEnVuelo: () => maximoEnVuelo,
     ponerRed: (e: "ok" | "caida" | "404") => { estadoRed = e; },
+    ponerFalloCache: (fallo: typeof falloCache) => { falloCache = fallo; },
   };
 }
 
@@ -188,6 +197,41 @@ describe("service worker: instalación y actualización", () => {
 });
 
 describe("service worker: estrategias de red", () => {
+  it.each(["abrir", "escribir"] as const)("sirve el HTML de red aunque falle %s en caché", async (fallo) => {
+    const sw = entorno();
+    await sw.disparar("install");
+    sw.almacenes.get("fv-build-A")!.set("/entrenar", new Response("HTML antiguo"));
+    sw.ponerFalloCache(fallo);
+    const { valor } = await sw.pedir("/entrenar", { modo: "navigate" });
+    expect(await (valor as Response).text()).toBe("red:/entrenar");
+    expect(await sw.almacenes.get("fv-build-A")!.get("/entrenar")!.text()).toBe("HTML antiguo");
+  });
+
+  it.each(["abrir", "leer", "escribir"] as const)("sirve un estático nuevo de red aunque falle %s en caché", async (fallo) => {
+    const sw = entorno();
+    await sw.disparar("install");
+    sw.ponerFalloCache(fallo);
+    const { valor } = await sw.pedir("/_next/static/chunks/nuevo.js");
+    expect((valor as Response).status).toBe(200);
+    expect(await (valor as Response).text()).toBe("red:/_next/static/chunks/nuevo.js");
+  });
+
+  it("usa la red si falla una lectura en caché para otro recurso local", async () => {
+    const sw = entorno();
+    sw.ponerFalloCache("leer");
+    const { valor } = await sw.pedir("/icon.svg");
+    expect(await (valor as Response).text()).toBe("red:/icon.svg");
+  });
+
+  it("devuelve un error de red limpio si fallan la caché y la red", async () => {
+    const sw = entorno({ red: "caida" });
+    sw.ponerFalloCache("leer");
+    const pagina = await sw.pedir("/entrenar", { modo: "navigate" });
+    const estatico = await sw.pedir("/_next/static/chunks/nuevo.js");
+    expect((pagina.valor as Response).type).toBe("error");
+    expect((estatico.valor as Response).status).toBe(503);
+  });
+
   it("navegación con conexión: sirve la red y guarda la copia fresca", async () => {
     const sw = entorno();
     await sw.disparar("install");
@@ -236,6 +280,16 @@ describe("service worker: estrategias de red", () => {
     const r = await sw.pedir("/_next/static/chunks/a.js");
     expect(await (r.valor as Response).text()).toBe("red:/_next/static/chunks/a.js");
     expect(sw.llamadasRed).toEqual([]);
+  });
+
+  it("encuentra sin red el JavaScript de una ruta dinámica que el navegador pide con corchetes codificados", async () => {
+    const ruta = "/_next/static/chunks/app/mente/%5Bid%5D/page-123.js";
+    const sw = entorno({ assets: activosDeBuild(["chunks\\app\\mente\\[id]\\page-123.js"]) });
+    await sw.disparar("install");
+    sw.ponerRed("caida");
+    const { valor } = await sw.pedir(ruta);
+    expect((valor as Response).status).toBe(200);
+    expect(await (valor as Response).text()).toBe(`red:${ruta}`);
   });
 
   it("estático que falta y sin red: error de red limpio (no una página HTML disfrazada de script)", async () => {
