@@ -65,3 +65,28 @@ test("rutas y prueba sin problemas de accesibilidad automáticos ni desbordamien
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${ruta} desborda`).toBe(true);
   }
 });
+
+test("la lección ofrece las señales y el repaso con tarjetas destapa la respuesta sin guardar nada", async ({ page }) => {
+  await page.goto("/lecciones/temporizar");
+  await expect(page.getByRole("heading", { name: "De otra forma: si ves esto, haz esto" })).toBeVisible();
+  await expect(page.getByText("Defiendes tú solo contra dos.")).toBeVisible();
+
+  await page.goto("/repaso");
+  const antes = await guardado(page);
+  await page.getByRole("group", { name: "Qué repasar" }).getByText("Portero", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Tarjeta 1 de 12" })).toBeVisible();
+  await expect(page.getByText("El balón se mueve de una zona a otra.")).toBeVisible();
+  await expect(page.getByText("Desplázate en arco, sin cruzar los pies.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Ver qué hacer" }).click();
+  await expect(page.getByText("Desplázate en arco, sin cruzar los pies.")).toBeFocused();
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  for (let i = 1; i < 12; i++) {
+    await page.getByRole("button", { name: "Siguiente tarjeta" }).click();
+    await expect(page.getByRole("heading", { name: `Tarjeta ${i + 1} de 12` })).toBeFocused();
+    await page.getByRole("button", { name: "Ver qué hacer" }).click();
+  }
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await expect(page.getByRole("heading", { name: "Repaso terminado" })).toBeFocused();
+  expect(await guardado(page)).toBe(antes);
+});

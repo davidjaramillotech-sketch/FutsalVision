@@ -211,3 +211,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Archivos:** `domain/rutas.ts`, `domain/prueba-inicial.ts`, `vistas/Rutas.tsx`, `vistas/PruebaInicial.tsx`, `app/rutas`, `app/prueba-inicial`, `Shell.tsx`, `Iconos.tsx`, `Academia.tsx`, `Lecciones.tsx`, `rutas.test.ts` (visto fallar antes), `e2e/rutas.spec.ts`, rutas añadidas a `app.spec` y `responsive.spec`. No se toca `Leccion.tsx` (lo modifica Codex).
 - **Pruebas:** tsc, ESLint, 2273 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: rutas 6, lecciones 10, aprendizaje 4, responsive 14, app 18 y offline 22. Capturas móviles sin errores (se corrigió una barra vacía que parecía llena). Registros `L27*`.
 - **Base:** el orden de las rutas y la regla de la propuesta son criterio propio [P], sin validar con jugadores.
+
+## Lote 28: «Si ves esto, haz esto» y repaso con tarjetas — cerrado (2026-12-05)
+
+- **Hecho:** cada una de las 38 lecciones se explica de una segunda forma (2–3 señales situación → decisión). `/repaso`: tarjetas interactivas con lo estudiado (primero lo fallado) o con una ruta, hasta 12, intercaladas; no puntúa ni guarda. Enlaces desde Academia y Rutas.
+- **Contenido:** las señales resumen lo que cada lección ya decía; no añaden reglas ni afirmaciones y comparten su nivel de evidencia.
+- **Archivos:** `domain/senales.ts`, `domain/repaso.ts`, `components/OtraForma.tsx`, `vistas/Repaso.tsx`, `app/repaso`, `Leccion.tsx` (solo importar y colocar el componente), `Academia.tsx`, `Rutas.tsx`, `Shell.tsx`, `senales.test.ts`, `e2e/rutas.spec.ts`, rutas en `app.spec` y `responsive.spec`.
+- **Pruebas:** tsc, ESLint, 2279 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: rutas 8, lecciones 10, aprendizaje 4, responsive 14 y app 18. Registros `L28-*`.
+- **Incidencia:** el equipo entró en suspensión a las 15:40 durante `lecciones` (eventos de energía 42/1) y un caso agotó su tiempo al crear la página; repetido, 10/10.
+- **Codex:** `git merge-tree` de `main` con `codex/copias-concurrencia` sigue sin conflictos de texto antes de este commit.

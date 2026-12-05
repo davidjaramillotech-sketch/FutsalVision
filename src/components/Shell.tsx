@@ -50,7 +50,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
 /** Pestañas de móvil y las rutas que las dejan marcadas (una sección vive dentro de su pestaña). */
 const PESTANAS: { ruta: Ruta & { corto?: string }; incluye: string[] }[] = [
   { ruta: INICIO, incluye: ["/"] },
-  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/rutas", "/prueba-inicial", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
+  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/rutas", "/prueba-inicial", "/repaso", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
   { ruta: ENTRENAR, incluye: ["/entrenar"] },
   { ruta: { ...PROGRESO, corto: "Progreso" }, incluye: ["/estadisticas"] },
   { ruta: { href: "/mas", texto: "Más", Icono: IconoMas }, incluye: ["/mas", "/calendario", "/perfil", "/ajustes"] },

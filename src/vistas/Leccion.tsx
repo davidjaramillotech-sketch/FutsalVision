@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { TarjetaEjercicio } from "@/components/Deporte";
+import { OtraForma } from "@/components/OtraForma";
 import { Prerrequisitos } from "@/components/Prerrequisitos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
@@ -64,6 +65,7 @@ function Contenido({ leccion }: { leccion: Leccion }) {
           <p className="font-semibold">En un partido</p>
           <p>{leccion.ejemplo}</p>
         </div>
+        <OtraForma id={leccion.id} />
       </Seccion>
 
       {escena ? (

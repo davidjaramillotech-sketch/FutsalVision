@@ -19,9 +19,14 @@ export function VistaRutas() {
       <Panel>
         <p className="font-semibold">¿No sabes por dónde empezar?</p>
         <p className="mb-3 max-w-prose text-grada-suave">Responde 10 preguntas cortas y te proponemos una ruta. No se guarda nada.</p>
-        <EnlaceBoton href="/prueba-inicial" variante="accion">
-          Hacer la prueba inicial
-        </EnlaceBoton>
+        <div className="flex flex-wrap gap-3">
+          <EnlaceBoton href="/prueba-inicial" variante="accion">
+            Hacer la prueba inicial
+          </EnlaceBoton>
+          <EnlaceBoton href="/repaso" variante="secundario">
+            Repasar con tarjetas
+          </EnlaceBoton>
+        </div>
       </Panel>
       {RUTAS_APRENDIZAJE.map((r) => (
         <Ruta key={r.id} ruta={r} />
