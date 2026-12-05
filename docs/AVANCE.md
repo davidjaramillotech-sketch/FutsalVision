@@ -203,3 +203,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2260 unitarias (+1 `todo`), build, e2e de demostraciones 14 y lecciones 10 (un worker, móvil y escritorio) y capturas de los dos dibujos en 4 instantes, sin desbordamiento ni errores. Registros `L26-*`.
 - **Límite:** cada dibujo muestra una ronda posible, no la única; práctica de campo [P], sin revisión de un entrenador.
 - **Siguen sin demostración:** los demás necesitan altura, apoyos o giros que ni la figura ni la vista cenital representan con fidelidad (motivos en `calidad-demostraciones.test.ts`).
+
+## Lote 27: Rutas de aprendizaje y prueba inicial — cerrado (2026-12-05)
+
+- **Hecho:** `/rutas` con 7 recorridos ordenados de las 38 lecciones (todas quedan en alguno), avance calculado de las respuestas y sesiones reales, y botón con el siguiente paso de cada ruta. `/prueba-inicial`: 10 preguntas ya publicadas, una por pantalla, que proponen una ruta y explican los fallos. Enlaces desde Academia, menú y Lecciones.
+- **Datos:** no cambia ningún formato. La prueba no guarda nada ni marca lecciones como estudiadas; su resultado vive en memoria.
+- **Archivos:** `domain/rutas.ts`, `domain/prueba-inicial.ts`, `vistas/Rutas.tsx`, `vistas/PruebaInicial.tsx`, `app/rutas`, `app/prueba-inicial`, `Shell.tsx`, `Iconos.tsx`, `Academia.tsx`, `Lecciones.tsx`, `rutas.test.ts` (visto fallar antes), `e2e/rutas.spec.ts`, rutas añadidas a `app.spec` y `responsive.spec`. No se toca `Leccion.tsx` (lo modifica Codex).
+- **Pruebas:** tsc, ESLint, 2273 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: rutas 6, lecciones 10, aprendizaje 4, responsive 14, app 18 y offline 22. Capturas móviles sin errores (se corrigió una barra vacía que parecía llena). Registros `L27*`.
+- **Base:** el orden de las rutas y la regla de la propuesta son criterio propio [P], sin validar con jugadores.

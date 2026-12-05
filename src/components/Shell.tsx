@@ -7,7 +7,7 @@ import { useApp } from "@/lib/almacen";
 import { EstadoConexion } from "./EstadoConexion";
 import {
   IconoAcademia, IconoAjustes, IconoBiblioteca, IconoCalendario, IconoCalentamiento, IconoCancha, IconoConceptos,
-  IconoEntrenar, IconoEstadisticas, IconoInicio, IconoLecciones, IconoMas, IconoMente, IconoPerfil, IconoRecuperacion,
+  IconoEntrenar, IconoEstadisticas, IconoInicio, IconoLecciones, IconoMas, IconoMente, IconoPerfil, IconoRecuperacion, IconoRutas,
 } from "./Iconos";
 
 type Ruta = { href: string; texto: string; Icono: ComponentType<SVGProps<SVGSVGElement>> };
@@ -28,6 +28,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
     rutas: [
       ACADEMIA,
       { href: "/lecciones", texto: "Lecciones", Icono: IconoLecciones },
+      { href: "/rutas", texto: "Rutas de aprendizaje", Icono: IconoRutas },
       { href: "/biblioteca", texto: "Biblioteca", Icono: IconoBiblioteca },
       { href: "/cancha", texto: "Cancha y táctica", Icono: IconoCancha },
       { href: "/conceptos", texto: "Conceptos", Icono: IconoConceptos },
@@ -49,7 +50,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
 /** Pestañas de móvil y las rutas que las dejan marcadas (una sección vive dentro de su pestaña). */
 const PESTANAS: { ruta: Ruta & { corto?: string }; incluye: string[] }[] = [
   { ruta: INICIO, incluye: ["/"] },
-  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
+  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/rutas", "/prueba-inicial", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
   { ruta: ENTRENAR, incluye: ["/entrenar"] },
   { ruta: { ...PROGRESO, corto: "Progreso" }, incluye: ["/estadisticas"] },
   { ruta: { href: "/mas", texto: "Más", Icono: IconoMas }, incluye: ["/mas", "/calendario", "/perfil", "/ajustes"] },

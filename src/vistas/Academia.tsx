@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EtiquetaGrupo, IconoFundamento, TarjetaEjercicio, TarjetaFundamento } from "@/components/Deporte";
-import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoCalentamiento, IconoRecuperacion } from "@/components/Iconos";
+import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoCalentamiento, IconoRecuperacion, IconoRutas } from "@/components/Iconos";
 import { EnlaceBoton, EstadoVacio, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS } from "@/domain/conceptos";
 import { LECCIONES, leccionesDeFundamento } from "@/domain/lecciones";
@@ -27,6 +27,7 @@ const PENDIENTE: Partial<Record<IdFundamento, string>> = {
 
 export function VistaAcademia() {
   const aprender = [
+    { href: "/rutas", titulo: "Rutas de aprendizaje", texto: "Por dónde empezar: lecciones en orden y una prueba inicial", Icono: IconoRutas },
     { href: "/lecciones", titulo: "Lecciones", texto: `${LECCIONES.length} lecciones de 2 a 5 minutos, de principiante a experto`, Icono: IconoLecciones },
     { href: "/conceptos", titulo: "Conceptos", texto: `${CONCEPTOS.length} conceptos: reglas, posiciones y táctica`, Icono: IconoConceptos },
     { href: "/cancha", titulo: "Cancha y táctica", texto: `${ESCENAS.length} jugadas animadas sobre la cancha`, Icono: IconoCancha },

@@ -217,6 +217,14 @@ export const IconoFiltros = (p: P) => (
     <path d="M4 6h16M7 12h10M10 18h4" />
   </Icono>
 );
+export const IconoRutas = (p: P) => (
+  <Icono {...p}>
+    <circle cx="6" cy="19" r="2" />
+    <circle cx="18" cy="5" r="2" />
+    <path d="M8 19h9a3.5 3.5 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h9" />
+  </Icono>
+);
+
 export const IconoLecciones = (p: P) => (
   <Icono {...p}>
     <path d="M12 6.5C10.5 5 8 4.5 3.5 5v13c4.5-.5 7 0 8.5 1.5 1.5-1.5 4-2 8.5-1.5V5c-4.500-.5-7 0-8.500 1.5z" />

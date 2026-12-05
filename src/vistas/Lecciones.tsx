@@ -48,6 +48,11 @@ export function VistaLecciones() {
       cabecera="pista"
       entrada={`${LECCIONES.length} lecciones cortas, de 2 a 5 minutos: la idea, un ejemplo de partido, los errores habituales, ejercicios para practicarla y una pregunta.`}
     >
+      <p className="mb-4">
+        <Link href="/rutas" className="inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
+          ¿No sabes por dónde empezar? Sigue una ruta
+        </Link>
+      </p>
       <Panel className="space-y-4">
         <Grupo leyenda="Nivel" ayuda={NIVELES_LECCION.find((n) => n.id === nivel)?.descripcion}>
           <Marca tipo="radio" name="nivel" checked={nivel === null} onChange={() => setNivel(null)}>

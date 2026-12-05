@@ -1,0 +1,88 @@
+"use client";
+
+import Link from "next/link";
+import { EnlaceBoton, Pagina, Panel, Seccion } from "@/components/ui";
+import { NOMBRE_ESTADO_LECCION, estadoDeLeccion } from "@/domain/aprendizaje";
+import { leccionPorId } from "@/domain/lecciones";
+import { RUTAS_APRENDIZAJE, progresoDeRuta, type RutaAprendizaje } from "@/domain/rutas";
+import { useApp } from "@/lib/almacen";
+
+const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
+
+export function VistaRutas() {
+  return (
+    <Pagina
+      titulo="Rutas de aprendizaje"
+      cabecera="pista"
+      entrada="Lecciones en orden según lo que quieres mejorar. Es una propuesta: puedes saltarte pasos o cambiar de ruta cuando quieras."
+    >
+      <Panel>
+        <p className="font-semibold">¿No sabes por dónde empezar?</p>
+        <p className="mb-3 max-w-prose text-grada-suave">Responde 10 preguntas cortas y te proponemos una ruta. No se guarda nada.</p>
+        <EnlaceBoton href="/prueba-inicial" variante="accion">
+          Hacer la prueba inicial
+        </EnlaceBoton>
+      </Panel>
+      {RUTAS_APRENDIZAJE.map((r) => (
+        <Ruta key={r.id} ruta={r} />
+      ))}
+      <p className="mt-8">
+        <Link href="/lecciones" className={ENLACE}>
+          Ver todas las lecciones por nivel y tema
+        </Link>
+      </p>
+    </Pagina>
+  );
+}
+
+function Ruta({ ruta }: { ruta: RutaAprendizaje }) {
+  const app = useApp();
+  const progreso = app ? progresoDeRuta(ruta, app.datos.aprendizaje, app.datos.registros, app.hoy) : null;
+  const siguiente = progreso?.siguiente;
+  return (
+    <Seccion titulo={ruta.titulo} ancla={`ruta-${ruta.id}`} className="mt-8">
+      <p className="max-w-prose text-grada-suave">{ruta.descripcion}</p>
+      {progreso ? (
+        <div className="mt-2 max-w-prose">
+          <p className="font-semibold">
+            {progreso.respondidas} de {progreso.total} respondidas · {progreso.practicadas} practicadas
+          </p>
+          {/* Adorno: el texto de encima ya dice las cifras. */}
+          <div aria-hidden="true" className="mt-1 h-2 overflow-hidden rounded-full border border-borde-control">
+            <div className="h-full bg-enlace" style={{ width: `${(progreso.respondidas / progreso.total) * 100}%` }} />
+          </div>
+        </div>
+      ) : null}
+      {siguiente ? (
+        <p className="mt-3">
+          <EnlaceBoton
+            href={siguiente.estado === "por-practicar" ? `/entrenar?leccion=${siguiente.leccion.id}` : `/lecciones/${siguiente.leccion.id}`}
+            variante="secundario"
+          >
+            {siguiente.estado === "por-practicar" ? "Practicar" : siguiente.estado === "nueva" ? "Seguir con" : "Repasar"}: {siguiente.leccion.titulo}
+          </EnlaceBoton>
+        </p>
+      ) : progreso ? (
+        <p className="mt-3 font-semibold">✓ Ruta al día. Te volveremos a preguntar pasado un tiempo.</p>
+      ) : null}
+      <details className="mt-2">
+        <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Ver las {ruta.lecciones.length} lecciones</summary>
+        <ol className="list-decimal pl-6">
+          {ruta.lecciones.map((id) => {
+            const leccion = leccionPorId(id);
+            if (!leccion) return null;
+            const estado = app ? estadoDeLeccion(app.datos.aprendizaje, leccion, app.datos.registros, app.hoy) : "nueva";
+            return (
+              <li key={id}>
+                <Link href={`/lecciones/${id}`} className={ENLACE}>
+                  {leccion.titulo}
+                </Link>
+                {estado !== "nueva" ? <span className="ml-2 text-sm text-grada-suave">· {NOMBRE_ESTADO_LECCION[estado]}</span> : null}
+              </li>
+            );
+          })}
+        </ol>
+      </details>
+    </Seccion>
+  );
+}
