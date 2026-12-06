@@ -266,6 +266,42 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "consulta",
     url: "https://www.youtube.com/watch?v=h88qrSc-M-Y",
   },
+  S44: {
+    id: "S44",
+    titulo: "Futsal: ejercicio 3c2 + repliegue para entrenar las transiciones",
+    organizacion: "Fútbol-Sala: La casa del entrenador (YouTube)",
+    anio: "2024",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=QX-BD29oo0U",
+  },
+  S45: {
+    id: "S45",
+    titulo: "Futsal Toe Poke Tutorial + 3 Drills to Improve Your Shot",
+    organizacion: "André Caro Futsal (YouTube, en inglés)",
+    anio: "2025",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=PuG-Ffhc-yM",
+  },
+  S46: {
+    id: "S46",
+    titulo: "Saques de futsal: explicación de Enzo Zorrilla",
+    organizacion: "Arcomanía (YouTube)",
+    anio: "2025",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=go_AoQ8eADk",
+  },
+  S47: {
+    id: "S47",
+    titulo: "7 ejercicios de pases y controles orientados para futsal base",
+    organizacion: "Futsal Training (YouTube)",
+    anio: "2023",
+    tipo: "Vídeo de divulgación: se leyó la transcripción automática; las imágenes no se vieron",
+    lectura: "consulta",
+    url: "https://www.youtube.com/watch?v=QpLZ2VbBN0o",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

@@ -10,6 +10,7 @@ import { ESQUEMAS_FISICO_SISTEMAS } from "./esquemas-fisico-sistemas";
 import { ESQUEMAS_MARCAJE_FINTAS } from "./esquemas-marcaje-fintas";
 import { ESQUEMAS_PORTERO_FINALIZACION } from "./esquemas-portero-finalizacion";
 import { ESQUEMAS_CONTROL_BALON_PARADO } from "./esquemas-control-balon-parado";
+import { ESQUEMAS_SUPERFICIES_SAQUES } from "./esquemas-superficies-saques";
 import { ESQUEMAS_DOS_BALONES } from "./esquemas-dos-balones";
 import { ESQUEMAS_REGATE_DUELOS } from "./esquemas-regate-duelos";
 
@@ -529,6 +530,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_MARCAJE_FINTAS,
   ...ESQUEMAS_PORTERO_FINALIZACION,
   ...ESQUEMAS_CONTROL_BALON_PARADO,
+  ...ESQUEMAS_SUPERFICIES_SAQUES,
   ...ESQUEMAS_DOS_BALONES,
 ];
 

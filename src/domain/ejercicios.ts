@@ -11,6 +11,7 @@ import { FISICO_SISTEMAS } from "./ejercicios-fisico-sistemas";
 import { MARCAJE_FINTAS } from "./ejercicios-marcaje-fintas";
 import { PORTERO_FINALIZACION } from "./ejercicios-portero-finalizacion";
 import { CONTROL_BALON_PARADO } from "./ejercicios-control-balon-parado";
+import { SUPERFICIES_SAQUES } from "./ejercicios-superficies-saques";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
 
 /**
@@ -925,6 +926,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...MARCAJE_FINTAS,
   ...PORTERO_FINALIZACION,
   ...CONTROL_BALON_PARADO,
+  ...SUPERFICIES_SAQUES,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {

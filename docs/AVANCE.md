@@ -220,3 +220,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc, ESLint, 2279 unitarias (+1 `todo`), build y e2e con un worker en móvil y escritorio: rutas 8, lecciones 10, aprendizaje 4, responsive 14 y app 18. Registros `L28-*`.
 - **Incidencia:** el equipo entró en suspensión a las 15:40 durante `lecciones` (eventos de energía 42/1) y un caso agotó su tiempo al crear la página; repetido, 10/10.
 - **Codex:** `git merge-tree` de `main` con `codex/copias-concurrencia` sigue sin conflictos de texto antes de este commit.
+
+## Lote 29: Puntera, saques del portero, suela, exterior y repliegue — cerrado (2026-12-05)
+
+- **Hecho:** 5 ejercicios (143 → 148), cada uno con dibujo propio: 3 contra 2 en el que el tercero toca el poste y repliega, puntera en tres pasos, saque del portero según la distancia, pared dejando el balón pisado y pase de exterior a la carrera. Tres enlazados desde lecciones.
+- **Fuentes:** S44–S47 (transcripciones; imágenes no vistas), S24 para los 4 segundos. El de exterior no tiene fuente [P]. Detalle en `INVESTIGACION.md`.
+- **Archivos:** `ejercicios-superficies-saques.ts`, `esquemas-superficies-saques.ts`, `ejercicios.ts`, `esquemas.ts`, `fuentes.ts`, `lecciones.ts`, `ampliacion-superficies-saques.test.ts`.
+- **Corregido durante la validación:** un balón sin dueño al empezar, un defensor corriendo de lado, un cruce con el portero y una categoría incoherente; se corrigieron los datos, no las pruebas.
+- **Pruebas:** tsc, ESLint, 2339 unitarias (+1 `todo`), build, capturas de los 5 dibujos en 4 instantes sin errores y e2e de demostraciones 14, lecciones 10 y áreas 12. Registros `L29-*`.
+- **Pendiente:** revisión de un entrenador.

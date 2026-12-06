@@ -132,3 +132,18 @@ Mismo método: solo metadatos y subtítulos automáticos; **las imágenes no se 
 | S43 | Técnica de disparo, 5 ejercicios (Futsal Training, 2023) | https://www.youtube.com/watch?v=h88qrSc-M-Y | Descarga con la suela y tiro de primera; correr la banda y cortar al centro. La transcripción describe poco: la organización es propia | `tiro-pase-atras-suela`, `tiro-banda-corte-centro` |
 
 **Leídas y no usadas:** `ejCq4-d12zU` (golpeo con interior, empeine y puntera; ya cubierto por las fichas de tiro) y `LDeL7ef1E64` (juego de reposición del portero; la transcripción automática es ininteligible, así que no se dedujo nada de ella).
+
+## Vídeos de YouTube (lote 29, 2026-12-05)
+
+Mismo método: `yt-dlp` solo para metadatos y subtítulos automáticos, sin descargar vídeo ni audio. Transcripciones leídas **completas**; **las imágenes no se vieron**.
+
+| ID | Vídeo | URL | Qué se tomó | Ejercicios |
+|---|---|---|---|---|
+| S44 | 3c2 + repliegue para transiciones (La casa del entrenador, 2024) | https://www.youtube.com/watch?v=QX-BD29oo0U | Un defensor pasa y toca el poste antes de defender; tres carriles en ataque; replegar al espacio y no al balón | `def-3v2-tercero-toca-poste` |
+| S45 | Toe poke: tutorial y 3 ejercicios (André Caro Futsal, 2025, inglés) | https://www.youtube.com/watch?v=PuG-Ffhc-yM | Apoyo más atrás que en otros golpeos; parado → control, rodar y golpear → de primera | `tiro-puntera-tres-pasos` |
+| S46 | Saques de futsal (Arcomanía, 2025) | https://www.youtube.com/watch?v=go_AoQ8eADk | Qué lanzamiento usa para cada distancia: rodado, media altura al contraataque, hombro y gancho | `por-saque-segun-distancia` |
+| S47 | 7 ejercicios de pases y controles (Futsal Training, 2023) | https://www.youtube.com/watch?v=QpLZ2VbBN0o | La variante de la pared que deja el balón pisado al compañero que entra | `pas-pared-balon-pisado` |
+
+**Inferido (no está en la fuente):** medidas, dosis, reparto de personas, progresiones y riesgos. El «pase de exterior a la carrera» no tiene fuente.
+
+**Leídas y no usadas:** `KzuXztAAAMs` (transiciones con apoyos de fondo; la organización no se entiende sin ver las imágenes) y `Xo4HBMvTyzA` (mecanizar el saque con palo y bandas atadas; no se incluye material atado sin supervisión). `Vx93pgeiU8I` no tenía subtítulos.

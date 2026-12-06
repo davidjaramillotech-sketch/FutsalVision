@@ -147,7 +147,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Pisarlo y quedarte mirándolo.",
       "Usar siempre el mismo pie.",
     ],
-    ejercicios: ["reg-suela", "hab-proteccion-suela", "pas-suela-companero"],
+    ejercicios: ["reg-suela", "hab-proteccion-suela", "pas-suela-companero", "pas-pared-balon-pisado"],
     pregunta: {
       enunciado: "Al pisar el balón, ¿dónde está tu peso?",
       opciones: [
@@ -553,7 +553,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Recibir una cesión que no puedes tocar.",
       "Sacar a un compañero con el rival encima.",
     ],
-    ejercicios: ["por-pies-pared", "por-pisar-cambiar-pie", "jue-salida-presion"],
+    ejercicios: ["por-pies-pared", "por-pisar-cambiar-pie", "jue-salida-presion", "por-saque-segun-distancia"],
     pregunta: {
       enunciado: "Sacas a un compañero, él te la devuelve sin que ningún rival la toque y estás en tu mitad. ¿Puedes tocarla?",
       opciones: [
@@ -708,7 +708,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Ir dos a por el que conduce.",
       "Volver pegado a la banda, por el camino largo.",
     ],
-    ejercicios: ["def-repliegue", "jue-transicion-oleadas", "jue-2v1-repliegue-dos-porterias"],
+    ejercicios: ["def-repliegue", "jue-transicion-oleadas", "jue-2v1-repliegue-dos-porterias", "def-3v2-tercero-toca-poste"],
     pregunta: {
       enunciado: "Vuelves el último tras la pérdida. ¿Hacia dónde corres primero?",
       opciones: [
