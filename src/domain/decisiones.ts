@@ -1,6 +1,7 @@
 import { atacante, defensor, pelota, porteroDe, ruta } from "./escenas-ampliacion";
 import { SITUACIONES_DEFENSA } from "./decisiones-defensa";
 import { SITUACIONES_SISTEMAS } from "./decisiones-sistemas";
+import { SITUACIONES_TRANSICION } from "./decisiones-transicion";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
 /**
@@ -25,6 +26,8 @@ export interface Situacion {
   id: string;
   titulo: string;
   pregunta: string;
+  /** Qué dato de la situación haría cambiar la mejor opción: ninguna es correcta en todos los casos. */
+  cambiaria: string;
   /** La jugada hasta el momento de decidir: su duración es ese momento. */
   base: Escena;
   opciones: RamaDecision[];
@@ -56,6 +59,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
     id: "decide-2v1",
     titulo: "2 contra 1",
     pregunta: "El defensor ha salido a por ti y tu compañero está libre a tu derecha. ¿Qué haces?",
+    cambiaria: "Si el defensor no sale a por ti y se queda tapando el pase, avanza y finaliza tú.",
     base: {
       id: "decide-2v1",
       titulo: "2 contra 1: ¿qué haces?",
@@ -137,6 +141,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
     id: "decide-defensa-1v2",
     titulo: "Defender 1 contra 2",
     pregunta: "Eres el único defensor y el poseedor avanza. ¿Qué haces?",
+    cambiaria: "Si el balón se le va largo o se queda de espaldas, puedes salir a robarlo.",
     base: {
       id: "decide-defensa-1v2",
       titulo: "1 contra 2: ¿qué haces?",
@@ -224,6 +229,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
     id: "decide-salida",
     titulo: "Salida de presión",
     pregunta: "Recibes en la banda con un rival encima. ¿Qué haces?",
+    cambiaria: "Si el rival no te sigue y te deja sitio, controla orientado y avanza sin pared.",
     base: {
       id: "decide-salida",
       titulo: "Salida de presión: ¿qué haces?",
@@ -306,6 +312,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
     id: "decide-segundo-palo",
     titulo: "El balón en la banda contraria",
     pregunta: "Tu compañero llega con ventaja por la izquierda y tú estás en la derecha. ¿Dónde vas?",
+    cambiaria: "Si perderíais el balón y nadie quedara atrás, conviene quedarte a cubrir en vez de atacar el palo.",
     base: {
       id: "decide-segundo-palo",
       titulo: "Banda contraria: ¿dónde vas?",
@@ -387,4 +394,4 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   },
 ];
 
-export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA];
+export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA, ...SITUACIONES_TRANSICION];

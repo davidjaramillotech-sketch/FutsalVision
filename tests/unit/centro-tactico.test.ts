@@ -82,6 +82,10 @@ describe("situaciones «Decide tú»", () => {
     }
   });
 
+  it("cada una dice qué haría cambiar la mejor opción: ninguna vale para todos los casos", () => {
+    for (const s of SITUACIONES) expect(s.cambiaria, s.id).toMatch(/^Si .{30,}\.$/);
+  });
+
   it("la correcta no está siempre en la misma posición", () => {
     expect(new Set(SITUACIONES.map((s) => s.opciones.findIndex((o) => o.correcta))).size).toBeGreaterThan(1);
   });

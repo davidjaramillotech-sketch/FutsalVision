@@ -14,6 +14,7 @@ export const SITUACIONES_SISTEMAS: readonly Situacion[] = [
     id: "decide-pivot",
     titulo: "Pívot de espaldas",
     pregunta: "Recibes de espaldas con el defensor pegado a tu cuerpo y tu cierre llega desde atrás. ¿Qué haces?",
+    cambiaria: "Si nadie llega a apoyarte y el defensor se queda en un lado, gira hacia el otro.",
     base: {
       id: "decide-pivot",
       titulo: "Pívot de espaldas: ¿qué haces?",

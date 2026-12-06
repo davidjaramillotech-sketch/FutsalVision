@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { escenaDeRama, type Situacion } from "@/domain/decisiones";
 import { ReproductorEscena } from "./ReproductorEscena";
-import { Boton, Evidencia } from "./ui";
+import { Boton } from "./ui";
 
 /**
  * Una situación «Decide tú»: se ve la jugada hasta el momento clave, se elige y se reproduce la
@@ -52,6 +52,9 @@ export function DecideTu({ situacion }: { situacion: Situacion }) {
           <div className={`max-w-prose rounded-(--radius-control) border-l-4 px-4 py-3 ${rama.correcta ? "border-ok bg-ok-clara" : "border-peto-oscuro bg-aviso-clara"}`}>
             <p className="font-semibold">{rama.correcta ? "Buena decisión" : "Hay una opción mejor"}</p>
             <p>{rama.consecuencia}</p>
+            <p className="mt-2">
+              <span className="font-semibold">Cuándo cambiaría:</span> {situacion.cambiaria}
+            </p>
             <p className="mt-1 text-sm">Pulsa «Continuar» (o «Paso siguiente») para ver qué pasa.</p>
           </div>
         ) : (
@@ -63,11 +66,6 @@ export function DecideTu({ situacion }: { situacion: Situacion }) {
           Volver a la situación
         </Boton>
       ) : null}
-      <Evidencia
-        nivel={situacion.base.nivelEvidencia}
-        fuentes={situacion.base.fuentes}
-        sinFuente="Situación de práctica habitual, sin una fuente publicada concreta."
-      />
     </div>
   );
 }

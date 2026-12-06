@@ -236,3 +236,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Archivos:** `sesion.ts`, `Entrenar.tsx` (dos líneas y una frase, lejos de los cambios de Codex), `contador-carga.test.ts` (visto fallar antes).
 - **Pruebas:** tsc, ESLint, 2350 unitarias (+1 `todo`), build y e2e con un worker: personalización 8, áreas 12, recorridos 9 (+1 omitida a propósito), sesión robustez 12, sesión persistente 32 y app 18. Registros `L30-*`.
 - **Incidencia:** el equipo se suspendió varias veces; un caso de sesión persistente y otro de app agotaron su tiempo durante la suspensión y, repetidos, pasan.
+
+## Lote 31: «Decide tú» de transición, banda y portero-jugador — cerrado (2026-12-05)
+
+- **Nuevo:** 3 situaciones (8→11): contraataque 3 contra 2, recibir presionado en tu banda y defender al portero-jugador, cada una con tres opciones animadas (`decisiones-transicion.ts`). Práctica de campo [P]; S3 solo como contexto de los principios.
+- **Criterio:** las 11 situaciones dicen ahora «Cuándo cambiaría», para no presentar una decisión como válida en todos los casos.
+- **Fallo corregido:** «Decide tú» mostraba la fuente dos veces (la ya pone el reproductor).
+- **Datos corregidos antes de publicar:** requisito de participantes y varias trayectorias del balón que atravesaban a un jugador; se corrigieron las jugadas, no las pruebas.
+- **Pruebas:** tsc, ESLint, 2375 unitarias (+1 `todo`), build y e2e con un worker: centro táctico 12, responsive 14 y app 18. Captura móvil revisada sin errores de consola. Registros `L31-*`.
+- **Pendiente:** el selector de situaciones ya tiene 11 opciones y en móvil empuja la cancha hacia abajo; conviene agruparlo. Falta la revisión de un entrenador.

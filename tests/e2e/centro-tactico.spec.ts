@@ -66,6 +66,19 @@ test("las jugadas defensivas se filtran por tipo y «Decide tú» explica el lad
   await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("llegas a cubrir");
 });
 
+test("«Decide tú»: cada consecuencia dice qué haría cambiar la decisión, y se puede decidir contra el portero-jugador", async ({ page }) => {
+  await page.goto("/cancha");
+  await page.getByRole("group", { name: "Situación" }).getByText("Contraataque 3 contra 2", { exact: true }).click();
+  await page.getByText("Seguir hasta que uno salga y pasar al libre", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("Cuándo cambiaría: Si un defensor sale pronto");
+
+  await page.getByRole("group", { name: "Situación" }).getByText("Defiendes al portero-jugador", { exact: true }).click();
+  await page.getByText("Ir dos a por el balón", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("rematan solos");
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});
+
 test("las jugadas se presentan por categorías y se puede ir y volver entre la lista y la elegida", async ({ page }) => {
   await page.goto("/cancha");
   await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
