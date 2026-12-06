@@ -147,3 +147,20 @@ Mismo método: `yt-dlp` solo para metadatos y subtítulos automáticos, sin desc
 **Inferido (no está en la fuente):** medidas, dosis, reparto de personas, progresiones y riesgos. El «pase de exterior a la carrera» no tiene fuente.
 
 **Leídas y no usadas:** `KzuXztAAAMs` (transiciones con apoyos de fondo; la organización no se entiende sin ver las imágenes) y `Xo4HBMvTyzA` (mecanizar el saque con palo y bandas atadas; no se incluye material atado sin supervisión). `Vx93pgeiU8I` no tenía subtítulos.
+
+## Tiro: superficie, altura y pierna menos hábil (lote 33, 2026-12-06)
+
+Búsqueda en español, portugués e inglés con `yt-dlp` (solo metadatos y subtítulos automáticos; YouTube limitó las peticiones con un 429 y no se insistió) y con la búsqueda web gratuita.
+
+| ID | Fuente | Qué se tomó | Verificación | Ejercicios |
+|---|---|---|---|---|
+| S48 | FIFA Training Centre, «Circuito de golpeo/finalización» (fútbol playa, PDF de una página, sin fecha) | Secuencia: balón elevado al pecho, control, conducción corta y tiro; el portero entrena reflejos | Texto y dibujo vistos completos. Es de **fútbol playa**: solo se adapta la secuencia | `tiro-control-pecho-y-tiro` |
+
+**Inferido (no está en la fuente):** todas las medidas, dosis, progresiones, regresiones y riesgos; las tres alturas y la regla de puntos dobles son montajes propios. `tiro-empeine-tras-enganche`, `tiro-tres-alturas` y `tiro-pierna-menos-habil-doble-valor` no tienen fuente publicada: son práctica de campo [P].
+
+**Leída y no usada como fuente:** `ejCq4-d12zU` (D. T. Gabriel Villalba, «Cómo patear el balón en fútbol sala», 2024). Se leyó la transcripción automática completa (no las imágenes). Explica que el empeine se usa con el balón a un lado tras un enganche y la puntera con el cuerpo de frente, y que el punto de contacto decide la altura. **No se cita ni se enlaza** porque a mitad del vídeo incluye el patrocinio de una casa de apuestas, publicidad inapropiada para menores. La idea general del enganche es técnica común, redactada de nuevo en las fichas.
+
+**Leída y descartada:** artículo de EF Deportes n.º 150 (2010), sistema de ejercicios de golpeo con empeine en una escuela técnica: estudio preexperimental sin grupo de control, de fútbol 11. No respalda nada del futsal.
+
+**Sin leer por el límite de YouTube:** `ydclfbT_xlQ` (Muleke Zika, golpeo fuerte en futsal), `80RG-khStEE` (Método do Futsal, cuatro golpeos) y `DvfMY1yZNx0` (Marcelo Belletti, cuatro ejercicios de finalización). Quedan para otro lote.
+

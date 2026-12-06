@@ -302,6 +302,15 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "consulta",
     url: "https://www.youtube.com/watch?v=QpLZ2VbBN0o",
   },
+  S48: {
+    id: "S48",
+    titulo: "Circuito de golpeo/finalización (fútbol playa)",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de una página (texto y dibujo vistos). Es de fútbol playa: aquí solo se toma la secuencia control, conducción corta y tiro",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/FIFA_Session_Plan_shooting-ES.pdf",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

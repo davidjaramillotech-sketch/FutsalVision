@@ -677,7 +677,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Buscar siempre potencia, aunque no haya sitio.",
       "Tirar desde un ángulo muy cerrado con un compañero solo en el segundo palo.",
     ],
-    ejercicios: ["tiro-interior-colocado", "tiro-puntera-dianas", "tiro-juego-zonas"],
+    ejercicios: ["tiro-interior-colocado", "tiro-puntera-dianas", "tiro-juego-zonas", "tiro-empeine-tras-enganche", "tiro-pierna-menos-habil-doble-valor"],
     pregunta: {
       enunciado: "Tienes el defensor encima y poco espacio. ¿Qué remate encaja mejor?",
       opciones: [
