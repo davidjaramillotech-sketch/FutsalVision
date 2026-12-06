@@ -245,3 +245,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Datos corregidos antes de publicar:** requisito de participantes y varias trayectorias del balón que atravesaban a un jugador; se corrigieron las jugadas, no las pruebas.
 - **Pruebas:** tsc, ESLint, 2375 unitarias (+1 `todo`), build y e2e con un worker: centro táctico 12, responsive 14 y app 18. Captura móvil revisada sin errores de consola. Registros `L31-*`.
 - **Pendiente:** el selector de situaciones ya tiene 11 opciones y en móvil empuja la cancha hacia abajo; conviene agruparlo. Falta la revisión de un entrenador.
+
+## Integración de prueba de las ramas de Codex — PENDIENTE de validar (2026-12-05)
+
+- **Dónde:** rama local `integracion/codex-sobre-lote31` (worktree temporal `scratchpad/integracion`; si la carpeta desaparece, la rama sigue en el repositorio). `main`, `codex/copias-concurrencia` y `codex/estabilidad-offline` no se han tocado.
+- **Hecho:** las dos ramas fusionan sin conflictos de texto sobre el lote 31. En la mezcla pasaron tsc, ESLint, 2388 unitarias y, en navegador, 17 de 18 archivos.
+- **Regresión encontrada:** `guia.spec` falla 2 de 12 en la mezcla y pasa 12/12 en `main`. La rama de copias hace que el guardado al cerrar (`pagehide`) espere un bloqueo entre pestañas; la página muere antes y se pierden hasta 10 s de cronómetro. **No fusionar la rama de copias sin resolverlo.**
+- **Corrección propuesta (commit `efd3884`, SIN validar en navegador):** `guardarBorradorAlCerrar` escribe en el momento con las mismas comprobaciones de conflicto y no toca nada con una restauración a medias. Pasan tsc, ESLint y 2392 unitarias (4 nuevas, vistas fallar antes).
+- **Falta:** compilar la rama y repetir `guia`, `sesion-persistente`, `sesion-robustez`, `copias`, `offline`, `app` y `recorridos`. La tanda se detuvo por falta de memoria del equipo antes de generar resultados.
+
+## Lote 32: Selector de «Decide tú» agrupado — escrito, SIN validar (2026-12-05)
+
+- Las 11 situaciones pasan de 11 botones a una lista desplegable agrupada (Atacando, Defendiendo, Al perder o recuperar). Cambios sin confirmar en el árbol de `main`: `decisiones*.ts`, `CanchaTactica.tsx` y `centro-tactico` (unitaria y e2e).
+- **Falta:** tsc, ESLint, unitarias, build, e2e de centro táctico, app y responsive, y captura móvil.
