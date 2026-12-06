@@ -22,9 +22,17 @@ export interface RamaDecision {
   duracion: number;
 }
 
+export const FASES_DECISION = [
+  { id: "ataque", nombre: "Atacando" },
+  { id: "defensa", nombre: "Defendiendo" },
+  { id: "transicion", nombre: "Al perder o recuperar" },
+] as const;
+
 export interface Situacion {
   id: string;
   titulo: string;
+  /** Para agrupar la lista de situaciones. */
+  fase: (typeof FASES_DECISION)[number]["id"];
   pregunta: string;
   /** Qué dato de la situación haría cambiar la mejor opción: ninguna es correcta en todos los casos. */
   cambiaria: string;
@@ -58,6 +66,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   {
     id: "decide-2v1",
     titulo: "2 contra 1",
+    fase: "ataque",
     pregunta: "El defensor ha salido a por ti y tu compañero está libre a tu derecha. ¿Qué haces?",
     cambiaria: "Si el defensor no sale a por ti y se queda tapando el pase, avanza y finaliza tú.",
     base: {
@@ -140,6 +149,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   {
     id: "decide-defensa-1v2",
     titulo: "Defender 1 contra 2",
+    fase: "defensa",
     pregunta: "Eres el único defensor y el poseedor avanza. ¿Qué haces?",
     cambiaria: "Si el balón se le va largo o se queda de espaldas, puedes salir a robarlo.",
     base: {
@@ -228,6 +238,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   {
     id: "decide-salida",
     titulo: "Salida de presión",
+    fase: "ataque",
     pregunta: "Recibes en la banda con un rival encima. ¿Qué haces?",
     cambiaria: "Si el rival no te sigue y te deja sitio, controla orientado y avanza sin pared.",
     base: {
@@ -311,6 +322,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   {
     id: "decide-segundo-palo",
     titulo: "El balón en la banda contraria",
+    fase: "ataque",
     pregunta: "Tu compañero llega con ventaja por la izquierda y tú estás en la derecha. ¿Dónde vas?",
     cambiaria: "Si perderíais el balón y nadie quedara atrás, conviene quedarte a cubrir en vez de atacar el palo.",
     base: {

@@ -254,7 +254,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Corrección propuesta (commit `efd3884`, SIN validar en navegador):** `guardarBorradorAlCerrar` escribe en el momento con las mismas comprobaciones de conflicto y no toca nada con una restauración a medias. Pasan tsc, ESLint y 2392 unitarias (4 nuevas, vistas fallar antes).
 - **Falta:** compilar la rama y repetir `guia`, `sesion-persistente`, `sesion-robustez`, `copias`, `offline`, `app` y `recorridos`. La tanda se detuvo por falta de memoria del equipo antes de generar resultados.
 
-## Lote 32: Selector de «Decide tú» agrupado — escrito, SIN validar (2026-12-05)
+## Lote 32: Selector de «Decide tú» agrupado — cerrado (2026-12-06)
 
-- Las 11 situaciones pasan de 11 botones a una lista desplegable agrupada (Atacando, Defendiendo, Al perder o recuperar). Cambios sin confirmar en el árbol de `main`: `decisiones*.ts`, `CanchaTactica.tsx` y `centro-tactico` (unitaria y e2e).
-- **Falta:** tsc, ESLint, unitarias, build, e2e de centro táctico, app y responsive, y captura móvil.
+- **Hecho:** las 11 situaciones pasan de 11 botones a una lista desplegable agrupada (Atacando 6, Defendiendo 3, Al perder o recuperar 2). En móvil la cancha aparece de inmediato en vez de quedar bajo la lista. No cambian ids, escenas ni datos guardados.
+- **Archivos:** `decisiones*.ts` (campo `fase`), `CanchaTactica.tsx`, `centro-tactico` (unitaria y e2e: agrupación y elección solo con el teclado).
+- **Pruebas:** tsc, ESLint, 2376 unitarias (+1 `todo`), build y e2e con un worker: centro táctico 14, responsive 14 y app 18 (incluye axe en `/cancha`). Captura móvil sin errores de consola. Registros `L32-*`.
+- **Nota:** la primera ejecución falló 2 pruebas por mi propia etiqueta ambigua («Situación» coincidía también con «Momento de la situación»); se corrigió la prueba con coincidencia exacta, no el comportamiento.

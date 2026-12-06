@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SITUACIONES, escenaDeRama } from "@/domain/decisiones";
+import { FASES_DECISION, SITUACIONES, escenaDeRama } from "@/domain/decisiones";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { ESCENAS, escenaPorId, pasoActivo, posicionesEn, recorrido, validarEscena, type Escena } from "@/domain/escenas";
 import { FICHAS_TACTICAS, NOMBRE_TIPO_JUGADA } from "@/domain/fichas-tacticas";
@@ -84,6 +84,12 @@ describe("situaciones «Decide tú»", () => {
 
   it("cada una dice qué haría cambiar la mejor opción: ninguna vale para todos los casos", () => {
     for (const s of SITUACIONES) expect(s.cambiaria, s.id).toMatch(/^Si .{30,}\.$/);
+  });
+
+  it("cada situación pertenece a un momento del juego y ningún grupo queda vacío", () => {
+    const fases = FASES_DECISION.map((f) => f.id);
+    for (const s of SITUACIONES) expect(fases, s.id).toContain(s.fase);
+    for (const f of fases) expect(SITUACIONES.some((s) => s.fase === f), f).toBe(true);
   });
 
   it("la correcta no está siempre en la misma posición", () => {

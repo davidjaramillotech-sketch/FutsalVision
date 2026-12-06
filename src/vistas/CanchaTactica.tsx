@@ -5,8 +5,8 @@ import { DecideTu } from "@/components/DecideTu";
 import { TarjetaEjercicio } from "@/components/Deporte";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
-import { Aviso, Cargando, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion } from "@/components/ui";
-import { SITUACIONES } from "@/domain/decisiones";
+import { Aviso, Campo, Cargando, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion } from "@/components/ui";
+import { FASES_DECISION, SITUACIONES } from "@/domain/decisiones";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { ESCENAS, escenasPara, type Escena } from "@/domain/escenas";
 import {
@@ -106,13 +106,22 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
       <Seccion titulo="Decide tú">
         <p className="mb-4 max-w-prose text-grada-suave">La jugada se para en el momento clave: elige y mira la consecuencia.</p>
         <Panel className="mb-4">
-          <Grupo leyenda="Situación">
-            {SITUACIONES.map((s) => (
-              <Marca key={s.id} tipo="radio" name="situacion" checked={situacionId === s.id} onChange={() => setSituacionId(s.id)}>
-                {s.titulo}
-              </Marca>
-            ))}
-          </Grupo>
+          <Campo etiqueta="Situación" ayuda={`${SITUACIONES.length} situaciones, agrupadas por momento del juego.`}>
+            {(attrs) => (
+              <select {...attrs} className="control" value={situacionId ?? ""} onChange={(e) => setSituacionId(e.target.value || null)}>
+                <option value="">Elige una situación</option>
+                {FASES_DECISION.map((f) => (
+                  <optgroup key={f.id} label={f.nombre}>
+                    {SITUACIONES.filter((s) => s.fase === f.id).map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.titulo}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
+          </Campo>
         </Panel>
         {situacion ? <DecideTu key={situacion.id} situacion={situacion} /> : null}
       </Seccion>

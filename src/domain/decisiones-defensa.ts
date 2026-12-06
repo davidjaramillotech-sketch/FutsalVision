@@ -14,6 +14,7 @@ export const SITUACIONES_DEFENSA: readonly Situacion[] = [
   {
     id: "decide-lado-lejano",
     titulo: "Defiendes lejos del balón",
+    fase: "defensa",
     pregunta: "El balón se va a la banda contraria y tú marcas al ala del lado lejano. ¿Dónde te colocas?",
     cambiaria: "Si tu marca está cerca del balón o el pase hacia ella es corto, quédate más pegado.",
     base: {
@@ -98,6 +99,7 @@ export const SITUACIONES_DEFENSA: readonly Situacion[] = [
   {
     id: "decide-tras-perdida",
     titulo: "Acabas de perder el balón",
+    fase: "transicion",
     pregunta: "Te quitan el balón en la banda y tienes un compañero detrás que puede cubrir. ¿Qué haces?",
     cambiaria: "Si no hay nadie detrás que cubra, no te lances: retrocede entre el balón y tu portería.",
     base: {
@@ -184,6 +186,7 @@ export const SITUACIONES_DEFENSA: readonly Situacion[] = [
   {
     id: "decide-dejar-espacio",
     titulo: "Tu compañero va a encarar",
+    fase: "ataque",
     pregunta: "Tu ala recibe en la banda para encarar a su defensor y tú estás muy cerca, con el tuyo detrás. ¿Qué haces?",
     cambiaria: "Si tu compañero está tapado y no puede encarar, acércate a ofrecerle un apoyo.",
     base: {

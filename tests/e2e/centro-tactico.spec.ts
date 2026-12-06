@@ -27,7 +27,7 @@ test("las jugadas de sistemas se estudian con su ficha, el paso a paso y las cla
 
 test("«Decide tú»: el pívot de espaldas explica cada decisión y la correcta se reconoce", async ({ page }) => {
   await page.goto("/cancha");
-  await page.getByRole("group", { name: "Situación" }).getByText("Pívot de espaldas", { exact: true }).click();
+  await page.getByLabel("Situación", { exact: true }).selectOption({ label: "Pívot de espaldas" });
   await expect(page.getByText(/Recibes de espaldas con el defensor pegado/)).toBeVisible();
 
   await page.getByText("Girar de golpe", { exact: true }).click();
@@ -44,7 +44,7 @@ test("la cancha táctica con las jugadas nuevas no tiene infracciones de accesib
   await page.goto("/cancha");
   await page.getByText("Ver también las que necesitan más gente", { exact: true }).click();
   await page.getByRole("group", { name: "Jugada" }).getByText("Pívot: proteger, girar y tirar", { exact: true }).click();
-  await page.getByRole("group", { name: "Situación" }).getByText("Pívot de espaldas", { exact: true }).click();
+  await page.getByLabel("Situación", { exact: true }).selectOption({ label: "Pívot de espaldas" });
   await expect(page.getByRole("heading", { level: 1, name: "Cancha táctica" })).toBeVisible();
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
@@ -59,7 +59,7 @@ test("las jugadas defensivas se filtran por tipo y «Decide tú» explica el lad
     await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeVisible();
   }
 
-  await page.getByRole("group", { name: "Situación" }).getByText("Defiendes lejos del balón", { exact: true }).click();
+  await page.getByLabel("Situación", { exact: true }).selectOption({ label: "Defiendes lejos del balón" });
   await page.getByText("Quedarme pegado a mi marca", { exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("nadie cubre el centro");
   await page.getByText("Cerrarme hacia el centro viendo balón y marca", { exact: true }).click();
@@ -68,15 +68,28 @@ test("las jugadas defensivas se filtran por tipo y «Decide tú» explica el lad
 
 test("«Decide tú»: cada consecuencia dice qué haría cambiar la decisión, y se puede decidir contra el portero-jugador", async ({ page }) => {
   await page.goto("/cancha");
-  await page.getByRole("group", { name: "Situación" }).getByText("Contraataque 3 contra 2", { exact: true }).click();
+  await page.getByLabel("Situación", { exact: true }).selectOption({ label: "Contraataque 3 contra 2" });
   await page.getByText("Seguir hasta que uno salga y pasar al libre", { exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("Cuándo cambiaría: Si un defensor sale pronto");
 
-  await page.getByRole("group", { name: "Situación" }).getByText("Defiendes al portero-jugador", { exact: true }).click();
+  await page.getByLabel("Situación", { exact: true }).selectOption({ label: "Defiendes al portero-jugador" });
   await page.getByText("Ir dos a por el balón", { exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("rematan solos");
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
+});
+
+test("las situaciones se agrupan por momento del juego y se eligen solo con el teclado", async ({ page }) => {
+  await page.goto("/cancha");
+  const lista = page.getByLabel("Situación", { exact: true });
+  await expect(lista.locator("optgroup")).toHaveCount(3);
+  await expect(lista.locator("optgroup").first()).toHaveAttribute("label", "Atacando");
+  await expect(lista).toHaveValue("");
+  await lista.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByText("El defensor ha salido a por ti y tu compañero está libre a tu derecha")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "Pasar ahora a tu compañero" })).toBeAttached();
 });
 
 test("las jugadas se presentan por categorías y se puede ir y volver entre la lista y la elegida", async ({ page }) => {

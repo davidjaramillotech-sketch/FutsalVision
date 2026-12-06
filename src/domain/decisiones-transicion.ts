@@ -14,6 +14,7 @@ export const SITUACIONES_TRANSICION: readonly Situacion[] = [
   {
     id: "decide-contra-3v2",
     titulo: "Contraataque 3 contra 2",
+    fase: "transicion",
     pregunta: "Conduces por el centro con un compañero en cada banda y dos defensores que aún no han salido a por ti. ¿Qué haces?",
     cambiaria: "Si un defensor sale pronto a por ti, ya no hace falta conducir más: pasa en ese momento al lado que deja libre.",
     base: {
@@ -104,6 +105,7 @@ export const SITUACIONES_TRANSICION: readonly Situacion[] = [
   {
     id: "decide-presion-banda",
     titulo: "Presionado en tu banda",
+    fase: "ataque",
     pregunta: "Recibes en tu mitad, de espaldas y pegado a la banda, con un rival encima. Tu cierre está detrás. ¿Qué haces?",
     cambiaria: "Si el rival se queda lejos y ves campo delante, sí conviene girar con el primer toque y avanzar.",
     base: {
@@ -185,6 +187,7 @@ export const SITUACIONES_TRANSICION: readonly Situacion[] = [
   {
     id: "decide-portero-jugador-rival",
     titulo: "Defiendes al portero-jugador",
+    fase: "defensa",
     pregunta: "El rival ataca con cinco y el balón va a su ala, en tu zona. Sois cuatro. ¿Qué haces?",
     cambiaria: "Si el que recibe controla mal o queda de espaldas, el más cercano puede saltar a robar mientras los otros tres cierran el centro.",
     base: {
