@@ -177,7 +177,19 @@ Hallazgo: la FIFA publica planes de sesión de **futsal en español** (PDF de un
 
 **Inferido (no está en los planes):** dosis, series, progresiones, regresiones, errores frecuentes, riesgos y la adaptación a 8 de campo y 2 porteros (los planes organizan tres equipos de 5 con rotación; aquí se juega con dos equipos). En S49 la frase «uno de los defensores debe permanecer en su propio campo» se interpretó como que ese defensor no sale de su mitad.
 
-**Descargadas, sin leer todavía:** `futsal_defending_the_edge-ES`, `futsal_playing_out_from_the_back_under_pressure-ES`, `futsal_defending_the_goal-ES`, `futsal_defending-mid-range-shots-ES`, `futsal_ball-control-ES`. Quedan para otros lotes.
+**Descargadas y leídas después (lote 35):** `futsal_defending_the_edge-ES`, `futsal_defending_the_goal-ES` y `futsal_defending-mid-range-shots-ES` (usadas); `futsal_playing_out_from_the_back_under_pressure-ES` y `futsal_ball-control-ES` (leídas completas, aún sin ejercicio).
 
 **Búsqueda web:** el único plan de la FIFA que menciona un plazo de 5 segundos tras perder el balón (`FIFA_Session_Plan_Boubou_ES`) no indica si es de futsal ni de fútbol 11, por lo que no se usa.
+
+## Portero: planes de futsal de la FIFA (lote 35, 2026-12-06)
+
+Mismos PDF de una o dos páginas de `fifatrainingcentre.com/media/native/test/`, leídos **completos, texto y dibujos**. Son planes de portero con 3 o 4 porteros y 6 atacantes; aquí se adaptan a un portero con 2 o 3 compañeros.
+
+| ID | Plan (FIFA Training Centre, sin fecha) | Qué se tomó | Ejercicio |
+|---|---|---|---|
+| S53 | `futsal_defending_the_edge-ES`: defender el borde del área | Zona de 15 × 20 m, línea de conos a 9 m; el atacante controla y tiene 3 s (2 toques tras un rechace); el portero solo sale para despejar o desviar con el pie | `por-borde-area-tres-segundos` |
+| S54 | `futsal_defending_the_goal-ES`: defender desde la línea de meta | Atacante en el área (segundo palo) y parejas en dos zonas de banda de 5 m; balón al área o a la banda; el portero se mantiene entre el balón y la línea de meta; paso de valla deslizando el talón | `por-linea-meta-dos-opciones` |
+| S55 | `futsal_defending-mid-range-shots-ES`: defender ante disparos desde media distancia | Franja central de 2 × 20 m; el atacante elige remate de primeras o control orientado (3 s); el portero sale en cuanto detecta que controla | `por-leer-primer-toque-media-distancia` |
+
+**Inferido (no está en los planes):** dosis, progresiones, regresiones, errores frecuentes, riesgos y el reparto con un solo portero (los planes usan 3 o 4 porteros que rotan). **Se dejó fuera:** el contraataque tras blocaje de S55 y el «punto de 5 metros» que el atacante pisa, porque la medida del plan no es clara; el 2 contra 1 tras blocaje de S54 aparece solo como progresión.
 

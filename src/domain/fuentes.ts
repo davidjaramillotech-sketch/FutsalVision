@@ -347,6 +347,33 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "completa",
     url: "https://www.fifatrainingcentre.com/media/native/test/futsal_using-the-pivot-overcome-press-ES.pdf",
   },
+  S53: {
+    id: "S53",
+    titulo: "Futsal: defender el borde del área",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, de una o dos páginas (se vieron el texto y los dibujos)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_defending_the_edge-ES.pdf",
+  },
+  S54: {
+    id: "S54",
+    titulo: "Futsal: defender desde la línea de meta",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, de una o dos páginas (se vieron el texto y los dibujos)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_defending_the_goal-ES.pdf",
+  },
+  S55: {
+    id: "S55",
+    titulo: "Futsal: defender ante disparos desde media distancia",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, de una o dos páginas (se vieron el texto y los dibujos)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_defending-mid-range-shots-ES.pdf",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

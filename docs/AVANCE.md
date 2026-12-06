@@ -278,3 +278,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Lecciones:** enlazados desde «Presión alta», «Salida de presión» y «Presionar y cubrir».
 - **Pruebas:** tsc, ESLint y 2418 unitarias, build y e2e con un worker: demostraciones 14, áreas 12, lecciones 10 y app 18 (registros `L34-*`).
 
+## Lote 35: Portero desde planes de futsal de la FIFA — cerrado (2026-12-06)
+
+- **Nuevo (156→159 ejercicios, de portero):** `por-borde-area-tres-segundos` (el atacante tiene 3 segundos y el portero solo sale a despejar), `por-leer-primer-toque-media-distancia` (salir si el atacante controla, quedarse si tira de primeras) y `por-linea-meta-dos-opciones` (balón al área o a la banda, siempre entre el balón y la línea de meta). Los tres se pueden hacer con un portero y de 2 a 3 compañeros.
+- **Fuentes:** S53–S55, tres planes oficiales de **futsal** de la FIFA, leídos completos con sus dibujos (`docs/INVESTIGACION.md`).
+- **Demostraciones:** ninguna (rotación de porteros, dos bandas y zonas con conos); sin demostración hay 20 ejercicios.
+- **Lecciones:** enlazados desde «Portero: muévete en arco y espera el golpeo» y «Portero: cuándo salir en el 1 contra 1».
+- **Pruebas:** tsc, ESLint y 2428 unitarias, build y e2e con un worker: demostraciones 14, áreas 12, lecciones 10 y app 18 (registros `L35-*`).
+

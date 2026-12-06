@@ -203,6 +203,9 @@ const PENDIENTES = [
   // Lote 34: 8 jugadores de campo y 2 porteros sobre pista completa; una ronda legible no cabe en la vista
   // cenital sin que las piezas se solapen, y un dibujo recortado no sería fiel al plan.
   "def-presion-cruce-conduciendo", "def-presion-bloque-bajo-pase-banda", "def-bloque-medio-franjas", "jue-pivot-salida-por-zonas",
+  // Lote 35: ejercicios de portero con rotación de varios porteros, balones en dos bandas o zonas con conos;
+  // una ronda legible no cabe en la vista cenital sin recortar el plan.
+  "por-borde-area-tres-segundos", "por-leer-primer-toque-media-distancia", "por-linea-meta-dos-opciones",
 ];
 
 describe("cobertura", () => {

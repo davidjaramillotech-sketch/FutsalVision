@@ -14,6 +14,7 @@ import { CONTROL_BALON_PARADO } from "./ejercicios-control-balon-parado";
 import { SUPERFICIES_SAQUES } from "./ejercicios-superficies-saques";
 import { TIRO_SUPERFICIES } from "./ejercicios-tiro-superficies";
 import { PRESION_FIFA } from "./ejercicios-presion-fifa";
+import { PORTERO_FIFA } from "./ejercicios-portero-fifa";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
 
 /**
@@ -931,6 +932,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...SUPERFICIES_SAQUES,
   ...TIRO_SUPERFICIES,
   ...PRESION_FIFA,
+  ...PORTERO_FIFA,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {

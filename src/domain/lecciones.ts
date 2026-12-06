@@ -302,7 +302,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Cruzar los pies al desplazarte.",
       "Seguir en movimiento cuando sale el tiro.",
     ],
-    ejercicios: ["por-arco-posicion", "por-salir-volver", "por-pasito-antes-del-tiro", "por-desvio-banda"],
+    ejercicios: ["por-arco-posicion", "por-salir-volver", "por-pasito-antes-del-tiro", "por-desvio-banda", "por-linea-meta-dos-opciones"],
     pregunta: {
       enunciado: "¿Qué conviene hacer justo cuando el atacante va a golpear?",
       opciones: [
@@ -1148,7 +1148,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Seguir corriendo en el momento del tiro.",
       "Tirarte al suelo demasiado pronto.",
     ],
-    ejercicios: ["por-salida-1v1", "por-cruz", "por-apertura-x"],
+    ejercicios: ["por-salida-1v1", "por-cruz", "por-apertura-x", "por-borde-area-tres-segundos", "por-leer-primer-toque-media-distancia"],
     pregunta: {
       enunciado: "¿Cuál es la mejor señal para salir?",
       opciones: [
