@@ -863,6 +863,7 @@ function Sesion({
     ejerciciosDisponibles(perfil, repartoSeguro(participantes), modo).disponibles,
     modo,
     sesionPlan?.fase === "descarga",
+    Boolean(personal.carga),
   );
 
   return (
@@ -924,6 +925,7 @@ function Sesion({
       <Seccion titulo="O entrena un fundamento" accion={<Link href="/academia" className="font-semibold text-enlace underline underline-offset-4">Ver la Academia</Link>}>
         <p className="mb-3 max-w-prose text-sm text-grada-suave">
           Elige uno para una sesión solo de ese fundamento. Debajo, cuántos ejercicios puedes hacer hoy, con {describirReparto(repartoSeguro(participantes))}.
+          {personal.carga ? " Hoy no cuentan los intensos, por la carga de tu última sesión." : ""}
         </p>
         <div role="radiogroup" aria-label="Fundamento de la sesión" className="space-y-3">
           {GRUPOS_FUNDAMENTO.map((g) => (

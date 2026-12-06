@@ -229,3 +229,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Corregido durante la validación:** un balón sin dueño al empezar, un defensor corriendo de lado, un cruce con el portero y una categoría incoherente; se corrigieron los datos, no las pruebas.
 - **Pruebas:** tsc, ESLint, 2339 unitarias (+1 `todo`), build, capturas de los 5 dibujos en 4 instantes sin errores y e2e de demostraciones 14, lecciones 10 y áreas 12. Registros `L29-*`.
 - **Pendiente:** revisión de un entrenador.
+
+## Lote 30: El contador de Entrenar respeta la carga reciente — cerrado (2026-12-05)
+
+- **Fallo corregido:** tras una sesión con mucha carga el generador no mete intensidad alta, pero el contador de «ejercicios que puedes hacer hoy» sí la contaba (prometía de más). Ahora los dos usan el mismo filtro y la pantalla lo dice. Como efecto, un enfoque cuyos ejercicios fueran todos intensos cae a la sesión habitual con aviso.
+- **Archivos:** `sesion.ts`, `Entrenar.tsx` (dos líneas y una frase, lejos de los cambios de Codex), `contador-carga.test.ts` (visto fallar antes).
+- **Pruebas:** tsc, ESLint, 2350 unitarias (+1 `todo`), build y e2e con un worker: personalización 8, áreas 12, recorridos 9 (+1 omitida a propósito), sesión robustez 12, sesión persistente 32 y app 18. Registros `L30-*`.
+- **Incidencia:** el equipo se suspendió varias veces; un caso de sesión persistente y otro de app agotaron su tiempo durante la suspensión y, repetidos, pasan.

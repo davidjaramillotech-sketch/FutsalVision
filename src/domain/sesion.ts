@@ -82,11 +82,11 @@ function valePrincipal(e: Ejercicio, modo?: Modo): boolean {
 
 /**
  * Ejercicios que pueden ser el trabajo principal de una sesión: de los disponibles, sin los fijos ni la
- * movilidad (salvo en recuperación) y, en la semana de descarga, sin intensidad alta. Es lo que cuenta
- * Entrenar como «posibles» al elegir un fundamento.
+ * movilidad (salvo en recuperación) y, en la semana de descarga o tras una sesión reciente con mucha carga,
+ * sin intensidad alta. Es lo que cuenta Entrenar como «posibles» al elegir un fundamento.
  */
-export function candidatosPrincipales(disponibles: readonly Ejercicio[], modo?: Modo, descarga = false): Ejercicio[] {
-  return disponibles.filter((e) => valePrincipal(e, modo) && !(descarga && e.intensidad === "alta"));
+export function candidatosPrincipales(disponibles: readonly Ejercicio[], modo?: Modo, descarga = false, cargado = false): Ejercicio[] {
+  return disponibles.filter((e) => valePrincipal(e, modo) && !((descarga || cargado) && e.intensidad === "alta"));
 }
 
 /** Ejercicios de tiro por sesión: cada uno son 15–25 golpeos y muchos tiros seguidos cargan ingle y aductores. */
@@ -189,7 +189,8 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   // Con un fundamento elegido (y sin área), igual que con un área: sus ejercicios, por tema principal o
   // secundario (decisión 1 de la propuesta de fundamentos), primero los que lo tienen como principal.
   const fundamento = o.area ? undefined : o.fundamento;
-  const validos = candidatosPrincipales(disponibles, o.modo, o.descarga);
+  const cargado = Boolean(o.personal?.carga);
+  const validos = candidatosPrincipales(disponibles, o.modo, o.descarga, cargado);
   const leccion = o.area || fundamento || !o.leccion ? undefined : leccionPorId(o.leccion);
   const delArea = o.area
     ? validos.filter((e) => areaPrincipal(e) === o.area)
@@ -209,7 +210,7 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
   const conArea = delArea.length > 0;
   if ((o.area || fundamento || leccion) && !conArea) {
     avisos.push(
-      `Hoy no hay ejercicios de ${nombreEnfoque} posibles con ${quien} y tu perfil (material, nivel, molestias o edad) en este modo. Te proponemos la sesión habitual.`,
+      `Hoy no hay ejercicios de ${nombreEnfoque} posibles con ${quien} y tu perfil (material, nivel, molestias, edad o carga reciente) en este modo. Te proponemos la sesión habitual.`,
     );
   }
   if (conArea && o.descarga) {
@@ -270,7 +271,6 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
 
   // Tras una sesión reciente con mucha carga no entra ningún ejercicio intenso. Reordenar no basta:
   // al cambiar el orden cambia lo que cabe en el tiempo y podría colarse más trabajo intenso.
-  const cargado = Boolean(o.personal?.carga);
   const maxAlta = cargado ? 0 : MAX_ALTA[o.modo];
   const reciente = o.personal?.carga;
   if (reciente && o.modo !== "recuperacion") {
