@@ -311,6 +311,42 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "completa",
     url: "https://www.fifatrainingcentre.com/media/native/test/FIFA_Session_Plan_shooting-ES.pdf",
   },
+  S49: {
+    id: "S49",
+    titulo: "Futsal: presionar en inferioridad numérica",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se vieron el texto y el dibujo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_pressing-ES.pdf",
+  },
+  S50: {
+    id: "S50",
+    titulo: "Futsal: presión en bloque bajo",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se vieron el texto y el dibujo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_low-block-press-ES.pdf",
+  },
+  S51: {
+    id: "S51",
+    titulo: "Futsal: defensa en bloque medio",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se vieron el texto y el dibujo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_Defending-in-a-mid-block-ES.pdf",
+  },
+  S52: {
+    id: "S52",
+    titulo: "Futsal: utilizar al pívot para superar la presión",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se vieron el texto y el dibujo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_using-the-pivot-overcome-press-ES.pdf",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

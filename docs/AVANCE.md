@@ -269,3 +269,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Lecciones:** los dos ejercicios de suelo se enlazan desde «Elige el remate según lo que veas».
 - **Pruebas:** tsc, ESLint, 2406 unitarias (+1 `todo`; la geometría, velocidades y trayectorias de los dos dibujos las revisan las pruebas generales, comprobado con filtro), build y e2e con un worker: demostraciones 14, áreas 12, lecciones 10 y app 18. Captura de los dos dibujos en 4 instantes, sin desbordamiento ni errores. Registros `L33-*`.
 - **Hallazgo para los siguientes lotes:** la FIFA publica planes de sesión de **futsal** en español en `fifatrainingcentre.com/media/native/test/` (presión, bloque bajo, bloque medio, defender el borde del área, superar la presión con el pívot, salida bajo presión…). Se descargaron nueve; se leyeron cuatro (`futsal_pressing-ES`, `futsal_low-block-press-ES`, `futsal_Defending-in-a-mid-block-ES`, `futsal_using-the-pivot-overcome-press-ES`).
+
+## Lote 34: Presión y salida desde planes de futsal de la FIFA — cerrado (2026-12-06)
+
+- **Nuevo (152→156 ejercicios, tácticos):** `def-presion-cruce-conduciendo` (la línea de medio campo solo se cruza conduciendo), `def-presion-bloque-bajo-pase-banda` (el pase a banda es la señal), `def-bloque-medio-franjas` (defender solo dos franjas centrales) y `jue-pivot-salida-por-zonas` (nadie avanza sin pasar por el pívot). Cada uno aporta una regla que no tenía ningún ejercicio anterior de presión o salida.
+- **Fuentes:** S49–S52, cuatro planes oficiales de **futsal** (FIFA Training Centre), leídos completos con su dibujo. Detalle y límites de la adaptación en `docs/INVESTIGACION.md`.
+- **Demostraciones:** ninguna. Los cuatro quedan en la lista de pendientes (8 de campo y 2 porteros en pista completa; un dibujo recortado no sería fiel). Sin demostración hay 17 ejercicios.
+- **Lecciones:** enlazados desde «Presión alta», «Salida de presión» y «Presionar y cubrir».
+- **Pruebas:** tsc, ESLint y 2418 unitarias, build y e2e con un worker: demostraciones 14, áreas 12, lecciones 10 y app 18 (registros `L34-*`).
+

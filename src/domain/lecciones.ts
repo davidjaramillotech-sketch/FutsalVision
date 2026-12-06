@@ -428,7 +428,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Cubrir en línea recta detrás del compañero.",
       "No avisar: «voy» y «cubro» evitan dudas.",
     ],
-    ejercicios: ["tac-cobertura", "def-2v2-porterias-diagonales", "def-cambio-marca", "def-basculacion"],
+    ejercicios: ["tac-cobertura", "def-2v2-porterias-diagonales", "def-cambio-marca", "def-basculacion", "def-bloque-medio-franjas"],
     pregunta: {
       enunciado: "Presiona tu compañero. ¿Dónde te colocas?",
       opciones: [
@@ -898,7 +898,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Dejar libre el pase por el centro.",
       "Subir los cuatro sin nadie atrás.",
     ],
-    ejercicios: ["def-presion-salida", "def-salto-cambio-par", "jue-presion-tras-perdida"],
+    ejercicios: ["def-presion-salida", "def-salto-cambio-par", "jue-presion-tras-perdida", "def-presion-cruce-conduciendo", "def-presion-bloque-bajo-pase-banda"],
     pregunta: {
       enunciado: "Tu compañero salta a presionar y tú no estás preparado. ¿Qué es mejor para el equipo?",
       opciones: [
@@ -929,7 +929,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Recibir de espaldas sin mirar.",
       "Arriesgar un pase por dentro sin ventaja.",
     ],
-    ejercicios: ["jue-salida-presion", "pas-largo-cambio-orientacion"],
+    ejercicios: ["jue-salida-presion", "pas-largo-cambio-orientacion", "jue-pivot-salida-por-zonas"],
     pregunta: {
       enunciado: "Os presionan dos rivales en la salida. ¿Qué ayuda más?",
       opciones: [

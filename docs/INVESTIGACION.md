@@ -164,3 +164,20 @@ Búsqueda en español, portugués e inglés con `yt-dlp` (solo metadatos y subt�
 
 **Sin leer por el límite de YouTube:** `ydclfbT_xlQ` (Muleke Zika, golpeo fuerte en futsal), `80RG-khStEE` (Método do Futsal, cuatro golpeos) y `DvfMY1yZNx0` (Marcelo Belletti, cuatro ejercicios de finalización). Quedan para otro lote.
 
+## Presión y salida: planes de futsal de la FIFA (lote 34, 2026-12-06)
+
+Hallazgo: la FIFA publica planes de sesión de **futsal en español** (PDF de una página, con dibujo) en `https://www.fifatrainingcentre.com/media/native/test/`. Se descargaron nueve solo para leerlos (no se redistribuyen ni se incluyen en el proyecto) y se leyeron **completos, texto y dibujo**, cuatro. Se cita cada uno por su nombre de archivo.
+
+| ID | Plan (FIFA Training Centre, sin fecha) | Qué se tomó | Ejercicio |
+|---|---|---|---|
+| S49 | `futsal_pressing-ES`: presionar en inferioridad numérica | Ataque 4-0 contra defensa con un defensor fijo en su mitad; la línea de medio campo solo se cruza conduciendo; principios de presión | `def-presion-cruce-conduciendo` |
+| S50 | `futsal_low-block-press-ES`: presión en bloque bajo | 4 contra 4 en media pista con dos porteros; el pase a banda desencadena la presión; sin contraataque tras gol o parada | `def-presion-bloque-bajo-pase-banda` |
+| S51 | `futsal_Defending-in-a-mid-block-ES`: defensa en bloque medio | 5 contra 5 en franjas; los defensores solo usan las dos centrales; presionar al receptor al salir el pase | `def-bloque-medio-franjas` |
+| S52 | `futsal_using-the-pivot-overcome-press-ES`: utilizar al pívot para superar la presión | Tres franjas (3 contra 3, 1 contra 1, portería); nadie avanza sin pasar por el pívot; el pívot solo apoya en la franja 2 | `jue-pivot-salida-por-zonas` |
+
+**Inferido (no está en los planes):** dosis, series, progresiones, regresiones, errores frecuentes, riesgos y la adaptación a 8 de campo y 2 porteros (los planes organizan tres equipos de 5 con rotación; aquí se juega con dos equipos). En S49 la frase «uno de los defensores debe permanecer en su propio campo» se interpretó como que ese defensor no sale de su mitad.
+
+**Descargadas, sin leer todavía:** `futsal_defending_the_edge-ES`, `futsal_playing_out_from_the_back_under_pressure-ES`, `futsal_defending_the_goal-ES`, `futsal_defending-mid-range-shots-ES`, `futsal_ball-control-ES`. Quedan para otros lotes.
+
+**Búsqueda web:** el único plan de la FIFA que menciona un plazo de 5 segundos tras perder el balón (`FIFA_Session_Plan_Boubou_ES`) no indica si es de futsal ni de fútbol 11, por lo que no se usa.
+
