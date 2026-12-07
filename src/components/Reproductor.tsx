@@ -42,6 +42,7 @@ export function Reproductor({
   pasos,
   etiquetaMomento,
   dibujo,
+  acciones,
   leyenda,
   pie,
   nivelTitulo = 3,
@@ -52,6 +53,8 @@ export function Reproductor({
   /** Nombre del control deslizante, p. ej. «Momento de la jugada». */
   etiquetaMomento: string;
   dibujo: (t: number, estrecha: boolean) => ReactNode;
+  /** Botones propios de la vista (p. ej. seguir la acción), junto a los de reproducción. */
+  acciones?: (estrecha: boolean) => ReactNode;
   leyenda?: ReactNode;
   pie?: ReactNode;
   /** Nivel del encabezado «Paso a paso»: 4 cuando el reproductor cuelga de otro h3. */
@@ -144,6 +147,7 @@ export function Reproductor({
             <IconoReiniciar />
             Reiniciar
           </button>
+          {acciones?.(estrecha)}
         </div>
 
         <div className="overflow-hidden rounded-(--radius-panel) border-2 border-trazo/80 bg-pista-oscura">{dibujo(t, estrecha)}</div>

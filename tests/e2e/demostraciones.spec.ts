@@ -105,6 +105,46 @@ test("el control de pecho dibuja la altura real, marca la superficie de contacto
   await expect(gesto.getByText("Pecho", { exact: true })).toBeVisible();
 });
 
+test("en el móvil la cámara sigue la acción y agranda a la persona; se puede volver a la escena entera", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/biblioteca/tiro-control-pecho-y-tiro");
+  const gesto = page.getByRole("region", { name: "Control con el pecho: amortiguar y dejar el balón a los pies" });
+  const dibujo = gesto.getByRole("img", { name: /^Ilustración del gesto, vista lateral:/ });
+  const seguir = gesto.getByRole("button", { name: "Seguir la acción" });
+  const anchoVisible = async () => Number((await dibujo.getAttribute("viewBox"))!.split(" ")[2]);
+  const altoDibujo = async () => (await dibujo.boundingBox())!.height;
+
+  await expect(seguir).toHaveAttribute("aria-pressed", "true");
+  expect(await anchoVisible()).toBeCloseTo(3.9, 1);
+  const cerca = await altoDibujo();
+  await seguir.click();
+  await expect(seguir).toHaveAttribute("aria-pressed", "false");
+  expect(await anchoVisible()).toBeCloseTo(6.9, 1);
+  // La altura real no se recorta: se agranda todo el dibujo, no se corta la cabeza.
+  expect(cerca / (await altoDibujo())).toBeGreaterThan(1.6);
+  // En pleno vuelo no se ve a nadie: el borde dice hacia dónde quedan quien recibe y quien lanza.
+  await seguir.click();
+  await gesto.getByLabel("Momento de la demostración").fill("0.95");
+  await expect(gesto.getByText("◀ Tú", { exact: true })).toBeVisible();
+  await expect(gesto.getByText("Lanza ▶", { exact: true })).toBeVisible();
+  // En el contacto, con la cámara siguiendo, el anillo del pecho se ve dentro del dibujo.
+  await gesto.getByRole("button", { name: /^4 Contacto con el pecho/ }).click();
+  const marca = (await gesto.getByText("Pecho", { exact: true }).boundingBox())!;
+  const caja = (await dibujo.boundingBox())!;
+  expect(marca.x).toBeGreaterThanOrEqual(caja.x);
+  expect(marca.x + marca.width).toBeLessThanOrEqual(caja.x + caja.width);
+});
+
+test("en el escritorio la escena se ve entera y la cámara es opcional", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/biblioteca/tiro-control-pecho-y-tiro");
+  const gesto = page.getByRole("region", { name: "Control con el pecho: amortiguar y dejar el balón a los pies" });
+  await expect(gesto.getByRole("button", { name: "Seguir la acción" })).toHaveAttribute("aria-pressed", "false");
+  // Los gestos sin cámara no ofrecen el botón.
+  await page.goto("/biblioteca/hab-control-aereo-pared");
+  await expect(page.getByRole("button", { name: "Seguir la acción" })).toHaveCount(0);
+});
+
 for (const ancho of [360, 1280]) {
   test(`demostraciones sin desbordamiento ni infracciones axe a ${ancho}px`, async ({ page }) => {
     // Recorre varias páginas pasando axe en cada una: en el equipo de desarrollo (poca RAM) cada pasada de axe tarda ~4 s.

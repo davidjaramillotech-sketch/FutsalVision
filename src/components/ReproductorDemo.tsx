@@ -1,11 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Demo } from "@/domain/catalogo-demos";
 import type { Esquema } from "@/domain/demostraciones";
 import type { Gesto } from "@/domain/gestos";
 import { Reproductor } from "./Reproductor";
-import { Evidencia } from "./ui";
+import { Evidencia, clasesBoton } from "./ui";
 import { VistaEsquema } from "./VistaEsquema";
 import { COLORES_GESTO, VistaGesto } from "./VistaGesto";
 
@@ -14,6 +14,9 @@ export function ReproductorDemo({ demo }: { demo: Demo }) {
 }
 
 function DemoGesto({ demo }: { demo: Gesto }) {
+  /** Seguir la acción con la cámara: por defecto, solo en pantallas estrechas; quien mira lo decide. */
+  const [plano, setPlano] = useState<"accion" | "completo" | null>(null);
+  const seguir = (estrecha: boolean) => (plano ?? (estrecha ? "accion" : "completo")) === "accion";
   const roles = [...new Set(demo.figuras.map((f) => f.rol ?? "jugador"))];
   const NOMBRE_ROL = { jugador: "Jugador", portero: "Portero", companero: "Compañero" } as const;
   const muestra = (color: string, contorno: string) => (
@@ -26,7 +29,21 @@ function DemoGesto({ demo }: { demo: Gesto }) {
       duracion={demo.duracion}
       pasos={demo.pasos}
       etiquetaMomento="Momento de la demostración"
-      dibujo={(t) => <VistaGesto gesto={demo} t={t} />}
+      dibujo={(t, estrecha) => <VistaGesto gesto={demo} t={t} seguir={seguir(estrecha)} />}
+      acciones={
+        demo.camara
+          ? (estrecha) => (
+              <button type="button" aria-pressed={seguir(estrecha)} onClick={() => setPlano(seguir(estrecha) ? "completo" : "accion")} className={clasesBoton("secundario", "aria-pressed:border-pista aria-pressed:bg-pista-clara")}>
+                {/* Casilla visible: marcada mientras la cámara sigue la acción. */}
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+                  <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill={seguir(estrecha) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" />
+                  {seguir(estrecha) ? <path d="m4.5 8.5 2.5 2.5 4.5-5" fill="none" stroke="var(--color-linea)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> : null}
+                </svg>
+                Seguir la acción
+              </button>
+            )
+          : undefined
+      }
       nivelTitulo={4}
       leyenda={
         <ul className="mt-4 space-y-1 text-sm">
@@ -51,6 +68,7 @@ function DemoGesto({ demo }: { demo: Gesto }) {
             <li>{demo.figuras.map((f) => `${f.nombre}${f.etiqueta ? ` (${f.etiqueta})` : ""}`).join(" · ")}</li>
           ) : null}
           {demo.objetos.some((o) => o.tipo === "balon") ? <li>La línea discontinua es el recorrido del balón en este paso.</li> : null}
+          {demo.camara ? <li>«Seguir la acción» acerca la cámara a quien toca el balón; desactívalo para ver la escena entera.</li> : null}
           {demo.balonFisico ? <li>El balón vuela con la gravedad real: las líneas de 1 y 2 metros marcan su altura.</li> : null}
           {tieneContactos(demo) ? <li>El anillo blanco señala la parte del cuerpo que toca el balón, con su nombre.</li> : null}
           {demo.objetos.some((o) => o.tipo === "pared") ? <li>La zona gris es la pared.</li> : null}

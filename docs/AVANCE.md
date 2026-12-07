@@ -355,3 +355,21 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Causa:** cada competencia volvía a convertir las fechas de todas las sesiones (unas 11 000 conversiones) y la práctica se calculaba para todas de entrada.
 - **Arreglo:** `evaluarCompetencias` precalcula una sola vez el estado de cada lección, las sesiones recientes y qué competencias practica cada sesión (47,6 → 1,4 ms con los mismos datos); la práctica de cada competencia se calcula al abrir su desplegable (unos 3 ms cada una).
 - **Sin cambio de comportamiento:** 2539 unitarias en verde (incluidas las 18 del mapa y las 12 de la práctica); build y e2e `aprendizaje` 8/8 con 1 worker. No se añade una prueba de tiempo porque en este equipo la contención de CPU da cifras inestables.
+
+## Lote 44: cámara que sigue la acción en las ilustraciones del gesto — cerrado (2026-12-07)
+
+- **Problema:** en el móvil, la ilustración del control de pecho (escena de 6,4 m de ancho para ver a quien lanza y a quien recibe) dejaba a cada persona en unos 85 px de alto.
+- **Solución incremental, sin motor nuevo:** campo opcional `camara` en el gesto. Una ventana de 3,4 m sigue la acción (primero quien lanza y, con el balón en el aire, quien recibe) sin recortar la altura, de modo que la persona se ve 1,77 veces más grande. Se activa por defecto en pantallas de menos de 640 px. El botón «Seguir la acción» (con casilla visible y `aria-pressed`) permite volver a la escena entera, y en el escritorio está desactivado por defecto. Quien queda fuera del encuadre se señala en el borde del dibujo.
+- **Garantías comprobadas en `validarGesto`:**
+  - La cámara no sale de la escena.
+  - No pasa de 5 m/s.
+  - El balón y la superficie del cuerpo que lo toca se ven enteros en todo momento.
+- **Pruebas:**
+  - tsc y ESLint limpios.
+  - 2545 unitarias en verde (+6 en `gestos-camara.test.ts`).
+  - Build y e2e `demostraciones` 20/20 con 1 worker, con 2 pruebas nuevas en móvil y escritorio: el ancho visible, que la figura sale más de 1,6 veces más alta, las marcas del borde y el anillo dentro del dibujo. Incluye axe y desbordamiento a 360 px con la cámara activa.
+  - Capturas paso a paso en móvil sin errores de consola.
+- **Defectos encontrados durante la validación:**
+  - En pleno vuelo no se veía a nadie. Se resolvió con las marcas del borde.
+  - El primer criterio de «fuera del encuadre» no marcaba a una persona de la que solo asomaba una mano. Ahora se decide por la cabeza y la cadera.
+  - Dos suposiciones de mis pruebas eran falsas: pulsar un paso desplaza la página, así que ahora se compara con la caja del dibujo y no con la pantalla.

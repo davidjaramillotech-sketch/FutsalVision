@@ -171,6 +171,7 @@ Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una dem
   - `contacto.amortigua`: el balón sale a menos de la mitad de la velocidad con que llegó. `contactoInicial`: el balón empieza sujeto (p. ej. en las manos de quien lanza).
   - `contactosEn` marca con un anillo y su nombre la superficie que toca el balón, un poco antes y después del toque (no la mano que lanza).
   - `fidelidad` separa en la ficha lo que el dibujo muestra de verdad y lo que queda solo en el texto.
+- **Cámara que sigue la acción (`camara`, lote 44):** campo opcional; una ventana de `ancho` metros (entre 2,4 m y el ancho de la escena menos 0,5 m) que se desplaza en horizontal por `puntos` `{t, x}` con arranque y frenada suaves (`encuadreEn`). La altura no se recorta: se agranda todo el dibujo (en el control de pecho, 1,77 veces). `validarGesto` exige que la ventana no salga de la escena, que no pase de 5 m/s y que el balón y la superficie que lo toca se vean enteros en todo momento. `VistaGesto` la usa con `seguir`; `ReproductorDemo` la activa por defecto en pantallas de menos de 640 px y el botón «Seguir la acción» (`aria-pressed`) deja elegir. Quien queda fuera del encuadre (sin cabeza ni cadera a la vista) se señala en el borde («◀ Tú», «Lanza ▶»).
 - **Revisión independiente deportiva y visual (2026-11-18):** encontró y se corrigieron:
   - Recorridos que entraban en el rondo.
   - Esprints que frenaban antes del cono.

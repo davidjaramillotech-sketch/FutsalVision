@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { Punto } from "@/domain/escenas";
-import { ALTO_VISTA, RADIO_BALON, contactosEn, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
+import { ALTO_VISTA, RADIO_BALON, contactosEn, encuadreEn, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
 import { tramoDelPaso } from "@/domain/demostraciones";
 
 /**
@@ -21,10 +21,18 @@ export const COLORES_GESTO = {
 } as const;
 const COLORES = COLORES_GESTO;
 
-export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
+/**
+ * `seguir`: con cámara, la vista es una ventana más estrecha que acompaña la acción (en el móvil la persona
+ * se ve casi el doble de grande); la altura no se recorta.
+ */
+export function VistaGesto({ gesto, t, seguir = false }: { gesto: Gesto; t: number; seguir?: boolean }) {
   const id = useId();
   const ancho = gesto.ancho + MARGEN * 2;
   const alto = ALTO_VISTA + SUELO + 0.1;
+  const encuadre = encuadreEn(gesto, t, seguir);
+  /** Ventana visible en las coordenadas del dibujo: [x0, x0 + visible]. */
+  const x0 = encuadre.x - encuadre.ancho / 2 + gesto.ancho / 2;
+  const visible = encuadre.ancho + MARGEN * 2;
   const p = ([x, y]: Punto): Punto => [x + gesto.ancho / 2 + MARGEN, ALTO_VISTA + 0.1 - y];
   const s = estadoGesto(gesto, t);
   const delante = gesto.delante ?? 0;
@@ -100,10 +108,10 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
   const largoRastro = rastro.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - rastro[i - 1][0], q[1] - rastro[i - 1][1]) : 0), 0);
 
   return (
-    <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`0 0 ${ancho} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
+    <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`${x0.toFixed(3)} 0 ${visible.toFixed(3)} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
       <title id={`${id}-titulo`}>{`Ilustración del gesto, vista ${gesto.vista}: ${gesto.titulo}`}</title>
       <desc id={`${id}-desc`}>
-        {`${gesto.descripcion}${gesto.balonFisico ? " La altura del balón es real, con líneas de referencia a 1 y 2 metros." : ""} Los pasos están explicados en la lista que acompaña a la ilustración.`}
+        {`${gesto.descripcion}${gesto.balonFisico ? " La altura del balón es real, con líneas de referencia a 1 y 2 metros." : ""}${encuadre.ancho < gesto.ancho ? " La cámara sigue la acción: no siempre se ve a todas las personas." : ""} Los pasos están explicados en la lista que acompaña a la ilustración.`}
       </desc>
       <rect width={ancho} height={alto} fill="var(--color-cancha-marco)" />
       <rect y={ALTO_VISTA + 0.1} width={ancho} height={SUELO} fill="var(--color-cancha)" />
@@ -115,7 +123,7 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
             return (
               <g key={h}>
                 <line x1={0} y1={y} x2={ancho} y2={y} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.012} strokeDasharray="0.06 0.08" />
-                <text x={0.03} y={y - 0.03} fontSize={0.11} fontWeight="700" fill="#ffffff" stroke={TINTA} strokeWidth={0.025} paintOrder="stroke">
+                <text x={x0 + 0.03} y={y - 0.03} fontSize={0.11} fontWeight="700" fill="#ffffff" stroke={TINTA} strokeWidth={0.025} paintOrder="stroke">
                   {`${h} m`}
                 </text>
               </g>
@@ -172,7 +180,7 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
         const [cx, cy] = p(m.pos);
         const b = balon ? s.objetos[balon.id] : m.pos;
         const d = Math.hypot(m.pos[0] - b[0], m.pos[1] - b[1]) || 1;
-        const lx = Math.min(ancho - 0.3, Math.max(0.3, cx + ((m.pos[0] - b[0]) / d) * 0.42));
+        const lx = Math.min(x0 + visible - 0.3, Math.max(x0 + 0.3, cx + ((m.pos[0] - b[0]) / d) * 0.42));
         const ly = Math.min(alto - 0.08, Math.max(0.15, cy - ((m.pos[1] - b[1]) / d) * 0.42 + 0.05));
         return (
           <g key={`${m.figura}-${m.punto}`}>
@@ -184,6 +192,34 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
           </g>
         );
       })}
+
+      {/* Con la cámara siguiendo la acción, quien queda fuera del encuadre se señala en el borde. */}
+      {encuadre.ancho < gesto.ancho
+        ? gesto.figuras.map((f) => {
+            const a = s.figuras[f.id];
+            // Fuera si no se le ve la cabeza ni la cadera (una mano en el borde no deja reconocer a nadie).
+            const xs = [a.cabeza, a.cadera].map((q) => p(q)[0]);
+            const izquierda = Math.max(...xs) < x0 + 0.05;
+            if (!izquierda && Math.min(...xs) <= x0 + visible - 0.05) return null;
+            const texto = f.etiqueta ?? f.nombre;
+            return (
+              <text
+                key={`fuera-${f.id}`}
+                x={izquierda ? x0 + 0.06 : x0 + visible - 0.06}
+                y={p([0, 1.45])[1]}
+                textAnchor={izquierda ? "start" : "end"}
+                fontSize={0.15}
+                fontWeight="800"
+                fill="#ffffff"
+                stroke={TINTA}
+                strokeWidth={0.035}
+                paintOrder="stroke"
+              >
+                {izquierda ? `◀ ${texto}` : `${texto} ▶`}
+              </text>
+            );
+          })
+        : null}
     </svg>
   );
 }

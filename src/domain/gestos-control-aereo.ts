@@ -200,6 +200,8 @@ export const GESTOS_CONTROL_AEREO: Gesto[] = [
     ancho: 6.4,
     personasFuera: 1,
     balonFisico: true,
+    // En el móvil, seguir la acción: primero quien lanza y, con el balón en el aire, quien recibe.
+    camara: { ancho: 3.4, puntos: [{ t: 0.45, x: 1.5 }, { t: 1.3, x: -1.2 }] },
     fidelidad: {
       muestra: [
         "La altura real del balón: una parábola con gravedad, que sube hasta unos 2 metros.",

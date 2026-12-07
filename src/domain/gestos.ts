@@ -138,6 +138,16 @@ export interface Fidelidad {
   noMuestra: string[];
 }
 
+/**
+ * Cámara que sigue la acción: una ventana de `ancho` metros (la altura no cambia, así se ve el cuerpo
+ * entero y la altura real del balón) que se desplaza en horizontal pasando por `puntos` (centro en x).
+ * En pantallas estrechas agranda a las personas; quien mira puede volver a la escena entera.
+ */
+export interface Camara {
+  ancho: number;
+  puntos: { t: number; x: number }[];
+}
+
 export interface Gesto {
   id: string;
   tipo: "gesto";
@@ -166,9 +176,30 @@ export interface Gesto {
    */
   balonFisico?: boolean;
   fidelidad?: Fidelidad;
+  camara?: Camara;
 }
 
 export const ALTO_VISTA = 2.2;
+/** Una ventana más estrecha que esto no deja ver a una persona con los brazos abiertos y el balón delante. */
+export const ANCHO_MIN_CAMARA = 2.4;
+/** Más rápido que esto (m/s), el desplazamiento de la cámara marea y no deja leer el gesto. */
+export const VEL_MAX_CAMARA = 5;
+
+/**
+ * Qué parte de la escena se ve en `t`: centro `x` y `ancho` (m). Sin cámara o sin seguir la acción, la
+ * escena entera. Entre puntos, la cámara arranca y frena suave.
+ */
+export function encuadreEn(g: Gesto, t: number, seguir: boolean): { x: number; ancho: number } {
+  const c = g.camara;
+  if (!seguir || !c || !c.puntos.length) return { x: 0, ancho: g.ancho };
+  const ps = c.puntos;
+  if (t <= ps[0].t) return { x: ps[0].x, ancho: c.ancho };
+  for (let i = 0; i < ps.length - 1; i++) {
+    const [a, b] = [ps[i], ps[i + 1]];
+    if (t < b.t) return { x: mezcla(a.x, b.x, aplicarCurva("suave", (t - a.t) / (b.t - a.t))), ancho: c.ancho };
+  }
+  return { x: ps[ps.length - 1].x, ancho: c.ancho };
+}
 export const RADIO_BALON = 0.11;
 export const GRAVEDAD = 9.81;
 /**
@@ -657,6 +688,46 @@ function validarBalon(g: Gesto, o: Objeto): string[] {
   return errores;
 }
 
+/**
+ * La cámara nunca sale de la escena, no se mueve tan rápido que maree y siempre deja ver entero el balón y
+ * la superficie del cuerpo que lo toca: seguir la acción no puede esconder lo que el gesto enseña.
+ */
+function validarCamara(g: Gesto): string[] {
+  const c = g.camara!;
+  const errores: string[] = [];
+  if (c.ancho < ANCHO_MIN_CAMARA || c.ancho > g.ancho - 0.5) {
+    return [`El ancho de la cámara (${c.ancho} m) debe estar entre ${ANCHO_MIN_CAMARA} m y el de la escena menos medio metro`];
+  }
+  if (!c.puntos.length) return ["La cámara necesita al menos un punto"];
+  if (c.puntos.some((q, i) => q.t < 0 || q.t > g.duracion || (i > 0 && q.t <= c.puntos[i - 1].t))) errores.push("Los puntos de la cámara no están en orden o se salen de la duración");
+  const limite = (g.ancho - c.ancho) / 2;
+  if (c.puntos.some((q) => Math.abs(q.x) > limite + 1e-9)) errores.push(`La cámara se sale de la escena (su centro debe quedar a menos de ${limite.toFixed(2)} m del centro)`);
+  const balones = g.objetos.filter((o) => o.tipo === "balon");
+  const PASO = 0.01;
+  let antes = encuadreEn(g, 0, true).x;
+  for (let t = 0; t <= g.duracion + 1e-9; t += PASO) {
+    const { x } = encuadreEn(g, t, true);
+    const v = Math.abs(x - antes) / PASO;
+    antes = x;
+    if (v > VEL_MAX_CAMARA + 1e-6) {
+      errores.push(`En t=${f2(t)} la cámara se mueve a ${v.toFixed(1)} m/s (más de ${VEL_MAX_CAMARA} m/s)`);
+      break;
+    }
+    const s = estadoGesto(g, t);
+    const fuera = balones.find((o) => Math.abs(s.objetos[o.id][0] - x) + RADIO_BALON > c.ancho / 2 + 1e-9);
+    if (fuera) {
+      errores.push(`En t=${f2(t)} el balón sale del encuadre de la cámara`);
+      break;
+    }
+    const tapada = contactosEn(g, t).find((m) => Math.abs(m.pos[0] - x) > c.ancho / 2);
+    if (tapada) {
+      errores.push(`En t=${f2(t)} el contacto con ${tapada.nombre.toLowerCase()} queda fuera del encuadre`);
+      break;
+    }
+  }
+  return errores;
+}
+
 /** Comprueba la coherencia de un gesto. Devuelve los errores (vacío si es válido). */
 export function validarGesto(g: Gesto): string[] {
   const errores: string[] = [];
@@ -753,6 +824,7 @@ export function validarGesto(g: Gesto): string[] {
     }
   }
 
+  if (g.camara) errores.push(...validarCamara(g));
   if (g.fidelidad && (!g.fidelidad.muestra.length || !g.fidelidad.noMuestra.length)) {
     errores.push("La fidelidad debe decir qué muestra el dibujo y qué queda solo en el texto");
   }
