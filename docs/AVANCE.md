@@ -286,3 +286,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Lecciones:** enlazados desde «Portero: muévete en arco y espera el golpeo» y «Portero: cuándo salir en el 1 contra 1».
 - **Pruebas:** tsc, ESLint y 2428 unitarias, build y e2e con un worker: demostraciones 14, áreas 12, lecciones 10 y app 18 (registros `L35-*`).
 
+## Lote 36: «Decide tú» — defender al pívot y atacar con portero-jugador — cerrado (2026-12-06)
+
+- **Nuevo (11→13 situaciones):** `decide-defender-pivot` (defensa: pegarse a su espalda sin agarrar, saltar por delante o apartarse) y `decide-portero-jugador-propio` (ataque 5 contra 4: tirar desde un ángulo cerrado, devolver y cambiar de lado, o conducir al centro). Cada respuesta explica la consecuencia más probable y la ficha dice cuándo cambiaría la mejor opción; ninguna se presenta como verdad universal.
+- **Geometría:** las dos situaciones y sus seis ramas pasan las pruebas de física (velocidades, solapes, trayectorias del balón sin atravesar rivales, continuidad desde el momento de decidir) sin ajustar los datos.
+- **Pruebas:** tsc, ESLint y 2448 unitarias en verde (repetidas las 240 de decisiones, centro táctico y trayectorias). Build de producción con el lote incluido; e2e con 1 worker: `centro-tactico` 14/14 y `responsive` 14/14. Un primer intento de `responsive` dio 8 en verde y 6 caídas del navegador por falta de memoria («Target crashed», código 0xC0000142), sin ninguna aserción fallida; la repetición aislada pasó entera.
+- **Revisión visual (móvil, 393 px):** las seis ramas capturadas al final de su animación, sin errores de consola. El balón termina siempre en un jugador o en la portería; en «conducir», el tiro largo a la portería vacía pasa a casi 3 m del portero-jugador. Detalle menor: en «pegarse», la ficha T tapa parte de la letra del pívot (1,1 m entre ellos, fiel al marcaje pegado).
+
