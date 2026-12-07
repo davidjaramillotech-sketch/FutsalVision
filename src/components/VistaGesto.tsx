@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { Punto } from "@/domain/escenas";
-import { ALTO_VISTA, RADIO_BALON, contactosEn, encuadreEn, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
+import { ALTO_VISTA, RADIO_BALON, contactosEn, encuadreEn, estadoGesto, visibleEn, type Objeto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
 import { tramoDelPaso } from "@/domain/demostraciones";
 
 /**
@@ -37,7 +37,8 @@ export function VistaGesto({ gesto, t, seguir = false }: { gesto: Gesto; t: numb
   const s = estadoGesto(gesto, t);
   const delante = gesto.delante ?? 0;
   const detras = (1 - delante) as 0 | 1;
-  const balon = gesto.objetos.find((o) => o.tipo === "balon");
+  const balones = gesto.objetos.filter((o) => o.tipo === "balon");
+  const aLaVista = balones.filter((o) => visibleEn(o, t));
 
   const seg = (a: Punto, b: Punto, grosor: number, color: string, clave: string, contorno: string = TINTA) => {
     const [x1, y1] = p(a);
@@ -101,11 +102,29 @@ export function VistaGesto({ gesto, t, seguir = false }: { gesto: Gesto; t: numb
     );
   };
 
-  // Recorrido del balón en el paso que se explica.
+  /** Puntos del recorrido de un balón entre dos instantes, solo mientras está a la vista. */
+  const recorrido = (o: Objeto, a: number, b: number): Punto[] => {
+    const r: Punto[] = [];
+    const [de, ha] = [Math.max(a, o.aparece ?? 0), Math.min(b, o.desaparece ?? gesto.duracion)];
+    for (let k = de; k < ha; k += 0.02) r.push(estadoGesto(gesto, k).objetos[o.id]);
+    if (ha > de) r.push(estadoGesto(gesto, ha).objetos[o.id]);
+    return r;
+  };
+  const largo = (r: Punto[]) => r.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0), 0);
+  const trazo = (r: Punto[]) => r.map((q, i) => `${i ? "L" : "M"}${p(q).map((v) => v.toFixed(3)).join(" ")}`).join(" ");
+  // Recorrido de cada balón en el paso que se explica.
   const [desde, hasta] = tramoDelPaso(gesto, t);
-  const rastro: Punto[] = [];
-  if (balon) for (let k = desde; k <= hasta + 1e-9; k += 0.04) rastro.push(estadoGesto(gesto, k).objetos[balon.id]);
-  const largoRastro = rastro.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - rastro[i - 1][0], q[1] - rastro[i - 1][1]) : 0), 0);
+  const rastros = aLaVista.map((o) => recorrido(o, desde, hasta)).filter((r) => largo(r) > 0.15);
+  // Huellas: tras el golpeo, el recorrido de cada tiro se queda dibujado con su nombre para compararlos.
+  const huellas = balones.flatMap((o) => {
+    if (!o.huella) return [];
+    const golpes = (o.fotogramas ?? []).filter((f) => f.contacto && !f.contacto.punto.startsWith("mano"));
+    const golpe = golpes[golpes.length - 1]?.t;
+    if (golpe === undefined || t <= golpe) return [];
+    const fin = o.desaparece ?? gesto.duracion;
+    const r = recorrido(o, golpe, Math.min(t, fin));
+    return largo(r) > 0.05 ? [{ id: o.id, nombre: o.huella, r, acabado: t >= fin }] : [];
+  });
 
   return (
     <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`${x0.toFixed(3)} 0 ${visible.toFixed(3)} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
@@ -147,30 +166,34 @@ export function VistaGesto({ gesto, t, seguir = false }: { gesto: Gesto; t: numb
       {gesto.vista === "frontal" ? null : gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras))}
       {gesto.figuras.map((f) => cuerpo(f, s.figuras[f.id]))}
 
-      {balon && largoRastro > 0.15 ? (
-        <path
-          d={rastro.map((q, i) => `${i ? "L" : "M"}${p(q).map((v) => v.toFixed(3)).join(" ")}`).join(" ")}
-          fill="none"
-          stroke={TINTA}
-          strokeWidth={0.05}
-        />
-      ) : null}
-      {balon && largoRastro > 0.15 ? (
-        <path
-          d={rastro.map((q, i) => `${i ? "L" : "M"}${p(q).map((v) => v.toFixed(3)).join(" ")}`).join(" ")}
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity={0.85}
-          strokeWidth={0.025}
-          strokeDasharray="0.07 0.07"
-        />
-      ) : null}
-      {balon
-        ? (() => {
-            const [x, y] = p(s.objetos[balon.id]);
-            return <circle cx={x} cy={y} r={RADIO_BALON} fill="#ffffff" stroke={TINTA} strokeWidth={0.03} />;
-          })()
-        : null}
+      {huellas.map((h) => {
+        const [ex, ey] = p(h.r[h.r.length - 1]);
+        return (
+          <g key={`huella-${h.id}`}>
+            <path d={trazo(h.r)} fill="none" stroke="#ffffff" strokeOpacity={0.55} strokeWidth={0.022} />
+            {h.acabado ? (
+              <text x={Math.min(ex, x0 + visible - 0.06)} y={ey - 0.14} textAnchor="end" fontSize={0.13} fontWeight="800" fill="#ffffff" stroke={TINTA} strokeWidth={0.03} paintOrder="stroke">
+                {h.nombre}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+      {rastros.map((r, i) => (
+        <g key={`rastro-${i}`}>
+          <path d={trazo(r)} fill="none" stroke={TINTA} strokeWidth={0.05} />
+          <path d={trazo(r)} fill="none" stroke="#ffffff" strokeOpacity={0.85} strokeWidth={0.025} strokeDasharray="0.07 0.07" />
+        </g>
+      ))}
+      {aLaVista.map((o) => {
+        const [x, y] = p(s.objetos[o.id]);
+        return <circle key={o.id} cx={x} cy={y} r={RADIO_BALON} fill="#ffffff" stroke={TINTA} strokeWidth={0.03} />;
+      })}
+      {/* Punto del balón que se golpea: una marca en su superficie mientras se ve el contacto. */}
+      {contactosEn(gesto, t).map((m) => {
+        const [x, y] = p(s.objetos[m.objeto]);
+        return <circle key={`zona-${m.objeto}`} cx={x + m.zona[0] * RADIO_BALON * 0.62} cy={y - m.zona[1] * RADIO_BALON * 0.62} r={0.035} fill={TINTA} />;
+      })}
 
       {gesto.vista === "frontal" ? gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras)) : null}
       {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], delante))}
@@ -178,7 +201,7 @@ export function VistaGesto({ gesto, t, seguir = false }: { gesto: Gesto; t: numb
       {/* Superficie que toca el balón: anillo y nombre, al lado contrario del balón para no taparlo. */}
       {contactosEn(gesto, t).map((m) => {
         const [cx, cy] = p(m.pos);
-        const b = balon ? s.objetos[balon.id] : m.pos;
+        const b = s.objetos[m.objeto] ?? m.pos;
         const d = Math.hypot(m.pos[0] - b[0], m.pos[1] - b[1]) || 1;
         const lx = Math.min(x0 + visible - 0.3, Math.max(x0 + 0.3, cx + ((m.pos[0] - b[0]) / d) * 0.42));
         const ly = Math.min(alto - 0.08, Math.max(0.15, cy - ((m.pos[1] - b[1]) / d) * 0.42 + 0.05));

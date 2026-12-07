@@ -130,7 +130,18 @@ export interface Objeto {
   /** El balón empieza sujeto o apoyado en este punto del cuerpo (p. ej. en las manos de quien lo lanza). */
   contactoInicial?: Contacto;
   fotogramas?: FotogramaObjeto[];
+  /** Instante en que aparece (p. ej. se coloca otro balón en el mismo sitio). Por defecto, desde el principio. */
+  aparece?: number;
+  /** Instante en que sale de la imagen y deja de dibujarse (p. ej. un tiro que sigue hacia la portería). */
+  desaparece?: number;
+  /** Nombre del recorrido que se queda dibujado tras el golpeo, para comparar varios tiros («Rasa»). */
+  huella?: string;
 }
+
+/** ¿Se dibuja el objeto en `t`? */
+export const visibleEn = (o: Objeto, t: number) => t >= (o.aparece ?? 0) - 1e-9 && t <= (o.desaparece ?? Infinity) + 1e-9;
+/** Más balones que estos no se leen en una ilustración del gesto. */
+export const MAX_BALONES_GESTO = 3;
 
 /** Qué enseña de verdad la ilustración y qué queda solo en el texto: la ficha lo dice sin ambigüedad. */
 export interface Fidelidad {
@@ -554,6 +565,13 @@ export interface MarcaContacto {
   nombre: string;
   /** Dónde está ahora esa superficie del cuerpo. */
   pos: Punto;
+  /** Balón que toca. */
+  objeto: string;
+  /**
+   * Punto del balón que se golpea, como dirección unitaria desde su centro en el instante del toque (p. ej.
+   * [−1, 0], por detrás y en el centro; hacia abajo, por debajo del centro).
+   */
+  zona: Punto;
 }
 
 /** Contactos del balón con el cuerpo que se marcan en el instante `t` (los del lanzamiento con la mano no). */
@@ -561,13 +579,24 @@ export function contactosEn(g: Gesto, t: number): MarcaContacto[] {
   const r: MarcaContacto[] = [];
   let estado: EstadoGesto | undefined;
   for (const o of g.objetos) {
+    if (!visibleEn(o, t)) continue;
     for (const fo of o.fotogramas ?? []) {
       if (!fo.contacto || fo.contacto.punto.startsWith("mano") || t < fo.t - MARCA_ANTES || t > fo.t + MARCA_DESPUES) continue;
       if (r.some((m) => m.figura === fo.contacto!.figura && m.punto === fo.contacto!.punto)) continue;
       estado ??= estadoGesto(g, t);
       const fig = estado.figuras[fo.contacto.figura];
       if (!fig) continue;
-      r.push({ figura: fo.contacto.figura, punto: fo.contacto.punto, nombre: nombreDePunto(fo.contacto.punto), pos: punto(fig, fo.contacto.punto) });
+      const enToque = punto(estadoGesto(g, fo.t).figuras[fo.contacto.figura], fo.contacto.punto);
+      const [dx, dy] = [enToque[0] - fo.pos[0], enToque[1] - fo.pos[1]];
+      const d = Math.hypot(dx, dy) || 1;
+      r.push({
+        figura: fo.contacto.figura,
+        punto: fo.contacto.punto,
+        nombre: nombreDePunto(fo.contacto.punto),
+        pos: punto(fig, fo.contacto.punto),
+        objeto: o.id,
+        zona: [dx / d, dy / d],
+      });
     }
   }
   return r;
@@ -611,18 +640,18 @@ function aSegmento(p: Punto, a: Punto, b: Punto): number {
 }
 
 /** Segmentos del cuerpo con su medio grosor dibujado (m). */
-function segmentosCuerpo(a: Articulaciones): { que: string; a: Punto; b: Punto; r: number }[] {
-  const r: { que: string; a: Punto; b: Punto; r: number }[] = [
+function segmentosCuerpo(a: Articulaciones): { que: string; a: Punto; b: Punto; r: number; lado?: 0 | 1 }[] {
+  const r: { que: string; a: Punto; b: Punto; r: number; lado?: 0 | 1 }[] = [
     { que: "el tronco", a: a.cadera, b: a.hombro, r: 0.1 },
     { que: "la cabeza", a: a.cabeza, b: a.cabeza, r: 0.11 },
   ];
   for (const i of [0, 1] as const) {
     r.push(
-      { que: "el muslo", a: a.caderas[i], b: a.rodilla[i], r: 0.0625 },
-      { que: "la pierna", a: a.rodilla[i], b: a.tobillo[i], r: 0.0525 },
-      { que: "el pie", a: a.talon[i], b: a.punta[i], r: 0.0325 },
-      { que: "el brazo", a: a.hombros[i], b: a.codo[i], r: 0.0425 },
-      { que: "el antebrazo", a: a.codo[i], b: a.mano[i], r: 0.0375 },
+      { que: "el muslo", a: a.caderas[i], b: a.rodilla[i], r: 0.0625, lado: i },
+      { que: "la pierna", a: a.rodilla[i], b: a.tobillo[i], r: 0.0525, lado: i },
+      { que: "el pie", a: a.talon[i], b: a.punta[i], r: 0.0325, lado: i },
+      { que: "el brazo", a: a.hombros[i], b: a.codo[i], r: 0.0425, lado: i },
+      { que: "el antebrazo", a: a.codo[i], b: a.mano[i], r: 0.0375, lado: i },
     );
   }
   return r;
@@ -631,15 +660,20 @@ function segmentosCuerpo(a: Articulaciones): { que: string; a: Punto; b: Punto; 
 /** Cerca de un contacto el balón toca el cuerpo a propósito: ahí no se busca choque. */
 const MARGEN_CONTACTO = 0.07;
 
-/** Primer instante del tramo en que el balón se superpone a una parte del cuerpo (lo vería así quien mira). */
+/**
+ * Primer instante del tramo en que el balón se superpone a una parte del cuerpo (lo vería así quien mira).
+ * En la vista lateral el balón va en el plano del lado cercano: el brazo y la pierna del otro lado quedan
+ * por detrás (p. ej. el pie de apoyo junto al balón) y se dibujan detrás de él, así que no cuentan.
+ */
 function primerChoque(g: Gesto, o: Objeto, tr: TramoBalon): { t: number; que: string; figura: string } | undefined {
   const contactos = [...(o.contactoInicial ? [0] : []), ...(o.fotogramas ?? []).filter((f) => f.contacto).map((f) => f.t)];
+  const lejano = 1 - (g.delante ?? 0);
   for (let t = tr.desde; t <= tr.hasta + 1e-9; t += 0.01) {
-    if (contactos.some((c) => Math.abs(t - c) < MARGEN_CONTACTO)) continue;
+    if (contactos.some((c) => Math.abs(t - c) < MARGEN_CONTACTO) || !visibleEn(o, t)) continue;
     const s = estadoGesto(g, t);
     const b = s.objetos[o.id];
     for (const f of g.figuras) {
-      const seg = segmentosCuerpo(s.figuras[f.id]).find((x) => aSegmento(b, x.a, x.b) < RADIO_BALON + x.r - 0.01);
+      const seg = segmentosCuerpo(s.figuras[f.id]).find((x) => x.lado !== lejano && aSegmento(b, x.a, x.b) < RADIO_BALON + x.r - 0.01);
       if (seg) return { t, que: seg.que, figura: f.nombre.toLowerCase() };
     }
   }
@@ -704,6 +738,7 @@ function validarCamara(g: Gesto): string[] {
   if (c.puntos.some((q) => Math.abs(q.x) > limite + 1e-9)) errores.push(`La cámara se sale de la escena (su centro debe quedar a menos de ${limite.toFixed(2)} m del centro)`);
   const balones = g.objetos.filter((o) => o.tipo === "balon");
   const PASO = 0.01;
+  // (Solo los balones a la vista: uno que ya salió de la imagen no se puede seguir.)
   let antes = encuadreEn(g, 0, true).x;
   for (let t = 0; t <= g.duracion + 1e-9; t += PASO) {
     const { x } = encuadreEn(g, t, true);
@@ -714,7 +749,7 @@ function validarCamara(g: Gesto): string[] {
       break;
     }
     const s = estadoGesto(g, t);
-    const fuera = balones.find((o) => Math.abs(s.objetos[o.id][0] - x) + RADIO_BALON > c.ancho / 2 + 1e-9);
+    const fuera = balones.find((o) => visibleEn(o, t) && Math.abs(s.objetos[o.id][0] - x) + RADIO_BALON > c.ancho / 2 + 1e-9);
     if (fuera) {
       errores.push(`En t=${f2(t)} el balón sale del encuadre de la cámara`);
       break;
@@ -737,7 +772,12 @@ export function validarGesto(g: Gesto): string[] {
   if (g.figuras.length === 0) errores.push("No hay ninguna figura");
   const ids = [...g.figuras.map((f) => f.id), ...g.objetos.map((o) => o.id)];
   if (new Set(ids).size !== ids.length) errores.push("Hay figuras u objetos con el mismo id");
-  if (g.objetos.filter((o) => o.tipo === "balon").length > 1) errores.push("Como mucho un balón");
+  if (g.objetos.filter((o) => o.tipo === "balon").length > MAX_BALONES_GESTO) errores.push(`Como mucho ${MAX_BALONES_GESTO} balones`);
+  for (const o of g.objetos) {
+    if ((o.aparece ?? 0) < 0 || (o.desaparece ?? g.duracion) > g.duracion || (o.aparece ?? 0) >= (o.desaparece ?? Infinity)) errores.push(`${o.id}: aparece o desaparece fuera de la duración`);
+    const primero = (o.fotogramas ?? [])[0];
+    if (o.aparece !== undefined && primero && primero.t < o.aparece) errores.push(`${o.id}: se mueve antes de aparecer`);
+  }
 
   const rango = (fig: string, t: number, que: string, v: number, min: number, max: number) => {
     if (v < min - 1e-9 || v > max + 1e-9) errores.push(`${fig} en t=${t}: ${que} ${v.toFixed(0)}° fuera de ${min}…${max}°`);
@@ -798,6 +838,7 @@ export function validarGesto(g: Gesto): string[] {
       }
     }
     for (const o of g.objetos) {
+      if (!visibleEn(o, t)) continue;
       const p = s.objetos[o.id];
       if (o.tipo === "balon" && p[1] - RADIO_BALON < -0.01) errores.push(`${o.id}: el balón atraviesa el suelo en t=${t.toFixed(2)}`);
       if (Math.abs(p[0]) > mitad || p[1] > ALTO_VISTA) errores.push(`${o.id}: fuera de la vista en t=${t.toFixed(2)}`);

@@ -3,6 +3,7 @@ import {
   HUESOS, RADIO_BALON, articulaciones, construirPose, punto, type FotogramaPose, type Gesto, type Pose, type PosturaPorPuntos,
   type PuntoCuerpo,
 } from "./gestos";
+import { GESTOS_TIRO } from "./gestos-tiro";
 import { GESTOS_CONTROL_AEREO } from "./gestos-control-aereo";
 import { GESTOS_PORTERO } from "./gestos-portero";
 import { GESTOS_RECUPERACION } from "./gestos-recuperacion";
@@ -1265,7 +1266,7 @@ const GESTOS_BASE: Gesto[] = [
   },
 ];
 
-export const GESTOS: Gesto[] = [...GESTOS_BASE, ...GESTOS_RECUPERACION, ...GESTOS_PORTERO, ...GESTOS_CONTROL_AEREO];
+export const GESTOS: Gesto[] = [...GESTOS_BASE, ...GESTOS_RECUPERACION, ...GESTOS_PORTERO, ...GESTOS_CONTROL_AEREO, ...GESTOS_TIRO];
 
 const POR_ID = new Map(GESTOS.map((g) => [g.id, g]));
 

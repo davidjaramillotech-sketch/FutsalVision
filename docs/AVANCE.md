@@ -373,3 +373,26 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - En pleno vuelo no se veía a nadie. Se resolvió con las marcas del borde.
   - El primer criterio de «fuera del encuadre» no marcaba a una persona de la que solo asomaba una mano. Ahora se decide por la cabeza y la cadera.
   - Dos suposiciones de mis pruebas eran falsas: pulsar un paso desplaza la página, así que ahora se compara con la caja del dibujo y no con la pantalla.
+
+## Lote 45: «Tres alturas» con balón físico — cerrado (2026-12-07)
+
+- **Ilustración `tiro-tres-alturas`** para la ficha del mismo nombre, que sale de `PENDIENTES`. Muestra tres tiros desde el mismo sitio, con la portería a 8 m fuera de la imagen.
+  - **Rasa:** el empeine golpea el centro del balón y este sale por el suelo a 14 m/s.
+  - **Media:** golpea unos 18° por debajo del centro y sale a 18°. A 8 m pasaría a 1,0 m.
+  - **Alta:** golpea unos 26° por debajo, con el pie menos estirado y el final del golpeo hacia arriba. Sale a 30° y a 8 m pasaría a 1,7 m, por debajo del larguero.
+  - Los tres recorridos se quedan dibujados con su nombre y un punto en el balón marca dónde lo toca el pie. Los pasos calculan las alturas con la misma parábola que el dibujo.
+- **Motor:**
+  - Hasta 3 balones, con `aparece` y `desaparece`.
+  - `huella` para el recorrido de cada tiro.
+  - La zona golpeada en `contactosEn`.
+  - La pierna y el brazo del lado lejano no cuentan como choque en la vista lateral, porque el pie de apoyo va junto al balón, en profundidad.
+- **Fidelidad declarada:** no muestra la portería ni dónde entra el balón, solo la altura calculada. Tampoco muestra la fuerza ni el efecto, porque supone un balón sin giro, ni el pie de apoyo apuntando a la portería.
+- **Límites:**
+  - Ángulos y velocidades [H]: elegidos para que las alturas en la portería sean las del ejercicio, no medidos.
+  - El punto de contacto y el ángulo de salida se relacionan de forma cualitativa, no con un modelo de impacto.
+  - Sin revisión de un entrenador.
+- **Pruebas:**
+  - 2554 unitarias en verde (+9: 7 en `demo-tres-alturas.test.ts` y el contrato del lote 33 actualizado de forma explícita, porque el ejercicio pendiente ya tiene ilustración).
+  - tsc y ESLint limpios.
+  - Build y e2e `demostraciones` 22/22 con 1 worker (test nuevo, más axe y desbordamiento de la ficha a 360 y 1280 px).
+- **Revisión visual con un renderizador rápido (SVG de React fotografiado con Chromium, sin compilar):** en el armado la pierna del golpeo quedaba estirada atrás con el pie en el aire. Se corrigió con el talón alto y la rodilla flexionada.

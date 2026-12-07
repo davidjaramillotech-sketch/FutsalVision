@@ -197,9 +197,7 @@ const PENDIENTES = [
   // Lote 12: antirrotación con banda y sentadilla a una pierna con el pie trasero apoyado (la figura no dibuja
   // la banda ni el apoyo en la silla). Mejor sin demostración que con una engañosa.
   "fis-estabilidad-antirrotacion-banda", "fue-sentadilla-bulgara",
-  // Lote 33: la altura a la que sale el balón (tres alturas) no se ve desde arriba. El control de pecho ya
-  // tiene ilustración con balón físico (lote B: «control-pecho»); las tres alturas siguen pendientes.
-  "tiro-tres-alturas",
+  // Lote 33: las tres alturas y el control de pecho ya tienen ilustración con balón físico (lotes 37 y 45).
   // Lote 34: 8 jugadores de campo y 2 porteros sobre pista completa; una ronda legible no cabe en la vista
   // cenital sin que las piezas se solapen, y un dibujo recortado no sería fiel al plan.
   "def-presion-cruce-conduciendo", "def-presion-bloque-bajo-pase-banda", "def-bloque-medio-franjas", "jue-pivot-salida-por-zonas",

@@ -91,7 +91,7 @@ export const TIRO_SUPERFICIES: Ejercicio[] = [
       { riesgo: "Balonazo a la cara con los tiros altos", precaucion: "Sin portero ni nadie delante de la portería mientras se practica; el balón no sube por encima del larguero." },
       SUPERFICIE,
     ],
-    multimedia: {},
+    multimedia: { demos: ["tiro-tres-alturas"] },
     fuentes: [],
     nivelEvidencia: "P",
   },

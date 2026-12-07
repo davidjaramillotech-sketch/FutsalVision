@@ -70,7 +70,8 @@ function DemoGesto({ demo }: { demo: Gesto }) {
           {demo.objetos.some((o) => o.tipo === "balon") ? <li>La línea discontinua es el recorrido del balón en este paso.</li> : null}
           {demo.camara ? <li>«Seguir la acción» acerca la cámara a quien toca el balón; desactívalo para ver la escena entera.</li> : null}
           {demo.balonFisico ? <li>El balón vuela con la gravedad real: las líneas de 1 y 2 metros marcan su altura.</li> : null}
-          {tieneContactos(demo) ? <li>El anillo blanco señala la parte del cuerpo que toca el balón, con su nombre.</li> : null}
+          {tieneContactos(demo) ? <li>El anillo blanco señala la parte del cuerpo que toca el balón, con su nombre; el punto oscuro, la parte del balón que toca.</li> : null}
+          {demo.objetos.some((o) => o.huella) ? <li>La línea fina y continua que queda es el recorrido de cada tiro, con su nombre, para compararlos.</li> : null}
           {demo.objetos.some((o) => o.tipo === "pared") ? <li>La zona gris es la pared.</li> : null}
         </ul>
       }

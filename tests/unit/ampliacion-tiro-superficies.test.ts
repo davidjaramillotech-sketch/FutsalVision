@@ -8,17 +8,21 @@ import { FUENTES } from "@/domain/fuentes";
 describe("lote 33: superficie, altura, pierna menos hábil y control de pecho", () => {
   // Lote 33 dejó dos pendientes por la altura del balón. El lote B (demostraciones corporales) ilustra el
   // control de pecho con un gesto de balón físico; las tres alturas siguen pendientes.
-  it("añade 4 ejercicios de finalización: dos con esquema, el control de pecho con gesto de balón físico y uno pendiente", () => {
+  // Lote 45: «tres alturas», que estaba pendiente, ya tiene ilustración del gesto con balón físico.
+  it("añade 4 ejercicios de finalización: dos con esquema y dos (control de pecho y tres alturas) con gesto de balón físico", () => {
     expect(TIRO_SUPERFICIES).toHaveLength(4);
     for (const e of TIRO_SUPERFICIES) {
       expect(EJERCICIOS, e.id).toContain(e);
       expect(e.categoria, e.id).toBe("finalizacion");
     }
     const conDemo = TIRO_SUPERFICIES.filter((e) => (e.multimedia.demos ?? []).length > 0).map((e) => e.id);
-    expect(conDemo.sort()).toEqual(["tiro-control-pecho-y-tiro", "tiro-empeine-tras-enganche", "tiro-pierna-menos-habil-doble-valor"]);
-    const pecho = demoPorId(TIRO_SUPERFICIES.find((x) => x.id === "tiro-control-pecho-y-tiro")!.multimedia.demos![0])!;
-    expect(pecho.tipo === "gesto" && pecho.balonFisico, "el control de pecho solo se ilustra con altura real").toBe(true);
-    for (const id of conDemo.filter((x) => x !== "tiro-control-pecho-y-tiro")) {
+    expect(conDemo.sort()).toEqual(["tiro-control-pecho-y-tiro", "tiro-empeine-tras-enganche", "tiro-pierna-menos-habil-doble-valor", "tiro-tres-alturas"]);
+    const conAltura = ["tiro-control-pecho-y-tiro", "tiro-tres-alturas"];
+    for (const id of conAltura) {
+      const demo = demoPorId(TIRO_SUPERFICIES.find((x) => x.id === id)!.multimedia.demos![0])!;
+      expect(demo.tipo === "gesto" && demo.balonFisico, `${id}: la altura del balón solo se ilustra con altura real`).toBe(true);
+    }
+    for (const id of conDemo.filter((x) => !conAltura.includes(x))) {
       const e = TIRO_SUPERFICIES.find((x) => x.id === id)!;
       const demo = demoPorId(e.multimedia.demos![0])!;
       expect(demo.tipo, id).toBe("esquema");

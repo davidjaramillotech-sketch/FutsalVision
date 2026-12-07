@@ -135,6 +135,19 @@ test("en el móvil la cámara sigue la acción y agranda a la persona; se puede 
   expect(marca.x + marca.width).toBeLessThanOrEqual(caja.x + caja.width);
 });
 
+test("las tres alturas dejan dibujado cada tiro con su nombre y marcan el punto del balón que se golpea", async ({ page }) => {
+  await page.goto("/biblioteca/tiro-tres-alturas");
+  const gesto = page.getByRole("region", { name: /^Tres alturas: dónde golpea el empeine/ });
+  await expect(gesto.getByRole("img", { name: /^Ilustración del gesto, vista lateral:/ })).toBeVisible();
+  await expect(gesto.getByText("Rasa", { exact: true })).toHaveCount(0);
+  await gesto.getByRole("button", { name: /^2 Rasa:/ }).click();
+  await expect(gesto.getByText("Empeine", { exact: true })).toBeVisible();
+  await gesto.getByRole("button", { name: /^5 Compara los tres recorridos/ }).click();
+  for (const nombre of ["Rasa", "Media", "Alta"]) await expect(gesto.getByText(nombre, { exact: true })).toBeVisible();
+  await expect(gesto.getByText(/a 8 metros pasaría a 1,\d m, por debajo del larguero/)).toBeVisible();
+  await expect(gesto.getByText(/recorrido de cada tiro, con su nombre/)).toBeVisible();
+});
+
 test("en el escritorio la escena se ve entera y la cámara es opcional", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/biblioteca/tiro-control-pecho-y-tiro");
@@ -150,7 +163,7 @@ for (const ancho of [360, 1280]) {
     // Recorre varias páginas pasando axe en cada una: en el equipo de desarrollo (poca RAM) cada pasada de axe tarda ~4 s.
     test.setTimeout(120_000);
     await page.setViewportSize({ width: ancho, height: 800 });
-    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje", "tiro-control-pecho-y-tiro"]) {
+    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje", "tiro-control-pecho-y-tiro", "tiro-tres-alturas"]) {
       await page.goto(`/biblioteca/${id}`);
       await expect(page.getByRole("region", { name: "Demostración" })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
