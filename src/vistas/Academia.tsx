@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EtiquetaGrupo, IconoFundamento, TarjetaEjercicio, TarjetaFundamento } from "@/components/Deporte";
 import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoCalentamiento, IconoRecuperacion, IconoRutas } from "@/components/Iconos";
+import { MapaCompetencias } from "@/components/MapaCompetencias";
 import { EnlaceBoton, EstadoVacio, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS } from "@/domain/conceptos";
 import { LECCIONES, leccionesDeFundamento } from "@/domain/lecciones";
@@ -48,6 +49,9 @@ export function VistaAcademia() {
           </div>
         </Seccion>
       ))}
+      <Seccion titulo="Tus competencias">
+        <MapaCompetencias />
+      </Seccion>
       <Seccion titulo="Aprende el juego">
         <ul className="grid gap-3 sm:grid-cols-2">
           {aprender.map(({ href, titulo, texto, Icono }) => (

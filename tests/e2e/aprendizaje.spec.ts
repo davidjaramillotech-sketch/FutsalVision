@@ -101,3 +101,32 @@ test("la lección y su lista no tienen problemas de accesibilidad con progreso g
     expect(r.violations, ruta).toEqual([]);
   }
 });
+
+test("el mapa de competencias de la Academia lee las evidencias, propone el siguiente paso y no cambia nada guardado", async ({ page }) => {
+  const conProgreso = {
+    ...datos,
+    aprendizaje: { lecciones: [{ leccionId: "la-pared", primera: "2026-12-01", ultima: "2026-12-01", intentos: 1, aciertos: 0, racha: 0, ultimaCorrecta: false }] },
+  };
+  await page.addInitScript(
+    ([clave, valor]) => {
+      if (!window.localStorage.getItem(clave)) window.localStorage.setItem(clave, valor);
+    },
+    [CLAVE, JSON.stringify(conProgreso)] as const,
+  );
+  await page.goto("/academia");
+  const antes = await guardado(page);
+  await expect(page.getByRole("heading", { name: "Tus competencias" })).toBeVisible();
+  await page.getByText("Táctica ofensiva", { exact: true }).click();
+  const apoyos = page.locator('[data-competencia="ata-apoyos"]');
+  await expect(apoyos).toHaveAttribute("data-estado", "repasar");
+  await expect(apoyos.getByText(/Fallaste la última respuesta de «/)).toBeVisible();
+  await expect(apoyos.getByRole("link", { name: "Repasar la lección" })).toHaveAttribute("href", "/lecciones/la-pared");
+  // Sin datos no se aparenta progreso, y se avisa de lo que la app no puede saber.
+  await expect(page.locator('[data-competencia="ata-pivot"]')).toHaveAttribute("data-estado", "sin-datos");
+  await expect(page.getByText(/ningún estado certifica que domines una destreza/)).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.help} ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await guardado(page)).toEqual(antes);
+});
