@@ -72,3 +72,38 @@ describe("demostración piloto: control con el pecho", () => {
     expect(contactosEn(g, 0.6)).toEqual([]);
   });
 });
+
+describe("segundo gesto con balón físico: control con el muslo", () => {
+  const m = gestoPorId("control-muslo")!;
+  const b = m.objetos.find((o) => o.tipo === "balon")!;
+
+  it("es válido, declara qué no muestra y lo usa la ficha de controles aéreos", () => {
+    expect(m.balonFisico).toBe(true);
+    expect(validarGesto(m)).toEqual([]);
+    expect(m.fidelidad!.noMuestra.join(" ")).toMatch(/interior/);
+    expect(m.figuras).toHaveLength(1);
+    expect(EJERCICIOS.find((e) => e.id === "hab-control-aereo-pared")!.multimedia.demos).toContain("control-muslo");
+  });
+
+  it("el balón sube a unos 2 metros y el muslo amortigua: llega rápido y sale lento", () => {
+    let cima = 0;
+    for (let t = 0; t <= m.duracion; t += 0.01) cima = Math.max(cima, estadoGesto(m, t).objetos.balon[1]);
+    expect(cima).toBeGreaterThan(1.9);
+    expect(cima).toBeLessThan(2.05);
+    const contacto = b.fotogramas!.find((f) => f.contacto?.punto === "muslo:0" && f.contacto.amortigua)!;
+    expect(contactosEn(m, contacto.t).map((x) => x.nombre)).toEqual(["Muslo"]);
+    const tr = tramosBalon(b);
+    const i = tr.findIndex((x) => x.contactoB === contacto.contacto);
+    expect(Math.hypot(...tr[i + 1].salida)).toBeLessThan(Math.hypot(...tr[i].llegada) / 2);
+  });
+
+  it("en el vuelo el balón pasa claramente por delante de la cabeza (que mira hacia arriba), sin rozarla a la vista", () => {
+    const contacto = b.fotogramas!.find((f) => f.contacto?.punto === "muslo:0")!.t;
+    for (let t = 0.35; t < contacto; t += 0.01) {
+      const s = estadoGesto(m, t);
+      const [bx, by] = s.objetos.balon;
+      const [cx, cy] = s.figuras.j.cabeza;
+      expect(Math.hypot(bx - cx, by - cy), `t=${t.toFixed(2)}`).toBeGreaterThan(0.3);
+    }
+  });
+});

@@ -342,3 +342,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** tsc y ESLint limpios; 2534 unitarias en verde (+10). Build; e2e con 1 worker: `aprendizaje` 8/8 (nuevo: tipos de dato, autoevaluación que no se guarda, protocolo y axe), `responsive` 14/14 y `app` 18/18 (las dos con `/evaluacion` añadida a sus rutas).
 - **Revisión visual (móvil):** encontró «1 acertadas» y «tiene evidencias («evidencias sólidas»)»; corregidos con prueba, recompilado, e2e repetido y captura revisada sin errores de consola.
 - **Pendiente:** guardar la autoevaluación y nuevas pruebas (p. ej. una de resistencia intermitente) exige campos persistidos: queda para coordinarlo con Codex.
+
+## Lote 42: segundo gesto con balón físico — control con el muslo — cerrado (2026-12-07)
+
+- **Gesto `control-muslo`** para «Controles de balón aéreo» (`hab-control-aereo-pared`, sale de `PENDIENTES`): una persona lanza el balón con las manos a unos 2 m (la cima se calcula para que sea 2 m), sube el muslo horizontal sobre la otra pierna, el muslo baja para amortiguar (sale a menos de la mitad de la velocidad), el balón cae delante del pie sin tocar la rodilla y bota a la mitad de su velocidad vertical. Declara que no muestra el control con el interior (necesita vista de frente) ni con el empeine, el cambio de pierna ni la orientación del control.
+- **Revisión visual:** en el vuelo el balón rozaba la cabeza a la vista (0,22 m entre centros). La causa era la postura: la cabeza inclinada hacia delante mientras se espera un balón que cae. Corregido con la cabeza mirando hacia arriba y el tronco ligeramente atrás, y fijado con una prueba (más de 0,30 m en todo el vuelo; queda en 0,32).
+- **Pruebas:** tsc y ESLint limpios; 2539 unitarias en verde (+5: 3 del gesto y 2 de las pruebas generales de calidad). Build; e2e `demostraciones` 16/16 con 1 worker (recorre todas las fichas con demostración). Capturas paso a paso en móvil sin errores de consola.

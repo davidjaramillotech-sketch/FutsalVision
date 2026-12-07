@@ -690,7 +690,7 @@ export const AMPLIACION: Ejercicio[] = [
     riesgos: [SUPERFICIE],
     alternativaIndividual: "Se hace solo tal cual, lanzándote el balón tú mismo.",
     varianteGrupal: "En parejas, uno lanza con la mano y el otro controla y devuelve con el pie.",
-    multimedia: {},
+    multimedia: { demos: ["control-muslo"] },
     fuentes: [],
     nivelEvidencia: "P",
   },

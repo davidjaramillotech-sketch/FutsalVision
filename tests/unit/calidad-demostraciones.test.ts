@@ -186,10 +186,10 @@ const PENDIENTES = [
   // Hace falta una vista de tres cuartos o dibujar el pie que asoma por detrás (revisión deportiva).
   "por-caidas",
   // Posturas y gestos del cuerpo que la figura articulada todavía no representa con fidelidad
-  // (saltos horizontales, aductores de lado, escalera y técnica de carrera) y el control aéreo, que
-  // desde arriba no enseña la altura del balón.
+  // (saltos horizontales, aductores de lado, escalera y técnica de carrera). El control aéreo ya tiene
+  // ilustración con balón físico (lote 42: «control-muslo»).
   "fis-prevencion-aterrizajes", "fis-prevencion-aductores", "fis-potencia-saltos-horizontales",
-  "fis-coordinacion-escalera", "fis-coordinacion-carrera", "hab-control-aereo-pared",
+  "fis-coordinacion-escalera", "fis-coordinacion-carrera",
   // Recuperación (lote 1): el modelo de figura tiene el tronco rígido y solo dos vistas planas. No puede
   // dibujar la flexión y extensión de la columna (gato-camello) ni sus giros (libro abierto), ni la
   // rotación de cadera del 90/90. Antes que una figura que no se parece al ejercicio, se dejan sin ilustrar.
