@@ -141,3 +141,27 @@ test("el mapa de competencias de la Academia lee las evidencias, propone el sigu
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await guardado(page)).toEqual(antes);
 });
+
+test("la evaluación por módulos separa los tipos de dato, la autoevaluación no se guarda y las pruebas físicas explican su protocolo", async ({ page }) => {
+  await sembrar(page);
+  await page.goto("/evaluacion");
+  const antes = await guardado(page);
+  await expect(page.getByRole("heading", { name: "Evaluación por módulos", level: 1 })).toBeVisible();
+  await expect(page.locator('[data-modulo="decisiones"]')).toHaveAttribute("data-tipo", "incompleto");
+  await expect(page.locator('[data-modulo="pruebas"]')).toContainText("Ninguna pregunta teórica la sustituye");
+
+  const auto = page.locator('[data-modulo="autopercepcion"]');
+  await expect(auto).toHaveAttribute("data-tipo", "incompleto");
+  await auto.getByText("Con seguridad").first().click();
+  await expect(auto).toHaveAttribute("data-tipo", "autopercepcion");
+  await expect(auto).toContainText("la app aún no tiene datos de");
+
+  await page.getByText("Sprint de 10 m", { exact: true }).click();
+  await expect(page.getByText(/No la hagas con molestias en isquiotibiales/)).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.help} ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  expect(await guardado(page)).toEqual(antes);
+  await page.reload();
+  await expect(page.locator('[data-modulo="autopercepcion"]')).toHaveAttribute("data-tipo", "incompleto");
+});
