@@ -422,7 +422,25 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Variable nueva:** el control del poseedor, distinta de la cobertura del lote 39.
 - **Contexto:** la situación original recibe `contexto` sin cambiar su escena ni sus opciones. La nueva se asigna a la competencia de defensa en inferioridad del mapa.
 - **Pruebas:**
-  - 2564 unitarias en verde (+3: el dato es real en la escena, cambia la mejor opción y al salir se llega antes al balón).
+  - 2572 unitarias en verde (+11: 3 propias del par —el dato es real en la escena, cambia la mejor opción y al salir se llega antes al balón— y 8 de las pruebas generales que recorren cada situación).
   - Las reglas generales de física, trayectorias y posesión de todas las situaciones se cumplen.
   - Build y e2e `centro-tactico` 18/18 con 1 worker, con un test nuevo que salta de una gemela a la otra.
   - Capturas en móvil de la decisión y de la rama «salir», sin errores de consola.
+
+## Lote 48: «Por dónde seguir» en el mapa de competencias — cerrado (2026-12-07)
+
+- **Problema:** el mapa ya tenía prerrequisitos entre competencias, probados y sin ciclos, pero no se usaban. La persona veía 37 estados sin saber por cuál empezar.
+- **Solución (`ruta-competencias.ts`, puro, sin guardar nada):** como mucho tres sugerencias en orden, cada una con su motivo y su acción.
+  1. Un repaso, si lo hay: primero lo fallado y después lo que toca repasar.
+  2. Las competencias clave de la posición (`CLAVE_POR_POSICION`), empezando por su base cuando de ella no hay ningún dato. Lo que depende de una base sin datos espera.
+  3. La progresión: competencias sin trabajar cuya base ya se practica con regularidad.
+  4. Si sobra sitio, lo común a todas las posiciones, con su propia etiqueta.
+- **Garantías:**
+  - Nunca propone el bloque del portero a quien no lo es.
+  - Nunca repite una competencia ni pasa del máximo.
+  - Ningún motivo habla de dominio. La interfaz dice que el orden es orientativo y no sustituye al entrenador; el orden es una regla de la app [H].
+- **Pruebas:**
+  - 2578 unitarias en verde (+6 en `ruta-competencias.test.ts`).
+  - tsc y ESLint limpios.
+  - Build y e2e nuevo `ruta-competencias` 4/4, con axe de la sección y la comprobación de que no escribe nada, más `aprendizaje` 8/8 con 1 worker.
+- **Revisión visual en el móvil:** el tercer punto, añadido como común, se etiquetaba «Clave para tu posición» mientras el motivo decía «cualquier posición». Se corrigió con un tipo propio, «Para cualquier posición», y se fijó con una prueba.

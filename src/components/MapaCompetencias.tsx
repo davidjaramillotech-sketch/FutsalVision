@@ -7,6 +7,7 @@ import {
 } from "@/domain/competencias";
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_DESCARTE, practicaParaCompetencia, type MotivoDescarte } from "@/domain/practica-competencias";
+import { NOMBRE_SUGERENCIA, porDondeSeguir } from "@/domain/ruta-competencias";
 import type { DatosApp } from "@/domain/types";
 import { useApp } from "@/lib/almacen";
 
@@ -36,6 +37,7 @@ export function MapaCompetencias() {
         Se calcula con tus respuestas a las lecciones, las sesiones que terminas y las pruebas que registras. La app no sabe lo que lees ni guarda
         las respuestas de «Decide tú», y ningún estado certifica que domines una destreza.
       </p>
+      <PorDondeSeguir evidencias={evidencias} posicion={app.datos.perfil?.posicion} />
       <details className="mt-3 max-w-prose text-sm">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-enlace underline underline-offset-4">Qué significa cada estado</summary>
         <dl className="mt-1 space-y-1">
@@ -70,6 +72,43 @@ export function MapaCompetencias() {
         })}
       </div>
     </div>
+  );
+}
+
+/** Como mucho tres sugerencias en orden, cada una con su motivo y su acción. */
+function PorDondeSeguir({ evidencias, posicion }: { evidencias: EvidenciaCompetencia[]; posicion: Parameters<typeof porDondeSeguir>[1] }) {
+  const sugerencias = porDondeSeguir(evidencias, posicion);
+  if (!sugerencias.length) return null;
+  return (
+    <section aria-labelledby="por-donde-seguir" className="mt-4 rounded-(--radius-panel) border-2 border-trazo/80 bg-linea p-4">
+      <h3 id="por-donde-seguir" className="titular text-2xl leading-none">
+        Por dónde seguir
+      </h3>
+      <ol className="mt-3 space-y-3">
+        {sugerencias.map((x, i) => (
+          <li key={x.competencia.id} className="flex gap-3" data-sugerencia={x.tipo}>
+            <span aria-hidden="true" className="cifra text-2xl leading-none text-enlace">
+              {i + 1}
+            </span>
+            <div>
+              <p>
+                <span className="text-sm font-semibold text-grada-suave">{NOMBRE_SUGERENCIA[x.tipo]}: </span>
+                <span className="font-semibold">{x.competencia.nombre}</span>
+              </p>
+              <p className="text-sm">{x.motivo}</p>
+              {x.accion ? (
+                <Link href={x.accion.href} className="mt-1 inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
+                  {x.accion.texto}
+                </Link>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 max-w-prose text-sm text-grada-suave">
+        {posicion ? "Orden orientativo según tus datos y tu posición" : "Orden orientativo según tus datos; con tu posición en el perfil se ajusta a ella"}. No sustituye a tu entrenador.
+      </p>
+    </section>
   );
 }
 
