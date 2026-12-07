@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   BLOQUES_COMPETENCIA, DESCRIPCION_ESTADO_COMPETENCIA, NOMBRE_ESTADO_COMPETENCIA, evaluarCompetencias, type EstadoCompetencia, type EvidenciaCompetencia,
 } from "@/domain/competencias";
@@ -109,10 +110,12 @@ function FichaCompetencia({ ev, datos, hoy }: { ev: EvidenciaCompetencia; datos:
 /** Ejercicios candidatos para esta competencia con el material, el nivel y los compañeros habituales del perfil. */
 function QuePracticar({ competenciaId, datos, hoy }: { competenciaId: string; datos: DatosApp; hoy: string }) {
   const perfil = datos.perfil;
+  // Se calcula al abrirlo: con 37 competencias, calcularlo todo de entrada bloqueaba la página en móvil.
+  const [abierto, setAbierto] = useState(false);
   return (
-    <details className="mt-1 text-sm">
+    <details className="mt-1 text-sm" onToggle={(e) => setAbierto(e.currentTarget.open)}>
       <summary className="min-h-11 cursor-pointer py-2 text-grada-suave underline underline-offset-4">Qué practicar con tus compañeros habituales</summary>
-      {perfil ? (
+      {!abierto ? null : perfil ? (
         <Practica competenciaId={competenciaId} datos={datos} hoy={hoy} />
       ) : (
         <p>

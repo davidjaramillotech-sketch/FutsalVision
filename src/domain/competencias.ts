@@ -1,7 +1,7 @@
-import { estadoDeLeccion, type ProgresoAprendizaje } from "./aprendizaje";
+import { estadoDeLeccion, type EstadoLeccion, type ProgresoAprendizaje } from "./aprendizaje";
 import { EJERCICIOS } from "./ejercicios";
 import { diasEntre, fechaCorta } from "./fechas";
-import { leccionPorId } from "./lecciones";
+import { leccionPorId, type Leccion } from "./lecciones";
 import { TEMAS, type Area, type Tema } from "./taxonomia";
 import type { Evaluacion, RegistroSesion } from "./types";
 
@@ -420,19 +420,22 @@ const lista = (titulos: string[]) => titulos.map((t) => `«${t}»`).join(", ");
 const area = (comp: Competencia): Area | undefined => (comp.temas[0] ? TEMAS[comp.temas[0]].area : undefined);
 const cifra = (n: number) => String(n).replace(".", ",");
 
-function evaluarUna(
-  comp: Competencia,
-  aprendizaje: ProgresoAprendizaje | undefined,
-  registros: readonly RegistroSesion[],
-  evaluaciones: readonly Evaluacion[],
-  hoy: string,
-): EvidenciaCompetencia {
+/** Lo que se calcula una sola vez para todas las competencias: estado de cada lección y práctica reciente. */
+interface Previo {
+  estadoLeccion: (l: Leccion) => EstadoLeccion;
+  /** Sesiones de las últimas ocho semanas con los días que han pasado. */
+  recientes: { r: RegistroSesion; dias: number }[];
+  /** Por competencia, las sesiones recientes con alguna serie hecha de uno de sus ejercicios. */
+  practicadas: ReadonlyMap<string, { r: RegistroSesion; dias: number }[]>;
+}
+
+function evaluarUna(comp: Competencia, previo: Previo, evaluaciones: readonly Evaluacion[]): EvidenciaCompetencia {
   // Conocimiento: el estado de cada lección (fallada, por repasar, acertada o sin responder).
   const conocimiento = { total: 0, correctas: [] as string[], falladas: [] as string[], porRepasar: [] as string[], sinResponder: [] as string[] };
   const lecciones = comp.lecciones.flatMap((id) => leccionPorId(id) ?? []);
   conocimiento.total = lecciones.length;
   for (const l of lecciones) {
-    const e = estadoDeLeccion(aprendizaje, l, registros, hoy);
+    const e = previo.estadoLeccion(l);
     if (e === "nueva") conocimiento.sinResponder.push(l.id);
     else if (e === "repasar") conocimiento.falladas.push(l.id);
     else if (e === "toca-repaso") conocimiento.porRepasar.push(l.id);
@@ -440,15 +443,9 @@ function evaluarUna(
   }
 
   // Práctica: sesiones de las últimas ocho semanas con alguna serie hecha de un ejercicio de la competencia.
-  const recientes = registros.filter((r) => {
-    const d = diasEntre(r.fecha, hoy);
-    return d >= 0 && d < VENTANA_PRACTICA_DIAS;
-  });
-  const conPractica = comp.practicaEsRegistrar
-    ? recientes
-    : recientes.filter((r) => r.items.some((i) => i.series.some((s) => s.hecho) && COMPETENCIAS_DE_EJERCICIO.get(i.ejercicioId)?.has(comp.id)));
-  const semanas = new Set(conPractica.map((r) => Math.floor(diasEntre(r.fecha, hoy) / 7))).size;
-  const ultima = conPractica.map((r) => r.fecha).sort().at(-1);
+  const conPractica = comp.practicaEsRegistrar ? previo.recientes : (previo.practicadas.get(comp.id) ?? []);
+  const semanas = new Set(conPractica.map((x) => Math.floor(x.dias / 7))).size;
+  const ultima = conPractica.map((x) => x.r.fecha).sort().at(-1);
   const practica = { sesiones: conPractica.length, semanas, ultima };
 
   // Medición: solo se ordenan y se muestran; no se calcula una mejora.
@@ -537,5 +534,22 @@ export function evaluarCompetencias(entrada: {
   evaluaciones: readonly Evaluacion[];
   hoy: string;
 }): EvidenciaCompetencia[] {
-  return COMPETENCIAS.map((comp) => evaluarUna(comp, entrada.aprendizaje, entrada.registros, entrada.evaluaciones, entrada.hoy));
+  const { aprendizaje, registros, hoy } = entrada;
+  // Una sola pasada por las fechas y los ejercicios de las sesiones (antes se repetía por competencia).
+  const estados = new Map<string, EstadoLeccion>();
+  const estadoLeccion = (l: Leccion) => {
+    if (!estados.has(l.id)) estados.set(l.id, estadoDeLeccion(aprendizaje, l, registros, hoy));
+    return estados.get(l.id)!;
+  };
+  const recientes = registros.flatMap((r) => {
+    const dias = diasEntre(r.fecha, hoy);
+    return dias >= 0 && dias < VENTANA_PRACTICA_DIAS ? [{ r, dias }] : [];
+  });
+  const practicadas = new Map<string, { r: RegistroSesion; dias: number }[]>();
+  for (const x of recientes) {
+    const comps = new Set<string>();
+    for (const i of x.r.items) if (i.series.some((s) => s.hecho)) for (const c of COMPETENCIAS_DE_EJERCICIO.get(i.ejercicioId) ?? []) comps.add(c);
+    for (const c of comps) practicadas.set(c, [...(practicadas.get(c) ?? []), x]);
+  }
+  return COMPETENCIAS.map((comp) => evaluarUna(comp, { estadoLeccion, recientes, practicadas }, entrada.evaluaciones));
 }
