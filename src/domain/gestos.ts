@@ -68,11 +68,16 @@ export interface Pose {
 }
 
 type Lado = 0 | 1;
+/**
+ * Puntos del cuerpo. `pecho` y `muslo:i` son superficies de contacto: están en la piel, por delante del
+ * eje del tronco o del muslo (lo que toca el balón), no sobre el hueso.
+ */
 export type PuntoCuerpo =
   | "cadera"
   | "hombro"
   | "cabeza"
-  | `${"rodilla" | "tobillo" | "talon" | "punta" | "empeine" | "suela" | "codo" | "mano"}:${Lado}`;
+  | "pecho"
+  | `${"rodilla" | "tobillo" | "talon" | "punta" | "empeine" | "suela" | "codo" | "mano" | "muslo"}:${Lado}`;
 
 export interface FotogramaPose {
   t: number;
@@ -97,12 +102,24 @@ export interface Figura {
   fotogramas: FotogramaPose[];
 }
 
+export interface Contacto {
+  figura: string;
+  punto: PuntoCuerpo;
+  /** El cuerpo amortigua: el balón debe salir a menos de la mitad de la velocidad con que llegó. */
+  amortigua?: boolean;
+}
+
 export interface FotogramaObjeto {
   t: number;
   pos: Punto;
   curva?: Curva;
+  /**
+   * El tramo que acaba en este fotograma es un vuelo libre: la trayectoria es la parábola con gravedad que
+   * une los dos extremos en ese tiempo (se ignora `curva`). Así la altura que alcanza el balón es real.
+   */
+  vuelo?: boolean;
   /** En este instante el balón toca este punto del cuerpo. */
-  contacto?: { figura: string; punto: PuntoCuerpo };
+  contacto?: Contacto;
 }
 
 export interface Objeto {
@@ -110,7 +127,15 @@ export interface Objeto {
   tipo: "balon" | "cono" | "pared";
   nombre: string;
   inicio: Punto;
+  /** El balón empieza sujeto o apoyado en este punto del cuerpo (p. ej. en las manos de quien lo lanza). */
+  contactoInicial?: Contacto;
   fotogramas?: FotogramaObjeto[];
+}
+
+/** Qué enseña de verdad la ilustración y qué queda solo en el texto: la ficha lo dice sin ambigüedad. */
+export interface Fidelidad {
+  muestra: string[];
+  noMuestra: string[];
 }
 
 export interface Gesto {
@@ -134,10 +159,28 @@ export interface Gesto {
   duracion: number;
   fuentes: string[];
   nivelEvidencia: NivelEvidencia;
+  /**
+   * Modo estricto del balón: fuera del suelo solo puede ir en vuelo libre (parábola) o en contacto con el
+   * cuerpo en los dos extremos del tramo; los botes respetan el bote bajo del balón de futsal. La vista
+   * dibuja además marcas de altura.
+   */
+  balonFisico?: boolean;
+  fidelidad?: Fidelidad;
 }
 
 export const ALTO_VISTA = 2.2;
 export const RADIO_BALON = 0.11;
+export const GRAVEDAD = 9.81;
+/**
+ * Coeficiente de restitución vertical admitido en un bote. Regla 2 (S1): soltado desde 2 m, el primer
+ * bote sube entre 50 y 65 cm, es decir √(0,50/2) ≈ 0,50 … √(0,65/2) ≈ 0,57; se deja un margen por el suelo.
+ */
+export const BOTE_FUTSAL: readonly [number, number] = [0.4, 0.62];
+/** Velocidad máxima razonable de un balón golpeado en futsal (m/s). */
+const BALON_MAX = 30;
+/** Profundidad del pecho y del muslo desde su eje hasta la piel (m), como el grosor con que se dibujan. */
+const PROF_PECHO = 0.1;
+const PROF_MUSLO = 0.065;
 
 export interface Articulaciones {
   cadera: Punto;
@@ -152,6 +195,9 @@ export interface Articulaciones {
   punta: [Punto, Punto];
   codo: [Punto, Punto];
   mano: [Punto, Punto];
+  /** Superficie del pecho (a la altura del esternón) y de la cara delantera de cada muslo. */
+  pecho: Punto;
+  muslo: [Punto, Punto];
 }
 
 const rad = (g: number) => (g * Math.PI) / 180;
@@ -203,7 +249,18 @@ function desdeCadera(p: Pose, cadera: Punto, vista: Vista): Articulaciones {
   };
   const [p0, p1] = [pierna(0), pierna(1)];
   const [b0, b1] = [brazo(0), brazo(1)];
+  // Superficies de contacto. De frente miran a la cámara: se quedan sobre el eje. De lado, el pecho está
+  // delante del tronco (normal (cos τ, −sen τ)) y la cara del muslo, a 90° de su eje hacia delante y arriba.
+  const ejePecho: Punto = [cadera[0] + 0.72 * (hombro[0] - cadera[0]), cadera[1] + 0.72 * (hombro[1] - cadera[1])];
+  const pecho = frontal ? ejePecho : mas(ejePecho, [Math.cos(rad(p.tronco)) * PROF_PECHO, -Math.sin(rad(p.tronco)) * PROF_PECHO]);
+  const caraMuslo = (i: Lado, rodilla: Punto): Punto => {
+    const eje: Punto = [caderas[i][0] + 0.6 * (rodilla[0] - caderas[i][0]), caderas[i][1] + 0.6 * (rodilla[1] - caderas[i][1])];
+    const m = p.piernas[i].muslo;
+    return frontal ? eje : mas(eje, [Math.cos(rad(m)) * PROF_MUSLO, Math.sin(rad(m)) * PROF_MUSLO]);
+  };
   return {
+    pecho,
+    muslo: [caraMuslo(0, p0.rodilla), caraMuslo(1, p1.rodilla)],
     cadera,
     hombro,
     caderas,
@@ -220,9 +277,10 @@ function desdeCadera(p: Pose, cadera: Punto, vista: Vista): Articulaciones {
 
 /** Posición de un punto del cuerpo. */
 export function punto(a: Articulaciones, p: PuntoCuerpo): Punto {
-  if (p === "cadera" || p === "hombro" || p === "cabeza") return a[p];
+  if (p === "cadera" || p === "hombro" || p === "cabeza" || p === "pecho") return a[p];
   const [nombre, ladoTxt] = p.split(":") as [string, string];
   const i = Number(ladoTxt) as Lado;
+  if (nombre === "muslo") return a.muslo[i];
   if (nombre === "empeine") return [(a.tobillo[i][0] + a.punta[i][0]) / 2, (a.tobillo[i][1] + a.punta[i][1]) / 2];
   if (nombre === "suela") return [(a.talon[i][0] + a.punta[i][0]) / 2, (a.talon[i][1] + a.punta[i][1]) / 2];
   return a[nombre as "rodilla" | "tobillo" | "talon" | "punta" | "codo" | "mano"][i];
@@ -242,6 +300,8 @@ function transformar(a: Articulaciones, m: (q: Punto) => Punto): Articulaciones 
     punta: par(a.punta),
     codo: par(a.codo),
     mano: par(a.mano),
+    pecho: m(a.pecho),
+    muslo: par(a.muslo),
   };
 }
 
@@ -389,17 +449,97 @@ function poseEn(f: Figura, t: number, vista: Vista): Pose {
   return fs[fs.length - 1].pose;
 }
 
-function objetoEn(o: Objeto, t: number): Punto {
-  const fs = [{ t: 0, pos: o.inicio, curva: "lineal" as Curva }, ...[...(o.fotogramas ?? [])].sort((x, y) => x.t - y.t)];
-  if (t <= 0) return o.inicio;
+/** Tramo del recorrido de un objeto entre dos fotogramas, con su velocidad al salir y al llegar (m/s). */
+export interface TramoBalon {
+  desde: number;
+  hasta: number;
+  a: Punto;
+  b: Punto;
+  vuelo: boolean;
+  curva: Curva;
+  contactoA?: Contacto;
+  contactoB?: Contacto;
+  salida: Punto;
+  llegada: Punto;
+}
+
+/** Velocidad vertical inicial de la parábola que va de `a` a `b` en `T` segundos. */
+const vyInicial = (a: Punto, b: Punto, T: number) => (b[1] - a[1]) / T + (GRAVEDAD * T) / 2;
+
+export function tramosBalon(o: Objeto): TramoBalon[] {
+  const fs: FotogramaObjeto[] = [{ t: 0, pos: o.inicio, contacto: o.contactoInicial }, ...[...(o.fotogramas ?? [])].sort((x, y) => x.t - y.t)];
+  const r: TramoBalon[] = [];
   for (let i = 0; i < fs.length - 1; i++) {
-    const [a, b] = [fs[i], fs[i + 1]];
-    if (t < b.t) {
-      const k = aplicarCurva(b.curva ?? "lineal", (t - a.t) / (b.t - a.t));
-      return [mezcla(a.pos[0], b.pos[0], k), mezcla(a.pos[1], b.pos[1], k)];
+    const [x, y] = [fs[i], fs[i + 1]];
+    const T = y.t - x.t;
+    const vx = (y.pos[0] - x.pos[0]) / T;
+    const vuelo = !!y.vuelo;
+    const vy0 = vuelo ? vyInicial(x.pos, y.pos, T) : (y.pos[1] - x.pos[1]) / T;
+    r.push({
+      desde: x.t,
+      hasta: y.t,
+      a: x.pos,
+      b: y.pos,
+      vuelo,
+      curva: y.curva ?? "lineal",
+      contactoA: x.contacto,
+      contactoB: y.contacto,
+      // Fuera del vuelo, la velocidad media del tramo (las curvas solo reparten el tiempo).
+      salida: [vx, vy0],
+      llegada: [vx, vuelo ? vy0 - GRAVEDAD * T : vy0],
+    });
+  }
+  return r;
+}
+
+function objetoEn(o: Objeto, t: number): Punto {
+  if (t <= 0) return o.inicio;
+  const tramos = tramosBalon(o);
+  for (const tr of tramos) {
+    if (t >= tr.hasta) continue;
+    const s = t - tr.desde;
+    if (tr.vuelo) return [tr.a[0] + tr.salida[0] * s, tr.a[1] + tr.salida[1] * s - (GRAVEDAD * s * s) / 2];
+    const k = aplicarCurva(tr.curva, s / (tr.hasta - tr.desde));
+    return [mezcla(tr.a[0], tr.b[0], k), mezcla(tr.a[1], tr.b[1], k)];
+  }
+  return tramos.length ? tramos[tramos.length - 1].b : o.inicio;
+}
+
+const NOMBRE_PUNTO: Record<string, string> = {
+  pecho: "Pecho", muslo: "Muslo", empeine: "Empeine", suela: "Planta", punta: "Punta", talon: "Talón",
+  tobillo: "Tobillo", rodilla: "Rodilla", mano: "Mano", codo: "Codo", cabeza: "Cabeza", hombro: "Hombro", cadera: "Cadera",
+};
+
+/** Nombre corto de la superficie, sin el lado: «muslo:0» → «Muslo». */
+export const nombreDePunto = (p: PuntoCuerpo) => NOMBRE_PUNTO[p.split(":")[0]] ?? p;
+
+/** Una marca de contacto se ve un poco antes del toque y se mantiene un rato después, para poder leerla. */
+const MARCA_ANTES = 0.08;
+const MARCA_DESPUES = 0.3;
+
+export interface MarcaContacto {
+  figura: string;
+  punto: PuntoCuerpo;
+  nombre: string;
+  /** Dónde está ahora esa superficie del cuerpo. */
+  pos: Punto;
+}
+
+/** Contactos del balón con el cuerpo que se marcan en el instante `t` (los del lanzamiento con la mano no). */
+export function contactosEn(g: Gesto, t: number): MarcaContacto[] {
+  const r: MarcaContacto[] = [];
+  let estado: EstadoGesto | undefined;
+  for (const o of g.objetos) {
+    for (const fo of o.fotogramas ?? []) {
+      if (!fo.contacto || fo.contacto.punto.startsWith("mano") || t < fo.t - MARCA_ANTES || t > fo.t + MARCA_DESPUES) continue;
+      if (r.some((m) => m.figura === fo.contacto!.figura && m.punto === fo.contacto!.punto)) continue;
+      estado ??= estadoGesto(g, t);
+      const fig = estado.figuras[fo.contacto.figura];
+      if (!fig) continue;
+      r.push({ figura: fo.contacto.figura, punto: fo.contacto.punto, nombre: nombreDePunto(fo.contacto.punto), pos: punto(fig, fo.contacto.punto) });
     }
   }
-  return fs[fs.length - 1].pos;
+  return r;
 }
 
 /** Refleja la figura si mira hacia −x. */
@@ -429,6 +569,92 @@ function puntos(a: Articulaciones): { nombre: string; p: Punto; r: number }[] {
     for (const n of ["rodilla", "tobillo", "talon", "punta", "codo", "mano"] as const) r.push({ nombre: `${n}:${i}`, p: a[n][i], r: RADIO[n] });
   }
   return r;
+}
+
+/** Distancia de `p` al segmento `a`-`b`. */
+function aSegmento(p: Punto, a: Punto, b: Punto): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const l2 = dx * dx + dy * dy;
+  const k = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+  return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+}
+
+/** Segmentos del cuerpo con su medio grosor dibujado (m). */
+function segmentosCuerpo(a: Articulaciones): { que: string; a: Punto; b: Punto; r: number }[] {
+  const r: { que: string; a: Punto; b: Punto; r: number }[] = [
+    { que: "el tronco", a: a.cadera, b: a.hombro, r: 0.1 },
+    { que: "la cabeza", a: a.cabeza, b: a.cabeza, r: 0.11 },
+  ];
+  for (const i of [0, 1] as const) {
+    r.push(
+      { que: "el muslo", a: a.caderas[i], b: a.rodilla[i], r: 0.0625 },
+      { que: "la pierna", a: a.rodilla[i], b: a.tobillo[i], r: 0.0525 },
+      { que: "el pie", a: a.talon[i], b: a.punta[i], r: 0.0325 },
+      { que: "el brazo", a: a.hombros[i], b: a.codo[i], r: 0.0425 },
+      { que: "el antebrazo", a: a.codo[i], b: a.mano[i], r: 0.0375 },
+    );
+  }
+  return r;
+}
+
+/** Cerca de un contacto el balón toca el cuerpo a propósito: ahí no se busca choque. */
+const MARGEN_CONTACTO = 0.07;
+
+/** Primer instante del tramo en que el balón se superpone a una parte del cuerpo (lo vería así quien mira). */
+function primerChoque(g: Gesto, o: Objeto, tr: TramoBalon): { t: number; que: string; figura: string } | undefined {
+  const contactos = [...(o.contactoInicial ? [0] : []), ...(o.fotogramas ?? []).filter((f) => f.contacto).map((f) => f.t)];
+  for (let t = tr.desde; t <= tr.hasta + 1e-9; t += 0.01) {
+    if (contactos.some((c) => Math.abs(t - c) < MARGEN_CONTACTO)) continue;
+    const s = estadoGesto(g, t);
+    const b = s.objetos[o.id];
+    for (const f of g.figuras) {
+      const seg = segmentosCuerpo(s.figuras[f.id]).find((x) => aSegmento(b, x.a, x.b) < RADIO_BALON + x.r - 0.01);
+      if (seg) return { t, que: seg.que, figura: f.nombre.toLowerCase() };
+    }
+  }
+  return undefined;
+}
+
+const rapidez = (v: Punto) => Math.hypot(v[0], v[1]);
+const enSuelo = (p: Punto) => Math.abs(p[1] - RADIO_BALON) <= 0.02;
+const f2 = (n: number) => n.toFixed(2);
+
+/**
+ * Física del balón: velocidad máxima, amortiguación y, en modo `balonFisico`, que fuera del suelo solo
+ * vaya en vuelo libre o llevado por el cuerpo, y que los botes sean los de un balón de futsal.
+ */
+function validarBalon(g: Gesto, o: Objeto): string[] {
+  const errores: string[] = [];
+  const tramos = tramosBalon(o);
+  tramos.forEach((tr, i) => {
+    const v = Math.max(rapidez(tr.salida), rapidez(tr.llegada));
+    if (v > BALON_MAX) errores.push(`${o.id}: entre t=${f2(tr.desde)} y t=${f2(tr.hasta)} va a ${v.toFixed(1)} m/s (más de ${BALON_MAX} m/s)`);
+    if (g.balonFisico && !tr.vuelo) {
+      const rueda = enSuelo(tr.a) && enSuelo(tr.b);
+      const llevado = !!tr.contactoA && !!tr.contactoB;
+      if (!rueda && !llevado) {
+        errores.push(`${o.id}: entre t=${f2(tr.desde)} y t=${f2(tr.hasta)} el balón se mueve por el aire sin una trayectoria física (márcalo como vuelo o como llevado por el cuerpo)`);
+      }
+    }
+    if (tr.contactoB?.amortigua) {
+      const sig = tramos[i + 1];
+      const [vin, vout] = [rapidez(tr.llegada), sig ? rapidez(sig.salida) : 0];
+      if (vout > vin / 2) errores.push(`${o.id}: en t=${f2(tr.hasta)} el ${nombreDePunto(tr.contactoB.punto).toLowerCase()} no amortigua (llega a ${vin.toFixed(1)} m/s y sale a ${vout.toFixed(1)} m/s)`);
+    }
+    if (g.balonFisico && g.vista === "lateral" && !(tr.contactoA && tr.contactoB)) {
+      const choque = primerChoque(g, o, tr);
+      if (choque) errores.push(`${o.id}: en t=${f2(choque.t)} el balón atraviesa ${choque.que} de ${choque.figura}`);
+    }
+    // Bote: un vuelo que acaba en el suelo, sin nadie que lo toque, seguido de otro vuelo.
+    const sig = tramos[i + 1];
+    if (g.balonFisico && tr.vuelo && sig?.vuelo && enSuelo(tr.b) && !tr.contactoB && tr.llegada[1] < 0) {
+      const e = sig.salida[1] / -tr.llegada[1];
+      if (e < BOTE_FUTSAL[0] || e > BOTE_FUTSAL[1]) {
+        errores.push(`${o.id}: el bote en t=${f2(tr.hasta)} devuelve el ${Math.round(e * 100)} % de la velocidad vertical; un balón de futsal, entre ${BOTE_FUTSAL[0] * 100} y ${BOTE_FUTSAL[1] * 100} %`);
+      }
+    }
+  });
+  return errores;
 }
 
 /** Comprueba la coherencia de un gesto. Devuelve los errores (vacío si es válido). */
@@ -510,8 +736,10 @@ export function validarGesto(g: Gesto): string[] {
 
   for (const o of g.objetos) {
     if (o.tipo !== "balon" && o.fotogramas?.length) errores.push(`${o.id}: solo el balón se mueve`);
-    for (const fo of o.fotogramas ?? []) {
-      if (fo.t <= 0 || fo.t > g.duracion) errores.push(`${o.id}: t=${fo.t} fuera de la duración`);
+    if (o.tipo === "balon") errores.push(...validarBalon(g, o));
+    const conInicial: FotogramaObjeto[] = o.contactoInicial ? [{ t: 0, pos: o.inicio, contacto: o.contactoInicial }] : [];
+    for (const fo of [...conInicial, ...(o.fotogramas ?? [])]) {
+      if (fo !== conInicial[0] && (fo.t <= 0 || fo.t > g.duracion)) errores.push(`${o.id}: t=${fo.t} fuera de la duración`);
       if (!fo.contacto) continue;
       const fig = estadoGesto(g, fo.t).figuras[fo.contacto.figura];
       if (!fig) {
@@ -525,6 +753,9 @@ export function validarGesto(g: Gesto): string[] {
     }
   }
 
+  if (g.fidelidad && (!g.fidelidad.muestra.length || !g.fidelidad.noMuestra.length)) {
+    errores.push("La fidelidad debe decir qué muestra el dibujo y qué queda solo en el texto");
+  }
   if (g.pasos.length === 0) errores.push("El gesto no tiene pasos explicados");
   if (g.pasos[0]?.t !== 0) errores.push("El primer paso debe empezar en 0");
   if (g.pasos.some((p, i) => (i > 0 && p.t <= g.pasos[i - 1].t) || p.t >= g.duracion)) errores.push("Los pasos no están en orden o se salen de la duración");

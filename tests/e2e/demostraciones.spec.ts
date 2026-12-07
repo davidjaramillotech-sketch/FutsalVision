@@ -89,12 +89,28 @@ test("las ilustraciones del gesto se reproducen y, en el blocaje, avisan de quie
   await expect(blocaje.getByRole("button", { name: /fuera de la imagen/ })).toBeVisible();
 });
 
+test("el control de pecho dibuja la altura real, marca la superficie de contacto y dice qué no muestra", async ({ page }) => {
+  await page.goto("/biblioteca/tiro-control-pecho-y-tiro");
+  const gesto = page.getByRole("region", { name: "Control con el pecho: amortiguar y dejar el balón a los pies" });
+  await expect(gesto.getByRole("img", { name: /^Ilustración del gesto, vista lateral:/ })).toBeVisible();
+  await expect(gesto.getByText("2 m", { exact: true })).toBeVisible();
+  await expect(gesto.getByText("Lo que muestra el dibujo")).toBeVisible();
+  await expect(gesto.getByText("Lo que no muestra (solo en el texto)")).toBeVisible();
+  await expect(gesto.getByText(/la apertura de los brazos/i)).toBeVisible();
+
+  // Antes del contacto no hay marca; en el paso del contacto aparece el anillo con «Pecho».
+  await expect(gesto.getByText("Pecho", { exact: true })).toHaveCount(0);
+  await gesto.getByRole("button", { name: /^4 Contacto con el pecho/ }).click();
+  await expect(gesto.getByLabel("Momento de la demostración")).toHaveValue("1.35");
+  await expect(gesto.getByText("Pecho", { exact: true })).toBeVisible();
+});
+
 for (const ancho of [360, 1280]) {
   test(`demostraciones sin desbordamiento ni infracciones axe a ${ancho}px`, async ({ page }) => {
     // Recorre varias páginas pasando axe en cada una: en el equipo de desarrollo (poca RAM) cada pasada de axe tarda ~4 s.
     test.setTimeout(120_000);
     await page.setViewportSize({ width: ancho, height: 800 });
-    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje"]) {
+    for (const id of ["tec-rondo", "reg-zigzag", "por-pies-pared", "res-2v2", "fue-basico", "mov-vuelta-calma", "reg-suela", "por-blocaje", "tiro-control-pecho-y-tiro"]) {
       await page.goto(`/biblioteca/${id}`);
       await expect(page.getByRole("region", { name: "Demostración" })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();

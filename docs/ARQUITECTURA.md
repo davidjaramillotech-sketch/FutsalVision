@@ -164,6 +164,13 @@ Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una dem
   - Apoyos declarados que tocan el suelo.
   - Contactos con el balón.
   - Un ancla para que un pie apoyado no resbale.
+- **Gestos con balón físico (`balonFisico`, lote 37):** amplía el contrato sin cambiar los gestos anteriores (todos los campos nuevos son opcionales; no hay datos persistidos de gestos).
+  - Superficies de contacto `pecho` y `muslo:i`: en la piel, por delante del eje del tronco o del muslo, y giran con él.
+  - Un tramo con `vuelo` es la parábola con gravedad (9,81 m/s²) que une sus extremos en ese tiempo: la altura del balón es real. `tramosBalon` da la velocidad de salida y de llegada de cada tramo.
+  - En modo `balonFisico`, fuera del suelo el balón solo va en vuelo o llevado por el cuerpo (contacto en los dos extremos), no se superpone al cuerpo de nadie (vista lateral) y cada bote devuelve entre el 40 y el 62 % de la velocidad vertical (Regla 2, S1: de 2 m, primer bote de 50 a 65 cm). La vista dibuja líneas de altura a 1 y 2 m.
+  - `contacto.amortigua`: el balón sale a menos de la mitad de la velocidad con que llegó. `contactoInicial`: el balón empieza sujeto (p. ej. en las manos de quien lanza).
+  - `contactosEn` marca con un anillo y su nombre la superficie que toca el balón, un poco antes y después del toque (no la mano que lanza).
+  - `fidelidad` separa en la ficha lo que el dibujo muestra de verdad y lo que queda solo en el texto.
 - **Revisión independiente deportiva y visual (2026-11-18):** encontró y se corrigieron:
   - Recorridos que entraban en el rondo.
   - Esprints que frenaban antes del cono.

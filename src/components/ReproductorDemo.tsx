@@ -51,11 +51,45 @@ function DemoGesto({ demo }: { demo: Gesto }) {
             <li>{demo.figuras.map((f) => `${f.nombre}${f.etiqueta ? ` (${f.etiqueta})` : ""}`).join(" · ")}</li>
           ) : null}
           {demo.objetos.some((o) => o.tipo === "balon") ? <li>La línea discontinua es el recorrido del balón en este paso.</li> : null}
+          {demo.balonFisico ? <li>El balón vuela con la gravedad real: las líneas de 1 y 2 metros marcan su altura.</li> : null}
+          {tieneContactos(demo) ? <li>El anillo blanco señala la parte del cuerpo que toca el balón, con su nombre.</li> : null}
           {demo.objetos.some((o) => o.tipo === "pared") ? <li>La zona gris es la pared.</li> : null}
         </ul>
       }
-      pie={<Evidencia nivel={demo.nivelEvidencia} fuentes={demo.fuentes} />}
+      pie={
+        <>
+          {demo.fidelidad ? <Fidelidad muestra={demo.fidelidad.muestra} noMuestra={demo.fidelidad.noMuestra} /> : null}
+          <Evidencia nivel={demo.nivelEvidencia} fuentes={demo.fuentes} />
+        </>
+      }
     />
+  );
+}
+
+/** ¿Hay algún contacto del balón con el cuerpo que se marque (los de la mano al lanzar no)? */
+const tieneContactos = (g: Gesto) => g.objetos.some((o) => (o.fotogramas ?? []).some((f) => f.contacto && !f.contacto.punto.startsWith("mano")));
+
+/** Separa lo que el dibujo enseña de verdad de lo que solo explica el texto. */
+function Fidelidad({ muestra, noMuestra }: { muestra: string[]; noMuestra: string[] }) {
+  return (
+    <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+      <div>
+        <p className="font-semibold">Lo que muestra el dibujo</p>
+        <ul className="mt-1 list-disc space-y-1 pl-5">
+          {muestra.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="font-semibold">Lo que no muestra (solo en el texto)</p>
+        <ul className="mt-1 list-disc space-y-1 pl-5">
+          {noMuestra.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

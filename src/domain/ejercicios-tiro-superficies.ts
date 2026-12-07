@@ -171,7 +171,7 @@ export const TIRO_SUPERFICIES: Ejercicio[] = [
       { riesgo: "Golpe en la cara o en el pecho con un balón lanzado", precaucion: "Servicio con las manos, suave y desde más de 4 metros; balón blando en iniciación." },
       SUPERFICIE,
     ],
-    multimedia: {},
+    multimedia: { demos: ["control-pecho"] },
     fuentes: ["S48"],
     nivelEvidencia: "P",
   },

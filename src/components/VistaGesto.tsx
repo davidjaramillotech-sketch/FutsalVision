@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { Punto } from "@/domain/escenas";
-import { ALTO_VISTA, RADIO_BALON, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
+import { ALTO_VISTA, RADIO_BALON, contactosEn, estadoGesto, type Articulaciones, type Figura, type Gesto } from "@/domain/gestos";
 import { tramoDelPaso } from "@/domain/demostraciones";
 
 /**
@@ -102,10 +102,26 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
   return (
     <svg role="img" aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-desc`} viewBox={`0 0 ${ancho} ${alto}`} className="block h-auto max-h-[60dvh] w-full">
       <title id={`${id}-titulo`}>{`Ilustración del gesto, vista ${gesto.vista}: ${gesto.titulo}`}</title>
-      <desc id={`${id}-desc`}>{`${gesto.descripcion} Los pasos están explicados en la lista que acompaña a la ilustración.`}</desc>
+      <desc id={`${id}-desc`}>
+        {`${gesto.descripcion}${gesto.balonFisico ? " La altura del balón es real, con líneas de referencia a 1 y 2 metros." : ""} Los pasos están explicados en la lista que acompaña a la ilustración.`}
+      </desc>
       <rect width={ancho} height={alto} fill="var(--color-cancha-marco)" />
       <rect y={ALTO_VISTA + 0.1} width={ancho} height={SUELO} fill="var(--color-cancha)" />
       <line x1={0} y1={ALTO_VISTA + 0.1} x2={ancho} y2={ALTO_VISTA + 0.1} stroke="#ffffff" strokeWidth={0.025} />
+      {/* Con balón físico la altura es real: líneas de referencia a 1 y 2 metros. */}
+      {gesto.balonFisico
+        ? [1, 2].map((h) => {
+            const y = p([0, h])[1];
+            return (
+              <g key={h}>
+                <line x1={0} y1={y} x2={ancho} y2={y} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.012} strokeDasharray="0.06 0.08" />
+                <text x={0.03} y={y - 0.03} fontSize={0.11} fontWeight="700" fill="#ffffff" stroke={TINTA} strokeWidth={0.025} paintOrder="stroke">
+                  {`${h} m`}
+                </text>
+              </g>
+            );
+          })
+        : null}
 
       {gesto.objetos
         .filter((o) => o.tipo === "pared")
@@ -150,6 +166,24 @@ export function VistaGesto({ gesto, t }: { gesto: Gesto; t: number }) {
 
       {gesto.vista === "frontal" ? gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], detras)) : null}
       {gesto.figuras.map((f) => extremidades(f, s.figuras[f.id], delante))}
+
+      {/* Superficie que toca el balón: anillo y nombre, al lado contrario del balón para no taparlo. */}
+      {contactosEn(gesto, t).map((m) => {
+        const [cx, cy] = p(m.pos);
+        const b = balon ? s.objetos[balon.id] : m.pos;
+        const d = Math.hypot(m.pos[0] - b[0], m.pos[1] - b[1]) || 1;
+        const lx = Math.min(ancho - 0.3, Math.max(0.3, cx + ((m.pos[0] - b[0]) / d) * 0.42));
+        const ly = Math.min(alto - 0.08, Math.max(0.15, cy - ((m.pos[1] - b[1]) / d) * 0.42 + 0.05));
+        return (
+          <g key={`${m.figura}-${m.punto}`}>
+            <circle cx={cx} cy={cy} r={0.16} fill="none" stroke={TINTA} strokeWidth={0.06} />
+            <circle cx={cx} cy={cy} r={0.16} fill="none" stroke="#ffffff" strokeWidth={0.03} />
+            <text x={lx} y={ly} textAnchor="middle" fontSize={0.15} fontWeight="800" fill="#ffffff" stroke={TINTA} strokeWidth={0.035} paintOrder="stroke">
+              {m.nombre}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
