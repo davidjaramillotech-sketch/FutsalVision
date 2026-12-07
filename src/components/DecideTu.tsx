@@ -1,20 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { escenaDeRama, type Situacion } from "@/domain/decisiones";
+import { useEffect, useRef, useState } from "react";
+import { escenaDeRama, gemelas, type Situacion } from "@/domain/decisiones";
 import { ReproductorEscena } from "./ReproductorEscena";
 import { Boton } from "./ui";
 
 /**
  * Una situación «Decide tú»: se ve la jugada hasta el momento clave, se elige y se reproduce la
- * consecuencia desde ese momento, con la explicación. No guarda nada.
+ * consecuencia desde ese momento, con la explicación. No guarda nada. Si la situación tiene contexto, se
+ * dice el dato que la distingue antes de elegir y, al elegir, qué información importa, una alternativa
+ * razonable, el error a evitar y un acceso a la misma jugada con el otro dato.
  */
-export function DecideTu({ situacion }: { situacion: Situacion }) {
+export function DecideTu({ situacion, alCambiar, enfocar = false }: { situacion: Situacion; alCambiar?: (id: string) => void; enfocar?: boolean }) {
   const [elegida, setElegida] = useState<string | null>(null);
+  const datoClave = useRef<HTMLParagraphElement>(null);
+  // Al llegar desde la situación gemela, el botón pulsado desaparece: el foco pasa al dato que cambia.
+  useEffect(() => {
+    if (enfocar) datoClave.current?.focus();
+  }, [enfocar]);
   const rama = situacion.opciones.find((o) => o.id === elegida);
+  const ctx = situacion.contexto;
+  const otras = gemelas(situacion);
 
   return (
     <div className="space-y-4">
+      {ctx ? (
+        <p ref={datoClave} tabIndex={-1} className="max-w-prose rounded-(--radius-control) border-l-4 border-pista bg-linea px-4 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco">
+          <span className="font-semibold">{ctx.variable}</span> <span data-contexto-valor>{ctx.valor}.</span> Es lo único que cambia respecto a{" "}
+          {otras.length === 1 ? "su situación gemela" : "sus situaciones gemelas"}: fíjate en la cancha antes de elegir.
+        </p>
+      ) : null}
+
       {rama ? (
         <ReproductorEscena
           key={rama.id}
@@ -52,6 +68,19 @@ export function DecideTu({ situacion }: { situacion: Situacion }) {
           <div className={`max-w-prose rounded-(--radius-control) border-l-4 px-4 py-3 ${rama.correcta ? "border-ok bg-ok-clara" : "border-peto-oscuro bg-aviso-clara"}`}>
             <p className="font-semibold">{rama.correcta ? "Buena decisión" : "Hay una opción mejor"}</p>
             <p>{rama.consecuencia}</p>
+            {ctx ? (
+              <dl className="mt-2 space-y-1">
+                <div>
+                  <dt className="inline font-semibold">Qué información importa:</dt> <dd className="inline">{ctx.importa}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Alternativa razonable:</dt> <dd className="inline">{ctx.alternativa}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Error a evitar:</dt> <dd className="inline">{ctx.evitar}</dd>
+                </div>
+              </dl>
+            ) : null}
             <p className="mt-2">
               <span className="font-semibold">Cuándo cambiaría:</span> {situacion.cambiaria}
             </p>
@@ -62,9 +91,18 @@ export function DecideTu({ situacion }: { situacion: Situacion }) {
         )}
       </div>
       {rama ? (
-        <Boton variante="secundario" onClick={() => setElegida(null)}>
-          Volver a la situación
-        </Boton>
+        <div className="flex flex-wrap gap-3">
+          <Boton variante="secundario" onClick={() => setElegida(null)}>
+            Volver a la situación
+          </Boton>
+          {alCambiar
+            ? otras.map((g) => (
+                <Boton key={g.id} variante="secundario" onClick={() => alCambiar(g.id)}>
+                  {`La misma jugada: ${g.contexto!.valor.toLowerCase()}`}
+                </Boton>
+              ))
+            : null}
+        </div>
       ) : null}
     </div>
   );

@@ -226,6 +226,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
     observable: "Lee el pase y corta la línea por delante del receptor, en vez de disputar el balón cuerpo a cuerpo.",
     lecciones: ["interceptar"],
     temas: ["def-robo"],
+    situaciones: ["decide-anticipar-pivot-con-cobertura", "decide-anticipar-pivot-sin-cobertura"],
     prerrequisitos: ["def-contencion"],
   }),
   c({
@@ -241,7 +242,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
     observable: "Se pega a la espalda del pívot sin agarrarlo, le impide girar y anticipa el pase cuando puede hacerlo con cobertura.",
     lecciones: ["defender-pivot"],
     temas: [],
-    situaciones: ["decide-defender-pivot"],
+    situaciones: ["decide-defender-pivot", "decide-anticipar-pivot-con-cobertura", "decide-anticipar-pivot-sin-cobertura"],
     prerrequisitos: ["def-contencion"],
   }),
   // ── Portero ──

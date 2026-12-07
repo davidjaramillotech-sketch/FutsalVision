@@ -3,6 +3,7 @@ import { SITUACIONES_DEFENSA } from "./decisiones-defensa";
 import { SITUACIONES_SISTEMAS } from "./decisiones-sistemas";
 import { SITUACIONES_TRANSICION } from "./decisiones-transicion";
 import { SITUACIONES_POSICIONAL } from "./decisiones-posicional";
+import { SITUACIONES_CONTEXTO } from "./decisiones-contexto";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
 /**
@@ -40,6 +41,33 @@ export interface Situacion {
   /** La jugada hasta el momento de decidir: su duración es ese momento. */
   base: Escena;
   opciones: RamaDecision[];
+  /**
+   * Situaciones gemelas: la misma jugada y las mismas opciones con UN dato distinto que cambia la mejor
+   * decisión. Solo difieren las entidades de `difiere`; las pruebas lo comprueban.
+   */
+  contexto?: ContextoDecision;
+}
+
+export interface ContextoDecision {
+  /** Une a las gemelas. */
+  grupo: string;
+  /** La pregunta que separa las gemelas, p. ej. «¿Tienes un compañero en cobertura detrás?». */
+  variable: string;
+  /** El valor en esta gemela, p. ej. «Con cobertura». */
+  valor: string;
+  /** Ids de las entidades que cambian entre gemelas; todo lo demás es idéntico. */
+  difiere: string[];
+  /** Qué información de la escena importa para decidir. */
+  importa: string;
+  /** Otra opción razonable en este contexto. */
+  alternativa: string;
+  /** El error que hay que evitar. */
+  evitar: string;
+}
+
+/** Las otras situaciones del mismo grupo de contexto (vacío si no tiene). */
+export function gemelas(s: Situacion): Situacion[] {
+  return s.contexto ? SITUACIONES.filter((x) => x.id !== s.id && x.contexto?.grupo === s.contexto!.grupo) : [];
 }
 
 const CANCHA = { largo: 40, ancho: 20 };
@@ -407,4 +435,4 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   },
 ];
 
-export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA, ...SITUACIONES_TRANSICION, ...SITUACIONES_POSICIONAL];
+export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA, ...SITUACIONES_TRANSICION, ...SITUACIONES_POSICIONAL, ...SITUACIONES_CONTEXTO];

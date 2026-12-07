@@ -36,6 +36,8 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
   const [todas, setTodas] = useState(false);
   // Ninguna situación abierta al entrar: así la página tiene un solo reproductor hasta que se elige.
   const [situacionId, setSituacionId] = useState<string | null>(null);
+  /** Si se llegó a la situación desde su gemela, el foco va al dato que cambia. */
+  const [desdeGemela, setDesdeGemela] = useState(false);
 
   const reparto = repartoSeguro(participantes);
   const posibles = escenasPara(reparto);
@@ -108,7 +110,10 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
         <Panel className="mb-4">
           <Campo etiqueta="Situación" ayuda={`${SITUACIONES.length} situaciones, agrupadas por momento del juego.`}>
             {(attrs) => (
-              <select {...attrs} className="control" value={situacionId ?? ""} onChange={(e) => setSituacionId(e.target.value || null)}>
+              <select {...attrs} className="control" value={situacionId ?? ""} onChange={(e) => {
+                setDesdeGemela(false);
+                setSituacionId(e.target.value || null);
+              }}>
                 <option value="">Elige una situación</option>
                 {FASES_DECISION.map((f) => (
                   <optgroup key={f.id} label={f.nombre}>
@@ -123,7 +128,15 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
             )}
           </Campo>
         </Panel>
-        {situacion ? <DecideTu key={situacion.id} situacion={situacion} /> : null}
+        {situacion ? <DecideTu
+            key={situacion.id}
+            situacion={situacion}
+            enfocar={desdeGemela}
+            alCambiar={(id) => {
+              setDesdeGemela(true);
+              setSituacionId(id);
+            }}
+          /> : null}
       </Seccion>
     </Pagina>
   );

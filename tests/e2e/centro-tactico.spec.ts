@@ -114,3 +114,23 @@ test("las jugadas se presentan por categorías y se puede ir y volver entre la l
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("«Decide tú» con contexto: el mismo pase con y sin cobertura cambia la mejor opción, y se salta a la gemela sin perder el foco", async ({ page }) => {
+  await page.goto("/cancha");
+  const lista = page.getByLabel("Situación", { exact: true });
+  await lista.selectOption({ label: "Anticipar al pívot, con cobertura" });
+  await expect(page.getByText("¿Tienes un compañero en cobertura detrás de ti?")).toBeVisible();
+  await page.getByText("Adelantarte a cortar el pase por delante del pívot", { exact: true }).click();
+  const estado = page.getByRole("status").filter({ hasText: "Buena decisión" });
+  await expect(estado).toContainText("Qué información importa: Quién hay detrás de ti.");
+  await expect(estado).toContainText("Alternativa razonable:");
+  await expect(estado).toContainText("Error a evitar:");
+
+  await page.getByRole("button", { name: "La misma jugada: sin cobertura" }).click();
+  await expect(lista).toHaveValue("decide-anticipar-pivot-sin-cobertura");
+  await expect(page.locator("p:has([data-contexto-valor])")).toBeFocused();
+  await page.getByText("Adelantarte a cortar el pase por delante del pívot", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("se queda solo ante el portero");
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});
