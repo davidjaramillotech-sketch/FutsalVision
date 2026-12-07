@@ -4,6 +4,9 @@ import Link from "next/link";
 import {
   BLOQUES_COMPETENCIA, DESCRIPCION_ESTADO_COMPETENCIA, NOMBRE_ESTADO_COMPETENCIA, evaluarCompetencias, type EstadoCompetencia, type EvidenciaCompetencia,
 } from "@/domain/competencias";
+import { describirReparto, repartoSeguro } from "@/domain/participantes";
+import { NOMBRE_DESCARTE, practicaParaCompetencia, type MotivoDescarte } from "@/domain/practica-competencias";
+import type { DatosApp } from "@/domain/types";
 import { useApp } from "@/lib/almacen";
 
 /**
@@ -58,7 +61,7 @@ export function MapaCompetencias() {
               </summary>
               <ul className="space-y-3 border-t-2 border-borde px-4 py-3">
                 {del.map((ev) => (
-                  <FichaCompetencia key={ev.competencia.id} ev={ev} />
+                  <FichaCompetencia key={ev.competencia.id} ev={ev} datos={app.datos} hoy={app.hoy} />
                 ))}
               </ul>
             </details>
@@ -69,7 +72,7 @@ export function MapaCompetencias() {
   );
 }
 
-function FichaCompetencia({ ev }: { ev: EvidenciaCompetencia }) {
+function FichaCompetencia({ ev, datos, hoy }: { ev: EvidenciaCompetencia; datos: DatosApp; hoy: string }) {
   return (
     <li className="rounded-(--radius-control) bg-pared/40 p-3" data-competencia={ev.competencia.id} data-estado={ev.estado}>
       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -91,6 +94,7 @@ function FichaCompetencia({ ev }: { ev: EvidenciaCompetencia }) {
           <span className="text-grada-suave">— {ev.siguiente.motivo}</span>
         </p>
       ) : null}
+      <QuePracticar competenciaId={ev.competencia.id} datos={datos} hoy={hoy} />
       <details className="mt-1 text-sm">
         <summary className="min-h-11 cursor-pointer py-2 text-grada-suave underline underline-offset-4">Qué no puede saber la app</summary>
         <p>{ev.limite}</p>
@@ -99,5 +103,64 @@ function FichaCompetencia({ ev }: { ev: EvidenciaCompetencia }) {
         </p>
       </details>
     </li>
+  );
+}
+
+/** Ejercicios candidatos para esta competencia con el material, el nivel y los compañeros habituales del perfil. */
+function QuePracticar({ competenciaId, datos, hoy }: { competenciaId: string; datos: DatosApp; hoy: string }) {
+  const perfil = datos.perfil;
+  return (
+    <details className="mt-1 text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 text-grada-suave underline underline-offset-4">Qué practicar con tus compañeros habituales</summary>
+      {perfil ? (
+        <Practica competenciaId={competenciaId} datos={datos} hoy={hoy} />
+      ) : (
+        <p>
+          Completa tu{" "}
+          <Link href="/perfil" className="font-semibold text-enlace underline underline-offset-4">
+            perfil
+          </Link>{" "}
+          (nivel, material y con quién entrenas) para ver qué ejercicios puedes hacer.
+        </p>
+      )}
+    </details>
+  );
+}
+
+function Practica({ competenciaId, datos, hoy }: { competenciaId: string; datos: DatosApp; hoy: string }) {
+  const perfil = datos.perfil!;
+  const r = practicaParaCompetencia({ competenciaId, perfil, participantes: perfil.participantesHabituales, registros: datos.registros, evaluaciones: datos.evaluaciones, hoy });
+  const descartes = (Object.entries(r.descartes) as [MotivoDescarte, number][]).filter(([, n]) => n > 0);
+  return (
+    <div className="space-y-2" data-practica={competenciaId}>
+      <p className="text-grada-suave">Con {describirReparto(repartoSeguro(perfil.participantesHabituales))}, tu nivel y tu material. Son propuestas: la sesión la decides tú o el plan.</p>
+      {r.notas.map((n) => (
+        <p key={n}>{n}</p>
+      ))}
+      {r.candidatos.length ? (
+        <ul className="space-y-2">
+          {r.candidatos.map((k) => (
+            <li key={k.ejercicio.id}>
+              <Link href={`/biblioteca/${k.ejercicio.id}`} className="font-semibold text-enlace underline underline-offset-4">
+                {k.ejercicio.titulo}
+              </Link>
+              <span className="block text-grada-suave">{k.motivos.join(" ")}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{r.aviso}</p>
+      )}
+      {descartes.length ? <p className="text-grada-suave">Descartados hoy: {descartes.map(([m, n]) => `${n} por ${NOMBRE_DESCARTE[m]}`).join(", ")}.</p> : null}
+      {r.alternativa || r.decidir ? (
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          {[r.alternativa, r.decidir].filter((x) => x !== undefined).map((x) => (
+            <Link key={x.href} href={x.href} className="font-semibold text-enlace underline underline-offset-4">
+              {x.texto}
+            </Link>
+          ))}
+        </p>
+      ) : null}
+    </div>
   );
 }

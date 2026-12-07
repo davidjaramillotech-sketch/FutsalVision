@@ -411,6 +411,11 @@ const COMPETENCIAS_DE_EJERCICIO: ReadonlyMap<string, ReadonlySet<string>> = (() 
   return mapa;
 })();
 
+/** Ejercicios que practican una competencia (por su tema principal o porque los propone una de sus lecciones). */
+export function ejerciciosDeCompetencia(id: string): string[] {
+  return EJERCICIOS.filter((e) => COMPETENCIAS_DE_EJERCICIO.get(e.id)?.has(id)).map((e) => e.id);
+}
+
 const lista = (titulos: string[]) => titulos.map((t) => `«${t}»`).join(", ");
 const area = (comp: Competencia): Area | undefined => (comp.temas[0] ? TEMAS[comp.temas[0]].area : undefined);
 const cifra = (n: number) => String(n).replace(".", ",");

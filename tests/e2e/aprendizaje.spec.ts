@@ -125,6 +125,17 @@ test("el mapa de competencias de la Academia lee las evidencias, propone el sigu
   await expect(page.locator('[data-competencia="ata-pivot"]')).toHaveAttribute("data-estado", "sin-datos");
   await expect(page.getByText(/ningún estado certifica que domines una destreza/)).toBeVisible();
 
+  // Qué practicar: con el perfil sembrado (1 persona y todo el material), ejercicios posibles y enlazados.
+  await page.getByText("Técnica", { exact: true }).click();
+  const pase = page.locator('[data-competencia="tec-pase"]');
+  await pase.getByText("Qué practicar con tus compañeros habituales").click();
+  await expect(pase.locator('[data-practica="tec-pase"] a[href^="/biblioteca/"]').first()).toBeVisible();
+  // Una competencia colectiva no inventa ejercicios para una persona sola.
+  await page.getByText("Táctica defensiva", { exact: true }).click();
+  await page.locator('[data-competencia="def-pivot"]').getByText("Qué practicar con tus compañeros habituales").click();
+  await expect(page.locator('[data-practica="def-pivot"]')).toContainText("necesitan más participantes");
+  await expect(page.locator('[data-practica="def-pivot"]').getByRole("link", { name: "Estudiar la lección" })).toHaveAttribute("href", "/lecciones/defender-pivot");
+
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.help} ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
