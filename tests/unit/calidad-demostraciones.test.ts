@@ -204,6 +204,9 @@ const PENDIENTES = [
   // Lote 35: ejercicios de portero con rotación de varios porteros, balones en dos bandas o zonas con conos;
   // una ronda legible no cabe en la vista cenital sin recortar el plan.
   "por-borde-area-tres-segundos", "por-leer-primer-toque-media-distancia", "por-linea-meta-dos-opciones",
+  // Lote 46: 4 contra 4 con dos porteros en pista completa y bloqueos sin balón; como en el lote 34, una ronda
+  // legible no cabe en la vista cenital sin recortar el plan.
+  "jue-salida-tres-pases-bloqueo",
 ];
 
 describe("cobertura", () => {

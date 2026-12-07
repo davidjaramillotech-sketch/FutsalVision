@@ -374,6 +374,24 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "completa",
     url: "https://www.fifatrainingcentre.com/media/native/test/futsal_defending-mid-range-shots-ES.pdf",
   },
+  S56: {
+    id: "S56",
+    titulo: "Futsal: control de la pelota bajo presión",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se leyó el texto completo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_ball-control-ES.pdf",
+  },
+  S57: {
+    id: "S57",
+    titulo: "Futsal: sacar el balón jugado bajo presión",
+    organizacion: "FIFA Training Centre",
+    anio: "sin fecha",
+    tipo: "Plan de sesión oficial de futsal, una página (se vieron el texto y el dibujo)",
+    lectura: "completa",
+    url: "https://www.fifatrainingcentre.com/media/native/test/futsal_playing_out_from_the_back_under_pressure-ES.pdf",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

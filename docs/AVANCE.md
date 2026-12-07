@@ -396,3 +396,18 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build y e2e `demostraciones` 22/22 con 1 worker (test nuevo, más axe y desbordamiento de la ficha a 360 y 1280 px).
 - **Revisión visual con un renderizador rápido (SVG de React fotografiado con Chromium, sin compilar):** en el armado la pierna del golpeo quedaba estirada atrás con el pie en el aire. Se corrigió con el talón alto y la rodilla flexionada.
+
+## Lote 46: los dos planes de la FIFA pendientes (salida y control bajo presión) — cerrado (2026-12-07)
+
+- **Comprobado antes de crear nada:**
+  - «Control de la pelota bajo presión» (S56) ya estaba cubierto por «Posesión 4 contra 4 con comodín», cuya fuente S25 es el mismo material de la FIFA en inglés. Solo se amplía su progresión con la variante del plan, con porteros y toda la pista tras tres pases, y se cita.
+  - «Sacar el balón jugado bajo presión» (S57) se parece a «El pívot como salida por zonas» (S52), pero cambia el problema: tres pases obligados y bloqueos sin balón antes de buscar al pívot, que después ataca. Ningún ejercicio trabajaba los bloqueos en la salida.
+- **Ejercicio nuevo `jue-salida-tres-pases-bloqueo`:**
+  - Pista completa, 8 de campo y 2 porteros, nivel avanzado.
+  - El bloqueo, de forma prudente: quieto, sin empujar y sin contacto en la iniciación.
+  - Sin demostración, documentado en `PENDIENTES`: es pista completa con 10 personas, como en el lote 34.
+- **Pruebas:**
+  - 2561 unitarias en verde (+5 en `ampliacion-salida-fifa.test.ts`, incluido que el planificador no lo propone con 7 de campo o 1 portero).
+  - tsc y ESLint limpios.
+  - Build (246 páginas y archivos) y e2e `app` y `areas` 30/30 con 1 worker.
+  - Capturas en móvil de las dos fichas: axe sin infracciones, sin desbordamiento y sin errores de consola.

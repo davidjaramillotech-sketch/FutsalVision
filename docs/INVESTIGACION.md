@@ -179,6 +179,20 @@ Hallazgo: la FIFA publica planes de sesión de **futsal en español** (PDF de un
 
 **Descargadas y leídas después (lote 35):** `futsal_defending_the_edge-ES`, `futsal_defending_the_goal-ES` y `futsal_defending-mid-range-shots-ES` (usadas); `futsal_playing_out_from_the_back_under_pressure-ES` y `futsal_ball-control-ES` (leídas completas, aún sin ejercicio).
 
+**Usadas en el lote 46 (2026-12-07):**
+
+| ID | Plan (FIFA Training Centre, sin fecha) | Qué se tomó | Ejercicio |
+|---|---|---|---|
+| S56 | `futsal_ball-control-ES`: control de la pelota bajo presión (se leyó el texto completo) | Es la versión en español del material ya citado como S25 (4 contra 4 más un comodín, 20 × 20 m, mínimo dos toques). Lo único nuevo es la variante: con porteros, tras tres pases se juega en toda la pista | Amplía `tec-posesion-dos-toques`, sin ejercicio nuevo para no duplicar |
+| S57 | `futsal_playing_out_from_the_back_under_pressure-ES`: sacar el balón jugado bajo presión (texto y dibujo vistos) | 4 contra 4 más porteros, 3 contra 3 en la propia mitad y 1 contra 1 del pívot en la rival; saque corto del portero; tres pases antes de buscar al pívot; bloqueos para liberar líneas de pase | `jue-salida-tres-pases-bloqueo` |
+
+**Inferido:**
+- Que los compañeros pueden subir tras el pase al pívot: sale del dibujo, con flechas hacia la mitad rival, no del texto.
+- Dosis, progresiones, errores y riesgos.
+- La forma segura del bloqueo: quieto, sin empujar y sin contacto en la iniciación.
+
+**Reglamento sin confirmar del todo:** la lista de faltas de la Regla 12 de futsal (FA, S1) incluye impedir el avance de un rival. La definición que distingue *estar* en el camino de *moverse* a él se vio en la Regla 12 de la IFAB de fútbol 11, no en la interpretación de futsal, que no se abrió. Por eso la ficha solo dice que moverse al camino en el último momento o empujar «puede» pitarse falta, y no cita el reglamento.
+
 **Búsqueda web:** el único plan de la FIFA que menciona un plazo de 5 segundos tras perder el balón (`FIFA_Session_Plan_Boubou_ES`) no indica si es de futsal ni de fútbol 11, por lo que no se usa.
 
 ## Portero: planes de futsal de la FIFA (lote 35, 2026-12-06)
