@@ -444,3 +444,19 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build y e2e nuevo `ruta-competencias` 4/4, con axe de la sección y la comprobación de que no escribe nada, más `aprendizaje` 8/8 con 1 worker.
 - **Revisión visual en el móvil:** el tercer punto, añadido como común, se etiquetaba «Clave para tu posición» mientras el motivo decía «cualquier posición». Se corrigió con un tipo propio, «Para cualquier posición», y se fijó con una prueba.
+
+## Lote 49: pruebas físicas adaptadas al perfil en /evaluacion — cerrado (2026-12-07)
+
+- **`protocoloParaPerfil` (puro, en `evaluacion-jugador.ts`):** para cada prueba física dice, según el perfil guardado, si se recomienda hoy y con qué avisos, de más a menos importante:
+  1. **Molestias registradas en una zona que carga la prueba:** la prueba se marca «No recomendada hoy» y se pide no hacerla hasta que pase y consultar a un profesional sanitario si no mejora. Zonas por prueba en `ZONAS_PRUEBA` [P]: el sprint y el salto cargan tobillo y rodilla, entre otras; los toques, ninguna.
+  2. **Menores:** supervisión de un adulto y sin forzar al límite.
+  3. **Iniciación:** una adaptación concreta por prueba [P] que la hace más segura o más repetible sin cambiar lo que mide. Por ejemplo, aterrizajes suaves antes del salto, conos a 3 m en el zigzag o un bote permitido en los toques.
+- **Pantalla:**
+  - Cada prueba muestra «Para ti, según tu perfil» con esos avisos.
+  - La cabecera de la prueba dice «No recomendada hoy» cuando corresponde.
+  - No guarda nada nuevo ni cambia los protocolos generales.
+- **Pruebas:**
+  - 2582 unitarias en verde (+4).
+  - tsc y ESLint limpios.
+  - Build y e2e nuevo `evaluacion` 2/2 con 1 worker (molestia en la rodilla y menor de iniciación, axe y que no escribe nada).
+  - Capturas en móvil sin errores de consola.

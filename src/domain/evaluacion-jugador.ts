@@ -2,7 +2,7 @@ import { LECCIONES } from "./lecciones";
 import { NOMBRE_ESTADO_COMPETENCIA, competenciaPorId, evaluarCompetencias, type CampoMedible, type EstadoCompetencia } from "./competencias";
 import { estadoDeLeccion, type ProgresoAprendizaje } from "./aprendizaje";
 import { fechaCorta, sumarDias } from "./fechas";
-import type { Evaluacion, Perfil, Posicion, RegistroSesion } from "./types";
+import type { Evaluacion, Perfil, Posicion, RegistroSesion, Zona } from "./types";
 
 /**
  * Evaluación modular del jugador (lote 41, piloto). Separa lo que la app sabe por tipo de dato y dice qué
@@ -102,6 +102,48 @@ export const PROTOCOLOS: Record<CampoMedible, Protocolo> = {
     ruido: { valor: 5, texto: "Es una prueba muy variable: un intento afortunado cambia mucho el número." },
   },
 };
+
+/** Zonas que carga cada prueba: con una molestia en ellas, la prueba no se recomienda ese día [P]. */
+export const ZONAS_PRUEBA: Record<CampoMedible, Zona[]> = {
+  sprint10m: ["tobillo", "rodilla", "cadera", "ingle"],
+  zigzagBalon: ["tobillo", "rodilla", "ingle"],
+  saltoVertical: ["tobillo", "rodilla", "cadera", "espalda"],
+  toques: [],
+};
+
+const NOMBRE_ZONA_MOLESTIA: Record<Zona, string> = {
+  tobillo: "el tobillo", rodilla: "la rodilla", cadera: "la cadera", ingle: "la ingle", espalda: "la espalda", hombro: "el hombro", muneca: "la muñeca",
+};
+
+/** Adaptación para quien empieza: hace la prueba más segura o más repetible sin cambiar lo que mide [P]. */
+const INICIACION: Record<CampoMedible, string> = {
+  sprint10m: "Si empiezas, haz antes 2 o 3 carreras al 70 u 80 % para aprender la salida.",
+  zigzagBalon: "Si empiezas, separa los conos 3 m y anota esa distancia: compara siempre con la misma.",
+  saltoVertical: "Si empiezas, practica antes 3 o 4 aterrizajes suaves desde un salto pequeño.",
+  toques: "Si empiezas, puedes dejar que el balón bote una vez entre toques; anótalo así y compara siempre igual.",
+};
+
+export interface ProtocoloParaTi {
+  /** Con una molestia en una zona que carga la prueba, mejor no hacerla hoy. */
+  recomendada: boolean;
+  /** Avisos y adaptaciones según el perfil, de más a menos importante. */
+  avisos: string[];
+}
+
+/** Lo que cambia de una prueba para esta persona: molestias registradas, edad y nivel. Sin perfil, nada. */
+export function protocoloParaPerfil(p: Protocolo, perfil: Pick<Perfil, "molestias" | "menorDeEdad" | "nivel"> | null): ProtocoloParaTi {
+  if (!perfil) return { recomendada: true, avisos: [] };
+  const avisos: string[] = [];
+  const zonas = ZONAS_PRUEBA[p.campo].filter((z) => perfil.molestias.includes(z));
+  if (zonas.length) {
+    avisos.push(
+      `Tienes registrada una molestia en ${zonas.map((z) => NOMBRE_ZONA_MOLESTIA[z]).join(" y ")}, que esta prueba carga: no la hagas hasta que pase. Si no mejora, consulta a un profesional sanitario.`,
+    );
+  }
+  if (perfil.menorDeEdad) avisos.push("Eres menor de edad: hazla con un adulto que supervise y sin forzar al límite.");
+  if (perfil.nivel === "iniciacion") avisos.push(INICIACION[p.campo]);
+  return { recomendada: zonas.length === 0, avisos };
+}
 
 export type Percepcion = "no-todavia" | "a-veces" | "con-seguridad";
 

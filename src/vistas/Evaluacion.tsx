@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Grupo, Marca, Pagina, Seccion } from "@/components/ui";
 import {
-  NOMBRE_PERCEPCION, NOMBRE_TIPO_DATO, PROTOCOLOS, informeEvaluacion, itemsAutoevaluacion, type ModuloInforme, type Percepcion, type TipoDato,
+  NOMBRE_PERCEPCION, NOMBRE_TIPO_DATO, PROTOCOLOS, informeEvaluacion, protocoloParaPerfil, itemsAutoevaluacion, type ModuloInforme, type Percepcion, type TipoDato,
 } from "@/domain/evaluacion-jugador";
 import { useApp } from "@/lib/almacen";
 
@@ -74,10 +74,25 @@ export function VistaEvaluacion() {
           . No sustituyen a una valoración profesional.
         </p>
         <div className="space-y-3">
-          {Object.values(PROTOCOLOS).map((p) => (
-            <details key={p.campo} className="rounded-(--radius-panel) border-2 border-borde bg-linea">
-              <summary className="min-h-12 cursor-pointer px-4 py-3 font-semibold">{p.nombre}</summary>
+          {Object.values(PROTOCOLOS).map((p) => {
+            const paraTi = protocoloParaPerfil(p, datos.perfil);
+            return (
+            <details key={p.campo} className="rounded-(--radius-panel) border-2 border-borde bg-linea" data-prueba={p.campo} data-recomendada={paraTi.recomendada}>
+              <summary className="min-h-12 cursor-pointer px-4 py-3 font-semibold">
+                {p.nombre}
+                {paraTi.recomendada ? null : <span className="ml-2 font-normal text-alerta">· No recomendada hoy</span>}
+              </summary>
               <div className="space-y-2 border-t-2 border-borde px-4 py-3 text-sm">
+                {paraTi.avisos.length ? (
+                  <div className={`rounded-(--radius-control) border-l-4 px-3 py-2 ${paraTi.recomendada ? "border-peto bg-aviso-clara" : "border-alerta bg-alerta-clara"}`}>
+                    <p className="font-semibold">Para ti, según tu perfil</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-5">
+                      {paraTi.avisos.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <p>
                   <span className="font-semibold">Mide:</span> {p.mide}
                 </p>
@@ -101,7 +116,8 @@ export function VistaEvaluacion() {
                 <p className="text-grada-suave">{p.ruido.texto}</p>
               </div>
             </details>
-          ))}
+            );
+          })}
         </div>
       </Seccion>
     </Pagina>

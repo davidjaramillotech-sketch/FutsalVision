@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APRENDIZAJE_VACIO, registrarRespuesta } from "@/domain/aprendizaje";
 import { competenciaPorId } from "@/domain/competencias";
-import { CLAVE_POR_POSICION, PROTOCOLOS, informeEvaluacion, itemsAutoevaluacion, type ModuloInforme } from "@/domain/evaluacion-jugador";
+import { CLAVE_POR_POSICION, PROTOCOLOS, ZONAS_PRUEBA, informeEvaluacion, itemsAutoevaluacion, protocoloParaPerfil, type ModuloInforme } from "@/domain/evaluacion-jugador";
 import type { Evaluacion, Perfil } from "@/domain/types";
 
 const HOY = "2026-12-07";
@@ -101,5 +101,40 @@ describe("evaluación modular: informe", () => {
     const p = modulo(informe({ perfil: null }).modulos, "posicion");
     expect(p.accion?.href).toBe("/perfil");
     expect(p.lineas).toHaveLength(CLAVE_POR_POSICION.comun.length);
+  });
+});
+
+describe("evaluación modular: cada prueba adaptada al perfil (lote 49)", () => {
+  it("sin perfil o sin nada que adaptar, la prueba se recomienda tal cual", () => {
+    for (const p of Object.values(PROTOCOLOS)) {
+      expect(protocoloParaPerfil(p, null)).toEqual({ recomendada: true, avisos: [] });
+      expect(protocoloParaPerfil(p, perfil())).toEqual({ recomendada: true, avisos: [] });
+    }
+  });
+
+  it("una molestia en una zona que carga la prueba la desaconseja hoy y pide consultar si no mejora; si no la carga, no", () => {
+    const rodilla = perfil({ molestias: ["rodilla"] });
+    for (const c of ["sprint10m", "zigzagBalon", "saltoVertical"] as const) {
+      const r = protocoloParaPerfil(PROTOCOLOS[c], rodilla);
+      expect(r.recomendada, c).toBe(false);
+      expect(r.avisos[0], c).toMatch(/molestia en la rodilla, que esta prueba carga: no la hagas hasta que pase. .*profesional sanitario/);
+    }
+    expect(protocoloParaPerfil(PROTOCOLOS.toques, rodilla).recomendada).toBe(true);
+    expect(protocoloParaPerfil(PROTOCOLOS.sprint10m, perfil({ molestias: ["hombro"] })).recomendada).toBe(true);
+  });
+
+  it("toda prueba que pide esfuerzo de piernas carga al menos tobillo y rodilla", () => {
+    for (const c of ["sprint10m", "zigzagBalon", "saltoVertical"] as const) expect(ZONAS_PRUEBA[c]).toEqual(expect.arrayContaining(["tobillo", "rodilla"]));
+  });
+
+  it("menores: supervisión de un adulto; iniciación: una adaptación concreta por prueba, después de la seguridad", () => {
+    const r = protocoloParaPerfil(PROTOCOLOS.saltoVertical, perfil({ menorDeEdad: true, nivel: "iniciacion", molestias: ["tobillo"] }));
+    expect(r.avisos).toHaveLength(3);
+    expect(r.avisos[0]).toMatch(/molestia en el tobillo/);
+    expect(r.avisos[1]).toMatch(/menor de edad: hazla con un adulto que supervise/);
+    expect(r.avisos[2]).toMatch(/aterrizajes suaves/);
+    const adaptaciones = Object.values(PROTOCOLOS).map((p) => protocoloParaPerfil(p, perfil({ nivel: "iniciacion" })).avisos[0]);
+    expect(new Set(adaptaciones).size).toBe(4);
+    for (const a of adaptaciones) expect(a).toMatch(/^Si empiezas/);
   });
 });
