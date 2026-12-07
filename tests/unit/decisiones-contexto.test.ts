@@ -84,3 +84,31 @@ describe("anticipar al pívot con o sin cobertura", () => {
     expect(fin(sin).balon[0], "sin cobertura, acaba en la portería").toBeGreaterThanOrEqual(19.9);
   });
 });
+
+describe("defender 1 contra 2 con el balón pegado o con un toque largo (lote 47)", () => {
+  const pegado = SITUACIONES.find((s) => s.id === "decide-defensa-1v2")!;
+  const largo = SITUACIONES.find((s) => s.id === "decide-defensa-1v2-toque-largo")!;
+  const momento = (s: typeof pegado) => posicionesEn(s.base, s.base.duracion);
+
+  it("son gemelas: el dato es el balón y cambia la mejor opción (retroceder con el balón pegado, salir con el toque largo)", () => {
+    expect(gemelas(pegado)).toEqual([largo]);
+    const buena = (s: typeof pegado) => s.opciones.find((o) => o.correcta)!.id;
+    expect(buena(pegado)).toBe("retroceder");
+    expect(buena(largo)).toBe("salir");
+  });
+
+  it("el dato es real: con el toque largo el balón está más cerca de ti que del poseedor; pegado, al revés", () => {
+    const [p, l] = [momento(pegado), momento(largo)];
+    expect(de(p.balon, p.a)).toBeLessThan(de(p.balon, p.d));
+    expect(de(l.balon, l.d)).toBeLessThan(de(l.balon, l.a) - 0.5);
+  });
+
+  it("al salir llegas al balón antes que el poseedor y te lo llevas", () => {
+    const rama = escenaDeRama(largo, largo.opciones.find((o) => o.id === "salir")!);
+    const llega = posicionesEn(rama, 1.95);
+    expect(de(llega.d, llega.balon)).toBeLessThan(0.5);
+    expect(de(llega.a, llega.balon)).toBeGreaterThan(1.5);
+    const fin = posicionesEn(rama, rama.duracion);
+    expect(de(fin.d, fin.balon)).toBeLessThan(0.6);
+  });
+});

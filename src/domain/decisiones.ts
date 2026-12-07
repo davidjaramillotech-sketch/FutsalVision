@@ -3,7 +3,7 @@ import { SITUACIONES_DEFENSA } from "./decisiones-defensa";
 import { SITUACIONES_SISTEMAS } from "./decisiones-sistemas";
 import { SITUACIONES_TRANSICION } from "./decisiones-transicion";
 import { SITUACIONES_POSICIONAL } from "./decisiones-posicional";
-import { SITUACIONES_CONTEXTO } from "./decisiones-contexto";
+import { CONTEXTO_1V2_PEGADO, SITUACIONES_CONTEXTO } from "./decisiones-contexto";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
 /**
@@ -181,6 +181,7 @@ const SITUACIONES_BASE: readonly Situacion[] = [
     fase: "defensa",
     pregunta: "Eres el único defensor y el poseedor avanza. ¿Qué haces?",
     cambiaria: "Si el balón se le va largo o se queda de espaldas, puedes salir a robarlo.",
+    contexto: CONTEXTO_1V2_PEGADO,
     base: {
       id: "decide-defensa-1v2",
       titulo: "1 contra 2: ¿qué haces?",

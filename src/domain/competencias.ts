@@ -234,7 +234,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
     observable: "Con un jugador de menos, protege el centro y la portería, temporiza y obliga a pasar por fuera en vez de saltar a todos.",
     lecciones: ["defender-inferioridad"],
     temas: ["def-inferioridad"],
-    situaciones: ["decide-defensa-1v2", "decide-portero-jugador-rival"],
+    situaciones: ["decide-defensa-1v2", "decide-defensa-1v2-toque-largo", "decide-portero-jugador-rival"],
     prerrequisitos: ["def-basculacion"],
   }),
   c({

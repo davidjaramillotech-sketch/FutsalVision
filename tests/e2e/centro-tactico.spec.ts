@@ -134,3 +134,16 @@ test("«Decide tú» con contexto: el mismo pase con y sin cobertura cambia la m
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("«Decide tú» 1 contra 2: con el balón pegado se retrocede y, en la gemela del toque largo, se sale a robar", async ({ page }) => {
+  await page.goto("/cancha");
+  const lista = page.getByLabel("Situación", { exact: true });
+  await lista.selectOption({ label: "Defender 1 contra 2" });
+  await expect(page.getByText("¿El poseedor lleva el balón pegado al pie?")).toBeVisible();
+  await page.getByText("Salir a quitarle el balón", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("Error a evitar:");
+  await page.getByRole("button", { name: "La misma jugada: toque largo" }).click();
+  await expect(lista).toHaveValue("decide-defensa-1v2-toque-largo");
+  await page.getByText("Salir a quitarle el balón", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("Qué información importa: La distancia entre el balón y el poseedor.");
+});

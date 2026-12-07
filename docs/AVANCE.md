@@ -411,3 +411,18 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build (246 páginas y archivos) y e2e `app` y `areas` 30/30 con 1 worker.
   - Capturas en móvil de las dos fichas: axe sin infracciones, sin desbordamiento y sin errores de consola.
+
+## Lote 47: «Decide tú» con contexto: defender 1 contra 2 con el balón pegado o con un toque largo — cerrado (2026-12-07)
+
+- **Idea:** la frase «cambiaría» de «Defender 1 contra 2» («si el balón se le va largo, puedes salir a robarlo») se convierte en una gemela jugable, `decide-defensa-1v2-toque-largo`. Tiene la misma jugada, los mismos movimientos de los atacantes, del defensor y del portero, y las mismas tres opciones. Solo cambia el balón: con el toque largo, en el momento de decidir está más cerca del defensor que del poseedor.
+- **Cómo cambia la decisión:**
+  - Con el balón pegado, lo preferible es retroceder por el centro y amagar.
+  - Con el toque largo, salir a robar: llega antes, protege y sale conduciendo hacia la banda.
+  - Retroceder se explica como «no es un error grave», para no tratar la decisión como si solo hubiera una respuesta correcta.
+- **Variable nueva:** el control del poseedor, distinta de la cobertura del lote 39.
+- **Contexto:** la situación original recibe `contexto` sin cambiar su escena ni sus opciones. La nueva se asigna a la competencia de defensa en inferioridad del mapa.
+- **Pruebas:**
+  - 2564 unitarias en verde (+3: el dato es real en la escena, cambia la mejor opción y al salir se llega antes al balón).
+  - Las reglas generales de física, trayectorias y posesión de todas las situaciones se cumplen.
+  - Build y e2e `centro-tactico` 18/18 con 1 worker, con un test nuevo que salta de una gemela a la otra.
+  - Capturas en móvil de la decisión y de la rama «salir», sin errores de consola.

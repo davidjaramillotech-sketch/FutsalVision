@@ -175,4 +175,123 @@ const situacion = (cobertura: boolean): Situacion => {
   };
 };
 
-export const SITUACIONES_CONTEXTO: readonly Situacion[] = [situacion(true), situacion(false)];
+// ── Lote 47: defender 1 contra 2 con el balón pegado o con un toque largo ──
+//
+// La gemela de «Defender 1 contra 2» (decisiones.ts): los dos atacantes, tú y el portero hacéis lo mismo hasta
+// el momento de decidir; solo cambia el balón, que al poseedor se le va largo. Con el balón suelto más cerca de
+// ti que de él, salir a robar pasa a ser lo preferible. Práctica de campo [P]; S3 como contexto.
+
+const VARIABLE_1V2 = "¿El poseedor lleva el balón pegado al pie?";
+
+/** Contexto de la situación original (balón pegado), que vive en decisiones.ts. */
+export const CONTEXTO_1V2_PEGADO: ContextoDecision = {
+  grupo: "defender-1v2-control",
+  variable: VARIABLE_1V2,
+  valor: "Balón pegado al pie",
+  difiere: ["balon"],
+  importa: "Dónde está el balón respecto al poseedor. Pegado a su pie, si sales a por él te supera con un pase y el otro atacante llega solo.",
+  alternativa: "Si el poseedor se queda de espaldas o duda, puedes dar un paso adelante para presionarle sin lanzarte.",
+  evitar: "Lanzarte a por el balón cuando el poseedor lo controla: un pase te deja fuera de la jugada.",
+};
+
+const CONTEXTO_1V2_LARGO: ContextoDecision = {
+  ...CONTEXTO_1V2_PEGADO,
+  valor: "Toque largo",
+  importa: "La distancia entre el balón y el poseedor. Con un toque largo, el balón suelto está más cerca de ti que de él: llegas antes.",
+  alternativa: "Si dudas de llegar primero, retroceder sigue siendo seguro: no recuperas, pero tampoco te superan.",
+  evitar: "Quedarte esperando ante un balón suelto: es el momento de robar, no de retroceder.",
+};
+
+const decide1v2Largo: Situacion = {
+  id: "decide-defensa-1v2-toque-largo",
+  titulo: "Defender 1 contra 2: toque largo",
+  fase: "defensa",
+  pregunta: "Eres el único defensor y el poseedor avanza. Mira dónde lleva el balón. ¿Qué haces?",
+  cambiaria: "Si el poseedor lleva el balón pegado al pie, no salgas: retrocede por el centro y amaga.",
+  contexto: CONTEXTO_1V2_LARGO,
+  base: {
+    ...comun,
+    id: "decide-defensa-1v2-toque-largo",
+    titulo: "1 contra 2 con toque largo: ¿qué haces?",
+    descripcion: "Dos atacantes avanzan contra un defensor y el portero; el poseedor se da un toque demasiado largo.",
+    requisito: { campo: 3, porteros: 1 },
+    entidades: [
+      atacante("a", "A", "Atacante con balón", "ala", [3, 3]),
+      atacante("b", "B", "Atacante sin balón", "ala", [3, -4]),
+      defensor("d", "1", "Tú", [11, 0]),
+      porteroDe([19.2, 0]),
+      pelota([4, 3]),
+    ],
+    fotogramas: [
+      ...ruta("a", [1.5, 7, 2.5]),
+      ...ruta("b", [1.5, 8.5, -4]),
+      ...ruta("d", [1.5, 11.6, 0.2]),
+      ...ruta("balon", [1, 6.4, 2.7], [1.5, 10, 1.6]),
+    ],
+    pasos: [
+      { t: 0, texto: "Los dos atacantes avanzan." },
+      { t: 1, texto: "El poseedor se da un toque demasiado largo. Decide." },
+    ],
+    duracion: 1.5,
+  },
+  opciones: [
+    {
+      id: "salir",
+      texto: "Salir a quitarle el balón",
+      correcta: true,
+      consecuencia: "El balón suelto está más cerca de ti: llegas antes que el poseedor, lo proteges y sales conduciendo hacia la banda.",
+      fotogramas: [
+        ...ruta("d", [1.95, 10.5, 1.3], [3, 13, 5.2]),
+        ...ruta("balon", [1.95, 10.2, 1.5], [3, 13.4, 5.5]),
+        ...ruta("a", [3, 9.6, 3.6]),
+        ...ruta("b", [3, 11, -3]),
+      ],
+      pasos: [
+        { t: 1.6, texto: "Sales al balón suelto." },
+        { t: 1.95, texto: "Llegas antes que el poseedor." },
+        { t: 2.4, texto: "Proteges el balón y sales conduciendo hacia la banda." },
+      ],
+      duracion: 3.4,
+    },
+    {
+      id: "marcar",
+      texto: "Pegarte al atacante sin balón",
+      correcta: false,
+      consecuencia: "Te vas con el que no tiene el balón: el poseedor recupera su toque largo y avanza libre hasta tirar.",
+      fotogramas: [
+        ...ruta("d", [2.8, 11, -3]),
+        ...ruta("b", [2.8, 11.5, -4.8]),
+        ...ruta("a", [2.3, 9.9, 1.9], [3, 13, 1.5]),
+        ...ruta("po", [3.6, 19, 0.7]),
+        ...ruta("balon", [2.3, 10.4, 1.6], [3, 13.9, 1.4], [3.2, 14, 1.35], [3.8, 20, -0.9]),
+      ],
+      pasos: [
+        { t: 1.8, texto: "Te vas con el que no tiene el balón." },
+        { t: 2.3, texto: "El poseedor recupera su balón." },
+        { t: 3.2, texto: "Tira solo y marca." },
+      ],
+      duracion: 4.2,
+    },
+    {
+      id: "retroceder",
+      texto: "Retroceder por el centro y amagar",
+      correcta: false,
+      consecuencia: "No es un error grave: proteges la portería. Pero el balón suelto era tuyo y le dejas recuperarlo: el 2 contra 1 sigue.",
+      fotogramas: [
+        ...ruta("d", [2.4, 13.4, 0.8], [3.2, 14.8, 1]),
+        ...ruta("a", [2.3, 9.9, 1.9], [3.2, 12.6, 4.6]),
+        ...ruta("b", [3.2, 13.5, -3.5]),
+        ...ruta("po", [3.4, 19.2, 0.8]),
+        ...ruta("balon", [2.3, 10.4, 1.6], [3.2, 13.4, 4.4], [3.4, 13.5, 4.35], [4.2, 19, 1.1]),
+      ],
+      pasos: [
+        { t: 1.7, texto: "Retrocedes entre el balón y la portería." },
+        { t: 2.3, texto: "El poseedor recupera su toque largo." },
+        { t: 3.4, texto: "Sigue la jugada: tira desde la banda y el portero la para." },
+      ],
+      duracion: 4.6,
+    },
+  ],
+};
+
+export const SITUACIONES_CONTEXTO: readonly Situacion[] = [situacion(true), situacion(false), decide1v2Largo];
