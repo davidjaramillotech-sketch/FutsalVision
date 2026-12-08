@@ -775,3 +775,20 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2812 unitarias en verde; tsc y ESLint limpios; build.
   - E2E: `lecciones` 10/10, `rutas` 8/8 y `demostraciones` 22/22.
   - Ficha y lección en móvil con axe (WCAG 2.2 AA) sin violaciones, sin desbordamiento y sin errores de consola.
+
+## Lote 66: progresión en presión, balón parado y resistencia, y sesiones que aprovechan los grupos grandes — cerrado (2026-12-08)
+
+- **Ejercicios nuevos** (`ejercicios-academia.ts`), cada uno con su esquema dibujado para él (`esquemas-academia.ts`):
+  - «Saltar a presionar con la señal: el pase lento»: iniciación, 3 personas. Antes, «Presión» solo tenía ejercicios avanzados de 4 a 10 personas.
+  - «Saque de banda en cuatro segundos: saca al compañero libre»: iniciación, 4 personas, con el reglamento S24. Antes, «Balón parado» solo tenía jugadas ensayadas de nivel intermedio. Enlaza con la situación «Saque de banda en tu campo».
+  - «Esfuerzos repetidos con balón: sprint corto y pausa incompleta»: avanzado, 1 persona. Antes, «Resistencia» solo tenía ejercicios de nivel intermedio. Incluye riesgos de sprint, una adaptación a la fatiga que corta la serie si cae la calidad y una alternativa más suave.
+- **Sesiones con grupos grandes:**
+  - Al añadir ejercicios, la prueba «con nueve personas y portero, la sesión de Defensa usa ejercicios colectivos» bajó de 4 a 2 ejercicios distintos en 28 días.
+  - Causa: la rotación diaria depende de la longitud de la lista, no del ejercicio nuevo, que ni siquiera se elegía.
+  - Corrección de fondo: con 6 o más jugadores de campo, la sesión pone primero los ejercicios de 4 o más jugadores de campo (partición estable que respeta la rotación y la personalización). Con poca gente no cambia nada.
+  - Prueba nueva específica; la prueba original no se ha tocado y vuelve a pasar.
+- **Auditoría de cobertura:** solo queda un hueco conocido, «Lectura del juego y decisiones», sin progresión porque sus juegos reducidos son todos de nivel intermedio.
+- **Validación:**
+  - 2845 unitarias en verde; tsc y ESLint limpios; build.
+  - E2E: `app` 18/18, `personalizacion` 8/8 y `demostraciones` 22/22.
+  - Las tres fichas nuevas en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.

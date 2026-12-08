@@ -64,4 +64,17 @@ describe("lote 3: defensa colectiva", () => {
     }
     expect(DEFENSA_COLECTIVA.filter((e) => usados.has(e.id)).length).toBeGreaterThanOrEqual(4);
   });
+
+  it("con un grupo grande, los ejercicios que lo aprovechan van antes que los de tres personas (lote 66)", () => {
+    for (let d = 1; d <= 28; d++) {
+      const s = construirSesion({ perfil, focos: [], participantes: { total: 9, porteros: 1 }, modo: "normal", fecha: `2026-03-${String(d).padStart(2, "0")}`, fundamento: "defensa" });
+      const principales = s.ejercicios.filter((x) => x.ejercicio.categoria === "tactica");
+      const primerPequeno = principales.findIndex((x) => x.ejercicio.participantes.minCampo < 4);
+      const ultimoGrande = principales.map((x) => x.ejercicio.participantes.minCampo >= 4).lastIndexOf(true);
+      if (primerPequeno >= 0 && ultimoGrande >= 0) expect(primerPequeno, `día ${d}`).toBeGreaterThan(ultimoGrande);
+    }
+    // Con poca gente no cambia nada: un ejercicio de tres sigue siendo elegible para tres personas.
+    const tres = construirSesion({ perfil, focos: [], participantes: { total: 3, porteros: 0 }, modo: "normal", fecha: "2026-03-02", fundamento: "defensa" });
+    expect(tres.ejercicios.length).toBeGreaterThan(0);
+  });
 });

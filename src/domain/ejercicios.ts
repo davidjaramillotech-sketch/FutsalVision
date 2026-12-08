@@ -20,6 +20,7 @@ import { EJERCICIOS_DEFENSA_PROGRESION } from "./ejercicios-defensa-progresion";
 import { EJERCICIOS_ATAQUE_PROGRESION } from "./ejercicios-ataque-progresion";
 import { PORTERO_FIFA } from "./ejercicios-portero-fifa";
 import { PORTERO_ACADEMIA } from "./ejercicios-portero-academia";
+import { EJERCICIOS_ACADEMIA } from "./ejercicios-academia";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
 
 /**
@@ -943,6 +944,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...EJERCICIOS_ATAQUE_PROGRESION,
   ...PORTERO_FIFA,
   ...PORTERO_ACADEMIA,
+  ...EJERCICIOS_ACADEMIA,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {

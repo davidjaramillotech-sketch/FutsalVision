@@ -317,8 +317,13 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
       inyectados.add(pendiente.id);
     }
   }
+  // Con un grupo grande (6 o más de campo), primero los ejercicios que lo aprovechan (4 o más de campo): un ejercicio
+  // de tres deja a la mayoría esperando. Partición estable: dentro de cada parte se mantiene la rotación y la
+  // personalización.
+  const aprovechaGrupo = (lista: Ejercicio[]) =>
+    reparto.campo >= 6 ? [...lista.filter((e) => e.participantes.minCampo >= 4), ...lista.filter((e) => e.participantes.minCampo < 4)] : lista;
   const tandas = [esPrincipal, (e: Ejercicio) => !esPrincipal(e)].map((vale) =>
-    utiles.map((c, i) => ordenarPorPuntos(rotar(porCategoria(c).filter((e) => vale(e) && !inyectados.has(e.id)), i), o.personal)),
+    utiles.map((c, i) => aprovechaGrupo(ordenarPorPuntos(rotar(porCategoria(c).filter((e) => vale(e) && !inyectados.has(e.id)), i), o.personal))),
   );
   for (const colas of tandas) {
     let quedan = true;

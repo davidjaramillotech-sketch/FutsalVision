@@ -8,9 +8,6 @@ import { COMPETENCIAS } from "@/domain/competencias";
  * obliga a quitarlo de aquí, y abrir uno nuevo (p. ej. al cambiar el tema de un ejercicio) hace fallar la prueba.
  */
 const HUECOS_CONOCIDOS: Record<string, string[]> = {
-  "ata-balon-parado": ["sin-progresion"],
-  "def-presion": ["sin-progresion"],
-  "fis-resistencia": ["sin-progresion"],
   "men-decisiones": ["sin-progresion"],
 };
 
