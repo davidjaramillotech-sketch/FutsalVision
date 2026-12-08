@@ -8,6 +8,7 @@ import {
 import { describirReparto, repartoSeguro } from "@/domain/participantes";
 import { NOMBRE_DESCARTE, practicaParaCompetencia, type MotivoDescarte } from "@/domain/practica-competencias";
 import { NOMBRE_SUGERENCIA, porDondeSeguir } from "@/domain/ruta-competencias";
+import { NOMBRE_PASO, recorridoCompetencia } from "@/domain/recorrido-competencia";
 import type { DatosApp } from "@/domain/types";
 import { useApp } from "@/lib/almacen";
 
@@ -134,6 +135,7 @@ function FichaCompetencia({ ev, datos, hoy }: { ev: EvidenciaCompetencia; datos:
           <span className="text-grada-suave">— {ev.siguiente.motivo}</span>
         </p>
       ) : null}
+      <Recorrido competenciaId={ev.competencia.id} />
       <QuePracticar competenciaId={ev.competencia.id} datos={datos} hoy={hoy} />
       <details className="mt-1 text-sm">
         <summary className="min-h-11 cursor-pointer py-2 text-grada-suave underline underline-offset-4">Qué no puede saber la app</summary>
@@ -143,6 +145,40 @@ function FichaCompetencia({ ev, datos, hoy }: { ev: EvidenciaCompetencia; datos:
         </p>
       </details>
     </li>
+  );
+}
+
+/** De entender a evaluar: lección, jugada en la cancha, ejercicios, «Decide tú» y evaluación. Nada se bloquea. */
+function Recorrido({ competenciaId }: { competenciaId: string }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <details className="mt-1 text-sm" onToggle={(e) => setAbierto(e.currentTarget.open)}>
+      <summary className="min-h-11 cursor-pointer py-2 text-grada-suave underline underline-offset-4">Recorrido: entender, ver, practicar, decidir y evaluar</summary>
+      {abierto ? (
+        <ol className="space-y-2" data-recorrido={competenciaId}>
+          {recorridoCompetencia(competenciaId).pasos.map((p, i) => (
+            <li key={p.paso}>
+              <p className="font-semibold">
+                {i + 1}. {NOMBRE_PASO[p.paso]}
+              </p>
+              {p.enlaces.length ? (
+                <ul className="pl-4">
+                  {p.enlaces.map((e) => (
+                    <li key={e.href}>
+                      <Link href={e.href} className="inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
+                        {e.texto}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="pl-4 text-grada-suave">{p.vacio}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </details>
   );
 }
 

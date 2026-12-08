@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { DecideTu } from "@/components/DecideTu";
 import { TarjetaEjercicio } from "@/components/Deporte";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Aviso, Campo, Cargando, EstadoVacio, Grupo, Marca, Pagina, Panel, Seccion } from "@/components/ui";
 import { FASES_DECISION, SITUACIONES } from "@/domain/decisiones";
-import { ejercicioPorId } from "@/domain/ejercicios";
+import { EJERCICIOS, ejercicioPorId } from "@/domain/ejercicios";
 import { ESCENAS, escenasPara, type Escena } from "@/domain/escenas";
 import {
   agruparPorTipo,
@@ -29,13 +30,33 @@ export function VistaCancha() {
   return <Pizarra habituales={app.datos.perfil?.participantesHabituales ?? { total: 4, porteros: 1 }} />;
 }
 
+/**
+ * Enlaces directos desde la Academia (lote 55): `?jugada=<id>` abre esa jugada y `?situacion=<id>`, esa situación
+ * de «Decide tú». Con `useSearchParams` y no `window.location`: en una navegación interna de Next la dirección
+ * del navegador todavía no ha cambiado cuando se dibuja la vista (lo detectó el e2e). Un id que no existe se ignora.
+ */
+function deLaDireccion(q: URLSearchParams): { jugada?: string; situacion?: string } {
+  const [jugada, situacion] = [q.get("jugada"), q.get("situacion")];
+  return {
+    jugada: jugada && ESCENAS.some((e) => e.id === jugada) ? jugada : undefined,
+    situacion: situacion && SITUACIONES.some((x) => x.id === situacion) ? situacion : undefined,
+  };
+}
+
 function Pizarra({ habituales }: { habituales: Participantes }) {
+  const parametros = useSearchParams();
+  const [inicial] = useState(() => deLaDireccion(new URLSearchParams(parametros.toString())));
   const [participantes, setParticipantes] = useState<Participantes>(habituales);
-  const [elegida, setElegida] = useState<string | null>(null);
+  const [elegida, setElegida] = useState<string | null>(inicial.jugada ?? null);
   const [tipo, setTipo] = useState<TipoJugada | null>(null);
-  const [todas, setTodas] = useState(false);
-  // Ninguna situación abierta al entrar: así la página tiene un solo reproductor hasta que se elige.
-  const [situacionId, setSituacionId] = useState<string | null>(null);
+  // Si la jugada enlazada necesita más gente de la habitual, se muestran todas para poder estudiarla.
+  const [todas, setTodas] = useState(() => Boolean(inicial.jugada && !escenasPara(repartoSeguro(habituales)).some((e) => e.id === inicial.jugada)));
+  // Ninguna situación abierta al entrar (salvo si llega enlazada): así la página tiene un solo reproductor hasta que se elige.
+  const [situacionId, setSituacionId] = useState<string | null>(inicial.situacion ?? null);
+  useEffect(() => {
+    const ancla = inicial.situacion ? "decide-tu" : inicial.jugada ? "jugada" : null;
+    if (ancla) document.getElementById(ancla)?.scrollIntoView();
+  }, [inicial]);
   /** Si se llegó a la situación desde su gemela, el foco va al dato que cambia. */
   const [desdeGemela, setDesdeGemela] = useState(false);
 
@@ -105,7 +126,7 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
         </div>
       )}
 
-      <Seccion titulo="Decide tú">
+      <Seccion titulo="Decide tú" ancla="decide-tu">
         <p className="mb-4 max-w-prose text-grada-suave">La jugada se para en el momento clave: elige y mira la consecuencia.</p>
         <Panel className="mb-4">
           <Campo etiqueta="Situación" ayuda={`${SITUACIONES.length} situaciones, agrupadas por momento del juego.`}>
@@ -144,7 +165,9 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
 
 function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
   const ficha = FICHAS_TACTICAS[escena.id];
-  const ejercicios = ficha.ejercicios.map(ejercicioPorId).filter((e) => e !== undefined);
+  // Los de la ficha táctica y los que usan esta jugada como demostración (lote 55): la conexión va en los dos sentidos.
+  const ids = [...new Set([...ficha.ejercicios, ...EJERCICIOS.filter((e) => e.multimedia.escenaId === escena.id).map((e) => e.id)])];
+  const ejercicios = ids.map(ejercicioPorId).filter((e) => e !== undefined);
   const { campo, porteros } = escena.requisito;
   return (
     <Seccion titulo={escena.titulo} ancla="jugada">

@@ -85,7 +85,8 @@ describe("práctica por competencia: mismas reglas de seguridad y disponibilidad
     expect(r.descartes.participantes ?? 0).toBeGreaterThan(0);
     expect(r.aviso).toMatch(/participantes|personas/);
     expect(r.alternativa?.href).toBe("/lecciones/defender-pivot");
-    expect(r.decidir?.href).toBe("/cancha");
+    // Lote 55: el enlace lleva a la situación concreta de «Decide tú», no a la cancha en general.
+    expect(r.decidir?.href).toBe("/cancha?situacion=decide-defender-pivot");
   });
 
   it("respeta el nivel: en iniciación no propone ejercicios de niveles superiores", () => {

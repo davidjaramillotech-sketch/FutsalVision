@@ -137,7 +137,8 @@ export function practicaParaCompetencia(entrada: {
   });
 
   const resultado: ResultadoPractica = { candidatos, descartes, notas };
-  if (comp.situaciones.length) resultado.decidir = { texto: "Practicar la decisión en «Decide tú»", href: "/cancha" };
+  // Lote 55: a la situación concreta, no a la cancha en general.
+  if (comp.situaciones.length) resultado.decidir = { texto: "Practicar la decisión en «Decide tú»", href: `/cancha?situacion=${encodeURIComponent(comp.situaciones[0])}` };
   if (candidatos.length) return resultado;
 
   const leccion = comp.lecciones[0];

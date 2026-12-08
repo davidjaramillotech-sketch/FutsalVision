@@ -560,3 +560,26 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2694 unitarias en verde; tsc y ESLint limpios.
   - Build y e2e `demostraciones` y `areas` 34/34 con 1 worker.
   - Captura en móvil del esquema nuevo sin errores de consola.
+
+## Lote 55: recorrido de cada competencia, de entender a evaluar, con enlaces directos a la cancha — cerrado (2026-12-07)
+
+- **`recorrido-competencia.ts` (puro):** para cada competencia, cinco pasos con enlaces que existen de verdad:
+  1. **Entender:** la lección.
+  2. **Ver:** la jugada en Cancha y táctica, sacada de sus lecciones y de las demostraciones de sus ejercicios.
+  3. **Practicar:** ejercicios de menos a más nivel.
+  4. **Decidir:** la situación concreta de «Decide tú».
+  5. **Evaluar:** la evaluación por módulos.
+
+  Un paso sin contenido lo dice (p. ej. «Todavía no tiene una jugada animada en la cancha») y nada se bloquea. Lo que se practica fuera de los ejercicios, como Mente y Flow, enlaza a su sección.
+- **Mapa de competencias:**
+  - Cada ficha tiene un desplegable «Recorrido: entender, ver, practicar, decidir y evaluar», que se calcula al abrirlo.
+  - «Practicar la decisión en «Decide tú»» lleva ahora a la situación concreta. Antes llevaba a la cancha en general; el contrato del lote 40 se actualizó en su prueba.
+- **Cancha y táctica:**
+  - Admite enlaces directos: `/cancha?jugada=<id>` y `/cancha?situacion=<id>`. Abre la jugada aunque necesite más gente que la habitual, para estudiarla, y desplaza la página hasta ella. Un id que no existe se ignora.
+  - Cada jugada lista también los ejercicios que la usan como demostración, así que la conexión va en los dos sentidos.
+- **Defecto encontrado por el e2e:** la primera versión leía `window.location`. En una navegación interna de Next, la vista se dibuja antes de que cambie la dirección, así que la situación no se abría. Se corrigió con `useSearchParams` dentro de un límite de `Suspense`, como ya hace Entrenar, tras leer la documentación del paquete.
+- **Revisión visual en el móvil:** los enlaces en línea separados por «·» se cortaban mal y pasaron a una lista por paso.
+- **Pruebas:**
+  - 2698 unitarias en verde (+4 en `recorrido-competencia.test.ts`, que comprueban que cada enlace lleva a algo que existe).
+  - tsc y ESLint limpios.
+  - Build y e2e nuevo `recorrido` 4/4, más `centro-tactico`, `aprendizaje` y `offline` 48/48 con 1 worker.
