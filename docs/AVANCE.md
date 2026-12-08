@@ -484,3 +484,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
     - un balón que rodaba y se paraba en seco;
     - un balón que caía y se quedaba muerto.
 - **Documentación:** tabla en `ARQUITECTURA.md` con qué parámetro es reglamento, mecánica, aproximación visual o pedagógica, o hipótesis. Pasar las pruebas no valida el modelo con mediciones reales.
+
+## Lote 51: auditoría de cobertura real de las competencias — cerrado (2026-12-07)
+
+- **`cobertura.ts` (puro):** por competencia cuenta los ejercicios en los que es tema principal (no los que la mencionan de pasada), por nivel, los viables con una persona, con portero y con demostración. De ahí salen los huecos: sin ejercicios, menos de tres, sin progresión entre niveles, sin demostración, sin lección o, en lo táctico, sin situación de «Decide tú».
+- **Lo que encontró en un catálogo de 160 ejercicios:**
+  - «Juego con pívot» y «Defensa del pívot» no tienen ningún ejercicio: no existe un tema de pívot en la taxonomía (`temas: []`), así que el mapa nunca registra su práctica y el recomendador no encuentra qué proponer.
+  - Amplitud y desmarques, rotaciones, coberturas, interceptación, inferioridad y repliegue tienen uno o dos ejercicios principales, casi siempre de un solo nivel.
+  - A desplazamientos y blocaje del portero les falta una lección.
+  - A los apoyos, la contención y el balón parado les falta una situación.
+  - La técnica individual (pase, control, recepción, regate y protección) no tiene ningún ejercicio de nivel avanzado. Se deja anotado para un lote de técnica.
+- **Pruebas:** `cobertura.test.ts` fija los 17 huecos conocidos. Cerrar uno obliga a quitarlo de la lista, y abrir uno nuevo hace fallar la prueba.
