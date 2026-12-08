@@ -7,9 +7,8 @@ import { COMPETENCIAS } from "@/domain/competencias";
  * el tema principal. La lista de huecos conocidos es la deuda que priorizan los lotes siguientes: cerrar un hueco
  * obliga a quitarlo de aquí, y abrir uno nuevo (p. ej. al cambiar el tema de un ejercicio) hace fallar la prueba.
  */
-const HUECOS_CONOCIDOS: Record<string, string[]> = {
-  "men-decisiones": ["sin-progresion"],
-};
+// Lote 70: ya no queda ningún hueco conocido. Abrir uno nuevo (p. ej. al cambiar el tema de un ejercicio) hace fallar la prueba.
+const HUECOS_CONOCIDOS: Record<string, string[]> = {};
 
 describe("cobertura real de las competencias", () => {
   const cobertura = coberturaCompetencias();

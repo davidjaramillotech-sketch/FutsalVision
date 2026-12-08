@@ -836,3 +836,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `fichas-sistemas.test.ts` (6) y una prueba nueva de recuperación.
   - E2E nuevo en la cancha: secciones visibles, axe sin violaciones y sin desbordamiento.
   - 2861 unitarias; build; E2E `centro-tactico` 20/20 y `entrenador-generativo` (simulado) 8/8. Captura móvil revisada.
+
+## Lote 70: decidir antes de recibir — sin huecos en la auditoría de las 37 competencias — cerrado (2026-12-08)
+
+- **Ejercicio nuevo:** «2 contra 2 con apoyos a dos toques: decide antes de recibir».
+  - Avanzado, 6 personas, con su esquema propio y la pregunta de control «¿Dónde estaba el libre antes de recibir?».
+  - Da progresión a «Lectura del juego y decisiones», que solo tenía juegos reducidos de nivel intermedio.
+- **Auditoría de cobertura:** la lista de huecos conocidos queda vacía. Las 37 competencias tienen al menos tres ejercicios como tema principal en dos niveles, con demostración, lección y, en las tácticas, situación «Decide tú». Abrir un hueco nuevo hace fallar la prueba.
+- **Validación:**
+  - 2872 unitarias; tsc y ESLint limpios; build.
+  - E2E: `demostraciones` 22/22 y `areas` 12/12.
+  - Ficha en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.
