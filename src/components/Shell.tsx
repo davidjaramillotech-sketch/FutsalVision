@@ -27,6 +27,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
     titulo: "Academia",
     rutas: [
       ACADEMIA,
+      { href: "/entrenador", texto: "Pregunta al entrenador", Icono: IconoConceptos },
       { href: "/lecciones", texto: "Lecciones", Icono: IconoLecciones },
       { href: "/rutas", texto: "Rutas de aprendizaje", Icono: IconoRutas },
       { href: "/biblioteca", texto: "Biblioteca", Icono: IconoBiblioteca },
@@ -50,7 +51,7 @@ const GRUPOS: { titulo: string | null; rutas: Ruta[] }[] = [
 /** Pestañas de móvil y las rutas que las dejan marcadas (una sección vive dentro de su pestaña). */
 const PESTANAS: { ruta: Ruta & { corto?: string }; incluye: string[] }[] = [
   { ruta: INICIO, incluye: ["/"] },
-  { ruta: ACADEMIA, incluye: ["/academia", "/lecciones", "/rutas", "/prueba-inicial", "/evaluacion", "/repaso", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
+  { ruta: ACADEMIA, incluye: ["/academia", "/entrenador", "/lecciones", "/rutas", "/prueba-inicial", "/evaluacion", "/repaso", "/biblioteca", "/cancha", "/conceptos", "/mente", "/calentamiento", "/recuperacion"] },
   { ruta: ENTRENAR, incluye: ["/entrenar"] },
   { ruta: { ...PROGRESO, corto: "Progreso" }, incluye: ["/estadisticas"] },
   { ruta: { href: "/mas", texto: "Más", Icono: IconoMas }, incluye: ["/mas", "/calendario", "/perfil", "/ajustes"] },

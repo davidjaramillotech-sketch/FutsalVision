@@ -1,0 +1,75 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Entrenador offline (lote 57): reglas y catálogo real, sin modelo de lenguaje. Datos sembrados; no escribe nada. */
+
+const CLAVE = "futsal-vision:v1";
+const datos = {
+  version: 1,
+  perfil: {
+    nombre: "Dani", posicion: "pivot", nivel: "intermedio", experienciaAnios: 3, menorDeEdad: false, objetivos: ["tecnica"],
+    material: ["balon", "conos", "pared"], dias: [1, 3], minutosPorSesion: 30, molestias: [], participantesHabituales: { total: 1, porteros: 0 },
+  },
+  plan: null, registros: [], evaluaciones: [], ajustes: { reducirMovimiento: false },
+};
+const sembrar = (page: Page) =>
+  page.addInitScript(([c, v]) => { if (!localStorage.getItem(c)) localStorage.setItem(c, v); }, [CLAVE, JSON.stringify(datos)] as const);
+const ultima = (page: Page) => page.locator("[data-respuesta]").last();
+
+test("responde con el catálogo real, dice que no es un modelo de lenguaje y no guarda nada", async ({ page }) => {
+  await sembrar(page);
+  await page.goto("/entrenador");
+  const antes = await page.evaluate((c) => localStorage.getItem(c), CLAVE);
+  await expect(page.getByText("No es un modelo de lenguaje")).toBeVisible();
+  await expect(page.locator("p", { hasText: "Modelo generativo:" })).toContainText("no configurado");
+
+  await page.getByRole("button", { name: "¿Qué diferencia hay entre cobertura y temporización?" }).click();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "comparacion");
+  await expect(ultima(page).getByRole("link", { name: "Cobertura" })).toHaveAttribute("href", "/conceptos#cobertura");
+
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("¿Qué puedo entrenar solo durante 30 minutos?");
+  await campo.press("Enter");
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "sesion");
+  await expect(ultima(page).getByRole("link").first()).toHaveAttribute("href", /^\/biblioteca\//);
+  await expect(campo).toBeFocused();
+
+  await ultima(page).getByText("Por qué te respondo esto y qué no sé").click();
+  await expect(ultima(page)).toContainText("Los 30 minutos que has pedido.");
+
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+  const desborda = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(desborda).toBeLessThanOrEqual(0);
+  expect(await page.evaluate((c) => localStorage.getItem(c), CLAVE)).toBe(antes);
+
+  await page.getByRole("button", { name: "Borrar la conversación" }).click();
+  await expect(page.locator("[data-respuesta]")).toHaveCount(0);
+});
+
+test("ante el dolor no propone entrenar, y las jugadas llevan a la cancha real", async ({ page }) => {
+  await sembrar(page);
+  await page.goto("/entrenador");
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("me duele la rodilla, ¿qué ejercicios hago?");
+  await page.getByRole("button", { name: "Preguntar" }).click();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "seguridad");
+  await expect(ultima(page).locator('a[href^="/biblioteca/"]')).toHaveCount(0);
+
+  await campo.fill("Muéstrame una jugada para aprender el tercer hombre");
+  await campo.press("Enter");
+  await ultima(page).getByRole("link", { name: "El tercer hombre" }).first().click();
+  await expect(page).toHaveURL(/\/cancha\?jugada=tercer-hombre$/);
+  await expect(page.locator("#jugada").getByRole("heading", { name: "El tercer hombre" })).toBeVisible();
+});
+
+test("sin conexión sigue respondiendo y lo dice", async ({ page, context }) => {
+  await sembrar(page);
+  await page.goto("/entrenador");
+  await expect(page.getByLabel("Tu pregunta")).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByText("(ahora estás sin conexión)", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
+  await context.setOffline(false);
+});

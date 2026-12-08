@@ -595,3 +595,27 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build y e2e `recorrido` (con un test nuevo para Rutas y axe) y `aprendizaje` 14/14, más `app` y `lecciones` 28/28 con 1 worker.
   - Captura en móvil sin errores de consola.
+
+## Lote 57: «Pregunta al entrenador», entrenador offline con el catálogo real — cerrado (2026-12-07)
+
+- **Auditoría:** ya existían el motor de reglas de carga, el buscador y las recomendaciones por competencia. No había interfaz de conversación ni ningún modelo generativo, y en el equipo no hay Ollama ni ningún servidor de modelos. Detalle en `ARQUITECTURA.md`.
+- **Motor offline (`asistente.ts`, puro):** intenciones con reglas fijas y recuperación sobre todo el catálogo.
+  - Las sesiones las arma el planificador real, que aplica nivel, material, molestias, personas y fatiga. Sin perfil, pide completarlo en vez de improvisar.
+  - Con fatiga alta solo propone trabajo suave. Ante el dolor no propone ejercicios.
+  - Las jugadas son las de la cancha. Si se pregunta cómo defender algo y solo hay la jugada de ataque, lo dice.
+  - No recuerda la conversación y lo dice. Ante otro deporte, recuerda qué es distinto en el fútbol sala.
+- **Pantalla `/entrenador`**, en la Academia de la navegación:
+  - Sugerencias que funcionan, campo con etiqueta, Intro para enviar y foco de vuelta al campo.
+  - La última respuesta se anuncia al lector de pantalla.
+  - Cada respuesta incluye «Por qué te respondo esto y qué no sé» (datos usados y límites) y hay un botón para borrar la conversación.
+  - Indica que no es un modelo de lenguaje, que funciona sin conexión, que el modelo generativo no está configurado y que la conversación no se guarda.
+- **Defectos encontrados con la batería de preguntas y corregidos:**
+  - «¿Qué hace el cierre en el 3-1?» llevaba a otra situación; ahora la cifra del sistema manda.
+  - En «primer toque» se colaban ejercicios de portero.
+  - Había enlaces repetidos entre bloques.
+  - «Después de perder» no encontraba la lección del primer segundo.
+  - **De seguridad, detectado por una prueba:** con fatiga alta y sin ejercicios suaves del tema, la respuesta de «no hay» listaba igualmente ejercicios intensos. Ahora remite a recuperación.
+- **Pruebas:**
+  - 2714 unitarias en verde (+13 en `asistente.test.ts`). Cubren enlaces que existen siempre (23 preguntas × 3 perfiles), instrucciones inyectadas, dolor, fatiga, molestias, material, personas, sesión con y sin perfil, jugadas, comparación, rutas, evaluación, partidos y portero o campo.
+  - Build y e2e nuevo `entrenador` 6/6 con 1 worker: sugerencia, pregunta escrita, enlace hasta la cancha, dolor, sin conexión, axe, sin desbordamiento y que no escribe nada.
+  - Capturas en móvil sin errores de consola.

@@ -221,6 +221,35 @@ Sección de preparación mental para fútbol sala en `/mente` (navegación secun
 - devuelve sugerencias de carga con el dato que las motiva;
 - no diagnostica ni da consejo médico, y sus textos pasan por las mismas etiquetas de evidencia.
 
+## Pregunta al entrenador (`asistente.ts`, `vistas/EntrenadorIA.tsx`, lote 57)
+
+**Auditoría previa (2026-12-07):**
+- **Ya existía y funcionaba:**
+  - El motor de reglas de carga (`entrenador.ts`), usado en Inicio y Entrenar.
+  - El buscador de ejercicios por palabras (`busqueda.ts`).
+  - La práctica por competencia, «Por dónde seguir», el recorrido de cada competencia y las rutas.
+- **No existía:** ninguna interfaz de conversación, ningún modelo generativo, ninguna dependencia de IA ni ningún proveedor.
+- **En el equipo:** no hay Ollama ni ningún servidor de modelos local. No se descargó ningún modelo (sin autorización y con 6 GB de RAM).
+
+**Qué es cada cosa:**
+- **A. Reglas explicables:** detecta la intención (seguridad, explicar, comparar, ejercicios, sesión, jugada, ruta, por qué, evaluación, partido o carga) con expresiones fijas.
+- **B. Recuperación de contenido:** un índice único de ejercicios, lecciones, conceptos, jugadas, situaciones, competencias y rutas. Puntúa cada palabra según lo rara que es y dónde aparece (el título pesa más), con sinónimos («arquero» → «portero») y expresiones («después de perder» → «tras perder transición»).
+- **C. Modelo generativo:** no hay. La pantalla lo dice («No es un modelo de lenguaje»; «Modelo generativo: no configurado»).
+- **D. Datos personales:**
+  - Lee el perfil (nivel, material, molestias, personas, posición), el historial (fatiga y esfuerzo) y el aprendizaje, solo para filtrar y explicar.
+  - Las sesiones las arma `construirSesion` y los ejercicios pasan por `ejerciciosDisponibles`: no se salta ninguna regla.
+  - Con fatiga alta, solo trabajo suave.
+  - Ante dolor o lesión no propone ejercicios y remite a un profesional sanitario.
+- **E. Lo que todavía no existe:**
+  - Analizar partidos, porque no se registran.
+  - Recordar la conversación: es efímera y no se guarda.
+  - Generar jugadas nuevas.
+
+**Garantías comprobadas en las pruebas:**
+- Todos los enlaces apuntan a ids que existen.
+- Un texto con instrucciones o direcciones ajenas no cambia el comportamiento.
+- Nunca se presenta como modelo de lenguaje.
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.
