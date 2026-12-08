@@ -149,7 +149,7 @@ export interface ProveedorModelo {
 
 export class ErrorProveedor extends Error {
   constructor(
-    readonly tipo: "saturado" | "configuracion" | "no-disponible" | "tiempo",
+    readonly tipo: "saturado" | "cuota" | "configuracion" | "no-disponible" | "tiempo",
     mensaje: string,
   ) {
     super(mensaje);
@@ -312,7 +312,9 @@ export async function atenderPeticion(cuerpo: unknown, clave: string, d: Depende
         ? "El modelo tardó demasiado."
         : tipo === "saturado"
           ? "El servicio del modelo está saturado ahora mismo."
-          : tipo === "configuracion"
+          : tipo === "cuota"
+            ? "Se ha agotado por ahora la cuota gratuita del entrenador generativo."
+            : tipo === "configuracion"
             ? "El entrenador generativo no está bien configurado en el servidor."
             : "El servicio del modelo no está disponible ahora.";
     return { estado: "error", codigo: "no-disponible", mensaje };

@@ -118,3 +118,16 @@ test("modelo local: si no hay servidor lo explica y todo sigue funcionando sin �
   await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
   await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
 });
+
+test("con Gemini en el nivel gratuito avisa de que Google puede usar las preguntas (estado SIMULADO, sin petición real)", async ({ page }) => {
+  await page.route("**/api/entrenador", (r) =>
+    JSON.parse(r.request().postData() ?? "{}").tipo === "estado"
+      ? r.fulfill({ json: { disponible: true, simulado: false, modelo: "gemini-3.8-flash", usaLosDatos: true } })
+      : r.fulfill({ status: 503, json: { estado: "error", codigo: "no-disponible", mensaje: "Prueba." } }),
+  );
+  await sembrar(page);
+  await page.goto("/entrenador");
+  await expect(page.locator("[data-modo]")).toContainText("IA generativa conectada");
+  await expect(page.locator("[data-modo]")).toContainText("gemini-3.8-flash");
+  await expect(page.getByText(/Google puede usar las preguntas para mejorar sus productos, así que no escribas datos personales/)).toBeVisible();
+});

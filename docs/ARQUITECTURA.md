@@ -331,6 +331,25 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
   - El cliente puede inventar turnos del «entrenador» en su propio historial; solo le afecta a él.
 - **Despliegue Android/PWA:** desplegar la app Next.js en un servidor Node, con las variables de entorno en el panel del alojamiento. La PWA instalada o una TWA de Android usan el mismo origen, así que no hace falta CORS. Nada de esto está hecho: no se ha desplegado ni se ha hecho ninguna petición real a un modelo.
 
+### Google Gemini como proveedor principal (lote 62)
+
+- **Proveedor:** `proveedorGemini` (`domain/entrenador-proveedores.ts`) usa la API HTTP documentada `POST /v1beta/models/{modelo}:generateContent`, sin SDK.
+  - La clave va en la cabecera `x-goog-api-key`.
+  - Las reglas van en `system_instruction` y la conversación en `contents`, con los papeles `user` y `model`.
+  - `generationConfig`: `maxOutputTokens` 4096 (incluye los tokens de razonamiento) y `thinkingConfig.thinkingLevel: "low"`, admitido por todos los modelos de la lista, para dar menos espera en el chat.
+  - No se muestran las partes de razonamiento (`thought`). Los bloqueos (`promptFeedback.blockReason` o un `finishReason` de seguridad) cuentan como negativa y `MAX_TOKENS` como respuesta cortada.
+- **Activación:** `FV_IA_PROVEEDOR=gemini` y `GEMINI_API_KEY` en `.env.local` (ignorado por Git) o en las variables privadas del alojamiento. Claude queda como opción desactivada (`anthropic`).
+- **Modelo:**
+  - Por defecto `gemini-3.8-flash`: estable, con nivel gratuito según la página oficial de precios (consultada el 2026-12-08) y el Flash más reciente.
+  - `FV_IA_MODELO` solo admite modelos con nivel gratuito (`MODELOS_GEMINI_GRATUITOS`: `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite` y `gemini-3.1-flash-lite`). Con cualquier otro, el servicio queda desactivado. Los Pro y `gemini-4-carbon`, `gemini-4-neon` y `gemini-4-argon` no tienen nivel gratuito.
+- **Gasto cero:**
+  - Ante un 429 (cuota gratuita agotada), un 403, un problema de facturación o de región, o un modelo no encontrado, NO se reintenta ni se pasa a otro modelo ni a Claude. La app responde con el entrenador offline y lo dice.
+  - Límites de partida más bajos con Gemini (`LIMITES_GEMINI`): 4 por minuto y 30 al día por cliente; 200 peticiones y 1 M de tokens al día en total.
+  - Google no publica las cifras del nivel gratuito: se ven en AI Studio y van por proyecto, no por clave. Hay que ajustar los límites por debajo de ellas.
+  - La única garantía real es que el proyecto de Google NO tenga facturación activada: con facturación, incluso estos modelos se cobran. El código no puede comprobarlo.
+- **Privacidad:** en el nivel gratuito, Google puede usar el contenido para mejorar sus productos (fila «Used to improve our products»: «Yes»). La API de estado lo indica (`usaLosDatos`) y la pantalla pide no escribir datos personales.
+- **Pruebas sin peticiones reales:** `next start` carga `.env.local`. Por eso `playwright.config.ts` fija `FV_IA_PROVEEDOR=ninguno` salvo con `simulado`, y el e2e `entrenador` comprueba que el servidor de pruebas sale «no configurado» aunque `.env.local` tenga Gemini.
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.

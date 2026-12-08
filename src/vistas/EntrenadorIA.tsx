@@ -50,7 +50,7 @@ interface Turno {
 
 type EstadoServicio =
   | { tipo: "comprobando" }
-  | { tipo: "conectado"; simulado: boolean; modelo: string | null }
+  | { tipo: "conectado"; simulado: boolean; modelo: string | null; usaLosDatos: boolean }
   | { tipo: "no-configurado" }
   | { tipo: "no-disponible" }
   | { tipo: "sin-conexion" };
@@ -64,8 +64,8 @@ async function comprobarServicio(): Promise<EstadoServicio> {
   try {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tipo: "estado" }), signal: AbortSignal.timeout(6000) });
     if (!r.ok) return { tipo: "no-disponible" };
-    const j = (await r.json()) as { disponible?: boolean; simulado?: boolean; modelo?: string | null };
-    return j.disponible ? { tipo: "conectado", simulado: Boolean(j.simulado), modelo: j.modelo ?? null } : { tipo: "no-configurado" };
+    const j = (await r.json()) as { disponible?: boolean; simulado?: boolean; modelo?: string | null; usaLosDatos?: boolean };
+    return j.disponible ? { tipo: "conectado", simulado: Boolean(j.simulado), modelo: j.modelo ?? null, usaLosDatos: Boolean(j.usaLosDatos) } : { tipo: "no-configurado" };
   } catch {
     return { tipo: navigator.onLine ? "no-disponible" : "sin-conexion" };
   }
@@ -163,7 +163,7 @@ export function VistaEntrenadorIA() {
         <p>
           <span className="font-semibold">Privacidad:</span> la conversación no se guarda: al salir de esta pantalla se borra.{" "}
           {servicio.tipo === "conectado"
-            ? "Al servidor solo se envían tus preguntas de esta conversación, nunca tu perfil ni tu historial (salvo tu posición y nivel si lo marcas abajo)."
+            ? `Al servidor solo se envían tus preguntas de esta conversación, nunca tu perfil ni tu historial (salvo tu posición y nivel si lo marcas abajo).${servicio.usaLosDatos ? " El modelo es de Google, en su nivel gratuito: Google puede usar las preguntas para mejorar sus productos, así que no escribas datos personales." : ""}`
             : "El entrenador sin conexión lee tu perfil y tu historial en tu dispositivo, solo para filtrar y explicar."}
         </p>
         {servicio.tipo === "conectado" && app.datos.perfil ? (

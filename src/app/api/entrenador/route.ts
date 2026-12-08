@@ -1,5 +1,5 @@
 import { atenderPeticion, claveAnonima, direccionCliente } from "@/domain/entrenador-servicio";
-import { limitadorCompartido, proveedorDelEntorno } from "@/servidor/entrenador-ia";
+import { limitadorCompartido, proveedorDelEntorno, proveedorUsaLosDatos } from "@/servidor/entrenador-ia";
 
 /**
  * API del entrenador generativo (lote 60). Solo POST: el service worker no toca las peticiones POST, así que nunca se
@@ -65,7 +65,13 @@ export async function POST(request: Request) {
 
   const proveedor = proveedorDelEntorno();
   if ((cuerpo as { tipo?: unknown })?.tipo === "estado") {
-    return responderJson({ disponible: proveedor !== null, simulado: proveedor?.simulado ?? false, modelo: proveedor && !proveedor.simulado ? proveedor.nombre : null });
+    return responderJson({
+      disponible: proveedor !== null,
+      simulado: proveedor?.simulado ?? false,
+      modelo: proveedor && !proveedor.simulado ? proveedor.nombre : null,
+      // El nivel gratuito de Gemini puede usar las preguntas para mejorar sus productos: la app lo avisa.
+      usaLosDatos: proveedor !== null && !proveedor.simulado && proveedorUsaLosDatos(),
+    });
   }
 
   // La clave de uso la calcula el servidor; nunca se acepta un identificador del cliente. Las cabeceras reenviadas solo

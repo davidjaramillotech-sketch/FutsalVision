@@ -684,3 +684,25 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** +1 unitaria con 7 casos (2741 unitarias en verde); tsc y ESLint limpios; build y e2e `entrenador-generativo` 8/8 (servidor simulado, con un cuerpo grande sin `Content-Length` fiable) y `entrenador` 10/10 con 1 worker.
 - **Segundo hallazgo de la revisión (tope del cuerpo):** sin `Content-Length`, o con transferencia por trozos, `request.text()` leía el cuerpo entero antes de comprobar el tamaño. Ahora se lee por trozos contando bytes y se corta al pasar de 40 KB (413).
 - **Origen:** no se exige la cabecera `Origin`, porque un cliente que no sea un navegador la puede inventar y no protegería nada. El gasto lo acotan los topes globales.
+
+## Lote 62: Google Gemini como proveedor principal, solo en el nivel gratuito — cerrado (2026-12-08)
+
+- **Documentación oficial consultada:**
+  - Context7 (`/websites/ai_google_dev_gemini-api`): formato de `generateContent`, `system_instruction`, varios turnos y `thinkingLevel`.
+  - Páginas de precios, límites y modelos de Google, leídas por un subagente; `ai.google.dev` redirige a `aistudio.google.com`, y parte de la página de precios llegó resumida.
+- **Clave:**
+  - `.env.local` existe, está ignorado por Git y no hay ningún `.env` versionado.
+  - La clave no se ha mostrado en ningún momento.
+  - Una consulta de metadatos (`models.get`, sin generar texto) confirmó que la clave es válida y que `gemini-3.8-flash` admite `generateContent`.
+  - Búsqueda de la clave en 2254 archivos compilados (cliente, servidor y `public`): 0 coincidencias.
+- **Implementado:**
+  - Proveedor Gemini con una lista de modelos gratuitos y sin recambio a modelos de pago ni a Claude.
+  - Error propio de cuota agotada, límites de partida conservadores y aviso de privacidad del nivel gratuito.
+  - Pruebas que nunca hacen peticiones reales.
+- **No ejecutado: la petición real de prueba.** Desde la API no se puede comprobar si el proyecto de Google tiene facturación activada, y con facturación incluso los modelos gratuitos se cobran. Se hará una sola petición cuando se confirme en AI Studio que el proyecto está en el plan gratuito, sin facturación.
+- **Pruebas:**
+  - 2746 unitarias en verde (+5 en `entrenador-gemini.test.ts`, todas con `fetch` falso): contrato de `generateContent`, clave solo en la cabecera, razonamiento oculto, bloqueos, cortes, modelos de pago rechazados, y 429, 403, facturación, 404 y 503 sin reintentos ni otro proveedor.
+  - tsc y ESLint limpios; build.
+  - E2E con 1 worker:
+    - `entrenador`: 12/12, incluido el aviso de privacidad con estado simulado y la comprobación de que el servidor de pruebas sale «no configurado» aunque `.env.local` tenga Gemini.
+    - `entrenador-generativo` (simulado): 8/8.

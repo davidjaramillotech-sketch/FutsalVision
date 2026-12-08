@@ -20,5 +20,8 @@ export default defineConfig({
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: true,
     timeout: 120_000,
+    // `next start` carga `.env.local`, que puede tener una clave real de un modelo: las pruebas nunca deben hacer
+    // peticiones reales. Por defecto, entrenador generativo desactivado; solo `FV_IA_PROVEEDOR=simulado` lo cambia.
+    env: { FV_IA_PROVEEDOR: process.env.FV_IA_PROVEEDOR === "simulado" ? "simulado" : "ninguno" },
   },
 });
