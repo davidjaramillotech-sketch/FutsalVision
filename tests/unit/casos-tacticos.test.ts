@@ -72,4 +72,16 @@ describe("casos tácticos reales", () => {
     expect(casosDeJugada("portero-jugador-5v4").length).toBeGreaterThanOrEqual(3);
     expect(textoDeCaso(CASOS_TACTICOS[0])).toMatch(/Argentina/);
   });
+
+  it("las situaciones inspiradas en un caso apuntan a un caso que existe y que las enlaza de vuelta (lote 72)", () => {
+    const inspiradas = SITUACIONES.filter((x) => x.casoReal);
+    expect(inspiradas.length).toBeGreaterThanOrEqual(1);
+    for (const x of inspiradas) {
+      const c = CASOS_TACTICOS.find((k) => k.id === x.casoReal);
+      expect(c, x.id).toBeDefined();
+      expect(c!.situaciones, x.id).toContain(x.id);
+      // Una situación original no se presenta como verdad: dice de qué depende la decisión.
+      expect(x.cambiaria, x.id).toMatch(/Si /);
+    }
+  });
 });

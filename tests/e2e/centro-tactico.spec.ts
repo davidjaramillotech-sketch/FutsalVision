@@ -191,3 +191,13 @@ test("la ficha de un ejercicio enlaza los casos reales que lo enseñan (lote T6)
   await expect(page).toHaveURL(/\/cancha\?caso=/);
   await expect(page.locator("[data-casos-reales] details[open]")).toHaveCount(1);
 });
+
+test("una situación inspirada en un caso real lo dice y enlaza el caso (lote 72)", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-presion-portero-jugador");
+  const aviso = page.locator("[data-caso-real]");
+  await expect(aviso).toContainText("no una reconstrucción del partido");
+  await page.getByText("Cerrar el pase por dentro y saltar todos a la señal", { exact: true }).click();
+  await expect(page.getByText(/el rival no llega a la zona de remate/)).toBeVisible();
+  await aviso.getByRole("link").click();
+  await expect(page).toHaveURL(/\/cancha\?caso=argentina-2024-presion-portero-jugador/);
+});

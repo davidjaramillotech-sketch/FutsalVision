@@ -873,3 +873,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2 E2E: filtro, enlace directo, axe sin violaciones, sin desbordamiento y enlace desde la biblioteca.
   - 2894 unitarias; build; E2E `centro-tactico` 24/24, `offline` 22/22, `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
   - Captura móvil revisada.
+
+## Lote 72: «Decide tú» inspirada en un caso real — cerrado (2026-12-08)
+
+- **Situación nueva:** «¿Saltar al portero-jugador?». Es original e inspirada en los casos de Argentina (S58) y Palma (S61); no reconstruye ningún partido.
+  - Opciones: saltar solo, cerrar el pase por dentro y saltar todos a la señal (preferible aquí) o replegar.
+  - La consecuencia del repliegue aclara que no es un error en sí.
+  - «Cuándo cambiaría» recoge pocos segundos con ventaja, un portero-jugador con buen juego de pies y las faltas acumuladas.
+- **Campo nuevo y opcional `casoReal`** en las situaciones: la pantalla avisa de que es una situación original inspirada en un caso, no una reconstrucción, y enlaza el caso. El caso enlaza la situación de vuelta.
+- **Competencia:** «Defender en inferioridad».
+- **Pruebas:**
+  - Física de siempre (327 comprobaciones).
+  - Prueba de ida y vuelta entre caso y situación, y E2E nuevo.
+  - 2903 unitarias; build; E2E `centro-tactico` 26/26 y `recorrido` 6/6. Captura móvil revisada.

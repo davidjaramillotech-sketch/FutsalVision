@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { casoPorId } from "@/domain/casos-tacticos";
 
 import { useEffect, useRef, useState } from "react";
 import { escenaDeRama, gemelas, type Situacion } from "@/domain/decisiones";
@@ -42,6 +44,15 @@ export function DecideTu({ situacion, alCambiar, enfocar = false }: { situacion:
         <ReproductorEscena key="base" escena={situacion.base} etiquetaMomento="Momento de la situación" />
       )}
 
+      {situacion.casoReal && casoPorId(situacion.casoReal) ? (
+        <p className="mb-2 max-w-prose text-sm" data-caso-real>
+          Situación original inspirada en un caso real, no una reconstrucción del partido:{" "}
+          <Link href={`/cancha?caso=${situacion.casoReal}`} className="font-semibold underline underline-offset-2">
+            {casoPorId(situacion.casoReal)!.titulo}
+          </Link>
+          .
+        </p>
+      ) : null}
       <fieldset>
         <legend className="mb-2 max-w-prose text-lg font-semibold">{situacion.pregunta}</legend>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">

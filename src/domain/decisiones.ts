@@ -47,6 +47,11 @@ export interface Situacion {
    * decisión. Solo difieren las entidades de `difiere`; las pruebas lo comprueban.
    */
   contexto?: ContextoDecision;
+  /**
+   * Caso de equipo real del que nace la situación (lote 72). La situación es ORIGINAL e inspirada en él: no es una
+   * reconstrucción del partido, y la pantalla lo dice.
+   */
+  casoReal?: string;
 }
 
 export interface ContextoDecision {

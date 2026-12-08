@@ -108,7 +108,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     lecciones: ["presion-alta", "portero-jugador"],
     ejercicios: ["def-presion-senal-pase-lento", "def-presion-salida"],
     jugadas: ["presion-alta", "portero-jugador-5v4"],
-    situaciones: ["decide-portero-jugador-rival"],
+    situaciones: ["decide-presion-portero-jugador", "decide-portero-jugador-rival"],
   },
   {
     id: "espana-2024-paciencia-4-0",
@@ -206,7 +206,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     lecciones: ["defender-inferioridad", "portero-jugador"],
     ejercicios: ["jue-portero-jugador"],
     jugadas: ["portero-jugador-5v4"],
-    situaciones: ["decide-portero-jugador-rival"],
+    situaciones: ["decide-portero-jugador-rival", "decide-presion-portero-jugador"],
   },
   {
     id: "sporting-2026-robo-al-portero-jugador",
