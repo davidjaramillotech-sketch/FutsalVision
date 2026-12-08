@@ -258,14 +258,14 @@ export const COMPETENCIAS: readonly Competencia[] = [
   c({
     id: "por-desplazamientos", nombre: "Desplazamientos", bloque: "portero", tipo: "destreza",
     observable: "Se desplaza con pasos laterales cortos sin cruzar las piernas y llega asentado al momento del tiro.",
-    lecciones: [],
+    lecciones: ["portero-desplazamientos"],
     temas: ["por-posicion"],
     prerrequisitos: ["por-posicionamiento"],
   }),
   c({
     id: "por-blocaje", nombre: "Blocaje, caídas y figuras", bloque: "portero", tipo: "destreza",
     observable: "Atrapa con las manos detrás del balón, cae de lado sin golpearse y hace el cuerpo grande en los tiros cercanos.",
-    lecciones: [],
+    lecciones: ["portero-blocar-desviar"],
     temas: ["por-blocaje", "por-caidas", "por-figuras"],
     prerrequisitos: ["por-posicionamiento"],
   }),

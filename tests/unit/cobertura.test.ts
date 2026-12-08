@@ -10,9 +10,6 @@ import { COMPETENCIAS } from "@/domain/competencias";
 const HUECOS_CONOCIDOS: Record<string, string[]> = {
   "ata-balon-parado": ["sin-progresion"],
   "def-presion": ["sin-progresion"],
-  "por-desplazamientos": ["sin-leccion"],
-  "por-blocaje": ["sin-leccion"],
-  "por-salidas": ["pocos-ejercicios"],
   "fis-resistencia": ["sin-progresion"],
   "men-decisiones": ["sin-progresion"],
 };

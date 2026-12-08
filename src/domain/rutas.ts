@@ -52,8 +52,8 @@ export const RUTAS_APRENDIZAJE: readonly RutaAprendizaje[] = [
   {
     id: "portero",
     titulo: "Portero",
-    descripcion: "Ángulo, juego con los pies, uno contra uno y portero-jugador.",
-    lecciones: ["portero-angulo", "portero-pies-y-reloj", "portero-uno-contra-uno", "portero-jugador"],
+    descripcion: "Ángulo, desplazamientos, atrapar y desviar, juego con los pies, uno contra uno y portero-jugador.",
+    lecciones: ["portero-angulo", "portero-desplazamientos", "portero-pies-y-reloj", "portero-blocar-desviar", "portero-uno-contra-uno", "portero-jugador"],
     posicion: "portero",
   },
   // Lote 56: rutas por posición, hechas con lecciones publicadas. El orden respeta los prerrequisitos.

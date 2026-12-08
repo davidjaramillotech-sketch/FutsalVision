@@ -183,6 +183,15 @@ export const SENALES: Readonly<Record<string, readonly Senal[]>> = {
     s("El balón se acerca.", "Sale uno; el otro cubre el pase al segundo palo."),
     s("Quieres entrar al balón sin ayuda detrás.", "No entres: gana tiempo."),
   ],
+  "portero-desplazamientos": [
+    s("El balón cambia de lado.", "Pasos laterales cortos, sin cruzar las piernas."),
+    s("El rival prepara el golpeo.", "Para y apóyate en los dos pies, en posición base."),
+  ],
+  "portero-blocar-desviar": [
+    s("El tiro llega a tu cuerpo y puedes controlarlo.", "Atrápalo con las manos detrás del balón y llévalo al pecho."),
+    s("Llega fuerte o hay un rival esperando el rechace.", "Desvíalo hacia la banda, nunca al centro."),
+    s("Vas a caer.", "Cae de lado, sobre el costado y la cadera, y levántate rápido."),
+  ],
   "portero-uno-contra-uno": [
     s("El balón se separa del pie del atacante.", "Sal en ese momento."),
     s("Va a golpear.", "Frena antes y hazte grande, sin tirarte pronto."),

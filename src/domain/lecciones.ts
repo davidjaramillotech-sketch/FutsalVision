@@ -315,6 +315,38 @@ export const LECCIONES: readonly Leccion[] = [
     fuentes: ["S4"],
     nivelEvidencia: "P",
   },
+  {
+    id: "portero-desplazamientos",
+    titulo: "Portero: desplázate sin cruzar las piernas",
+    nivel: "principiante",
+    tema: "portero",
+    minutos: 3,
+    objetivo: "Llegar a tiempo y en equilibrio a cada posición, con pasos laterales cortos y sin cruzar las piernas.",
+    explicacion: [
+      "En fútbol sala el balón cambia de lado en un segundo. Si cruzas las piernas o das zancadas, cuando llega el tiro estás a medio paso y no puedes reaccionar.",
+      "Muévete con pasos laterales cortos y rápidos, con las rodillas flexionadas, el peso en la parte delantera de los pies y las manos a la altura de la cintura.",
+      "Cuando el rival vaya a golpear, para y apóyate en los dos pies, en posición base: desde ahí puedes ir hacia cualquier lado.",
+    ],
+    ejemplo: "El rival pasa el balón de una banda a la otra: das tres pasos laterales cortos por el arco, frenas con los dos pies en el suelo justo cuando el ala controla y estás preparado para su tiro.",
+    escenaId: "portero-desplazamientos",
+    errores: [
+      "Cruzar las piernas: si el tiro llega en ese momento, no puedes caer hacia ese lado.",
+      "Desplazarte erguido y tener que agacharte antes de poder reaccionar.",
+      "Seguir moviéndote cuando el rival ya golpea en vez de estar parado y apoyado.",
+    ],
+    ejercicios: ["por-desplazamientos", "por-arco-posicion", "por-salir-volver", "por-segundo-palo-pase"],
+    pregunta: {
+      enunciado: "¿Qué haces en el momento en que el rival va a tirar?",
+      opciones: [
+        { texto: "Seguir desplazándome para llegar antes al palo.", correcta: false, explicacion: "En movimiento solo puedes reaccionar hacia donde ya ibas." },
+        { texto: "Parar y apoyarme en los dos pies, en posición base.", correcta: true, explicacion: "Desde ahí puedes reaccionar hacia los dos lados." },
+        { texto: "Saltar hacia el centro de la portería.", correcta: false, explicacion: "En el aire no puedes cambiar de dirección cuando sale el tiro." },
+      ],
+    },
+    relacionadas: ["portero-angulo", "portero-uno-contra-uno"],
+    fuentes: ["S4"],
+    nivelEvidencia: "P",
+  },
 
   // ═════════════════ INTERMEDIO ═════════════════
   {
@@ -565,6 +597,39 @@ export const LECCIONES: readonly Leccion[] = [
     relacionadas: ["saques-cuatro-segundos", "salida-de-presion"],
     fuentes: ["S24", "S4"],
     nivelEvidencia: "E",
+  },
+  {
+    id: "portero-blocar-desviar",
+    titulo: "Portero: atrapar, desviar y caer sin hacerte daño",
+    nivel: "intermedio",
+    tema: "portero",
+    minutos: 4,
+    objetivo: "Elegir entre atrapar el balón o desviarlo lejos de la portería, y caer de lado protegiendo el cuerpo.",
+    explicacion: [
+      "Si el tiro llega a tu cuerpo y puedes controlarlo, atrápalo: las manos detrás del balón, con los pulgares y los índices casi juntos, y llévalo al pecho.",
+      "Si llega fuerte, lejos de ti o hay rivales cerca esperando el rechace, desvíalo hacia la banda, nunca hacia el centro del área.",
+      "Para caer, baja primero y cae de lado, sobre el costado y la cadera, no sobre el codo ni la rodilla. Luego levántate rápido: el siguiente balón puede llegar enseguida.",
+    ],
+    ejemplo: "Un tiro raso y fuerte va a tu derecha con el pívot rival esperando el rechace: en vez de intentar atraparlo, lo desvías con la mano hacia la banda y el pívot se queda sin balón.",
+    demoId: "blocaje",
+    errores: [
+      "Poner las manos a los lados del balón en vez de detrás: se escapa entre ellas.",
+      "Rechazar hacia el centro del área, donde esperan los rivales.",
+      "Caer apoyando primero el codo o la rodilla.",
+      "Quedarse en el suelo mirando el balón en lugar de levantarse.",
+    ],
+    ejercicios: ["por-blocaje", "por-caidas", "por-desvio-banda", "por-blocar-sacar", "por-segundo-balon"],
+    pregunta: {
+      enunciado: "Te llega un tiro fuerte y hay un rival cerca esperando el rechace. ¿Qué haces?",
+      opciones: [
+        { texto: "Despejarlo con fuerza hacia el centro.", correcta: false, explicacion: "El centro del área es justo donde espera el rival." },
+        { texto: "Intentar atraparlo siempre, aunque se escape.", correcta: false, explicacion: "Atrapar es mejor solo si estás seguro: un balón que se escapa es un regalo para el rival." },
+        { texto: "Desviarlo hacia la banda.", correcta: true, explicacion: "Así el rechace no le llega al rival que espera." },
+      ],
+    },
+    relacionadas: ["portero-angulo", "portero-desplazamientos"],
+    fuentes: ["S4"],
+    nivelEvidencia: "P",
   },
   {
     id: "uno-contra-uno-defensivo",
@@ -1272,6 +1337,7 @@ export const PRERREQUISITOS: Readonly<Record<string, readonly string[]>> = {
   "primer-segundo": ["entre-balon-y-porteria"],
   "faltas-acumuladas": ["saques-cuatro-segundos"],
   "portero-pies-y-reloj": ["portero-angulo"],
+  "portero-blocar-desviar": ["portero-angulo", "portero-desplazamientos"],
   "uno-contra-uno-defensivo": ["entre-balon-y-porteria"],
   interceptar: ["entre-balon-y-porteria", "presionar-y-cubrir"],
   "cuando-regatear": ["la-suela"],

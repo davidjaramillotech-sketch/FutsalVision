@@ -759,3 +759,19 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Unitarias en verde; tsc y ESLint limpios; build.
   - E2E: `centro-tactico` 18/18 y `recorrido` 6/6.
   - Captura móvil de la situación del portero sin errores de consola.
+
+## Lote 65: porteros — desplazamientos, atrapar y desviar, y salidas (también para el portero solo) — cerrado (2026-12-08)
+
+- **Lecciones nuevas** (práctica de campo [P], S4), con señales, prerrequisitos y su competencia:
+  - «Portero: desplázate sin cruzar las piernas» (principiante; jugada «portero-desplazamientos»).
+  - «Portero: atrapar, desviar y caer sin hacerte daño» (intermedio; demostración «blocaje»).
+- **Ruta «Portero»:** pasa de 4 a 6 lecciones, en este orden: ángulo, desplazamientos, manos, pies y reloj, atrapar y desviar, uno contra uno y portero-jugador.
+- **Ejercicios nuevos** (`ejercicios-portero-academia.ts`):
+  - «Salir cuando el balón se separa del pie, achicar cuando va pegado»: intermedio, portero y un atacante, con la jugada «1 contra portero».
+  - «Portero solo: salir al rebote lento, quedarte ante el fuerte»: iniciación, sin compañeros, con pared y un esquema nuevo dibujado para este ejercicio (no se reutiliza ninguna demostración de jugadores de campo).
+  - Los dos tienen objetivo, pasos, dosis, errores, progresión y regresión que cambian una sola variable, adaptación a la fatiga y riesgos con precauciones.
+- **Auditoría de cobertura:** desaparecen «sin lección» en desplazamientos y blocaje, y «pocos ejercicios» en salidas. Quedan como deuda conocida, todos por falta de progresión: presión, balón parado, resistencia y decisiones.
+- **Validación:**
+  - 2812 unitarias en verde; tsc y ESLint limpios; build.
+  - E2E: `lecciones` 10/10, `rutas` 8/8 y `demostraciones` 22/22.
+  - Ficha y lección en móvil con axe (WCAG 2.2 AA) sin violaciones, sin desbordamiento y sin errores de consola.
