@@ -50,6 +50,23 @@ describe("recuperación del entrenador: posiciones, rutas y diferencias con el f
     expect(s31.resumen).toMatch(/Para defenderlo: /);
   });
 
+  it("si se nombra un equipo con casos, el caso documentado va primero y su resumen separa hechos de análisis (lote T9)", () => {
+    const d = docs("¿Cómo defendía Argentina el portero-jugador?");
+    expect(d[0].href).toBe("/cancha?caso=argentina-2024-presion-portero-jugador");
+    expect(d[0].resumen).toMatch(/Hecho documentado: /);
+    expect(d[0].resumen).toMatch(/Límites: /);
+  });
+
+  it("un equipo sin casos no recibe casos de otros equipos como si fueran suyos", () => {
+    expect(docs("¿Cómo juega Irán el 4-0?").filter((x) => x.tipo === "caso")).toEqual([]);
+  });
+
+  it("una pregunta de principio sin equipo puede traer un caso, pero no desplaza a la lección y la jugada", () => {
+    const d = docs("¿Cómo se defiende el portero-jugador?");
+    expect(d.some((x) => x.tipo === "leccion" || x.tipo === "concepto")).toBe(true);
+    expect(d.some((x) => x.tipo === "jugada")).toBe(true);
+  });
+
   it("todos los enlaces son internos y no se repiten", () => {
     for (const q of ["Quiero aprender a jugar de pívot", "Soy portero y quiero mejorar las salidas", "¿Qué diferencia hay entre el futsal y el fútbol 11?", "Soy cierre"]) {
       const h = hrefs(q);
@@ -65,5 +82,7 @@ describe("reglas del sistema", () => {
     expect(SISTEMA_ENTRENADOR).toMatch(/no inventes .*(resultados|datos) de la persona|no sabes nada de la persona/i);
     expect(SISTEMA_ENTRENADOR).toMatch(/abrir/i);
     expect(SISTEMA_ENTRENADOR).toMatch(/ataque y (en )?defensa/i);
+    expect(SISTEMA_ENTRENADOR).toMatch(/Caso de equipo real/);
+    expect(SISTEMA_ENTRENADOR).toMatch(/no tiene un caso documentado/);
   });
 });

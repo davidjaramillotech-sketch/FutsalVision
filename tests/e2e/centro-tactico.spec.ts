@@ -160,3 +160,34 @@ test("la ficha de un sistema lo explica entero y sigue siendo accesible (lote 69
   expect(r.violations.map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("casos de equipos reales en la cancha: filtro, enlace directo y hechos separados de análisis (lote T3)", async ({ page }) => {
+  await page.goto("/cancha");
+  const lista = page.locator("[data-lista-casos] li");
+  await expect(lista.first()).toBeVisible();
+  const total = await lista.count();
+  expect(total).toBeGreaterThanOrEqual(8);
+  await page.getByLabel("Ver", { exact: true }).selectOption({ label: "Argentina" });
+  await expect(lista).toHaveCount(1);
+  await page.getByLabel("Ver", { exact: true }).selectOption({ label: "Solo errores y su corrección" });
+  expect(await lista.count()).toBeLessThan(total);
+
+  await page.goto("/cancha?caso=argentina-2024-presion-portero-jugador");
+  const caso = page.locator("#caso-argentina-2024-presion-portero-jugador details");
+  await expect(caso).toHaveAttribute("open", "");
+  await expect(caso.locator('[data-tipo-afirmacion="hecho"]').first()).toContainText("Hecho documentado");
+  await expect(caso.locator('[data-tipo-afirmacion="hipotesis"]').first()).toContainText("Corrección hipotética");
+  await expect(caso.getByRole("link", { name: /Argentina: Countering/ })).toBeVisible();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("la ficha de un ejercicio enlaza los casos reales que lo enseñan (lote T6)", async ({ page }) => {
+  await page.goto("/biblioteca/jue-portero-jugador");
+  const casos = page.locator("[data-casos-ejercicio] a");
+  expect(await casos.count()).toBeGreaterThanOrEqual(2);
+  await casos.first().click();
+  await expect(page).toHaveURL(/\/cancha\?caso=/);
+  await expect(page.locator("[data-casos-reales] details[open]")).toHaveCount(1);
+});

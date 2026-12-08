@@ -17,6 +17,7 @@ import { NOMBRE_INTENSIDAD, NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } fro
 import { FUNDAMENTOS, ejerciciosDeFundamento, modalidad, requierePortero, type IdFundamento, type Modalidad } from "@/domain/fundamentos";
 import { describirReparto, describirRequisito, encaja, repartoSeguro } from "@/domain/participantes";
 import { leccionesDeEjercicio } from "@/domain/lecciones";
+import { casosDeEjercicio } from "@/domain/casos-tacticos";
 import { NOMBRE_ZONA } from "@/domain/sesion";
 import { AREAS, TEMAS, areaPrincipal, areasDe, infoArea, temasDeArea, type Area, type Tema } from "@/domain/taxonomia";
 import type { Participantes, Posicion } from "@/domain/types";
@@ -430,6 +431,21 @@ export function VistaEjercicio({ id }: { id: string }) {
             {lecciones.map((l) => (
               <li key={l.id}>
                 <TarjetaLeccion leccion={l} />
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      ) : null}
+
+      {casosDeEjercicio(e.id).length > 0 ? (
+        <Seccion titulo="Equipos reales que lo enseñan">
+          <p className="mb-2 max-w-prose text-grada-suave">Casos documentados por FIFA o UEFA en los que aparece el principio que entrena este ejercicio.</p>
+          <ul className="space-y-1" data-casos-ejercicio>
+            {casosDeEjercicio(e.id).map((c) => (
+              <li key={c.id}>
+                <Link href={`/cancha?caso=${c.id}`} className="inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
+                  {c.titulo}
+                </Link>
               </li>
             ))}
           </ul>

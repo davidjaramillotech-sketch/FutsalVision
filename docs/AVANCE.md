@@ -847,3 +847,29 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2872 unitarias; tsc y ESLint limpios; build.
   - E2E: `demostraciones` 22/22 y `areas` 12/12.
   - Ficha en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.
+
+## Lote 71: aprender de equipos reales — casos documentados en la cancha, la biblioteca y los dos entrenadores — cerrado (2026-12-08)
+
+- **Investigación** (subagente; páginas leídas mediante extracción resumida y vídeos no vistos):
+  - Fuentes: 9 nuevas de FIFA Training Centre y UEFA (S58 a S66), registradas con lectura «resumen».
+  - Sin análisis verificables encontrados: Benfica (salvo como rival), Inter Movistar, ElPozo, Kairat, Irán, Paraguay, Francia y Marruecos (solo menciones). No se ha inventado nada sobre ellos.
+- **Casos documentados (8):**
+  - Argentina presiona al portero-jugador de Kazajistán (Mundial 2024).
+  - España mantiene su 4-0 tras ir por detrás (Mundial 2024).
+  - Brasil en los córneres y los errores defensivos de Cuba que describe FIFA (Mundial 2024).
+  - El 1-3 de Palma contra el portero-jugador de Benfica (Champions 2022/23).
+  - Sporting roba al portero-jugador de Palma (final de la Champions 2025/26; es una crónica, no prueba que fuera un error).
+  - Pérdidas del portero que juega como uno más en Kazajistán (EURO 2022).
+  - El 4-0 base de Portugal con un solo pívot (EURO 2022).
+  - Japón salta tarde a presionar contra España (Mundial 2021).
+- **Integración:**
+  - Cancha: lista filtrable y casos dentro de la ficha de su jugada.
+  - Biblioteca: enlaces a los casos desde los ejercicios.
+  - Entrenador sin conexión: responde por equipo o por «ejemplos reales» y dice cuándo no hay casos.
+  - Gemini: recibe los casos como documentos etiquetados y tiene una regla de atribución.
+- **Pruebas:**
+  - `casos-tacticos.test.ts` (14): ids únicos, hechos con fuente y URL, separación entre hecho, análisis y propuesta, errores que describe la fuente (no deducidos del resultado) y enlaces reales.
+  - 5 en el asistente y 3 en la recuperación.
+  - 2 E2E: filtro, enlace directo, axe sin violaciones, sin desbordamiento y enlace desde la biblioteca.
+  - 2894 unitarias; build; E2E `centro-tactico` 24/24, `offline` 22/22, `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
+  - Captura móvil revisada.

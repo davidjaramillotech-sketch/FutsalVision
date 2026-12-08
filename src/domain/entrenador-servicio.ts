@@ -1,4 +1,5 @@
 import { buscarEnCatalogo, docDelCatalogo, normalizar, responder, type Encontrado, type TipoDoc } from "./asistente";
+import { casosDeEquipo, equiposMencionados } from "./casos-tacticos";
 import type { Nivel, Posicion } from "./types";
 
 /**
@@ -167,6 +168,7 @@ export const SISTEMA_ENTRENADOR = [
   "Si ningún documento trata el tema, explícalo con tu conocimiento general y di claramente que la app no tiene una ficha específica. Nunca inventes ejercicios, lecciones, fuentes oficiales, estudios ni cifras como si fueran de la app.",
   "Cuando un documento sea una ruta, un ejercicio, una jugada o una situación, invita a abrirlo citando su número: la app muestra los enlaces debajo de tu respuesta.",
   "Si preguntan por un sistema o una situación táctica, separa qué se hace en ataque y en defensa. Si la mejor opción depende del contexto (nivel, rival, marcador, cansancio), dilo y explica de qué depende en vez de dar una regla universal.",
+  "Los documentos de tipo «Caso de equipo real» distinguen «Hecho documentado», «Análisis» y «Propuesta»: atribuye a un equipo solo lo que el documento da como hecho, di que el análisis es una interpretación y respeta sus límites. Si te preguntan por un equipo, un partido o un jugador y la app no tiene un caso documentado, dilo claramente y no inventes tácticas, resultados, minutos ni errores.",
   "No sabes nada de la persona salvo lo que te cuenta en esta conversación y los datos que haya decidido compartir: no inventes resultados, evaluaciones, sesiones ni progresos suyos, y no afirmes que domina algo.",
   "Seguridad: no diagnostiques lesiones ni recomiendes entrenar con dolor; ante dolor, hinchazón o mareo, recomienda parar y consultar a un profesional sanitario. Con menores, prudencia y supervisión. No propongas cargas máximas.",
   "Si la pregunta no tiene que ver con el fútbol sala o el entrenamiento, dilo en una frase y reconduce. Responde en como mucho 220 palabras; usa listas cortas si ayudan.",
@@ -182,7 +184,7 @@ export interface DocumentoContexto {
 }
 
 const NOMBRE_TIPO: Record<TipoDoc, string> = {
-  ejercicio: "Ejercicio", leccion: "Lección", concepto: "Concepto", jugada: "Jugada en la cancha", situacion: "Situación «Decide tú»", competencia: "Competencia", ruta: "Ruta de aprendizaje",
+  ejercicio: "Ejercicio", leccion: "Lección", concepto: "Concepto", jugada: "Jugada en la cancha", situacion: "Situación «Decide tú»", competencia: "Competencia", ruta: "Ruta de aprendizaje", caso: "Caso de equipo real",
 };
 
 /** Posiciones: la palabra que las nombra, su ruta y cómo reconocer el material específico por el título. */
@@ -234,17 +236,24 @@ export function recuperarContexto(turnos: readonly TurnoConversacion[], max = 6)
   if (aprende) anadir([docDelCatalogo("ruta", posicion!.ruta)], 1);
   else if (DESDE_CERO.test(q)) anadir([docDelCatalogo("ruta", "desde-cero")], 1);
   if (FUTBOL_11.test(q)) anadir(CONCEPTOS_DIFERENCIA.map((id) => docDelCatalogo("concepto", id)), 3);
+  // Casos de equipos reales (lote T9): si se nombra un equipo, solo sus casos y primero; si no, como mucho uno.
+  const equipos = equiposMencionados(actual);
+  const casosDelEquipo = new Set(equipos.flatMap(casosDeEquipo).map((c) => c.id));
+  if (equipos.length) anadir(buscarEnCatalogo(`${actual} ${equipos.join(" ")}`, ["caso"]).filter((x) => casosDelEquipo.has(x.id)), 2);
 
   anadir(buscar(actual, ["leccion", "concepto"]), 2);
   anadir(buscar(actual, ["jugada", "situacion"]), 2);
   anadir(buscar(actual, ["ejercicio"]), 2);
+  if (!equipos.length) anadir(buscar(actual, ["caso"]), 1);
   // Preguntas largas con varias partes: cada parte por separado (si no, casi nada reúne la mitad de las palabras).
   if (elegidos.length < 4) {
     const partes = actual.split(/[,;.:¿?¡!]+|\s+y\s+|\s+e\s+/).filter((p) => p.trim().split(/\s+/).length >= 3);
     if (partes.length > 1) for (const parte of partes) anadir(buscar(parte), 2);
   }
-  if (anterior) anadir(buscar(`${anterior} ${actual}`), max);
-  anadir(buscar(actual), max);
+  // Al rellenar, ningún caso de otro equipo cuando se ha nombrado uno: el modelo podría atribuírselo.
+  const sinCasosAjenos = (xs: Encontrado[]) => (equipos.length ? xs.filter((x) => x.tipo !== "caso" || casosDelEquipo.has(x.id)) : xs);
+  if (anterior) anadir(sinCasosAjenos(buscar(`${anterior} ${actual}`)), max);
+  anadir(sinCasosAjenos(buscar(actual)), max);
   if (aprende) anadir([docDelCatalogo("concepto", "posiciones")], 1);
   // La ruta de la posición, si queda sitio, también cuando solo se menciona.
   else if (posicion) anadir([docDelCatalogo("ruta", posicion.ruta)], 1);

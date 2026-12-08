@@ -1,6 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { CasosReales } from "@/components/CasosReales";
+import { CASOS_TACTICOS, NOMBRE_FASE_CASO, casoPorId, casosDeJugada, type FaseCaso } from "@/domain/casos-tacticos";
 import { useEffect, useState } from "react";
 import { DecideTu } from "@/components/DecideTu";
 import { TarjetaEjercicio } from "@/components/Deporte";
@@ -36,11 +38,14 @@ export function VistaCancha() {
  * de «Decide tú». Con `useSearchParams` y no `window.location`: en una navegación interna de Next la dirección
  * del navegador todavía no ha cambiado cuando se dibuja la vista (lo detectó el e2e). Un id que no existe se ignora.
  */
-function deLaDireccion(q: URLSearchParams): { jugada?: string; situacion?: string } {
-  const [jugada, situacion] = [q.get("jugada"), q.get("situacion")];
+function deLaDireccion(q: URLSearchParams): { jugada?: string; situacion?: string; caso?: string } {
+  const [jugada, situacion, caso] = [q.get("jugada"), q.get("situacion"), q.get("caso")];
+  // `?caso=<id>` (lote T3) abre la jugada del caso con el caso desplegado.
+  const delCaso = caso ? casoPorId(caso) : undefined;
   return {
-    jugada: jugada && ESCENAS.some((e) => e.id === jugada) ? jugada : undefined,
+    jugada: jugada && ESCENAS.some((e) => e.id === jugada) ? jugada : delCaso?.jugadas[0],
     situacion: situacion && SITUACIONES.some((x) => x.id === situacion) ? situacion : undefined,
+    caso: delCaso?.id,
   };
 }
 
@@ -55,7 +60,7 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
   // Ninguna situación abierta al entrar (salvo si llega enlazada): así la página tiene un solo reproductor hasta que se elige.
   const [situacionId, setSituacionId] = useState<string | null>(inicial.situacion ?? null);
   useEffect(() => {
-    const ancla = inicial.situacion ? "decide-tu" : inicial.jugada ? "jugada" : null;
+    const ancla = inicial.situacion ? "decide-tu" : inicial.caso ? `caso-${inicial.caso}` : inicial.jugada ? "jugada" : null;
     if (ancla) document.getElementById(ancla)?.scrollIntoView();
   }, [inicial]);
   /** Si se llegó a la situación desde su gemela, el foco va al dato que cambia. */
@@ -118,7 +123,7 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
       </Panel>
 
       {escena ? (
-        <Jugada escena={escena} posible={posibles.includes(escena)} />
+        <Jugada escena={escena} posible={posibles.includes(escena)} casoAbierto={inicial.caso} />
       ) : (
         <div className="mt-8">
           <EstadoVacio titulo="Ninguna jugada con esta combinación">
@@ -126,6 +131,8 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
           </EstadoVacio>
         </div>
       )}
+
+      <CasosDeEquipos />
 
       <Seccion titulo="Decide tú" ancla="decide-tu">
         <p className="mb-4 max-w-prose text-grada-suave">La jugada se para en el momento clave: elige y mira la consecuencia.</p>
@@ -164,7 +171,7 @@ function Pizarra({ habituales }: { habituales: Participantes }) {
   );
 }
 
-function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
+function Jugada({ escena, posible, casoAbierto }: { escena: Escena; posible: boolean; casoAbierto?: string }) {
   const ficha = FICHAS_TACTICAS[escena.id];
   // Los de la ficha táctica y los que usan esta jugada como demostración (lote 55): la conexión va en los dos sentidos.
   const ids = [...new Set([...ficha.ejercicios, ...EJERCICIOS.filter((e) => e.multimedia.escenaId === escena.id).map((e) => e.id)])];
@@ -211,6 +218,8 @@ function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
 
       {ficha.sistema ? <SistemaCompleto s={ficha.sistema} /> : null}
 
+      <CasosReales casos={casosDeJugada(escena.id)} abierto={casoAbierto} />
+
       <h3 className="titular mt-6 mb-2 text-2xl">Practícala</h3>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {ejercicios.map((e) => (
@@ -255,5 +264,53 @@ function SistemaCompleto({ s }: { s: FichaSistema }) {
       </div>
       <p className="mt-3 text-sm">Práctica de campo: depende del rival, del marcador y de tus jugadores; no hay un sistema mejor para todo.</p>
     </div>
+  );
+}
+
+/**
+ * Aprender de equipos reales (lote T3): todos los casos, filtrables por equipo o por fase, sin pantalla nueva.
+ * Cada uno abre su jugada con el caso desplegado.
+ */
+function CasosDeEquipos() {
+  const [filtro, setFiltro] = useState("todos");
+  const equipos = [...new Set(CASOS_TACTICOS.map((c) => c.equipo))].sort((a, b) => a.localeCompare(b, "es"));
+  const fases = [...new Set(CASOS_TACTICOS.map((c) => c.fase))];
+  const casos = CASOS_TACTICOS.filter((c) =>
+    filtro === "todos" ? true : filtro.startsWith("fase:") ? c.fase === filtro.slice(5) : filtro.startsWith("valor:") ? c.valoracion === filtro.slice(6) : c.equipo === filtro.slice(7),
+  );
+  return (
+    <Seccion titulo="Aprende de equipos reales" ancla="equipos-reales">
+      <p className="mb-3 max-w-prose text-grada-suave">
+        Casos documentados por FIFA y UEFA: qué hicieron, por qué funcionó o falló, y cómo practicarlo. Cada frase dice si es un hecho, un análisis o una propuesta.
+      </p>
+      <label className="block max-w-sm font-semibold" htmlFor="filtro-casos">
+        Ver
+      </label>
+      <select id="filtro-casos" value={filtro} onChange={(e) => setFiltro(e.target.value)} className="mb-3 min-h-11 w-full max-w-sm rounded-lg border border-pista bg-transparent px-2">
+        <option value="todos">Todos los casos ({CASOS_TACTICOS.length})</option>
+        <option value="valor:error">Solo errores y su corrección</option>
+        <option value="valor:acierto">Solo buenas decisiones</option>
+        {fases.map((f) => (
+          <option key={f} value={`fase:${f}`}>
+            {NOMBRE_FASE_CASO[f as FaseCaso]}
+          </option>
+        ))}
+        {equipos.map((e) => (
+          <option key={e} value={`equipo:${e}`}>
+            {e}
+          </option>
+        ))}
+      </select>
+      <ul className="space-y-1" data-lista-casos>
+        {casos.map((c) => (
+          <li key={c.id}>
+            <a href={`/cancha?caso=${c.id}`} className={ENLACE}>
+              {c.titulo}
+            </a>
+            <span className="block text-sm">{[c.equipo, c.competicion].filter(Boolean).join(" · ")}</span>
+          </li>
+        ))}
+      </ul>
+    </Seccion>
   );
 }

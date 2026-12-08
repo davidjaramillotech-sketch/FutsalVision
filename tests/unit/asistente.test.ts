@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { casoPorId } from "@/domain/casos-tacticos";
 import { participantesDeConsulta, responder, type ContextoAsistente, type Respuesta } from "@/domain/asistente";
 import { CONCEPTOS } from "@/domain/conceptos";
 import { SITUACIONES } from "@/domain/decisiones";
@@ -36,6 +37,7 @@ function existe(href: string): boolean {
   if (ruta === "/rutas" && ancla) return RUTAS_APRENDIZAJE.some((r) => `ruta-${r.id}` === ancla);
   if (ruta === "/cancha" && q?.get("jugada")) return Boolean(escenaPorId(q.get("jugada")!));
   if (ruta === "/cancha" && q?.get("situacion")) return SITUACIONES.some((s) => s.id === q.get("situacion"));
+  if (ruta === "/cancha" && q?.get("caso")) return Boolean(casoPorId(q.get("caso")!));
   if (ruta === "/entrenar" && q) return Boolean(q.get("fundamento") || q.get("leccion"));
   return RUTAS_FIJAS.has(ruta) && resto === undefined;
 }
@@ -180,5 +182,35 @@ describe("entrenador offline: aprender una posición (lote 67)", () => {
     const hrefs = responder("Quiero aprender a jugar de portero", ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
     expect(hrefs).not.toContain("/lecciones/jugar-con-pivot");
     expect(hrefs.filter((h) => h.startsWith("/biblioteca/")).every((h) => /\/biblioteca\/(por-|def-inferioridad-con-portero)/.test(h)), hrefs.join(" ")).toBe(true);
+  });
+});
+
+describe("entrenador offline: casos de equipos reales (lote T9)", () => {
+  const hrefs = (q: string) => responder(q, ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+
+  it("«¿Cómo defendía Argentina el portero-jugador?» trae el caso documentado, su fuente y la práctica", () => {
+    const r = responder("¿Cómo defendía Argentina el portero-jugador?", ctx());
+    expect(hrefs("¿Cómo defendía Argentina el portero-jugador?")).toContain("/cancha?caso=argentina-2024-presion-portero-jugador");
+    expect(r.texto.join(" ")).toMatch(/Hecho documentado/);
+    expect(r.texto.join(" ")).toMatch(/FIFA/);
+    expect(hrefs("¿Cómo defendía Argentina el portero-jugador?").some((h) => h.startsWith("/biblioteca/"))).toBe(true);
+  });
+
+  it("«¿Cómo usaba España el 4-0?» encuentra el caso de España", () => {
+    expect(hrefs("¿Cómo usaba España el 4-0?")).toContain("/cancha?caso=espana-2024-paciencia-4-0");
+  });
+
+  it("de un equipo sin casos documentados no inventa nada: lo dice y ofrece los que sí hay", () => {
+    const r = responder("¿Qué errores tácticos cometió Irán?", ctx());
+    expect(r.texto.join(" ")).toMatch(/no tiene casos documentados de Irán/);
+    expect(r.bloques.flatMap((b) => b.enlaces).every((e) => e.href.startsWith("/cancha"))).toBe(true);
+  });
+
+  it("los casos también aparecen al buscar un principio sin nombrar equipos", () => {
+    expect(hrefs("ejemplos reales de errores con portero-jugador").some((h) => h.startsWith("/cancha?caso="))).toBe(true);
+  });
+
+  it("las preguntas de siempre no cambian: «soy pívot» sigue dando la ruta", () => {
+    expect(responder("Soy pívot", ctx()).tipo).toBe("ruta");
   });
 });

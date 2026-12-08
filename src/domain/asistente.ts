@@ -7,7 +7,9 @@ import { motorDeReglas } from "./entrenador";
 import { ESCENAS } from "./escenas";
 import { NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "./etiquetas";
 import { NOMBRE_TIPO_DATO, informeEvaluacion } from "./evaluacion-jugador";
+import { CASOS_TACTICOS, type CasoTactico, casosDeEquipo, equiposMencionados, resumenDeCaso, textoDeCaso } from "./casos-tacticos";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
+import { FUENTES } from "./fuentes";
 import { FUNDAMENTOS, type IdFundamento } from "./fundamentos";
 import { LECCIONES } from "./lecciones";
 import { encaja, repartoSeguro } from "./participantes";
@@ -122,7 +124,7 @@ export function palabrasClave(consulta: string): string[] {
 
 // ───────── Índice del catálogo ─────────
 
-export type TipoDoc = "ejercicio" | "leccion" | "concepto" | "jugada" | "situacion" | "competencia" | "ruta";
+export type TipoDoc = "ejercicio" | "leccion" | "concepto" | "jugada" | "situacion" | "competencia" | "ruta" | "caso";
 
 interface Doc {
   tipo: TipoDoc;
@@ -170,6 +172,11 @@ function indice(): Doc[] {
     ...COMPETENCIAS.map((c): Doc => ({
       tipo: "competencia", id: c.id, titulo: c.nombre, href: "/academia", resumen: c.observable,
       campos: [[n(c.nombre), 3], [n(...c.temas.map((t) => TEMAS[t]?.nombre)), 2], [n(c.observable), 1]],
+    })),
+    // Casos de equipos reales (lote T9): el título lleva el equipo y el resumen separa hechos de análisis.
+    ...CASOS_TACTICOS.map((c): Doc => ({
+      tipo: "caso", id: c.id, titulo: c.titulo, href: `/cancha?caso=${c.id}`, resumen: resumenDeCaso(c),
+      campos: [[n(c.titulo, c.equipo, c.rival), 3], [n(c.principio, c.sistema, c.competicion, "equipo real ejemplo real caso"), 2], [n(textoDeCaso(c)), 1]],
     })),
     ...RUTAS_APRENDIZAJE.map((r): Doc => ({
       tipo: "ruta", id: r.id, titulo: `Ruta: ${r.titulo}`, href: `/rutas#ruta-${r.id}`, resumen: r.descripcion,
@@ -298,7 +305,7 @@ function fundamentoDeConsulta(q: string): IdFundamento | undefined {
 // ───────── Ayudas para responder ─────────
 
 const NOMBRE_TIPO_DOC: Record<TipoDoc, string> = {
-  ejercicio: "Ejercicio", leccion: "Lección", concepto: "Concepto", jugada: "Jugada en la cancha", situacion: "Decide tú", competencia: "Competencia", ruta: "Ruta",
+  ejercicio: "Ejercicio", leccion: "Lección", concepto: "Concepto", jugada: "Jugada en la cancha", situacion: "Decide tú", competencia: "Competencia", ruta: "Ruta", caso: "Caso de equipo real",
 };
 
 const enlace = (x: Encontrado): Enlace => ({ texto: x.titulo, href: x.href, detalle: NOMBRE_TIPO_DOC[x.tipo] });
@@ -348,12 +355,14 @@ function explicar(consulta: string): Respuesta | null {
     return r.filter((x) => x.puntos >= (r[0]?.puntos ?? 0) * 0.5).slice(0, n);
   };
   const relacionados = [...relevantes(["jugada", "situacion"], 2), ...relevantes(["ejercicio"], 3)].filter((x) => x.id !== mejor.id);
+  const casos = relevantes(["caso"], 2);
   return respuesta({
     tipo: "explicacion",
     texto: [`${mejor.titulo}: ${recorte(mejor.resumen)}`],
     bloques: [
       { titulo: "Para entenderlo", enlaces: [enlace(mejor), ...resto.filter((x) => x.tipo !== mejor.tipo || x.puntos >= mejor.puntos * 0.6).slice(0, 2).map(enlace)] },
       ...(relacionados.length ? [{ titulo: "Para verlo y practicarlo", enlaces: relacionados.map(enlace) }] : []),
+      ...(casos.length ? [{ titulo: "En equipos reales", enlaces: casos.map(enlace) }] : []),
     ],
   });
 }
@@ -642,6 +651,60 @@ function posicion(consulta: string, ctx: ContextoAsistente): Respuesta {
   });
 }
 
+/**
+ * Casos de equipos reales (lote T9): si la consulta nombra un equipo, sus casos; si el equipo no tiene casos, se dice
+ * y se ofrecen los que hay. Lo documentado y lo interpretado se distinguen en el propio texto.
+ */
+function casosReales(consulta: string): Respuesta | null {
+  const equipos = equiposMencionados(consulta);
+  if (!equipos.length) {
+    // Sin equipo nombrado, solo si se piden ejemplos reales («ejemplos reales», «en el Mundial», «qué equipos…»).
+    if (!/\breal(es)?\b|\bequipos?\b|seleccion|mundial|champions|\beuro\b|\bcasos?\b/.test(normalizar(consulta))) return null;
+    const ids = buscarEnCatalogo(consulta, ["caso"]).map((x) => x.id);
+    return ids.length ? respuestaDeCasos(ids.map((id) => CASOS_TACTICOS.find((c) => c.id === id)!)) : null;
+  }
+  const conCasos = equipos.filter((e) => casosDeEquipo(e).length > 0);
+  if (!conCasos.length) {
+    return respuesta({
+      tipo: "explicacion",
+      texto: [`La app no tiene casos documentados de ${equipos.join(" ni de ")}: prefiero no contarte nada que no esté respaldado por una fuente. Estos son los equipos con casos documentados por FIFA o UEFA.`],
+      bloques: [{ titulo: "Casos de equipos reales", enlaces: CASOS_TACTICOS.map((c) => ({ texto: c.titulo, href: `/cancha?caso=${c.id}`, detalle: c.equipo })) }],
+      limites: ["Solo cuento lo que dicen las fuentes de cada caso."],
+    });
+  }
+  const candidatos = conCasos.flatMap(casosDeEquipo);
+  // Entre los casos del equipo, el que mejor encaja con el resto de la pregunta.
+  const orden = buscarEnCatalogo(consulta, ["caso"]).map((x) => x.id);
+  return respuestaDeCasos([...new Set([...orden.filter((id) => candidatos.some((c) => c.id === id)).map((id) => candidatos.find((c) => c.id === id)!), ...candidatos])]);
+}
+
+/** El primer caso explicado (hecho con su fuente, análisis y principio) y los demás enlazados. */
+function respuestaDeCasos(casos: readonly CasoTactico[]): Respuesta {
+  const c = casos[0];
+  const hecho = c.queSucedio.find((a) => a.tipo === "hecho");
+  const fuente = c.fuentes.map((f) => FUENTES[f]?.organizacion).filter(Boolean)[0];
+  return respuesta({
+    tipo: "explicacion",
+    texto: [
+      `${c.titulo} (${[c.competicion, c.temporada].filter(Boolean).join(", ")}).`,
+      ...(hecho ? [`Hecho documentado${fuente ? ` (${fuente})` : ""}: ${hecho.texto}`] : []),
+      ...c.porQue.slice(0, 1).map((a) => `Análisis: ${a.texto}`),
+      `Principio: ${c.principio}`,
+    ],
+    bloques: [
+      { titulo: "Casos de equipos reales", enlaces: casos.slice(0, 4).map((x) => ({ texto: x.titulo, href: `/cancha?caso=${x.id}`, detalle: x.equipo })) },
+      {
+        titulo: "Para practicarlo",
+        enlaces: [
+          ...c.ejercicios.flatMap((id) => EJERCICIOS.filter((e) => e.id === id)).map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: "Ejercicio" })),
+          ...c.situaciones.flatMap((id) => SITUACIONES.filter((s) => s.id === id)).map((s) => ({ texto: s.titulo, href: enlaceSituacion(s.id), detalle: "Decide tú" })),
+        ],
+      },
+    ],
+    limites: [`Lo que no se puede concluir: ${c.limites}`],
+  });
+}
+
 function sinResultados(): Respuesta {
   return respuesta({
     tipo: "sin-resultados",
@@ -667,6 +730,8 @@ export function responder(consulta: string, ctx: ContextoAsistente): Respuesta {
     if (RE.partido.test(q)) return partido(q);
     if (RE.carga.test(q)) return carga(ctx);
     if (RE.posicion.test(q)) return posicion(q, ctx);
+    const casos = casosReales(q);
+    if (casos) return casos;
     if (RE.diferencia.test(q)) return comparar(q) ?? explicar(q);
     if (RE.sesion.test(q) && /sesion|rutina|\d+ ?min/.test(q)) return sesion(q, ctx);
     if (RE.jugada.test(q)) return jugadas(q) ?? explicar(q);

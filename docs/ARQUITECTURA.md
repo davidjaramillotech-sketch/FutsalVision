@@ -532,3 +532,20 @@ Cada punto que suma o resta es una **señal** con texto y **fuente**, para disti
 - **Explicación:** `explicarEleccion` devuelve cada motivo con su fuente y separa los **avisos** («Lo hiciste hace 2 días») de las razones. En Entrenar, cada ejercicio muestra «Por qué» y «Ojo», y un desplegable «Cómo se ha preparado esta sesión» lista qué datos se han usado y cuáles faltan.
 - **Orden de prioridad en la sesión:** práctica pendiente de una lección (un ejercicio, ver «Aprendizaje») → ejercicios por puntuación dentro de cada foco → relleno, también por puntuación.
 - **Sin datos de espacio aún:** el espacio de cada ejercicio es texto libre; filtrar por el espacio disponible exigiría clasificarlo (pendiente).
+
+## Casos tácticos de equipos reales (lote 71)
+
+- **Datos:** `domain/casos-tacticos.ts` (`CASOS_TACTICOS`), en TypeScript puro e incluidos en la compilación, así que funcionan sin conexión.
+  - Cada frase lleva su tipo: `hecho` (siempre con fuente de `fuentes.ts`), `analisis`, `hipotesis` o `didactico`.
+  - Cada caso indica su certeza, lo que no permiten concluir las fuentes y sus enlaces a competencias, lecciones, ejercicios, jugadas y situaciones. Las pruebas comprueban que todos existen.
+- **Sin módulo nuevo:**
+  - Cancha: sección «Aprende de equipos reales» con un filtro (equipo, fase, errores, buenas decisiones), los casos dentro de la ficha de su jugada y el enlace directo `/cancha?caso=<id>`.
+  - Biblioteca: la ficha de cada ejercicio enlaza los casos que lo enseñan.
+  - Lecciones: llegan a los casos a través de su jugada («Velo en la pista»). No se ha tocado `vistas/Leccion.tsx`, que modifican siete ramas de Codex sin integrar; queda pendiente añadir allí `casosDeLeccion`.
+- **Entrenadores, adaptador para Codex:** la rama `codex/auditoria-entrenador` (sin integrar) cambia `asistente.ts`, `entrenador-servicio.ts` y `EntrenadorIA.tsx`, así que los cambios en esos archivos son aditivos.
+  - Nuevo `TipoDoc` `"caso"`, con su entrada en el índice y en las dos tablas de nombres.
+  - Una intención `casosReales` tras la de posición: si se nombra un equipo sin casos, lo dice y no inventa.
+  - En `recuperarContexto`, los casos del equipo nombrado van primero y nunca llegan casos de otro equipo.
+  - Una regla en `SISTEMA_ENTRENADOR`: atribuir a un equipo solo lo que el documento da como hecho.
+  - Al integrar la rama de Codex basta con conservar estos enganches; la lógica vive en `casos-tacticos.ts` (`equiposMencionados`, `casosDeEquipo`, `resumenDeCaso`).
+
