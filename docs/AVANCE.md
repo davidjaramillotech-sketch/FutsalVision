@@ -706,3 +706,36 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - E2E con 1 worker:
     - `entrenador`: 12/12, incluido el aviso de privacidad con estado simulado y la comprobación de que el servidor de pruebas sale «no configurado» aunque `.env.local` tenga Gemini.
     - `entrenador-generativo` (simulado): 8/8.
+
+## Lote 63: prueba real de Gemini (sin respuesta: el equipo se suspendió) y recuperación del entrenador — cerrado (2026-12-08)
+
+- **Comprobaciones previas:**
+  - `FV_IA_PROVEEDOR=gemini` y `GEMINI_API_KEY` con valor (no mostrada); modelo `gemini-3.8-flash` (por defecto).
+  - `models.get` respondió 200 con `generateContent`.
+  - El proveedor no tiene recambio: Gemini nunca pasa a otro modelo ni a Claude.
+- **Petición real (una, autorizada): SIN RESPUESTA.**
+  - El registro de Windows muestra que el equipo entró en suspensión a las 08:01:12, unos 16 s después de enviarla, y despertó a las 08:19:51.
+  - Al reanudarse, el corte del servicio la dio por vencida («El modelo tardó demasiado», 1 134 986 ms de reloj contando la suspensión).
+  - No hay modelo, tokens ni texto que evaluar. No se sabe si Google llegó a contarla en la cuota.
+  - No se repitió, por la instrucción de no repetirla automáticamente.
+- **Investigación sin llamadas de generación:**
+  - `countTokens` respondió 200 en 368 ms: la red, la clave y el modelo funcionan.
+  - El corte del servicio funciona en 1 s, tanto en Node como dentro de `atenderPeticion`, con un servidor local que no responde o que deja el cuerpo colgado.
+- **Para repetirla con autorización:** `npm run prueba:gemini-real`.
+  - Hace una sola petición por ejecución, por el camino de la app, y muestra modelo, latencia, tokens y respuesta sin la clave.
+  - Nunca entra en `npm test`: usa su propia configuración (`vitest.real.config.ts`).
+  - Hay que mantener el equipo despierto mientras dura.
+- **Recuperación del entrenador (defectos demostrados y corregidos):**
+  - Quien quiere aprender una posición («Quiero aprender a jugar de pívot», «Soy cierre», «Juego de ala», «Soy arquero») recibe primero la ruta de esa posición y solo material cuyo título es de esa posición. Antes, la ruta no aparecía o salía la última.
+  - Un portero que pregunta por sus «salidas» ya no recibe la salida de presión de los jugadores de campo.
+  - Quien empieza desde cero recibe la ruta «Empiezo desde cero».
+  - «¿Qué diferencia hay entre el futsal y el fútbol 11?» no encontraba nada; ahora se apoya en los conceptos de reglas (jugadores, balón, 4 segundos…).
+  - Las preguntas largas con varias partes («sistema 3-1…, el pívot… y cómo defenderlo») casi no encontraban documentos: ahora se busca cada parte por separado. «funciona», «fútbol», «sala», «futsal» y «tiene» pasan a ser palabras vacías.
+- **Reglas del sistema:**
+  - Separar ataque y defensa.
+  - Decir de qué depende una decisión en vez de dar reglas universales.
+  - No inventar resultados, evaluaciones ni progresos de la persona, ni afirmar que domina algo.
+  - Invitar a abrir el material citado.
+- **Pruebas:**
+  - 2756 unitarias (+10 en `entrenador-recuperacion.test.ts`); tsc y ESLint limpios; build.
+  - E2E: `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
