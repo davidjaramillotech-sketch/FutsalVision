@@ -35,6 +35,22 @@ const balon = (inicio: [number, number], fotogramas: FotogramaObjeto[], extra: P
   id: "balon", tipo: "balon", nombre: "Balón", inicio, fotogramas, ...extra,
 });
 
+/**
+ * Tras caer al suelo en `desde` (instante `t`, velocidades de llegada `vx` y `vyLlega`), el balón bota con e = 0,5,
+ * conserva el 80 % de la velocidad horizontal y después rueda frenando hasta pararse.
+ */
+function boteYFrena(desde: [number, number], t: number, vx: number, vyLlega: number): FotogramaObjeto[] {
+  const vy = -0.5 * vyLlega;
+  const aire = (2 * vy) / GRAVEDAD;
+  const vx2 = 0.8 * vx;
+  const tras: [number, number] = [desde[0] + vx2 * aire, RADIO_BALON];
+  const frena = 0.4;
+  return [
+    { t: t + aire, pos: tras, vuelo: true },
+    { t: t + aire + frena, pos: [tras[0] + ((0.8 * vx2) / 2) * frena, RADIO_BALON], curva: "sube" },
+  ];
+}
+
 describe("gestos: pecho y muslo como superficies de contacto", () => {
   it("de pie, el pecho queda delante del eje del tronco y a la altura del esternón", () => {
     const a = articulaciones(dePie());
@@ -102,8 +118,9 @@ describe("gestos: modo de balón físico", () => {
   it("con balón físico, un balón que cruza el aire en línea recta es un error; con vuelo, no", () => {
     const recta = conBalon(balon([1.5, 1], [{ t: 0.8, pos: [-0.5, 1.2] }]), { balonFisico: true });
     expect(validarGesto(recta).join(" | ")).toMatch(/trayectoria física/);
-    const vuelo = conBalon(balon([1.5, 1], [{ t: 0.8, pos: [-0.5, 1.2], vuelo: true }, { t: 1.3, pos: [-0.3, RADIO_BALON], vuelo: true }]), { balonFisico: true });
-    // Llega al suelo sin rebotar después: no hay bote que comprobar.
+    // Lote 50: el montaje era dos parábolas pegadas en el aire (la velocidad saltaba de 4,4 a 0,5 m/s) y un balón
+    // que caía y se quedaba muerto en el suelo; ahora una sola parábola, un bote y una frenada hasta pararse.
+    const vuelo = conBalon(balon([-0.5, 1.2], [{ t: 0.8, pos: [1.5, RADIO_BALON], vuelo: true }, ...boteYFrena([1.5, RADIO_BALON], 0.8, 2.5, -5.29)]), { balonFisico: true });
     expect(validarGesto(vuelo)).toEqual([]);
   });
 
@@ -118,7 +135,8 @@ describe("gestos: modo de balón físico", () => {
   });
 
   it("rodar por el suelo no necesita vuelo", () => {
-    const rueda = conBalon(balon([2, RADIO_BALON], [{ t: 1, pos: [0, RADIO_BALON] }]), { balonFisico: true });
+    // Lote 50: frena hasta pararse («sube»); un balón que rueda no se detiene en seco.
+    const rueda = conBalon(balon([2, RADIO_BALON], [{ t: 1, pos: [0, RADIO_BALON], curva: "sube" }]), { balonFisico: true });
     expect(validarGesto(rueda)).toEqual([]);
   });
 
@@ -145,11 +163,13 @@ describe("gestos: amortiguación y marca de contacto", () => {
   const pecho = articulaciones(dePie(-1.5)).pecho;
   const llega: [number, number] = [pecho[0] + RADIO_BALON, pecho[1]];
 
+  // Lote 50: si el balón cae al suelo, sigue rodando un poco y frena hasta pararse (no se queda muerto al caer).
   const control = (salida: [number, number], t = 0.9): Gesto =>
     conBalon(
       balon([1.8, 1.0], [
         { t: 0.7, pos: llega, vuelo: true, contacto: { figura: "j", punto: "pecho", amortigua: true } },
         { t, pos: salida, vuelo: true },
+        ...(salida[1] === RADIO_BALON ? [{ t: t + 0.4, pos: [salida[0] + 0.05, RADIO_BALON] as [number, number], curva: "sube" as const }] : []),
       ]),
       { balonFisico: true },
     );

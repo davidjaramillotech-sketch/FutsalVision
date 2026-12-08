@@ -460,3 +460,27 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build y e2e nuevo `evaluacion` 2/2 con 1 worker (molestia en la rodilla y menor de iniciación, axe y que no escribe nada).
   - Capturas en móvil sin errores de consola.
+
+## Lote 50: revisión del modelo físico del balón: continuidad, botes y frenada — cerrado (2026-12-07)
+
+- **Medición reproducible antes de cambiar nada** (volcado de los tramos de los tres gestos con balón físico). Aparecieron tres incoherencias:
+  - En el control de pecho, el balón rodaba a 1,28 m/s y se paraba en seco al final, sin que nada lo frenara.
+  - En el control de muslo, el bote se quedaba con el 29 % de la velocidad horizontal.
+  - En el control de pecho, el bote se quedaba con el 50 % y la toma de tierra con el 53 %.
+- **Modelo:** un balón hueco sin efecto (I = 2/3·m·R²) que choca con el suelo conserva entre 3/5 y toda su velocidad horizontal; si el roce lo lleva a rodar, se queda en 3/5. Por debajo de eso haría falta efecto hacia atrás, que la ilustración no dice ni dibuja.
+- **Motor:**
+  - `tramosBalon` da la velocidad real al empezar y al acabar un tramo rodado según su curva, no la media.
+  - En modo `balonFisico`, `validarGesto` exige continuidad: sin contacto, nada de cambios de velocidad de más de 0,5 m/s.
+  - Al chocar con el suelo, la horizontal debe conservarse entre el 60 y el 100 %.
+  - Un balón que rueda no puede pararse en seco.
+- **Datos corregidos:**
+  - Control de pecho: bote al 65 % y frenada de 1,8 m/s a 0 en 1 s, que arranca con el 75 % de su avance.
+  - Control de muslo: bote al 63 % y frenada de 0,6 m/s a 0.
+  - Las capturas confirman que se ven igual de naturales o más.
+- **Pruebas:**
+  - 4 nuevas en `gestos-continuidad.test.ts`, que fallaban con los datos anteriores. En total, 2586 unitarias en verde; tsc y ESLint limpios; build y e2e `demostraciones` 22/22 con 1 worker.
+  - Tres montajes de pruebas del lote 37 eran incoherentes con la regla nueva y se corrigieron sin cambiar sus aserciones (siguen exigiendo cero errores):
+    - dos parábolas pegadas en el aire;
+    - un balón que rodaba y se paraba en seco;
+    - un balón que caía y se quedaba muerto.
+- **Documentación:** tabla en `ARQUITECTURA.md` con qué parámetro es reglamento, mecánica, aproximación visual o pedagógica, o hipótesis. Pasar las pruebas no valida el modelo con mediciones reales.

@@ -94,9 +94,12 @@ const DEJA = enPecho(recibeAmortigua);
 const CAIDA = Math.sqrt((2 * (DEJA[1] - RADIO_BALON)) / GRAVEDAD);
 const BOTA: Punto = [DEJA[0] + 0.38, RADIO_BALON];
 const T_BOTA = T_DEJA + CAIDA;
-/** Bote de futsal: devuelve el 52 % de la velocidad vertical; el roce frena el avance. */
+/**
+ * Bote de futsal: devuelve el 52 % de la velocidad vertical; el roce frena el avance, pero un balón sin efecto
+ * conserva al menos 3/5 de la horizontal (lote 50): llega a 0,8 m/s y sale a 0,52.
+ */
 const VY_BOTE = 0.52 * GRAVEDAD * CAIDA;
-const VX_BOTE = 0.4;
+const VX_BOTE = 0.52;
 const T_TOQUE = T_BOTA + 0.4;
 const TOQUE: Punto = [BOTA[0] + VX_BOTE * 0.4, RADIO_BALON + VY_BOTE * 0.4 - (GRAVEDAD * 0.4 * 0.4) / 2];
 
@@ -187,7 +190,8 @@ const M_T_BOTA = M_T_DEJA + M_CAIDA;
 /** Bote de futsal: devuelve la mitad de la velocidad vertical. */
 const M_SUBE = (0.5 * GRAVEDAD * M_CAIDA * 2) / GRAVEDAD;
 const M_T_BOTA2 = M_T_BOTA + M_SUBE;
-const M_BOTA2: Punto = [M_BOTA[0] + 0.12, RADIO_BALON];
+/** Tras el bote conserva unos 2/3 de la velocidad horizontal (sin efecto, al menos 3/5; lote 50). */
+const M_BOTA2: Punto = [M_BOTA[0] + 0.27, RADIO_BALON];
 
 export const GESTOS_CONTROL_AEREO: Gesto[] = [
   {
@@ -260,7 +264,8 @@ export const GESTOS_CONTROL_AEREO: Gesto[] = [
           { t: T_BOTA, pos: BOTA, vuelo: true },
           { t: T_TOQUE, pos: TOQUE, vuelo: true, contacto: { figura: "j", punto: "empeine:0" } },
           { t: T_TOQUE + 0.25, pos: SALE_TOQUE, vuelo: true },
-          { t: 3.3, pos: [SALE_TOQUE[0] + 0.9, RADIO_BALON] },
+          // Rueda y frena hasta pararse (no se detiene en seco): arranca a 1,8 m/s, el 75 % de su avance tras el toque.
+          { t: T_TOQUE + 1.25, pos: [SALE_TOQUE[0] + 0.9, RADIO_BALON], curva: "sube" },
         ],
       },
     ],
@@ -324,7 +329,8 @@ export const GESTOS_CONTROL_AEREO: Gesto[] = [
           { t: M_T_DEJA, pos: M_DEJA, contacto: { figura: "j", punto: "muslo:0" } },
           { t: M_T_BOTA, pos: M_BOTA, vuelo: true },
           { t: M_T_BOTA2, pos: M_BOTA2, vuelo: true },
-          { t: M_T_BOTA2 + 0.4, pos: [M_BOTA2[0] + 0.1, RADIO_BALON], curva: "suave" },
+          // Rueda un poco y frena hasta pararse.
+          { t: M_T_BOTA2 + 0.25, pos: [M_BOTA2[0] + 0.07, RADIO_BALON], curva: "sube" },
         ],
       },
     ],

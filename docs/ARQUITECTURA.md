@@ -171,6 +171,21 @@ Cada ficha dice qué tipo de ayuda visual tiene. Ninguna es un vídeo ni una dem
   - `contacto.amortigua`: el balón sale a menos de la mitad de la velocidad con que llegó. `contactoInicial`: el balón empieza sujeto (p. ej. en las manos de quien lanza).
   - `contactosEn` marca con un anillo y su nombre la superficie que toca el balón, un poco antes y después del toque (no la mano que lanza).
   - `fidelidad` separa en la ficha lo que el dibujo muestra de verdad y lo que queda solo en el texto.
+- **Modelo físico del balón: qué es cada parámetro (revisión del lote 50).** Pasar las pruebas demuestra que los datos cumplen el modelo, no que el modelo esté validado con mediciones de un balón real.
+
+  | Parámetro | Valor | Tipo |
+  |---|---|---|
+  | Gravedad | 9,81 m/s² | Física |
+  | Radio del balón | 0,11 m (talla 4: 62–64 cm de circunferencia) | Reglamento (Regla 2, S1), redondeado |
+  | Bote: parte de la velocidad vertical que devuelve | 40–62 % | Reglamento: de 2 m, primer bote de 50–65 cm (S1), más margen por el suelo |
+  | Bote o toma de tierra: parte de la velocidad horizontal que conserva | 60–100 % | Mecánica de sólido rígido: esfera hueca sin efecto (I = 2/3·m·R²), que como mucho pasa a rodar al 3/5. Supone que el balón no lleva efecto |
+  | Cambio de velocidad sin contacto | ≤ 0,5 m/s | Aproximación visual: lo que no se nota al verlo |
+  | Frenada al rodar | uniforme hasta pararse (curva «sube») | Aproximación pedagógica; el valor del rozamiento en pista no está medido [H] |
+  | Velocidad máxima | 30 m/s | Cota prudente [H] |
+  | Amortiguar | sale a ≤ 50 % de la velocidad de llegada | Regla pedagógica de la app [P] |
+  | Velocidades y ángulos de cada tiro | p. ej. 14 m/s raso | Elegidos para que las alturas en la portería sean las del ejercicio [H] |
+
+  Las velocidades al principio y al final de un tramo rodado siguen la pendiente de su curva (`tramosBalon`): «sube» arranca al doble de la media y acaba parado. Así se comprueba la continuidad, aunque el movimiento se describa con pocos puntos.
 - **Varios balones y huellas (lote 45):** hasta 3 balones por gesto (`MAX_BALONES_GESTO`); `aparece` y `desaparece` dicen cuándo se dibuja cada uno (p. ej. otro balón colocado en el mismo sitio, o un tiro que sale de la imagen hacia la portería), y la validación solo mira posición, suelo, choques y cámara mientras está a la vista. `huella` deja dibujado el recorrido tras el golpeo, con su nombre, para comparar tiros. `contactosEn` devuelve también el balón (`objeto`) y la `zona` golpeada (dirección desde su centro), que la vista marca con un punto en el balón. En la vista lateral el balón va en el plano del lado cercano: el brazo y la pierna del otro lado (p. ej. el pie de apoyo junto al balón) quedan detrás y no cuentan como choque.
 - **Cámara que sigue la acción (`camara`, lote 44):** campo opcional; una ventana de `ancho` metros (entre 2,4 m y el ancho de la escena menos 0,5 m) que se desplaza en horizontal por `puntos` `{t, x}` con arranque y frenada suaves (`encuadreEn`). La altura no se recorta: se agranda todo el dibujo (en el control de pecho, 1,77 veces). `validarGesto` exige que la ventana no salga de la escena, que no pase de 5 m/s y que el balón y la superficie que lo toca se vean enteros en todo momento. `VistaGesto` la usa con `seguir`; `ReproductorDemo` la activa por defecto en pantallas de menos de 640 px y el botón «Seguir la acción» (`aria-pressed`) deja elegir. Quien queda fuera del encuadre (sin cabeza ni cadera a la vista) se señala en el borde («◀ Tú», «Lanza ▶»).
 - **Revisión independiente deportiva y visual (2026-11-18):** encontró y se corrigieron:

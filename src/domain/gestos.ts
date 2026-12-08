@@ -505,6 +505,13 @@ export interface TramoBalon {
   llegada: Punto;
 }
 
+/**
+ * Pendiente de cada curva al empezar y al acabar el tramo, en veces la velocidad media: así un balón que rueda
+ * con «sube» arranca al doble de la media y acaba parado (frenada uniforme).
+ */
+const PENDIENTE: Record<Curva, [number, number]> = { suave: [0, 0], lineal: [1, 1], fluida: [1, 1], sube: [2, 0], baja: [0, 2], acelera: [0, 1.5] };
+const curva = (f: FotogramaObjeto): Curva => f.curva ?? "lineal";
+
 /** Velocidad vertical inicial de la parábola que va de `a` a `b` en `T` segundos. */
 const vyInicial = (a: Punto, b: Punto, T: number) => (b[1] - a[1]) / T + (GRAVEDAD * T) / 2;
 
@@ -523,12 +530,12 @@ export function tramosBalon(o: Objeto): TramoBalon[] {
       a: x.pos,
       b: y.pos,
       vuelo,
-      curva: y.curva ?? "lineal",
+      curva: curva(y),
       contactoA: x.contacto,
       contactoB: y.contacto,
-      // Fuera del vuelo, la velocidad media del tramo (las curvas solo reparten el tiempo).
-      salida: [vx, vy0],
-      llegada: [vx, vuelo ? vy0 - GRAVEDAD * T : vy0],
+      // Fuera del vuelo, la velocidad media del tramo por la pendiente de su curva al empezar y al acabar.
+      salida: vuelo ? [vx, vy0] : [vx * PENDIENTE[curva(y)][0], vy0 * PENDIENTE[curva(y)][0]],
+      llegada: vuelo ? [vx, vy0 - GRAVEDAD * T] : [vx * PENDIENTE[curva(y)][1], vy0 * PENDIENTE[curva(y)][1]],
     });
   }
   return r;
@@ -681,6 +688,10 @@ function primerChoque(g: Gesto, o: Objeto, tr: TramoBalon): { t: number; que: st
 }
 
 const rapidez = (v: Punto) => Math.hypot(v[0], v[1]);
+/** Parte de la velocidad horizontal que conserva un balón hueco sin efecto al chocar con el suelo. */
+const RETENCION_HORIZONTAL: readonly [number, number] = [0.6, 1];
+/** Cambio de velocidad (m/s) que se admite entre dos tramos sin contacto: lo que no se nota al verlo. */
+const SALTO_VELOCIDAD = 0.5;
 const enSuelo = (p: Punto) => Math.abs(p[1] - RADIO_BALON) <= 0.02;
 const f2 = (n: number) => n.toFixed(2);
 
@@ -709,6 +720,24 @@ function validarBalon(g: Gesto, o: Objeto): string[] {
     if (g.balonFisico && g.vista === "lateral" && !(tr.contactoA && tr.contactoB)) {
       const choque = primerChoque(g, o, tr);
       if (choque) errores.push(`${o.id}: en t=${f2(choque.t)} el balón atraviesa ${choque.que} de ${choque.figura}`);
+    }
+    // Continuidad: sin nadie que lo toque, el balón no cambia de velocidad de golpe. Al chocar con el suelo
+    // (bote o toma de tierra) cambia la vertical, pero la horizontal se conserva entre 3/5 y el total: es un
+    // balón hueco sin efecto (I = 2/3·m·R²), que como mucho pasa a rodar. Un balón que sale de la imagen ya no cuenta.
+    if (g.balonFisico && !tr.contactoB && !(o.desaparece !== undefined && o.desaparece <= tr.hasta + 1e-9)) {
+      const sigue = tramos[i + 1];
+      const vout: Punto = sigue ? sigue.salida : [0, 0];
+      if (tr.vuelo && enSuelo(tr.b) && tr.llegada[1] < 0) {
+        const k = Math.abs(tr.llegada[0]) > 0.2 ? vout[0] / tr.llegada[0] : 1;
+        if (k < RETENCION_HORIZONTAL[0] - 1e-6 || k > RETENCION_HORIZONTAL[1] + 1e-6) {
+          errores.push(`${o.id}: al chocar con el suelo en t=${f2(tr.hasta)} se queda con el ${Math.round(k * 100)} % de la velocidad horizontal; sin efecto, entre el ${RETENCION_HORIZONTAL[0] * 100} y el ${RETENCION_HORIZONTAL[1] * 100} %`);
+        }
+      } else {
+        const salto = Math.hypot(vout[0] - tr.llegada[0], vout[1] - tr.llegada[1]);
+        if (salto > SALTO_VELOCIDAD) {
+          errores.push(`${o.id}: en t=${f2(tr.hasta)} cambia de velocidad de golpe (de ${rapidez(tr.llegada).toFixed(1)} a ${rapidez(vout).toFixed(1)} m/s) sin que nadie lo toque`);
+        }
+      }
     }
     // Bote: un vuelo que acaba en el suelo, sin nadie que lo toque, seguido de otro vuelo.
     const sig = tramos[i + 1];
