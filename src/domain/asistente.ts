@@ -243,7 +243,8 @@ const RE = {
   partido: /partido/,
   despues: /despues del partido|tras el partido|analiz/,
   carga: /cansad|fatiga|agotad|recuper|descans|sobrecarg|sobreentren|carga/,
-  posicion: /\bsoy (el |un |una )?(pivot|ala|cierre|portero|arquero)\b/,
+  // «Soy pívot», «quiero aprender a jugar de portero», «me gustaría ser cierre», «juego de ala».
+  posicion: /\b(soy|ser|jugar de|juego de|juega de|jugando de|posicion de) (?:el |un |una )?(pivot|ala|cierre|portero|arquero)\b/,
   diferencia: /diferencia|distingue|distinguir|\bvs\b|versus|comparar|compara/,
   jugada: /jugada|cancha|sistema|\b[234]-[0-4]\b|animaci|portero.jugador|5 ?contra ?4|como (se )?(defiende|defender|ataca|atacar|funciona)|movimiento/,
   sesion: /sesion|rutina|entrenamiento de|\d+ ?min/,
@@ -628,6 +629,7 @@ function posicion(consulta: string, ctx: ContextoAsistente): Respuesta {
     bloques: [
       ...(extra.length ? [{ titulo: "Sobre lo que preguntas", enlaces: extra.map(enlace) }] : []),
       { titulo: "Tu ruta", enlaces: [{ texto: `Ruta: ${ruta.titulo} (${ruta.lecciones.length} lecciones)`, href: `/rutas#ruta-${ruta.id}` }] },
+      { titulo: "La posición, explicada", enlaces: [{ texto: "Portero, cierre, alas y pívot", href: "/conceptos#posiciones" }] },
       {
         titulo: "Lo clave de la posición, en la pista",
         enlaces: practica.flatMap((p) => (p.practicar ? [{ texto: p.practicar.texto, href: p.practicar.href, detalle: p.competencia }] : [])),

@@ -792,3 +792,17 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2845 unitarias en verde; tsc y ESLint limpios; build.
   - E2E: `app` 18/18, `personalizacion` 8/8 y `demostraciones` 22/22.
   - Las tres fichas nuevas en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.
+
+## Lote 67: el entrenador sin conexión entiende «quiero aprender a jugar de…» — cerrado (2026-12-08)
+
+- **Defecto demostrado:**
+  - «Quiero aprender a jugar de portero» devolvía ejercicios de jugadores de campo y recomendaba la lección del pívot.
+  - «Quiero aprender a jugar de pívot» daba ejercicios sueltos sin la ruta de la posición.
+  - La intención de posición solo reconocía «soy pívot».
+- **Corrección:**
+  - La intención reconoce también «ser», «jugar de», «juego de», «juega de», «jugando de» y «posición de».
+  - La respuesta por posición añade «La posición, explicada» (concepto «Portero, cierre, alas y pívot») a la ruta y a su práctica en la pista.
+  - El camino generativo ya anclaba la ruta desde el lote 63.
+- **Pruebas:**
+  - 5 nuevas en `asistente.test.ts`: cuatro formas de pedirlo llevan a la ruta y al concepto, y al portero solo se le dan ejercicios de portero.
+  - 2851 unitarias; build; E2E `entrenador` 12/12.

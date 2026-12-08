@@ -161,3 +161,24 @@ describe("entrenador offline: conectado con la app", () => {
     for (const e of ejerciciosDe(p)) expect(e.participantes.minPorteros > 0 || e.temas.some((t) => t.startsWith("por-")), e.id).toBe(true);
   });
 });
+
+describe("entrenador offline: aprender una posición (lote 67)", () => {
+  it.each([
+    ["Quiero aprender a jugar de pívot", "pivot"],
+    ["Quiero aprender a jugar de portero", "portero"],
+    ["Me gustaría ser cierre", "cierre"],
+    ["Juego de ala, ¿qué tengo que trabajar?", "ala"],
+  ])("«%s» responde con la ruta de esa posición y la explicación de las posiciones", (q, pos) => {
+    const r = responder(q, ctx());
+    expect(r.tipo, q).toBe("ruta");
+    const hrefs = r.bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+    expect(hrefs, q).toContain(`/rutas#ruta-${pos}`);
+    expect(hrefs, q).toContain("/conceptos#posiciones");
+  });
+
+  it("al portero no le recomienda la lección del pívot ni ejercicios de jugadores de campo", () => {
+    const hrefs = responder("Quiero aprender a jugar de portero", ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+    expect(hrefs).not.toContain("/lecciones/jugar-con-pivot");
+    expect(hrefs.filter((h) => h.startsWith("/biblioteca/")).every((h) => /\/biblioteca\/(por-|def-inferioridad-con-portero)/.test(h)), hrefs.join(" ")).toBe(true);
+  });
+});
