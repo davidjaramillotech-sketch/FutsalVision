@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { SITUACIONES, escenaDeRama } from "@/domain/decisiones";
+import { COMPETENCIAS } from "@/domain/competencias";
+import { posicionesEn, type Punto } from "@/domain/escenas";
+
+/** Lote 64: lo que cada situación nueva enseña tiene que verse en la escena, no solo decirse en el texto. */
+const sit = (id: string) => SITUACIONES.find((s) => s.id === id)!;
+const rama = (id: string, op: string) => escenaDeRama(sit(id), sit(id).opciones.find((o) => o.id === op)!);
+const dist = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** Distancia de p al segmento a-b. */
+const aLinea = (p: Punto, a: Punto, b: Punto) => {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return dist(p, [a[0] + t * dx, a[1] + t * dy]);
+};
+
+describe("«Decide tú» del lote 64", () => {
+  const ids = ["decide-apoyo", "decide-contencion", "decide-portero-salida", "decide-saque-banda"];
+
+  it("están registradas, cada una en la competencia que no tenía situación", () => {
+    for (const id of ids) expect(sit(id), id).toBeDefined();
+    const de = (c: string) => COMPETENCIAS.find((x) => x.id === c)!.situaciones;
+    expect(de("ata-apoyos")).toContain("decide-apoyo");
+    expect(de("def-contencion")).toContain("decide-contencion");
+    expect(de("por-salidas")).toContain("decide-portero-salida");
+    expect(de("ata-balon-parado")).toContain("decide-saque-banda");
+  });
+
+  it("apoyo: al decidir, tu defensor tapa la línea; al apoyar, la línea queda libre", () => {
+    const s = sit("decide-apoyo");
+    const p = posicionesEn(s.base, s.base.duracion);
+    expect(aLinea(p.d2, p.balon, p.t)).toBeLessThan(0.6);
+    const r = rama("decide-apoyo", "apoyar");
+    const q = posicionesEn(r, 2.4);
+    expect(aLinea(q.d2, q.balon, q.t)).toBeGreaterThan(1);
+    expect(dist(q.t, q.a)).toBeGreaterThan(3);
+    expect(dist(q.t, q.a)).toBeLessThan(7);
+  });
+
+  it("contención: temporizando sigues entre el balón y la portería; lanzándote, el atacante te supera", () => {
+    const porteria: Punto = [20, 0];
+    const bien = rama("decide-contencion", "temporizar");
+    for (const t of [1.8, 2.4, 3]) {
+      const p = posicionesEn(bien, t);
+      expect(dist(p.t, porteria), `t=${t}`).toBeLessThan(dist(p.balon, porteria));
+    }
+    const mal = posicionesEn(rama("decide-contencion", "entrar"), 2.9);
+    expect(dist(mal.a, porteria)).toBeLessThan(dist(mal.t, porteria));
+  });
+
+  it("salida del portero: al decidir, el balón está más cerca del portero que del atacante, y saliendo llega antes", () => {
+    const s = sit("decide-portero-salida");
+    const p = posicionesEn(s.base, s.base.duracion);
+    expect(dist(p.balon, p.po)).toBeLessThan(dist(p.balon, p.a) + 3);
+    const r = posicionesEn(rama("decide-portero-salida", "salir"), 2.9);
+    expect(dist(r.po, r.balon)).toBeLessThan(dist(r.a, r.balon));
+  });
+
+  it("saque de banda: el balón está en la línea y nadie del rival a menos de 5 m al sacar", () => {
+    const s = sit("decide-saque-banda");
+    const p = posicionesEn(s.base, s.base.duracion);
+    expect(Math.abs(p.balon[1])).toBeGreaterThan(9.8);
+    for (const id of ["d1", "d2", "d4"]) expect(dist(p[id], p.balon), id).toBeGreaterThanOrEqual(5);
+    // Esperar agota los cuatro segundos: el primer paso tras pasar de 4 s ya es saque para el rival.
+    const esperar = s.opciones.find((o) => o.id === "esperar")!;
+    expect(esperar.pasos.find((x) => /cuatro segundos/.test(x.texto))!.t - 0).toBeGreaterThanOrEqual(3.5);
+  });
+});

@@ -739,3 +739,23 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:**
   - 2756 unitarias (+10 en `entrenador-recuperacion.test.ts`); tsc y ESLint limpios; build.
   - E2E: `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
+
+## Lote 64: cuatro situaciones «Decide tú» para competencias que no tenían ninguna — cerrado (2026-12-08)
+
+- **Nuevas** (`src/domain/decisiones-academia.ts`, práctica de campo [P] con fuentes):
+  - «Tu compañero no tiene pase» (apoyos, S27 y S3): quedarte tapado, abrir una línea de pase (preferible) o alejarte.
+  - «Un atacante viene hacia ti» (contención, S38 y S3): lanzarte, temporizar perfilado hacia la banda (preferible) o correr hasta tu portero.
+  - «Portero: ¿salir o esperar?» (salidas del portero, S4): quedarte en la línea, salir rápido cuando el control es largo (preferible) o tirarte antes de tiempo.
+  - «Saque de banda en tu campo» (balón parado, S24 y S46): esperar y agotar los cuatro segundos, sacar al ala marcada o sacar atrás al cierre libre (preferible).
+- Cada una dice qué dato cambiaría la mejor opción; ninguna se presenta como verdad universal.
+- **Pruebas:**
+  - Las comprobaciones de física de siempre: velocidades, solapamientos, pases que no atraviesan rivales y continuidad desde el momento de decidir.
+  - 5 pruebas nuevas comprueban que lo que se enseña se ve en la escena: la línea de pase tapada y luego libre, el defensor entre el balón y la portería, el portero que llega antes al balón y los rivales a 5 m del saque.
+- **Auditoría de cobertura:** desaparecen los huecos «sin situación» de apoyos, contención y balón parado. Quedan como deuda conocida:
+  - Sin progresión: presión, balón parado, resistencia y decisiones.
+  - Sin lección: desplazamientos y blocaje del portero.
+  - Pocos ejercicios: salidas del portero.
+- **Validación:**
+  - Unitarias en verde; tsc y ESLint limpios; build.
+  - E2E: `centro-tactico` 18/18 y `recorrido` 6/6.
+  - Captura móvil de la situación del portero sin errores de consola.

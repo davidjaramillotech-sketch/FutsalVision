@@ -114,6 +114,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   // ── Táctica ofensiva ──
   c({
     id: "ata-apoyos", nombre: "Apoyos y paredes", bloque: "ataque", tipo: "comprension",
+    situaciones: ["decide-apoyo"],
     observable: "Se ofrece en una línea de pase libre, a la distancia justa, y tras pasar se mueve para la pared o el tercer hombre.",
     lecciones: ["apoyo-sin-balon", "la-pared", "tercer-hombre"],
     temas: ["hab-paredes", "tac-combinaciones"],
@@ -177,6 +178,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "ata-balon-parado", nombre: "Balón parado", bloque: "ataque", tipo: "comprension",
+    situaciones: ["decide-saque-banda"],
     observable: "Ejecuta las jugadas ensayadas dentro de los cuatro segundos y cada uno sabe su sitio en el saque.",
     lecciones: ["corner-ensayado"],
     temas: ["tac-balon-parado"],
@@ -185,6 +187,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   // ── Táctica defensiva ──
   c({
     id: "def-contencion", nombre: "Contención y 1 contra 1", bloque: "defensa", tipo: "comprension",
+    situaciones: ["decide-contencion"],
     observable: "Se coloca entre el balón y la portería, perfilado, temporiza sin lanzarse y orienta al rival hacia fuera.",
     lecciones: ["entre-balon-y-porteria", "temporizar", "uno-contra-uno-defensivo"],
     temas: ["def-posicion", "def-temporizar", "def-1v1"],
@@ -268,6 +271,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "por-salidas", nombre: "Salidas y 1 contra 1", bloque: "portero", tipo: "destreza",
+    situaciones: ["decide-portero-salida"],
     observable: "Sale cuando el atacante controla y no cuando remata de primeras, y frena antes del duelo para no ser superado.",
     lecciones: ["portero-uno-contra-uno"],
     temas: ["por-1v1"],
