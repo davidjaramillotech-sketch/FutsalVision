@@ -28,6 +28,7 @@ const PENDIENTE: Partial<Record<IdFundamento, string>> = {
 
 export function VistaAcademia() {
   const aprender = [
+    { href: "/entrenador", titulo: "Pregunta al entrenador", texto: "Ejercicios, táctica y qué estudiar después, con enlaces a cada cosa", Icono: IconoConceptos },
     { href: "/rutas", titulo: "Rutas de aprendizaje", texto: "Por dónde empezar: lecciones en orden y una prueba inicial", Icono: IconoRutas },
     { href: "/evaluacion", titulo: "Evaluación por módulos", texto: "Qué sabe la app de tu juego y qué no, con pruebas físicas sencillas", Icono: IconoLecciones },
     { href: "/repaso", titulo: "Repaso con tarjetas", texto: "Situaciones de juego: decide y destapa qué hacer", Icono: IconoConceptos },

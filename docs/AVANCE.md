@@ -645,3 +645,8 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - tsc y ESLint limpios.
   - Build y e2e `entrenador` 10/10 con 1 worker (+4, con el servidor local simulado por Playwright).
   - Capturas en móvil sin errores de consola.
+
+## Lote 59: el entrenador, accesible desde la Academia — cerrado (2026-12-07)
+
+- La lista «Aprende el juego» de la Academia empieza con «Pregunta al entrenador», además de la entrada en la navegación (lote 57).
+- **Pruebas:** tsc y ESLint limpios; build y e2e `aprendizaje`, `app` y `responsive` 40/40 con 1 worker (este último recorre las páginas a 360 px con axe y desbordamiento).
