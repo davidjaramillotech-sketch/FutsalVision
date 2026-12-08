@@ -519,3 +519,29 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2633 unitarias en verde; tsc y ESLint limpios.
   - Build y e2e `aprendizaje`, `ruta-competencias` y `demostraciones` 34/34 con 1 worker.
   - Capturas en móvil sin errores de consola.
+
+## Lote 53: progresión de la defensa colectiva y de la cancha al entrenamiento — cerrado (2026-12-07)
+
+- **Siete ejercicios nuevos** para cerrar los huecos de coberturas, interceptación, inferioridad y repliegue que señaló la auditoría (cada una con al menos 3 ejercicios principales y 2 niveles):
+
+  | Ejercicio | Nivel | Personas | Demostración |
+  |---|---|---|---|
+  | Cobertura en sombra: quién aprieta y quién cubre | iniciación | 4 | esquema nuevo |
+  | Cobertura en bloque: 4 contra 4 con cambios de banda | avanzado | 8 + portero | «Defender en bloque: bascular con el balón» |
+  | Tapar la línea de pase con la sombra | iniciación | 4 | esquema nuevo |
+  | Defender al tercer hombre: leer la carrera antes que el pase | avanzado | 6 + portero | «El tercer hombre» |
+  | 1 contra 2 con portero: tú tapas el pase y el portero, el tiro | intermedio | 3 + portero | «1 contra 2: temporizar y empujar fuera» |
+  | 2 contra 3 tras perder el balón: uno al centro y otro frena | intermedio | 5 + portero | «Repliegue tras perder: primero el centro» |
+  | Repliegue a la señal | iniciación | **1, solo** | esquema nuevo |
+
+- **De la cancha al entrenamiento:**
+  - Cuatro jugadas de Cancha y táctica que ningún ejercicio usaba pasan a ser la demostración de un ejercicio.
+  - La ficha dice «Mira antes «…» en Cancha y táctica».
+  - Una prueba nueva comprueba que la cita es el título real de la jugada y que está enlazada.
+- **Duplicados evitados:** ya existían la interceptación básica entre dos pasadores, la cobertura en diagonal en 1 contra 1 y el 1 contra 2 sin portero. Los ejercicios nuevos plantean otro problema: tapar la línea con la sombra, repartirse con el portero y repartirse en el repliegue.
+- **Cobertura:** los huecos conocidos bajan de 15 a 11.
+- **Pruebas:**
+  - Las pruebas de calidad detectaron que una ficha pedía conos que el esquema no dibujaba. Se corrigió la ficha.
+  - 2675 unitarias en verde; tsc y ESLint limpios.
+  - Build y e2e `demostraciones` y `areas` 34/34 con 1 worker.
+  - Capturas en móvil de los tres esquemas nuevos sin errores de consola.

@@ -13,11 +13,7 @@ const HUECOS_CONOCIDOS: Record<string, string[]> = {
   "ata-rotaciones": ["pocos-ejercicios", "sin-progresion"],
   "ata-balon-parado": ["sin-progresion", "sin-situacion"],
   "def-contencion": ["sin-situacion"],
-  "def-coberturas": ["pocos-ejercicios", "sin-progresion"],
   "def-presion": ["sin-progresion"],
-  "def-repliegue": ["pocos-ejercicios"],
-  "def-interceptacion": ["pocos-ejercicios", "sin-progresion"],
-  "def-inferioridad": ["pocos-ejercicios", "sin-progresion"],
   "por-desplazamientos": ["sin-leccion"],
   "por-blocaje": ["sin-leccion"],
   "por-salidas": ["pocos-ejercicios"],
@@ -41,6 +37,19 @@ describe("cobertura real de las competencias", () => {
     expect(cobertura).toHaveLength(COMPETENCIAS.length);
     for (const id of ["men-reglas", "men-preparacion", "fis-carga-recuperacion"]) {
       expect(cobertura.find((c) => c.competencia.id === id)!.huecos, id).not.toContain("sin-ejercicios");
+    }
+  });
+});
+
+describe("de la cancha al entrenamiento (lote 53)", () => {
+  it("las fichas que remiten a una jugada de Cancha y táctica la citan por su título real y la enlazan como demostración", async () => {
+    const { EJERCICIOS } = await import("@/domain/ejercicios");
+    const { escenaPorId } = await import("@/domain/escenas");
+    for (const e of EJERCICIOS) {
+      const cita = e.explicacion.join(" ").match(/Mira antes (?:la jugada )?«([^»]+)» en Cancha y táctica/);
+      if (!cita) continue;
+      expect(e.multimedia.escenaId, e.id).toBeDefined();
+      expect(escenaPorId(e.multimedia.escenaId!)!.titulo, e.id).toBe(cita[1]);
     }
   });
 });

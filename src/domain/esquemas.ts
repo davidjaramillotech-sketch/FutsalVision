@@ -13,6 +13,7 @@ import { ESQUEMAS_CONTROL_BALON_PARADO } from "./esquemas-control-balon-parado";
 import { ESQUEMAS_SUPERFICIES_SAQUES } from "./esquemas-superficies-saques";
 import { ESQUEMAS_TIRO_SUPERFICIES } from "./esquemas-tiro-superficies";
 import { ESQUEMAS_PIVOT } from "./esquemas-pivot";
+import { ESQUEMAS_DEFENSA_PROGRESION } from "./esquemas-defensa-progresion";
 import { ESQUEMAS_DOS_BALONES } from "./esquemas-dos-balones";
 import { ESQUEMAS_REGATE_DUELOS } from "./esquemas-regate-duelos";
 
@@ -535,6 +536,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_SUPERFICIES_SAQUES,
   ...ESQUEMAS_TIRO_SUPERFICIES,
   ...ESQUEMAS_PIVOT,
+  ...ESQUEMAS_DEFENSA_PROGRESION,
   ...ESQUEMAS_DOS_BALONES,
 ];
 
