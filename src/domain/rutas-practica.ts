@@ -15,8 +15,8 @@ export interface PracticaDeRuta {
 }
 
 export function practicaDeRuta(ruta: RutaAprendizaje): PracticaDeRuta[] {
-  if (!ruta.posicion) return [];
-  return CLAVE_POR_POSICION[ruta.posicion].map((id) => {
+  const claves = ruta.competencias ?? (ruta.posicion ? CLAVE_POR_POSICION[ruta.posicion] : []);
+  return claves.map((id) => {
     const pasos = recorridoCompetencia(id).pasos;
     return {
       competencia: competenciaPorId(id)!.nombre,

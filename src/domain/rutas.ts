@@ -16,6 +16,11 @@ export interface RutaAprendizaje {
   lecciones: string[];
   /** Ruta propia de una posición (lote 56): lo común primero y lo propio de la posición después. */
   posicion?: Posicion;
+  /**
+   * Rutas por objetivo (lote 68): competencias que la ruta lleva a la pista (un ejercicio) y a decidir (una
+   * situación «Decide tú»), igual que las rutas de posición con sus competencias clave.
+   */
+  competencias?: string[];
 }
 
 export const RUTAS_APRENDIZAJE: readonly RutaAprendizaje[] = [
@@ -92,6 +97,35 @@ export const RUTAS_APRENDIZAJE: readonly RutaAprendizaje[] = [
     titulo: "Reglas y manejo del partido",
     descripcion: "Saques, faltas acumuladas, balón parado y los últimos minutos.",
     lecciones: ["saques-cuatro-segundos", "faltas-acumuladas", "corner-ensayado", "gestionar-el-final"],
+  },
+  // Lote 68: rutas por objetivo, con lecciones publicadas. Para defender mejor ya está la ruta «Defender mejor».
+  {
+    id: "objetivo-primer-toque",
+    titulo: "Mejorar el primer toque",
+    descripcion: "Perfilarte antes de recibir, dominar la suela y orientar el primer toque hacia donde vas a jugar, también con presión.",
+    lecciones: ["perfil-corporal", "la-suela", "control-orientado", "salida-de-presion", "leer-el-juego"],
+    competencias: ["tec-control", "tec-recepcion", "ata-salida-presion"],
+  },
+  {
+    id: "objetivo-pase",
+    titulo: "Mejorar el pase",
+    descripcion: "Pasar a la pierna que toca, ofrecerte después del pase y combinar: pared, paralela, diagonal y tercer hombre.",
+    lecciones: ["pase-a-la-pierna", "apoyo-sin-balon", "la-pared", "paralela-y-diagonal", "tercer-hombre", "salida-de-presion"],
+    competencias: ["tec-pase", "ata-apoyos", "ata-salida-presion"],
+  },
+  {
+    id: "objetivo-finalizacion",
+    titulo: "Mejorar la finalización",
+    descripcion: "Controlar para rematar, elegir el remate según el portero, llegar al segundo palo y aprovechar al pívot y las superioridades.",
+    lecciones: ["control-orientado", "elegir-remate", "paralela-y-diagonal", "segundo-palo", "jugar-con-pivot", "superioridad"],
+    competencias: ["tec-finalizacion", "ata-amplitud-profundidad", "ata-superioridades"],
+  },
+  {
+    id: "objetivo-vision",
+    titulo: "Mejorar la visión de juego",
+    descripcion: "Mirar antes de recibir, ocupar bien la pista, reconocer las superioridades y leer el juego también defendiendo.",
+    lecciones: ["perfil-corporal", "apoyo-sin-balon", "amplitud-y-profundidad", "superioridad", "basculacion", "leer-el-juego"],
+    competencias: ["men-decisiones", "ata-apoyos", "def-basculacion"],
   },
 ];
 

@@ -90,3 +90,11 @@ test("la lección ofrece las señales y el repaso con tarjetas destapa la respue
   await expect(page.getByRole("heading", { name: "Repaso terminado" })).toBeFocused();
   expect(await guardado(page)).toBe(antes);
 });
+
+test("las rutas por objetivo llevan a la pista y a decidir (lote 68)", async ({ page }) => {
+  await page.goto("/rutas");
+  const practica = page.locator('[data-practica-ruta="objetivo-primer-toque"]');
+  await practica.locator("summary").click();
+  await expect(practica.locator("summary")).toHaveText("Llevarlo a la pista: lo clave de este objetivo");
+  await expect(practica.getByRole("link", { name: /^Practicar/ }).first()).toHaveAttribute("href", /^\/biblioteca\//);
+});

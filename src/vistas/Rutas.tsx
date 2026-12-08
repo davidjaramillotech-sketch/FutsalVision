@@ -99,13 +99,13 @@ function Ruta({ ruta, tuya }: { ruta: RutaAprendizaje; tuya: boolean }) {
   );
 }
 
-/** De la ruta a la pista: las competencias clave de la posición, con un ejercicio y una situación para cada una. */
+/** De la ruta a la pista: las competencias clave de la posición o del objetivo, con un ejercicio y una situación para cada una. */
 function PracticaRuta({ ruta }: { ruta: RutaAprendizaje }) {
   const practica = practicaDeRuta(ruta);
   if (!practica.length) return null;
   return (
     <details className="mt-1" data-practica-ruta={ruta.id}>
-      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Llevarlo a la pista: lo clave de la posición</summary>
+      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Llevarlo a la pista: lo clave {ruta.posicion ? "de la posición" : "de este objetivo"}</summary>
       <ul className="space-y-2">
         {practica.map((p) => (
           <li key={p.competencia}>

@@ -806,3 +806,15 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:**
   - 5 nuevas en `asistente.test.ts`: cuatro formas de pedirlo llevan a la ruta y al concepto, y al portero solo se le dan ejercicios de portero.
   - 2851 unitarias; build; E2E `entrenador` 12/12.
+
+## Lote 68: rutas por objetivo — primer toque, pase, finalización y visión de juego — cerrado (2026-12-08)
+
+- **Cuatro rutas nuevas** hechas solo con lecciones publicadas y respetando los prerrequisitos: «Mejorar el primer toque», «Mejorar el pase», «Mejorar la finalización» y «Mejorar la visión de juego».
+  - Para defender ya existe «Defender mejor».
+  - Cada ruta declara sus competencias clave (campo nuevo y opcional `competencias`). «Llevarlo a la pista: lo clave de este objetivo» ofrece un ejercicio por competencia y una situación «Decide tú» cuando la hay.
+  - Así cada ruta encadena concepto, lección, demostración, práctica y decisión.
+  - El avance sigue saliendo del progreso de cada lección y de las sesiones reales: no se guarda nada nuevo y nada certifica que alguien domine una destreza.
+- **Pruebas:**
+  - `rutas-objetivo.test.ts` (3): lecciones y competencias reales, práctica y decisión en cada ruta, y las rutas de posición sin cambios.
+  - E2E nuevo en `rutas.spec.ts`.
+  - 2854 unitarias; build; E2E `rutas` 10/10 (con axe y todo desplegado) y `recorridos` 9/9.
