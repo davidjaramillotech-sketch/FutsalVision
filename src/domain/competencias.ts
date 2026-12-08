@@ -131,7 +131,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
     id: "ata-amplitud-profundidad", nombre: "Amplitud, profundidad y desmarques", bloque: "ataque", tipo: "comprension",
     observable: "Ocupa la banda y el fondo para abrir la defensa y ataca el espacio con desmarques en paralela o en diagonal, también al segundo palo.",
     lecciones: ["amplitud-y-profundidad", "paralela-y-diagonal", "segundo-palo"],
-    temas: ["tiro-segundo-palo"],
+    temas: ["tac-desmarques", "tiro-segundo-palo"],
     situaciones: ["decide-segundo-palo"],
     prerrequisitos: ["ata-apoyos"],
   }),

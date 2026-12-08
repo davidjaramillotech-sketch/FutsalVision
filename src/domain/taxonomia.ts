@@ -115,6 +115,8 @@ const TEMAS_DEF = {
   "tac-juego-reducido": { area: "tactica", nombre: "Juego reducido", descripcion: "Partidos con pocos jugadores y espacio pequeño: muchas decisiones por minuto." },
   "tac-salida-presion": { area: "tactica", nombre: "Salida de presión", descripcion: "Sacar el balón del propio campo cuando el rival presiona arriba." },
   // Lote 52: el pívot, en ataque y en defensa, tenía competencias pero ningún tema de ejercicio.
+  // Lote 54: la competencia «Amplitud, profundidad y desmarques» solo contaba la llegada al segundo palo.
+  "tac-desmarques": { area: "tactica", nombre: "Desmarques y espacios", descripcion: "Desmarque de apoyo o de ruptura, vaciar un espacio para otro y aislar a un compañero en el 1 contra 1." },
   "tac-pivot": { area: "tactica", nombre: "Juego con pívot", descripcion: "Recibir de espaldas, proteger, descargar de cara o girarse, y atacar lo que deja el pívot." },
   "tac-balon-parado": { area: "tactica", nombre: "Balón parado", descripcion: "Saques de esquina y de banda ensayados, respetando los 4 segundos y los 5 metros." },
   // Apartados del fundamento Defensa (propuesta de fundamentos, aprobada el 2026-11-19).

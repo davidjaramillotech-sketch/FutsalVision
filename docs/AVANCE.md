@@ -545,3 +545,18 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2675 unitarias en verde; tsc y ESLint limpios.
   - Build y e2e `demostraciones` y `areas` 34/34 con 1 worker.
   - Capturas en móvil de los tres esquemas nuevos sin errores de consola.
+
+## Lote 54: progresión del ataque colectivo: sistemas y desmarques — cerrado (2026-12-07)
+
+- **Rotaciones y sistemas:** antes solo existía el 4-0 avanzado. Ahora hay progresión en los tres niveles:
+  - 2-2 sin rivales, con «quien pasa adelante corta en diagonal» (iniciación, 4 personas). Demostración: «2-2: cortar en diagonal y equilibrar».
+  - 3-1 con pívot de referencia: banda, pívot y llegada desde atrás (intermedio, 8 + portero). Demostración: «3-1: circular, pívot y llegada».
+- **Desmarques:** tema nuevo `tac-desmarques`, porque la competencia solo contaba la llegada al segundo palo. Tres ejercicios:
+  - Desmarque de apoyo o de ruptura según el defensor (iniciación, 3 personas, esquema nuevo).
+  - Vaciar el centro y entrar contra marcaje al hombre (intermedio, 6 + portero). Demostración: la jugada de la cancha.
+  - Aislar al ala para el 1 contra 1 (avanzado, 8 + portero). Demostración: la jugada de la cancha.
+- **Cobertura:** los huecos conocidos bajan de 11 a 9. De las jugadas de la cancha, solo `dos-contra-uno`, `contraataque-3v2` y `presion-alta` siguen sin ejercicio propio, porque ya hay ejercicios con ese contenido.
+- **Pruebas:**
+  - 2694 unitarias en verde; tsc y ESLint limpios.
+  - Build y e2e `demostraciones` y `areas` 34/34 con 1 worker.
+  - Captura en móvil del esquema nuevo sin errores de consola.

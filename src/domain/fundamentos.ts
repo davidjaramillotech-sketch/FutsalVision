@@ -64,7 +64,7 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   {
     id: "tactica", nombre: "Táctica", corto: "Táctica", grupo: "equipo", area: "tactica",
     descripcion: "Paredes, desmarques, rotaciones y transiciones con compañeros.",
-    temas: ["tac-combinaciones", "tac-rotaciones", "tac-transiciones", "tac-defensa", "tac-pivot"],
+    temas: ["tac-combinaciones", "tac-rotaciones", "tac-transiciones", "tac-defensa", "tac-pivot", "tac-desmarques"],
   },
   {
     id: "juego", nombre: "Juego real", corto: "Juego real", grupo: "equipo", area: "tactica",
