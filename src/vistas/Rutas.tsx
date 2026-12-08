@@ -5,11 +5,16 @@ import { EnlaceBoton, Pagina, Panel, Seccion } from "@/components/ui";
 import { NOMBRE_ESTADO_LECCION, estadoDeLeccion } from "@/domain/aprendizaje";
 import { leccionPorId } from "@/domain/lecciones";
 import { RUTAS_APRENDIZAJE, progresoDeRuta, type RutaAprendizaje } from "@/domain/rutas";
+import { practicaDeRuta } from "@/domain/rutas-practica";
 import { useApp } from "@/lib/almacen";
 
 const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
 
 export function VistaRutas() {
+  const app = useApp();
+  const posicion = app?.datos.perfil?.posicion;
+  // La ruta de tu posición, primero (lote 56). Las demás siguen en su orden.
+  const rutas = posicion ? [...RUTAS_APRENDIZAJE.filter((r) => r.posicion === posicion), ...RUTAS_APRENDIZAJE.filter((r) => r.posicion !== posicion)] : RUTAS_APRENDIZAJE;
   return (
     <Pagina
       titulo="Rutas de aprendizaje"
@@ -28,8 +33,8 @@ export function VistaRutas() {
           </EnlaceBoton>
         </div>
       </Panel>
-      {RUTAS_APRENDIZAJE.map((r) => (
-        <Ruta key={r.id} ruta={r} />
+      {rutas.map((r) => (
+        <Ruta key={r.id} ruta={r} tuya={Boolean(posicion && r.posicion === posicion)} />
       ))}
       <p className="mt-8">
         <Link href="/lecciones" className={ENLACE}>
@@ -40,12 +45,13 @@ export function VistaRutas() {
   );
 }
 
-function Ruta({ ruta }: { ruta: RutaAprendizaje }) {
+function Ruta({ ruta, tuya }: { ruta: RutaAprendizaje; tuya: boolean }) {
   const app = useApp();
   const progreso = app ? progresoDeRuta(ruta, app.datos.aprendizaje, app.datos.registros, app.hoy) : null;
   const siguiente = progreso?.siguiente;
   return (
     <Seccion titulo={ruta.titulo} ancla={`ruta-${ruta.id}`} className="mt-8">
+      {tuya ? <p className="mb-1 text-sm font-semibold text-enlace">Para tu posición</p> : null}
       <p className="max-w-prose text-grada-suave">{ruta.descripcion}</p>
       {progreso ? (
         <div className="mt-2 max-w-prose">
@@ -88,6 +94,41 @@ function Ruta({ ruta }: { ruta: RutaAprendizaje }) {
           })}
         </ol>
       </details>
+      <PracticaRuta ruta={ruta} />
     </Seccion>
+  );
+}
+
+/** De la ruta a la pista: las competencias clave de la posición, con un ejercicio y una situación para cada una. */
+function PracticaRuta({ ruta }: { ruta: RutaAprendizaje }) {
+  const practica = practicaDeRuta(ruta);
+  if (!practica.length) return null;
+  return (
+    <details className="mt-1" data-practica-ruta={ruta.id}>
+      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Llevarlo a la pista: lo clave de la posición</summary>
+      <ul className="space-y-2">
+        {practica.map((p) => (
+          <li key={p.competencia}>
+            <span className="font-semibold">{p.competencia}</span>
+            <span className="block pl-4">
+              {p.practicar ? (
+                <Link href={p.practicar.href} className={ENLACE}>
+                  Practicar: {p.practicar.texto}
+                </Link>
+              ) : (
+                <span className="text-grada-suave">Sin ejercicio propio todavía.</span>
+              )}
+            </span>
+            {p.decidir ? (
+              <span className="block pl-4">
+                <Link href={p.decidir.href} className={ENLACE}>
+                  Decidir: {p.decidir.texto}
+                </Link>
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

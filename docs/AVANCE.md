@@ -583,3 +583,15 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2698 unitarias en verde (+4 en `recorrido-competencia.test.ts`, que comprueban que cada enlace lleva a algo que existe).
   - tsc y ESLint limpios.
   - Build y e2e nuevo `recorrido` 4/4, más `centro-tactico`, `aprendizaje` y `offline` 48/48 con 1 worker.
+
+## Lote 56: rutas por posición que llevan a la pista — cerrado (2026-12-07)
+
+- **Tres rutas nuevas, Ala, Cierre y Pívot**, de 14 o 15 lecciones publicadas cada una. Lo común va primero y lo propio de la posición después, en un orden que respeta los prerrequisitos entre lecciones (lo comprueba `rutas.test.ts`). La ruta de Portero ya existía y ahora se marca como de posición (campo opcional `posicion`; no se guarda nada).
+- **En /rutas:**
+  - La ruta de tu posición, según el perfil, sale primero con la marca «Para tu posición».
+  - Cada ruta de posición tiene «Llevarlo a la pista». Para cada competencia clave de la posición muestra el ejercicio de menor nivel con que practicarla y su situación de «Decide tú», con enlace directo.
+- **Pruebas:**
+  - 2701 unitarias en verde (+3 en `rutas-posicion.test.ts`).
+  - tsc y ESLint limpios.
+  - Build y e2e `recorrido` (con un test nuevo para Rutas y axe) y `aprendizaje` 14/14, más `app` y `lecciones` 28/28 con 1 worker.
+  - Captura en móvil sin errores de consola.

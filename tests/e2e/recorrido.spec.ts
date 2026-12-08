@@ -44,3 +44,20 @@ test("una jugada enlazada se abre aunque necesite más gente y lista los ejercic
   await page.goto("/cancha?jugada=no-existe&situacion=tampoco");
   await expect(page.getByLabel("Situación", { exact: true })).toHaveValue("");
 });
+
+test("en Rutas, la de tu posición sale primero y lleva a la pista con un ejercicio y una situación por competencia clave", async ({ page }) => {
+  await page.addInitScript(
+    ([c, v]) => { if (!localStorage.getItem(c)) localStorage.setItem(c, v); },
+    [CLAVE, JSON.stringify({ ...datos, perfil: { ...datos.perfil, posicion: "pivot" } })] as const,
+  );
+  await page.goto("/rutas");
+  const primera = page.locator("section[id^='ruta-']").first();
+  await expect(primera).toHaveAttribute("id", "ruta-pivot");
+  await expect(primera.getByText("Para tu posición")).toBeVisible();
+  await primera.getByText("Llevarlo a la pista: lo clave de la posición").click();
+  const practica = primera.locator('[data-practica-ruta="pivot"]');
+  await expect(practica.getByRole("link", { name: /^Practicar: Pívot en parejas/ })).toHaveAttribute("href", "/biblioteca/piv-espaldas-descarga");
+  await expect(practica.getByRole("link", { name: /^Decidir: / }).first()).toHaveAttribute("href", /^\/cancha\?situacion=/);
+  const r = await new AxeBuilder({ page }).include("#ruta-pivot").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});

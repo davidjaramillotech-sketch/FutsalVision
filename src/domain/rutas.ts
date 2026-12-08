@@ -1,6 +1,6 @@
 import { estadoDeLeccion, type EstadoLeccion, type ProgresoAprendizaje } from "./aprendizaje";
 import { leccionPorId, type Leccion } from "./lecciones";
-import type { RegistroSesion } from "./types";
+import type { Posicion, RegistroSesion } from "./types";
 
 /**
  * Rutas de aprendizaje: recorridos ordenados de lecciones ya publicadas, según lo que se quiere mejorar. No
@@ -14,6 +14,8 @@ export interface RutaAprendizaje {
   descripcion: string;
   /** Ids de `lecciones.ts`, en el orden recomendado. */
   lecciones: string[];
+  /** Ruta propia de una posición (lote 56): lo común primero y lo propio de la posición después. */
+  posicion?: Posicion;
 }
 
 export const RUTAS_APRENDIZAJE: readonly RutaAprendizaje[] = [
@@ -52,6 +54,38 @@ export const RUTAS_APRENDIZAJE: readonly RutaAprendizaje[] = [
     titulo: "Portero",
     descripcion: "Ángulo, juego con los pies, uno contra uno y portero-jugador.",
     lecciones: ["portero-angulo", "portero-pies-y-reloj", "portero-uno-contra-uno", "portero-jugador"],
+    posicion: "portero",
+  },
+  // Lote 56: rutas por posición, hechas con lecciones publicadas. El orden respeta los prerrequisitos.
+  {
+    id: "ala",
+    titulo: "Ala",
+    descripcion: "Recibir orientado, encarar, combinar por banda, llegar al segundo palo y volver a defender tras perder.",
+    lecciones: [
+      "perfil-corporal", "control-orientado", "la-suela", "cuando-regatear", "apoyo-sin-balon", "la-pared", "paralela-y-diagonal",
+      "amplitud-y-profundidad", "segundo-palo", "elegir-remate", "entre-balon-y-porteria", "uno-contra-uno-defensivo", "primer-segundo", "repliegue",
+    ],
+    posicion: "ala",
+  },
+  {
+    id: "cierre",
+    titulo: "Cierre",
+    descripcion: "El último defensor: proteger el centro, temporizar, cubrir y bascular, y empezar la salida del balón.",
+    lecciones: [
+      "entre-balon-y-porteria", "pase-a-la-pierna", "temporizar", "uno-contra-uno-defensivo", "presionar-y-cubrir", "basculacion", "apoyo-sin-balon",
+      "paralela-y-diagonal", "salida-de-presion", "primer-segundo", "repliegue", "defender-inferioridad", "la-pared", "jugar-con-pivot", "defender-pivot",
+    ],
+    posicion: "cierre",
+  },
+  {
+    id: "pivot",
+    titulo: "Pívot",
+    descripcion: "De espaldas a la portería: proteger, descargar o girarse, combinar con el tercer hombre, rematar y ser el primero en presionar.",
+    lecciones: [
+      "la-suela", "perfil-corporal", "apoyo-sin-balon", "la-pared", "jugar-con-pivot", "pivot-proteger-girar", "tercer-hombre", "control-orientado",
+      "elegir-remate", "paralela-y-diagonal", "segundo-palo", "entre-balon-y-porteria", "presionar-y-cubrir", "presion-alta",
+    ],
+    posicion: "pivot",
   },
   {
     id: "reglas-partido",
