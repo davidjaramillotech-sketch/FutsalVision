@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { proveedorAnthropic } from "@/domain/entrenador-proveedores";
 import {
-  ErrorProveedor, LimitadorUso, SISTEMA_ENTRENADOR, atenderPeticion, claveAnonima, construirMensajes, procesarSalida, proveedorSimulado, recuperarContexto,
+  ErrorProveedor, LimitadorUso, direccionCliente, SISTEMA_ENTRENADOR, atenderPeticion, claveAnonima, construirMensajes, procesarSalida, proveedorSimulado, recuperarContexto,
   validarPeticion, type MensajeModelo, type ProveedorModelo,
 } from "@/domain/entrenador-servicio";
 
@@ -148,6 +148,18 @@ describe("control de consumo y separación entre usuarios", () => {
     tok.sumarTokens(150, AHORA);
     expect(tok.intentar("a", AHORA)).toMatchObject({ ok: false, motivo: "global" });
     expect(tok.intentar("a", AHORA + 86_400_000).ok).toBe(true);
+  });
+
+  it("las cabeceras reenviadas solo cuentan con un proxy de confianza declarado, y entonces se toma la que añadió él", () => {
+    // Sin proxy declarado, un cliente que inventa la cabecera no consigue una clave propia.
+    expect(direccionCliente("1.1.1.1", 0)).toBe("compartida");
+    expect(direccionCliente("9.9.9.9, 203.0.113.7", 0)).toBe("compartida");
+    // Con un proxy: la última entrada (la que escribe el proxy); lo que el cliente antepone no cuenta.
+    expect(direccionCliente("9.9.9.9, 203.0.113.7", 1)).toBe("203.0.113.7");
+    expect(direccionCliente("9.9.9.9, 203.0.113.7, 10.0.0.2", 2)).toBe("203.0.113.7");
+    expect(direccionCliente(null, 1)).toBe("compartida");
+    expect(direccionCliente("203.0.113.7", 3)).toBe("compartida");
+    expect(direccionCliente("203.0.113.7", Number("abc"))).toBe("compartida");
   });
 
   it("la clave de uso es anónima y estable, y no revela la dirección", async () => {

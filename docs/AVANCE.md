@@ -676,3 +676,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
     - `entrenador-generativo` (servidor con `FV_IA_PROVEEDOR=simulado`): 8/8, con varios turnos, consentimiento, dolor, límite, caída, sin conexión, origen ajeno, 413, 400, 405, `no-store` y axe.
     - `offline`: 22/22.
   - Captura en móvil sin errores de consola.
+
+## Lote 61: límites de uso que no se saltan inventando cabeceras — cerrado (2026-12-08)
+
+- **Hallazgo de la revisión automática de seguridad sobre el lote 60:** la clave de uso salía de la primera entrada de `x-forwarded-for` o de `x-real-ip`, que puede escribir cualquier cliente. Cambiándola en cada petición se saltaba el límite por cliente.
+- **Arreglo (`direccionCliente`, puro):** las cabeceras reenviadas solo se usan si se declara `FV_IA_SALTOS_PROXY=N`, el número de proxies de confianza. Entonces se toma la dirección que añadió el más externo de ellos, la N-ésima desde la derecha, y lo que el cliente antepone no cuenta. Sin declararlo, una sola clave compartida, que es conservador para el gasto. `x-real-ip` ya no se usa.
+- **Pruebas:** +1 unitaria con 7 casos (2741 unitarias en verde); tsc y ESLint limpios; build y e2e `entrenador-generativo` 8/8 (servidor simulado, con un cuerpo grande sin `Content-Length` fiable) y `entrenador` 10/10 con 1 worker.
+- **Segundo hallazgo de la revisión (tope del cuerpo):** sin `Content-Length`, o con transferencia por trozos, `request.text()` leía el cuerpo entero antes de comprobar el tamaño. Ahora se lee por trozos contando bytes y se corta al pasar de 40 KB (413).
+- **Origen:** no se exige la cabecera `Origin`, porque un cliente que no sea un navegador la puede inventar y no protegería nada. El gasto lo acotan los topes globales.

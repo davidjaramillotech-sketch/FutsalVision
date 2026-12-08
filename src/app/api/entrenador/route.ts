@@ -1,4 +1,4 @@
-import { atenderPeticion, claveAnonima } from "@/domain/entrenador-servicio";
+import { atenderPeticion, claveAnonima, direccionCliente } from "@/domain/entrenador-servicio";
 import { limitadorCompartido, proveedorDelEntorno } from "@/servidor/entrenador-ia";
 
 /**
@@ -19,6 +19,31 @@ const mismoOrigen = (origen: string, url: string) => {
   }
 };
 
+/** Lee el cuerpo como texto contando bytes; `null` si pasa de `max` (y deja de leer). */
+async function leerConLimite(request: Request, max: number): Promise<string | null> {
+  if (!request.body) return "";
+  const lector = request.body.getReader();
+  const trozos: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await lector.cancel();
+      return null;
+    }
+    trozos.push(value);
+  }
+  const todo = new Uint8Array(total);
+  let i = 0;
+  for (const t of trozos) {
+    todo.set(t, i);
+    i += t.byteLength;
+  }
+  return new TextDecoder().decode(todo);
+}
+
 const responderJson = (cuerpo: unknown, estado = 200, extra: Record<string, string> = {}) =>
   Response.json(cuerpo, { status: estado, headers: { "Cache-Control": "no-store", ...extra } });
 
@@ -27,8 +52,10 @@ export async function POST(request: Request) {
   const origen = request.headers.get("origin");
   if (origen && !mismoOrigen(origen, request.url)) return responderJson({ estado: "error", codigo: "origen", mensaje: "Origen no permitido." }, 403);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return responderJson({ estado: "error", codigo: "entrada", mensaje: "Pregunta demasiado larga." }, 413);
-  const texto = await request.text();
-  if (texto.length > MAX_BYTES) return responderJson({ estado: "error", codigo: "entrada", mensaje: "Pregunta demasiado larga." }, 413);
+  // Se lee por trozos y se corta al pasar el máximo: sin Content-Length (o con transferencia por trozos) no se puede
+  // confiar en la cabecera, y leerlo todo antes de comprobarlo permitiría agotar la memoria del servidor.
+  const texto = await leerConLimite(request, MAX_BYTES);
+  if (texto === null) return responderJson({ estado: "error", codigo: "entrada", mensaje: "Pregunta demasiado larga." }, 413);
   let cuerpo: unknown;
   try {
     cuerpo = JSON.parse(texto);
@@ -41,8 +68,9 @@ export async function POST(request: Request) {
     return responderJson({ disponible: proveedor !== null, simulado: proveedor?.simulado ?? false, modelo: proveedor && !proveedor.simulado ? proveedor.nombre : null });
   }
 
-  // La clave de uso la calcula el servidor a partir de la conexión; nunca se acepta un identificador del cliente.
-  const direccion = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+  // La clave de uso la calcula el servidor; nunca se acepta un identificador del cliente. Las cabeceras reenviadas solo
+  // cuentan si se declara cuántos proxies de confianza hay delante (`FV_IA_SALTOS_PROXY`); si no, clave compartida.
+  const direccion = direccionCliente(request.headers.get("x-forwarded-for"), Number(process.env.FV_IA_SALTOS_PROXY ?? 0));
   const clave = await claveAnonima(direccion, SAL);
   const r = await atenderPeticion(cuerpo, clave, { proveedor, limitador: limitadorCompartido(), ahora: Date.now });
   if (r.estado === "ok") return responderJson(r);

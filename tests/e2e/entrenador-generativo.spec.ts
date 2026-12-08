@@ -93,6 +93,8 @@ test("si el servicio limita, falla o no hay conexión, responde el entrenador of
 test("la API rechaza otros orígenes, cuerpos enormes o mal formados y no acepta identificadores del cliente", async ({ request }) => {
   expect((await request.post("/api/entrenador", { headers: { origin: "https://malo.example" }, data: { tipo: "estado" } })).status()).toBe(403);
   expect((await request.post("/api/entrenador", { data: "x".repeat(50_000), headers: { "content-type": "text/plain" } })).status()).toBe(413);
+  // Sin Content-Length fiable: se declara pequeño pero el cuerpo es grande; la lectura por trozos lo corta igual.
+  expect((await request.post("/api/entrenador", { data: Buffer.from("y".repeat(60_000)), headers: { "content-type": "application/json" } })).status()).toBe(413);
   expect((await request.post("/api/entrenador", { data: "{no json", headers: { "content-type": "application/json" } })).status()).toBe(400);
   const bien = await request.post("/api/entrenador", { data: { turnos: [{ rol: "usuario", texto: "pase" }], usuarioId: "otra-persona" } });
   expect(bien.status()).toBe(200);

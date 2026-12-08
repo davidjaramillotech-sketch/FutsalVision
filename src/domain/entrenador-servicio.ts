@@ -333,6 +333,18 @@ export function proveedorSimulado(responderCon: (sistema: string, mensajes: Mens
   };
 }
 
+/**
+ * Dirección del cliente para contar el uso. Las cabeceras reenviadas las puede escribir cualquiera, así que solo se
+ * usan si hay un proxy de confianza: con `saltos` = N, la dirección es la que añadió el proxy más externo de los N
+ * que controla el servidor (la N-ésima contando desde la derecha). Sin proxy declarado (0), todos los clientes
+ * comparten una sola clave: el límite por cliente pasa a ser global, lo que es conservador para el gasto.
+ */
+export function direccionCliente(xForwardedFor: string | null, saltos: number): string {
+  if (!Number.isInteger(saltos) || saltos <= 0 || !xForwardedFor) return "compartida";
+  const lista = xForwardedFor.split(",").map((x) => x.trim()).filter(Boolean);
+  return lista.length >= saltos ? lista[lista.length - saltos] : "compartida";
+}
+
 /** Clave anónima para contar el uso: un resumen de la dirección del cliente, nunca la dirección guardada. */
 export async function claveAnonima(direccion: string, secreto: string): Promise<string> {
   const datos = new TextEncoder().encode(`${secreto}|${normalizar(direccion)}`);

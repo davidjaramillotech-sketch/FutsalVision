@@ -313,6 +313,7 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
   - `FV_IA_MODELO`.
   - `FV_IA_POR_MINUTO`, `FV_IA_POR_DIA`, `FV_IA_GLOBAL_POR_DIA`, `FV_IA_TOKENS_POR_DIA`.
   - `FV_IA_SECRETO`.
+  - `FV_IA_SALTOS_PROXY` (proxies de confianza delante del servidor; 0 por defecto).
 
   Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al cliente ni al paquete Android.
 - **Costes:** precios por millón de tokens según la tabla de la skill de la API de Claude, en caché a 2026-11-03; compruébalos en la página de precios antes de desplegar.
@@ -326,7 +327,7 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
   Estimación propia, no medida: unos 3000 tokens de entrada y 600 de salida por pregunta salen a unos 0,02–0,03 $ con Opus 5.5 y a menos de 0,001 $ con Haiku 5.5. Elegir un modelo más barato es decisión del responsable: `FV_IA_MODELO`. No se ha comparado con otros proveedores porque no se verificaron sus precios ni sus cuotas en esta sesión; la interfaz permite añadirlos.
 - **Pendiente para muchos usuarios:**
   - Los límites viven en la memoria de cada instancia; con varias instancias, hace falta un almacén compartido.
-  - `x-forwarded-for` solo es fiable detrás del proxy de la plataforma. Fuera de él, los límites por cliente se pueden saltar, pero los topes globales siguen protegiendo el gasto.
+  - Las cabeceras reenviadas (`x-forwarded-for`) las puede inventar cualquier cliente. Solo se usan si se declara con `FV_IA_SALTOS_PROXY=N` cuántos proxies de confianza hay delante; entonces se toma la dirección que añadió el más externo de ellos (la N-ésima desde la derecha). Sin declararlo, todos comparten una sola clave: el límite por cliente actúa como un límite global por minuto. Hallado por la revisión automática de seguridad.
   - El cliente puede inventar turnos del «entrenador» en su propio historial; solo le afecta a él.
 - **Despliegue Android/PWA:** desplegar la app Next.js en un servidor Node, con las variables de entorno en el panel del alojamiento. La PWA instalada o una TWA de Android usan el mismo origen, así que no hace falta CORS. Nada de esto está hecho: no se ha desplegado ni se ha hecho ninguna petición real a un modelo.
 
