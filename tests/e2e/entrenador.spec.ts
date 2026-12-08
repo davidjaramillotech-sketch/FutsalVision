@@ -73,3 +73,45 @@ test("sin conexión sigue respondiendo y lo dice", async ({ page, context }) => 
   await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
   await context.setOffline(false);
 });
+
+test("modelo local opcional (simulado): solo con consentimiento, sin enviar el perfil y marcado como redacción del modelo", async ({ page }) => {
+  // Servidor local SIMULADO: no hay inferencia real en esta prueba.
+  const cuerpos: string[] = [];
+  await page.route("http://localhost:11434/api/tags", (r) => r.fulfill({ json: { models: [{ name: "modelo-pequeno" }] } }));
+  await page.route("http://localhost:11434/api/chat", (r) => {
+    cuerpos.push(r.request().postData() ?? "");
+    return r.fulfill({ json: { message: { content: "Empieza por la lección de control orientado. Más en https://malo.example" } } });
+  });
+  await sembrar(page);
+  await page.goto("/entrenador");
+  await page.getByRole("button", { name: "¿Cómo puedo mejorar mi primer toque?" }).click();
+  // Sin configurar, no hay botón de redactar.
+  await expect(page.getByRole("button", { name: "Redactarlo con el modelo local" })).toHaveCount(0);
+
+  const panel = page.locator("[data-modelo-local]");
+  await panel.getByText("Modelo de lenguaje local (opcional, avanzado)").click();
+  await panel.getByRole("button", { name: "Probar conexión" }).click();
+  await expect(panel.getByRole("status")).toHaveText("Conectado: 1 modelo instalado.");
+  await expect(panel.getByText("Inactivo.")).toBeVisible();
+  await panel.getByLabel("Acepto enviar mi pregunta y la respuesta verificada a este servidor local.").check();
+  await expect(page.locator("p", { hasText: "Modelo generativo:" })).toContainText("Modelo local (modelo-pequeno)");
+
+  await page.getByRole("button", { name: "Redactarlo con el modelo local" }).click();
+  await expect(page.getByText(/^Redactado por Modelo local \(modelo-pequeno\)/)).toBeVisible();
+  await expect(ultima(page)).toContainText("Empieza por la lección de control orientado.");
+  await expect(ultima(page)).not.toContainText("malo.example");
+  expect(cuerpos).toHaveLength(1);
+  expect(cuerpos[0]).not.toMatch(/Dani|pared|"posicion"/);
+});
+
+test("modelo local: si no hay servidor lo explica y todo sigue funcionando sin él", async ({ page }) => {
+  await page.route("http://localhost:11434/**", (r) => r.abort());
+  await sembrar(page);
+  await page.goto("/entrenador");
+  const panel = page.locator("[data-modelo-local]");
+  await panel.getByText("Modelo de lenguaje local (opcional, avanzado)").click();
+  await panel.getByRole("button", { name: "Probar conexión" }).click();
+  await expect(panel.getByRole("status")).toHaveText("No responde. ¿Está instalado y abierto Ollama en este equipo?");
+  await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
+});

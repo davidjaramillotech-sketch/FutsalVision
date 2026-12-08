@@ -619,3 +619,29 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2714 unitarias en verde (+13 en `asistente.test.ts`). Cubren enlaces que existen siempre (23 preguntas × 3 perfiles), instrucciones inyectadas, dolor, fatiga, molestias, material, personas, sesión con y sin perfil, jugadas, comparación, rutas, evaluación, partidos y portero o campo.
   - Build y e2e nuevo `entrenador` 6/6 con 1 worker: sugerencia, pregunta escrita, enlace hasta la cancha, dolor, sin conexión, axe, sin desbordamiento y que no escribe nada.
   - Capturas en móvil sin errores de consola.
+
+## Lote 58: adaptador generativo opcional (modelo local) y validación adversarial — cerrado (2026-12-07)
+
+- **`asistente-generativo.ts`:**
+  - El modelo solo redacta la respuesta ya verificada por el motor offline.
+  - Al modelo solo le llegan la pregunta y esa respuesta, sin enlaces ni datos personales; el contenido va marcado como datos no confiables.
+  - Ante dolor o lesión no se le llama.
+  - Su salida se limpia de direcciones y rutas y se recorta. Los errores y los tiempos agotados se informan sin romper nada.
+  - Proveedor real implementado: **Ollama local** (solo `localhost`). Simulado: para las pruebas.
+- **Pantalla:**
+  - Panel opcional «Modelo de lenguaje local»: dirección, «Probar conexión» (lista los modelos instalados, no descarga nada), elección del modelo y consentimiento explícito. No se guarda.
+  - Una vez activo, cada respuesta tiene «Redactarlo con el modelo local». El texto aparece aparte, marcado como «Redactado por…», con el aviso de que puede equivocarse y de que lo verificado está arriba.
+  - La cabecera dice si el modelo generativo está configurado o no.
+- **Lo que NO está comprobado:** la inferencia real. En este equipo no hay Ollama ni modelos y no se descargó ninguno (6 GB de RAM y sin autorización). Todo lo generativo está probado con proveedores simulados.
+- **Pruebas adversariales:**
+  - El perfil (nombre, molestias, si es menor) no viaja al modelo.
+  - Un texto que intenta cerrar el bloque de datos no lo consigue.
+  - Se eliminan las direcciones inventadas por el modelo.
+  - Solo se admiten servidores de este equipo (se rechazan los externos, las IP de red, `localhost.malo.com` y `javascript:`).
+  - Proveedor caído, lento o vacío.
+  - Sin servidor, todo sigue funcionando sin él.
+- **Resultados:**
+  - 2722 unitarias en verde (+8 en `asistente-generativo.test.ts`).
+  - tsc y ESLint limpios.
+  - Build y e2e `entrenador` 10/10 con 1 worker (+4, con el servidor local simulado por Playwright).
+  - Capturas en móvil sin errores de consola.

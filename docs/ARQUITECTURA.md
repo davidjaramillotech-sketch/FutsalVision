@@ -250,6 +250,24 @@ Sección de preparación mental para fútbol sala en `/mente` (navegación secun
 - Un texto con instrucciones o direcciones ajenas no cambia el comportamiento.
 - Nunca se presenta como modelo de lenguaje.
 
+### Nivel B: modelo de lenguaje opcional (`asistente-generativo.ts`, lote 58)
+
+- **Contrato:** el modelo solo REDACTA una respuesta que el motor offline ya verificó. No elige ejercicios, no crea enlaces y no cambia recomendaciones: los enlaces y los datos que se muestran siguen siendo los del motor.
+- **Qué se envía:** la pregunta y la respuesta verificada, sin enlaces. Nunca el perfil, el historial ni la conversación (comprobado en unitarias y en e2e).
+- **Protecciones:**
+  - El contenido va entre `<datos>` como datos no confiables y se quitan las marcas que intenten cerrarlo.
+  - Ante dolor o lesión no se llama al modelo.
+  - La salida se limpia de direcciones y rutas y se recorta a 1200 caracteres.
+  - Si el modelo falla o pasa de 60 s, se informa del error y la respuesta verificada sigue ahí.
+- **Proveedores:**
+  - Solo uno real: **Ollama local**, gratuito y que se instala aparte. La dirección tiene que ser `localhost`, `127.0.0.1` o `[::1]`.
+  - La app no instala nada ni descarga modelos. Se activa a mano en «Modelo de lenguaje local»: probar la conexión, elegir un modelo instalado y aceptar el consentimiento. No se guarda.
+  - No hay proveedores externos ni claves en el frontend. Uno externo exigiría una ruta de servidor con la clave del usuario y un consentimiento explícito; está propuesto, no hecho.
+- **Estado:**
+  - **Probado solo con proveedores simulados:** unitarias con un `fetch` falso y e2e que interceptan `localhost:11434`.
+  - **No se ha comprobado con inferencia real:** en el equipo de desarrollo no hay Ollama ni modelos, y no se descargó ninguno.
+  - Para usarlo desde una web desplegada, Ollama tiene que permitir ese origen (`OLLAMA_ORIGINS`).
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.
