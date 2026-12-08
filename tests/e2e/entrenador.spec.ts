@@ -20,8 +20,11 @@ test("responde con el catálogo real, dice que no es un modelo de lenguaje y no 
   await sembrar(page);
   await page.goto("/entrenador");
   const antes = await page.evaluate((c) => localStorage.getItem(c), CLAVE);
-  await expect(page.getByText("No es un modelo de lenguaje")).toBeVisible();
-  await expect(page.locator("p", { hasText: "Modelo generativo:" })).toContainText("no configurado");
+  // Lote 60: el aviso de modo sustituye a la línea «Modelo generativo: no configurado». Sin proveedor en el servidor:
+  const modo = page.locator("[data-modo]");
+  await expect(modo).toHaveAttribute("data-modo", "no-configurado");
+  await expect(modo).toContainText("Entrenador sin conexión (limitado)");
+  await expect(modo).toContainText("no es un modelo de lenguaje");
 
   await page.getByRole("button", { name: "¿Qué diferencia hay entre cobertura y temporización?" }).click();
   await expect(ultima(page)).toHaveAttribute("data-respuesta", "comparacion");
@@ -68,7 +71,7 @@ test("sin conexión sigue respondiendo y lo dice", async ({ page, context }) => 
   await page.goto("/entrenador");
   await expect(page.getByLabel("Tu pregunta")).toBeVisible();
   await context.setOffline(true);
-  await expect(page.getByText("(ahora estás sin conexión)", { exact: false })).toBeVisible();
+  await expect(page.locator("[data-modo]")).toContainText("Sin conexión.");
   await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
   await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
   await context.setOffline(false);
@@ -94,7 +97,7 @@ test("modelo local opcional (simulado): solo con consentimiento, sin enviar el p
   await expect(panel.getByRole("status")).toHaveText("Conectado: 1 modelo instalado.");
   await expect(panel.getByText("Inactivo.")).toBeVisible();
   await panel.getByLabel("Acepto enviar mi pregunta y la respuesta verificada a este servidor local.").check();
-  await expect(page.locator("p", { hasText: "Modelo generativo:" })).toContainText("Modelo local (modelo-pequeno)");
+  await expect(panel.getByText(/^Activo: cada respuesta tendrá el botón/)).toBeVisible();
 
   await page.getByRole("button", { name: "Redactarlo con el modelo local" }).click();
   await expect(page.getByText(/^Redactado por Modelo local \(modelo-pequeno\)/)).toBeVisible();

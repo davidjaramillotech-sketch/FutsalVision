@@ -268,6 +268,68 @@ Sección de preparación mental para fútbol sala en `/mente` (navegación secun
   - **No se ha comprobado con inferencia real:** en el equipo de desarrollo no hay Ollama ni modelos, y no se descargó ninguno.
   - Para usarlo desde una web desplegada, Ollama tiene que permitir ese origen (`OLLAMA_ORIGINS`).
 
+### Entrenador generativo multidispositivo (lote 60)
+
+**Objetivo:** que cualquier móvil (PWA o Android) pregunte en lenguaje libre a un modelo de lenguaje real, sin depender del ordenador de nadie ni obligar a instalar modelos.
+
+```
+Móvil (PWA / Android, la misma web) ──POST /api/entrenador──▶ Servidor Next.js
+                                                               ├─ validación y límites (entrenador-servicio.ts, puro)
+                                                               ├─ recuperación del catálogo (asistente.ts: buscarEnCatalogo)
+                                                               ├─ reglas de seguridad (dolor → respuesta fija, sin modelo)
+                                                               └─ proveedor (entrenador-proveedores.ts) ──▶ API del modelo
+Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables de entorno)
+```
+
+- **Separación:**
+  - **Cliente** (`vistas/EntrenadorIA.tsx`): conversación efímera y avisos de modo.
+  - **Servicio** (`domain/entrenador-servicio.ts`): validación, límites, contexto, mensajes y salida. Puro y probado.
+  - **Proveedores** (`domain/entrenador-proveedores.ts`, intercambiables tras la interfaz `ProveedorModelo`).
+  - **Configuración** (`servidor/entrenador-ia.ts`, con `server-only`).
+  - **Ruta** (`app/api/entrenador/route.ts`).
+- **Excepción a AGENTS.md:** AGENTS.md pide funcionar «sin servidor». La API es opcional y aditiva, y la pidió el usuario (2026-12-08). Sin configurar, responde 503 y todo lo demás sigue local y sin conexión. Conviene que el responsable de AGENTS.md lo actualice.
+- **Solo POST,** también para consultar el estado (`{"tipo":"estado"}`): el service worker solo guarda GET del mismo origen, así que nunca sirve una respuesta antigua del entrenador. La ruta no se precarga.
+- **Recuperación:**
+  - Hasta 6 documentos reales (lección o concepto, jugada o situación, ejercicios), buscados con la pregunta actual y la anterior.
+  - Van numerados entre `<documentos>` como datos no confiables. El modelo los cita como `[n]` y el servidor convierte cada cita en su enlace.
+  - Las citas a documentos inexistentes, las direcciones y las rutas se eliminan.
+  - Sin documentos, el modelo puede explicar con su conocimiento general diciendo que la app no tiene ficha.
+- **Conversación:**
+  - La envía el cliente en cada petición: como mucho 12 turnos, 1000 caracteres por pregunta y 8000 en total.
+  - El servidor no la guarda y no hay estado compartido entre usuarios salvo los contadores de uso.
+  - Del perfil solo pueden llegar la posición y el nivel, si la persona marca la casilla.
+- **Seguridad y consumo:**
+  - Cuerpo de 40 KB como máximo. Se rechazan otros orígenes del navegador (403). Sin caché (`no-store`). Tiempo máximo de 45 s.
+  - Límites por cliente: 6 por minuto y 60 por día. Topes globales: 500 peticiones y 2 M de tokens al día.
+  - La clave de cada cliente es un resumen SHA-256 con sal de su dirección, calculado en el servidor; nunca se acepta un identificador del cliente.
+  - Ante dolor o lesión no se llama al modelo.
+- **Proveedor implementado:** Claude por la API de Mensajes, con HTTP directo, porque AGENTS.md no permite descargar el SDK sin autorización (si se autoriza, conviene pasar a `@anthropic-ai/sdk`).
+  - Modelo por defecto `claude-opus-5-5`, configurable.
+  - Esfuerzo `low` (chat), `max_tokens` 4096 y reglas en caché del proveedor (`cache_control`).
+  - Recambio del servidor ante una negativa (`fallbacks: "default"` con la beta `server-side-fallback-2026-07-01`).
+- **Variables de entorno del servidor:**
+  - `FV_IA_PROVEEDOR` (`anthropic` o `simulado`).
+  - `ANTHROPIC_API_KEY`.
+  - `FV_IA_MODELO`.
+  - `FV_IA_POR_MINUTO`, `FV_IA_POR_DIA`, `FV_IA_GLOBAL_POR_DIA`, `FV_IA_TOKENS_POR_DIA`.
+  - `FV_IA_SECRETO`.
+
+  Ninguna lleva el prefijo `NEXT_PUBLIC_`, así que no llegan al cliente ni al paquete Android.
+- **Costes:** precios por millón de tokens según la tabla de la skill de la API de Claude, en caché a 2026-11-03; compruébalos en la página de precios antes de desplegar.
+
+  | Modelo | Entrada | Salida |
+  |---|---|---|
+  | Claude Opus 5.5 | 4 $ | 20 $ |
+  | Claude Sonnet 5.5 | 2 $ | 10 $ |
+  | Claude Haiku 5.5 | 0,10 $ | 0,50 $ (hasta 100 K de entrada) |
+
+  Estimación propia, no medida: unos 3000 tokens de entrada y 600 de salida por pregunta salen a unos 0,02–0,03 $ con Opus 5.5 y a menos de 0,001 $ con Haiku 5.5. Elegir un modelo más barato es decisión del responsable: `FV_IA_MODELO`. No se ha comparado con otros proveedores porque no se verificaron sus precios ni sus cuotas en esta sesión; la interfaz permite añadirlos.
+- **Pendiente para muchos usuarios:**
+  - Los límites viven en la memoria de cada instancia; con varias instancias, hace falta un almacén compartido.
+  - `x-forwarded-for` solo es fiable detrás del proxy de la plataforma. Fuera de él, los límites por cliente se pueden saltar, pero los topes globales siguen protegiendo el gasto.
+  - El cliente puede inventar turnos del «entrenador» en su propio historial; solo le afecta a él.
+- **Despliegue Android/PWA:** desplegar la app Next.js en un servidor Node, con las variables de entorno en el panel del alojamiento. La PWA instalada o una TWA de Android usan el mismo origen, así que no hace falta CORS. Nada de esto está hecho: no se ha desplegado ni se ha hecho ninguna petición real a un modelo.
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.

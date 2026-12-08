@@ -8,18 +8,67 @@ import { modelosLocales, proveedorOllama, redactarConModelo, type ProveedorGener
 import { useApp } from "@/lib/almacen";
 
 /**
- * Pantalla del entrenador (lote 57). Responde el motor offline de `asistente.ts`: reglas y búsqueda sobre el
- * catálogo real, sin modelo de lenguaje. La conversación vive solo en esta pantalla: al salir se pierde y no se
- * guarda en ningún sitio (no toca el almacenamiento).
+ * Pantalla del entrenador. Dos modos:
+ * - Generativo (lote 60): si el servidor tiene configurado un modelo, las preguntas van a `/api/entrenador` con la
+ *   conversación actual; el servidor recupera contenido de la app y devuelve solo enlaces validados.
+ * - Offline (lote 57): sin servicio, sin conexión o si el servicio falla, responde el motor de reglas de
+ *   `asistente.ts` en el dispositivo, y se dice.
+ * La conversación vive solo en esta pantalla: no se guarda en el dispositivo ni en el servidor.
  */
 
 const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
 const MAX_TURNOS = 20;
 
+interface EnlaceServicio {
+  n: number;
+  texto: string;
+  href: string;
+  tipo: string;
+}
+
+interface RespuestaServicioOk {
+  estado: "ok";
+  modo: "generativo" | "reglas";
+  texto: string;
+  enlaces: EnlaceServicio[];
+  relacionados: EnlaceServicio[];
+  modelo?: string;
+  simulado?: boolean;
+  truncado?: boolean;
+}
+
 interface Turno {
   id: number;
   pregunta: string;
-  respuesta: Respuesta;
+  /** Respuesta del servicio generativo, si respondió. */
+  servicio?: RespuestaServicioOk;
+  /** Respuesta del motor offline (también cuando el servicio falla). */
+  respuesta?: Respuesta;
+  /** Por qué respondió el offline en vez del generativo. */
+  aviso?: string;
+}
+
+type EstadoServicio =
+  | { tipo: "comprobando" }
+  | { tipo: "conectado"; simulado: boolean; modelo: string | null }
+  | { tipo: "no-configurado" }
+  | { tipo: "no-disponible" }
+  | { tipo: "sin-conexion" };
+
+const API = "/api/entrenador";
+const ESPERA_MS = 50_000;
+
+/** Pregunta al servidor si hay entrenador generativo. Solo POST: el service worker no guarda estas respuestas. */
+async function comprobarServicio(): Promise<EstadoServicio> {
+  if (!navigator.onLine) return { tipo: "sin-conexion" };
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tipo: "estado" }), signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return { tipo: "no-disponible" };
+    const j = (await r.json()) as { disponible?: boolean; simulado?: boolean; modelo?: string | null };
+    return j.disponible ? { tipo: "conectado", simulado: Boolean(j.simulado), modelo: j.modelo ?? null } : { tipo: "no-configurado" };
+  } catch {
+    return { tipo: navigator.onLine ? "no-disponible" : "sin-conexion" };
+  }
 }
 
 export function VistaEntrenadorIA() {
@@ -27,17 +76,26 @@ export function VistaEntrenadorIA() {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [texto, setTexto] = useState("");
   const [conexion, setConexion] = useState<boolean | null>(null);
-  /** Modelo local configurado en esta visita (no se guarda). Sin él, solo responde el motor offline. */
+  /** Modelo local configurado en esta visita (no se guarda). Opción avanzada de desarrollo. */
   const [proveedor, setProveedor] = useState<ProveedorGenerativo | null>(null);
+  const [servicio, setServicio] = useState<EstadoServicio>({ tipo: "comprobando" });
+  const [esperando, setEsperando] = useState(false);
+  /** Compartir posición y nivel con el servicio generativo: solo en esta visita y solo si se marca. */
+  const [compartir, setCompartir] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
   useEffect(() => {
-    const actualizar = () => setConexion(navigator.onLine);
+    let vivo = true;
+    const actualizar = () => {
+      setConexion(navigator.onLine);
+      void comprobarServicio().then((e) => vivo && setServicio(e));
+    };
     actualizar();
     window.addEventListener("online", actualizar);
     window.addEventListener("offline", actualizar);
     return () => {
+      vivo = false;
       window.removeEventListener("online", actualizar);
       window.removeEventListener("offline", actualizar);
     };
@@ -51,18 +109,47 @@ export function VistaEntrenadorIA() {
     );
   }
 
-  const preguntar = (pregunta: string) => {
-    const limpia = pregunta.trim();
-    if (!limpia) return;
+  const offline = (pregunta: string) => {
     const { perfil, plan, registros, evaluaciones, aprendizaje } = app.datos;
-    const respuesta = responder(limpia, { perfil, plan, registros, evaluaciones, aprendizaje, hoy: app.hoy });
-    setTurnos((t) => [...t, { id: (t.at(-1)?.id ?? 0) + 1, pregunta: limpia, respuesta }].slice(-MAX_TURNOS));
+    return responder(pregunta, { perfil, plan, registros, evaluaciones, aprendizaje, hoy: app.hoy });
+  };
+  const anadir = (t: Omit<Turno, "id">) => setTurnos((ts) => [...ts, { ...t, id: (ts.at(-1)?.id ?? 0) + 1 }].slice(-MAX_TURNOS));
+
+  const preguntar = async (pregunta: string) => {
+    const limpia = pregunta.trim().slice(0, 1000);
+    if (!limpia || esperando) return;
     setTexto("");
     campo.current?.focus();
+    if (servicio.tipo !== "conectado" || !navigator.onLine) {
+      anadir({ pregunta: limpia, respuesta: offline(limpia) });
+      return;
+    }
+    // La conversación actual (solo la de esta pantalla) da el hilo al modelo.
+    const historial = turnos
+      .filter((t) => t.servicio?.modo === "generativo")
+      .slice(-5)
+      .flatMap((t) => [{ rol: "usuario", texto: t.pregunta }, { rol: "entrenador", texto: t.servicio!.texto }]);
+    const perfil = compartir && app.datos.perfil ? { posicion: app.datos.perfil.posicion, nivel: app.datos.perfil.nivel } : undefined;
+    setEsperando(true);
+    try {
+      const r = await fetch(API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ turnos: [...historial, { rol: "usuario", texto: limpia }], perfil }),
+        signal: AbortSignal.timeout(ESPERA_MS),
+      });
+      const j = (await r.json().catch(() => null)) as (RespuestaServicioOk | { estado: "error"; mensaje?: string }) | null;
+      if (j?.estado === "ok") anadir({ pregunta: limpia, servicio: j });
+      else anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: j?.mensaje ?? "El entrenador generativo no está disponible ahora." });
+    } catch {
+      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: navigator.onLine ? "El entrenador generativo no ha respondido a tiempo." : "Te has quedado sin conexión." });
+    } finally {
+      setEsperando(false);
+    }
   };
   const enviar = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    preguntar(texto);
+    void preguntar(texto);
   };
 
   return (
@@ -72,19 +159,19 @@ export function VistaEntrenadorIA() {
       entrada="Pregunta por ejercicios, táctica, lecciones o qué estudiar después. Te responde con el contenido de Futsal Vision y tus datos, con enlaces a cada cosa."
     >
       <Panel className="space-y-2 text-sm">
+        <EstadoModo servicio={servicio} conexion={conexion} />
         <p>
-          <span className="font-semibold">Cómo responde:</span> con reglas fijas y el contenido de la app (ejercicios, lecciones, jugadas,
-          competencias y rutas). <strong>No es un modelo de lenguaje</strong>: no redacta respuestas nuevas ni inventa ejercicios.
+          <span className="font-semibold">Privacidad:</span> la conversación no se guarda: al salir de esta pantalla se borra.{" "}
+          {servicio.tipo === "conectado"
+            ? "Al servidor solo se envían tus preguntas de esta conversación, nunca tu perfil ni tu historial (salvo tu posición y nivel si lo marcas abajo)."
+            : "El entrenador sin conexión lee tu perfil y tu historial en tu dispositivo, solo para filtrar y explicar."}
         </p>
-        <p>
-          <span className="font-semibold">Sin conexión:</span> funciona igual, todo ocurre en tu dispositivo
-          {conexion === false ? " (ahora estás sin conexión)" : ""}. <span className="font-semibold">Modelo generativo:</span>{" "}
-          {proveedor ? `${proveedor.nombre}, en este equipo; solo redacta la respuesta verificada y puede equivocarse` : "no configurado"}.
-        </p>
-        <p>
-          <span className="font-semibold">Privacidad:</span> lee tu perfil y tu historial solo para filtrar y explicar. La conversación no se
-          guarda: al salir de esta pantalla se borra.
-        </p>
+        {servicio.tipo === "conectado" && app.datos.perfil ? (
+          <label className="flex min-h-11 items-start gap-2">
+            <input type="checkbox" className="mt-1 size-5" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
+            <span>Usar mi posición y mi nivel para adaptar las respuestas (no se envía nada más del perfil)</span>
+          </label>
+        ) : null}
         {app.datos.perfil ? null : (
           <p>
             Sin perfil, no puedo tener en cuenta tu nivel, tu material ni tus molestias.{" "}
@@ -107,7 +194,7 @@ export function VistaEntrenadorIA() {
                 <li key={s}>
                   <button
                     type="button"
-                    onClick={() => preguntar(s)}
+                    onClick={() => void preguntar(s)}
                     className="min-h-11 rounded-full border-[1.5px] border-borde-control bg-linea px-4 py-2 text-left text-sm hover:border-trazo"
                   >
                     {s}
@@ -124,7 +211,14 @@ export function VistaEntrenadorIA() {
                   <span className="sr-only">Tu pregunta: </span>
                   {t.pregunta}
                 </p>
-                <RespuestaEntrenador pregunta={t.pregunta} respuesta={t.respuesta} ultima={i === turnos.length - 1} proveedor={proveedor} />
+                {t.servicio ? (
+                  <RespuestaServicio r={t.servicio} ultima={i === turnos.length - 1} />
+                ) : (
+                  <>
+                    {t.aviso ? <p className="mt-3 max-w-prose text-sm font-semibold">{t.aviso} Te responde el entrenador sin conexión:</p> : null}
+                    <RespuestaEntrenador pregunta={t.pregunta} respuesta={t.respuesta!} ultima={i === turnos.length - 1} proveedor={proveedor} />
+                  </>
+                )}
               </li>
             ))}
           </ol>
@@ -145,14 +239,19 @@ export function VistaEntrenadorIA() {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              preguntar(texto);
+              void preguntar(texto);
             }
           }}
           placeholder="Por ejemplo: ¿qué puedo entrenar solo durante 30 minutos?"
           className="control w-full"
         />
+        {esperando ? (
+          <p role="status" className="font-semibold">
+            El entrenador está escribiendo…
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-3">
-          <Boton type="submit" variante="accion" disabled={!texto.trim()}>
+          <Boton type="submit" variante="accion" disabled={!texto.trim() || esperando}>
             Preguntar
           </Boton>
           {turnos.length ? (
@@ -237,6 +336,76 @@ function PanelModeloLocal({ alCambiar }: { alCambiar: (p: ProveedorGenerativo | 
         ) : null}
       </div>
     </details>
+  );
+}
+
+/** Qué está respondiendo ahora: lo distingue siempre, para no confundir reglas con un modelo. */
+function EstadoModo({ servicio, conexion }: { servicio: EstadoServicio; conexion: boolean | null }) {
+  const [titulo, texto] =
+    conexion === false || servicio.tipo === "sin-conexion"
+      ? ["Sin conexión", "Responde el entrenador sin conexión: reglas fijas y el contenido de la app, en tu dispositivo. No es un modelo de lenguaje."]
+      : servicio.tipo === "comprobando"
+        ? ["Comprobando el entrenador…", "Mientras tanto puedes preguntar: responde el entrenador sin conexión."]
+        : servicio.tipo === "conectado"
+          ? servicio.simulado
+            ? ["Modo de pruebas", "El servidor usa un proveedor SIMULADO: las respuestas no son de un modelo real."]
+            : ["IA generativa conectada", `Responde un modelo de lenguaje (${servicio.modelo}) con el contenido de la app. Puede equivocarse: contrasta con las fichas enlazadas.`]
+          : servicio.tipo === "no-configurado"
+            ? ["Entrenador sin conexión (limitado)", "El entrenador generativo no está activado en este servidor. Responde con reglas fijas y el contenido de la app: no es un modelo de lenguaje."]
+            : ["Servicio no disponible", "El entrenador generativo no responde ahora. Responde el entrenador sin conexión, con reglas fijas: no es un modelo de lenguaje."];
+  return (
+    <p data-modo={servicio.tipo} role="status">
+      <span className="font-semibold">{titulo}.</span> {texto}
+    </p>
+  );
+}
+
+/** Respuesta del servicio: texto del modelo (o regla fija) y solo enlaces validados por el servidor. */
+function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: boolean }) {
+  return (
+    <div className={`mt-3 max-w-prose rounded-(--radius-panel) border-2 p-4 ${r.modo === "reglas" ? "border-alerta" : "border-borde"} bg-linea`} aria-live={ultima ? "polite" : undefined} data-respuesta={r.modo === "generativo" ? "generativo" : "seguridad"}>
+      <p className="sr-only">Respuesta del entrenador:</p>
+      <p className="text-sm font-semibold text-grada-suave">
+        {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : `IA generativa · ${r.modelo}`}
+      </p>
+      <p className="mt-2 whitespace-pre-line">{r.texto}</p>
+      {r.truncado ? <p className="mt-2 text-sm text-grada-suave">La respuesta se ha cortado por su longitud: pregunta por la parte que te falte.</p> : null}
+      {r.enlaces.length ? (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-grada-suave">En la app</p>
+          <ul>
+            {r.enlaces.map((e) => (
+              <li key={e.href}>
+                <Link href={e.href} className={ENLACE}>
+                  [{e.n}] {e.texto}
+                </Link>
+                {e.tipo ? <span className="block text-sm text-grada-suave">{e.tipo}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {r.relacionados.length ? (
+        <div className="mt-3">
+          <p className="text-sm font-semibold text-grada-suave">{r.modo === "reglas" ? "Te puede servir" : "También relacionado"}</p>
+          <ul>
+            {r.relacionados.map((e) => (
+              <li key={e.href}>
+                <Link href={e.href} className={ENLACE}>
+                  {e.texto}
+                </Link>
+                {e.tipo ? <span className="block text-sm text-grada-suave">{e.tipo}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {r.modo === "generativo" ? (
+        <p className="mt-3 text-sm text-grada-suave">
+          {r.simulado ? "Texto simulado para probar el servicio: no lo ha escrito un modelo." : "Redactado por un modelo de lenguaje: puede equivocarse."} Los enlaces son de la app y están comprobados.
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -650,3 +650,29 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 
 - La lista «Aprende el juego» de la Academia empieza con «Pregunta al entrenador», además de la entrada en la navegación (lote 57).
 - **Pruebas:** tsc y ESLint limpios; build y e2e `aprendizaje`, `app` y `responsive` 40/40 con 1 worker (este último recorre las páginas a 360 px con axe y desbordamiento).
+
+## Lote 60: base del entrenador generativo multidispositivo (API segura, proveedor intercambiable, chat de varios turnos) — cerrado (2026-12-08)
+
+- **Arquitectura:** móvil → `POST /api/entrenador` → servicio (validación, límites, seguridad, recuperación del catálogo) → proveedor del modelo. Detalle, variables, costes de referencia y pendientes en `ARQUITECTURA.md`. Se conservan el entrenador offline y el panel de Ollama local, como opción avanzada.
+- **Pantalla:**
+  - Indica siempre el modo: «IA generativa conectada (modelo)», «Modo de pruebas» (simulado), «Entrenador sin conexión (limitado)» si no hay servicio configurado, «Servicio no disponible» o «Sin conexión».
+  - Con servicio, la conversación sigue el hilo de varios turnos.
+  - Si el servicio limita, falla o se pierde la conexión, responde el entrenador offline y lo dice.
+  - Casilla opcional para enviar solo la posición y el nivel.
+  - Las respuestas generativas citan documentos de la app como «[n] Título», con enlaces comprobados por el servidor.
+- **Lo que NO está comprobado:**
+  - Ninguna petición real a un modelo: no se usó ninguna clave ni se generó gasto.
+  - No se ha desplegado, así que no hay servicio accesible desde los móviles.
+  - Todo lo generativo está probado con el proveedor simulado o con un `fetch` falso.
+- **Defectos encontrados por las pruebas y corregidos:**
+  - El limitador perdía los tokens sumados antes de la primera petición del día.
+  - En modo simulado se mostraba «Redactado por un modelo de lenguaje».
+  - Los relacionados con el mismo título no decían su tipo.
+- **Pruebas:**
+  - 2740 unitarias en verde (+18 en `entrenador-servicio.test.ts`): entrada no confiable, perfil reducido, recuperación, varios turnos, inyección en los bloques de datos, citas inventadas, dolor sin modelo, sin proveedor, caídas, saturación, tiempo agotado, negativa, límites por cliente y globales, clave anónima, separación entre usuarios y formato de la petición a la API (`fetch` falso).
+  - tsc y ESLint limpios. Build: `/api/entrenador` es dinámica y no entra en el service worker.
+  - E2E con 1 worker:
+    - `entrenador` (sin servicio): 10/10.
+    - `entrenador-generativo` (servidor con `FV_IA_PROVEEDOR=simulado`): 8/8, con varios turnos, consentimiento, dolor, límite, caída, sin conexión, origen ajeno, 413, 400, 405, `no-store` y axe.
+    - `offline`: 22/22.
+  - Captura en móvil sin errores de consola.
