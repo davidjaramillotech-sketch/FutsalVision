@@ -147,3 +147,16 @@ test("«Decide tú» 1 contra 2: con el balón pegado se retrocede y, en la geme
   await page.getByText("Salir a quitarle el balón", { exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("Qué información importa: La distancia entre el balón y el poseedor.");
 });
+
+test("la ficha de un sistema lo explica entero y sigue siendo accesible (lote 69)", async ({ page }) => {
+  await page.goto("/cancha?jugada=sistema-31");
+  const s = page.locator("[data-sistema]");
+  await expect(s.getByRole("heading", { name: "El sistema, entero" })).toBeVisible();
+  for (const t of ["Qué hace cada uno", "Ventajas", "Desventajas", "Cómo atacar con él", "Cómo defenderlo si lo usa el rival"]) {
+    await expect(s.getByRole("heading", { name: t, exact: true })).toBeVisible();
+  }
+  await expect(s).toContainText("Pívot: fija a los defensores");
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

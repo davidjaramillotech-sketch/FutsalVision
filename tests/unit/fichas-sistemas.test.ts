@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { ejercicioPorId } from "@/domain/ejercicios";
+import { FICHAS_TACTICAS } from "@/domain/fichas-tacticas";
+
+/** Lote 69: cada sistema enseña organización, papeles, rotaciones, ventajas, desventajas, cómo atacar con él y cómo defenderlo. */
+const sistemas = Object.entries(FICHAS_TACTICAS).filter(([, f]) => f.tipo === "sistema");
+
+describe("fichas de los sistemas", () => {
+  it("son 3-1, 4-0, 2-2 y portero-jugador", () => {
+    expect(sistemas.map(([id]) => id).sort()).toEqual(["portero-jugador-5v4", "rotacion-40", "sistema-22", "sistema-31"]);
+  });
+
+  it.each(sistemas)("%s explica el sistema completo", (_id, f) => {
+    const s = f.sistema!;
+    expect(s.organizacion.length).toBeGreaterThan(40);
+    expect(s.rotaciones.length).toBeGreaterThan(40);
+    for (const lista of [s.responsabilidades, s.ventajas, s.desventajas, s.comoAtacar, s.comoDefenderlo]) {
+      expect(lista.length).toBeGreaterThanOrEqual(2);
+      for (const x of lista) expect(x).toMatch(/^[A-ZÁÉÍÓÚÑ¿].{15,}\.$/);
+    }
+    expect(f.claves.length).toBeGreaterThanOrEqual(3);
+    expect(f.errores.length).toBeGreaterThanOrEqual(3);
+    expect(f.ejercicios.length).toBeGreaterThanOrEqual(2);
+    for (const e of f.ejercicios) expect(ejercicioPorId(e), e).toBeDefined();
+  });
+
+  it("ninguna ventaja se presenta como absoluta: cada sistema tiene tantas desventajas como ventajas o casi", () => {
+    for (const [id, f] of sistemas) expect(f.sistema!.desventajas.length, id).toBeGreaterThanOrEqual(f.sistema!.ventajas.length - 1);
+  });
+});

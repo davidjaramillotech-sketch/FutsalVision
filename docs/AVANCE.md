@@ -818,3 +818,21 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `rutas-objetivo.test.ts` (3): lecciones y competencias reales, práctica y decisión en cada ruta, y las rutas de posición sin cambios.
   - E2E nuevo en `rutas.spec.ts`.
   - 2854 unitarias; build; E2E `rutas` 10/10 (con axe y todo desplegado) y `recorridos` 9/9.
+
+## Lote 69: los sistemas, enteros — 3-1, 4-0, 2-2 y portero-jugador — cerrado (2026-12-08)
+
+- **Fichas:** las cuatro fichas de sistema (`fichas-tacticas.ts`) tienen un bloque `sistema` nuevo (práctica de campo [P], con S30, S31, S32 y S3 como contexto). Incluye:
+  - Organización y rotaciones.
+  - Qué hace cada papel.
+  - Ventajas y otras tantas desventajas.
+  - Cómo atacar con él y cómo defenderlo si lo usa el rival.
+  - Claves y errores ampliados, y más ejercicios para practicarlo.
+- **Cancha:** la ficha de la jugada muestra «El sistema, entero» con esas secciones y avisa de que no hay un sistema mejor para todo: depende del rival, del marcador y de los jugadores.
+- **Entrenador:**
+  - El índice incluye el contenido de los sistemas.
+  - Al modelo le llega, como documento, la organización, los papeles y cómo defenderlo, que es justo lo que pide la pregunta de la prueba real.
+  - El resumen de cada documento pasa de 400 a 700 caracteres.
+- **Pruebas:**
+  - `fichas-sistemas.test.ts` (6) y una prueba nueva de recuperación.
+  - E2E nuevo en la cancha: secciones visibles, axe sin violaciones y sin desbordamiento.
+  - 2861 unitarias; build; E2E `centro-tactico` 20/20 y `entrenador-generativo` (simulado) 8/8. Captura móvil revisada.

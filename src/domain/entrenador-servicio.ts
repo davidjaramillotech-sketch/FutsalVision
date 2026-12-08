@@ -248,7 +248,7 @@ export function recuperarContexto(turnos: readonly TurnoConversacion[], max = 6)
   if (aprende) anadir([docDelCatalogo("concepto", "posiciones")], 1);
   // La ruta de la posición, si queda sitio, también cuando solo se menciona.
   else if (posicion) anadir([docDelCatalogo("ruta", posicion.ruta)], 1);
-  return elegidos.slice(0, max).map((x, i) => ({ n: i + 1, tipo: x.tipo, id: x.id, titulo: x.titulo, href: x.href, resumen: x.resumen.slice(0, 400) }));
+  return elegidos.slice(0, max).map((x, i) => ({ n: i + 1, tipo: x.tipo, id: x.id, titulo: x.titulo, href: x.href, resumen: x.resumen.slice(0, 700) }));
 }
 
 const sinMarcas = (s: string) => s.replace(/<\/?(documentos|documento|pregunta)[^>]*>/gi, "");

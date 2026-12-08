@@ -43,6 +43,13 @@ describe("recuperación del entrenador: posiciones, rutas y diferencias con el f
     expect(h.some((x) => x.startsWith("/lecciones/") || x.startsWith("/conceptos#"))).toBe(true);
   });
 
+  it("con un sistema, el modelo recibe la organización, los papeles y cómo defenderlo (lote 69)", () => {
+    const d = docs("Explica cómo funciona el sistema 3-1 en fútbol sala, qué responsabilidades tiene el pívot y cómo puede defenderlo el equipo rival");
+    const s31 = d.find((x) => x.href === "/cancha?jugada=sistema-31")!;
+    expect(s31.resumen).toMatch(/Pívot: fija a los defensores/);
+    expect(s31.resumen).toMatch(/Para defenderlo: /);
+  });
+
   it("todos los enlaces son internos y no se repiten", () => {
     for (const q of ["Quiero aprender a jugar de pívot", "Soy portero y quiero mejorar las salidas", "¿Qué diferencia hay entre el futsal y el fútbol 11?", "Soy cierre"]) {
       const h = hrefs(q);

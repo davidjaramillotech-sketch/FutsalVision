@@ -155,9 +155,12 @@ function indice(): Doc[] {
     })),
     ...ESCENAS.map((e): Doc => {
       const f = FICHAS_TACTICAS[e.id];
+      // Los sistemas (lote 69) aportan su organización, papeles y cómo defenderlos: el modelo los recibe como datos.
+      const sis = f?.sistema;
       return {
-        tipo: "jugada", id: e.id, titulo: e.titulo, href: enlaceJugada(e.id), resumen: e.descripcion,
-        campos: [[n(e.titulo), 3], [n(e.descripcion, f?.objetivo), 2], [n(...(f?.claves ?? [])), 1]],
+        tipo: "jugada", id: e.id, titulo: e.titulo, href: enlaceJugada(e.id),
+        resumen: sis ? `${sis.organizacion} ${sis.responsabilidades.join(" ")} Para defenderlo: ${sis.comoDefenderlo.slice(0, 2).join(" ")}` : e.descripcion,
+        campos: [[n(e.titulo), 3], [n(e.descripcion, f?.objetivo), 2], [n(...(f?.claves ?? []), ...(sis ? [sis.organizacion, ...sis.responsabilidades, ...sis.comoAtacar, ...sis.comoDefenderlo] : [])), 1]],
       };
     }),
     ...SITUACIONES.map((s): Doc => ({

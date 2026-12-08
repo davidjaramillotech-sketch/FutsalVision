@@ -35,6 +35,21 @@ export interface FichaTactica {
   errores: string[];
   /** Ejercicios de la biblioteca para practicarla. */
   ejercicios: string[];
+  /** Solo en los sistemas (lote 69): el sistema entero, para entenderlo, usarlo y defenderlo. */
+  sistema?: FichaSistema;
+}
+
+/** Práctica de campo [P] con los planes de sesión de FIFA (S30, S31, S32) y el manual (S3) como contexto. */
+export interface FichaSistema {
+  organizacion: string;
+  /** Qué hace cada papel. */
+  responsabilidades: string[];
+  rotaciones: string;
+  ventajas: string[];
+  desventajas: string[];
+  comoAtacar: string[];
+  /** Cómo defenderlo cuando lo usa el rival. */
+  comoDefenderlo: string[];
 }
 
 export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
@@ -158,10 +173,39 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
   },
   "rotacion-40": {
     tipo: "sistema",
-    objetivo: "Mantener la posesión y abrir espacios sin un pívot fijo.",
-    claves: ["Quien pasa se mueve y otro ocupa su sitio.", "Siempre hay alguien por detrás como seguridad."],
-    errores: ["Rotar todos a la vez al mismo sitio.", "Pasar y quedarse."],
+    objetivo: "Mantener la posesión y abrir espacios sin un pívot fijo: todos pasan, se mueven y ocupan el sitio que deja el compañero.",
+    claves: ["Quien pasa se mueve y otro ocupa su sitio.", "Siempre hay alguien por detrás como seguridad.", "Cada corte busca la espalda del defensor que ha saltado a presionar."],
+    errores: ["Rotar todos a la vez al mismo sitio.", "Pasar y quedarse.", "Cortar sin mirar si queda alguien atrás."],
     ejercicios: ["tac-rotacion-40", "jue-4v4-condicionado"],
+    sistema: {
+      organizacion: "Cuatro jugadores en línea o en un rombo bajo, sin pívot fijo: cualquiera puede ocupar cualquier puesto en cada momento.",
+      responsabilidades: [
+        "Todos: pasar y moverse, ocupar el espacio que deja el compañero y defender en cuanto se pierde el balón.",
+        "El más retrasado en cada momento hace de cierre: da equilibrio y es el primer defensor.",
+        "Los de banda atacan la espalda de su defensor con desmarques de ruptura.",
+      ],
+      rotaciones: "Constantes: quien pasa corta hacia la portería o hacia la banda y otro ocupa su sitio, como un carrusel que no se detiene.",
+      ventajas: [
+        "Vacía el centro: sin pívot, los defensores no tienen una referencia fija que marcar.",
+        "Cada corte puede crear un espacio a la espalda de la defensa.",
+        "Todos están cerca del balón para ayudar si se pierde.",
+      ],
+      desventajas: [
+        "Exige mucha movilidad y que todos entiendan cuándo cortar.",
+        "Sin referencia arriba, cuesta terminar contra una defensa cerrada y paciente.",
+        "Si se rota mal, quedan huecos atrás y el rival contraataca.",
+      ],
+      comoAtacar: [
+        "Pasa y corta: quien pasa ataca el espacio y otro ocupa su sitio.",
+        "Busca la espalda del defensor que salta a presionar.",
+        "Mantén siempre a uno por detrás del balón como seguridad.",
+      ],
+      comoDefenderlo: [
+        "Defensa individual con ayudas: sigue al que corta y comunica cada cambio de marca.",
+        "Cierra el centro y deja que circulen por fuera, lejos de tu portería.",
+        "No persigas al que corta si te quedas sin cobertura: entrega la marca a un compañero.",
+      ],
+    },
   },
   "cobertura-2v2": {
     tipo: "defensa",
@@ -215,16 +259,77 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
   "sistema-31": {
     tipo: "sistema",
     objetivo: "Usar al pívot como referencia para hundir a la defensa y llegar desde atrás.",
-    claves: ["Circular hasta abrir el pase al pívot.", "El que llega y el ala contraria se mueven a la vez."],
-    errores: ["Pasar al pívot sin apoyo cercano.", "Nadie queda por detrás tras el pase."],
-    ejercicios: ["jue-pivot-apoyo", "jue-4v3-superioridad"],
+    claves: ["Circular hasta abrir el pase al pívot.", "El que llega y el ala contraria se mueven a la vez.", "El pase al pívot va tenso y al pie del lado lejano de su defensor."],
+    errores: ["Pasar al pívot sin apoyo cercano.", "Nadie queda por detrás tras el pase.", "Forzar el pase al pívot cuando su defensor lo anticipa."],
+    ejercicios: ["jue-pivot-apoyo", "jue-4v3-superioridad", "piv-espaldas-descarga"],
+    sistema: {
+      organizacion: "Un cierre atrás, dos alas abiertas y un pívot fijo arriba, de espaldas a la portería rival.",
+      responsabilidades: [
+        "Cierre: inicia el juego, da equilibrio y es el último defensor si se pierde el balón.",
+        "Alas: dan amplitud, fijan a sus defensores y atacan el espacio cuando el pívot recibe.",
+        "Pívot: fija a los defensores, recibe de espaldas, protege y decide entre descargar, girarse o buscar el segundo palo.",
+        "Portero: apoyo atrás para reiniciar la jugada.",
+      ],
+      rotaciones: "Pocas: el pívot suele quedarse arriba. Rotan el cierre y las alas con paralelas y diagonales para abrir la línea de pase al pívot.",
+      ventajas: [
+        "Hay una referencia clara arriba: el balón llega rápido a la zona de remate.",
+        "El pívot hunde a la defensa y crea espacio para que lleguen las alas y el cierre.",
+        "Aprovecha a un pívot fuerte de espaldas.",
+      ],
+      desventajas: [
+        "Depende mucho del pívot: si lo anulan, el ataque se vuelve previsible.",
+        "Si se pierde el pase al pívot, hay pocos jugadores por detrás del balón para defender.",
+        "Los apoyos al pívot llegan tarde si las alas no se mueven a la vez.",
+      ],
+      comoAtacar: [
+        "Circula entre el cierre y las alas hasta desequilibrar al defensor del pívot.",
+        "Pasa tenso al pívot y que el ala más cercana llegue enseguida a apoyarle.",
+        "Tras la descarga, remata quien llega de cara; si no, busca el segundo palo con el ala contraria.",
+        "Deja siempre a alguien por detrás del balón.",
+      ],
+      comoDefenderlo: [
+        "Anticipa al pívot por el lado del balón o pégate a él, siempre con un compañero en cobertura.",
+        "Cierra las líneas de pase por dentro y lleva el juego hacia las bandas.",
+        "Si el pívot recibe, no te lances: impide el giro y espera la ayuda.",
+        "Vigila al ala contraria, que llega al segundo palo.",
+      ],
+    },
   },
   "sistema-22": {
     tipo: "sistema",
     objetivo: "Cambiar posiciones en un 2-2 sin perder el reparto en la pista.",
-    claves: ["Corte en diagonal tras pasar.", "El delantero contrario baja a ocupar el sitio libre."],
-    errores: ["Cortar los dos a la vez.", "Quedar tres arriba y uno atrás."],
+    claves: ["Corte en diagonal tras pasar.", "El delantero contrario baja a ocupar el sitio libre.", "Siempre quedan dos atrás y dos arriba."],
+    errores: ["Cortar los dos a la vez.", "Quedar tres arriba y uno atrás.", "Que el delantero no baje y el sitio quede vacío."],
     ejercicios: ["tac-rotacion-40", "jue-3v3-porteros"],
+    sistema: {
+      organizacion: "Dos jugadores atrás y dos adelante, formando un cuadrado en la pista.",
+      responsabilidades: [
+        "Los dos de atrás: inician el juego, dan equilibrio y vigilan el contraataque.",
+        "Los dos de delante: fijan a la defensa, se ofrecen entre líneas y rematan.",
+        "Quien pasa en diagonal corta hacia delante y un delantero baja a ocupar su hueco.",
+      ],
+      rotaciones: "Cortes en diagonal: pase, corte hacia delante y el delantero contrario baja, para que siempre queden dos atrás y dos arriba.",
+      ventajas: [
+        "Reparto equilibrado: dos para atacar y dos para defender.",
+        "Es fácil de entender para empezar a rotar.",
+        "Da seguridad ante el contraataque.",
+      ],
+      desventajas: [
+        "Es más previsible que el 4-0.",
+        "Los dos de arriba pueden quedar aislados si no llegan apoyos.",
+        "Contra una presión alta, los de atrás tienen pocas opciones de pase.",
+      ],
+      comoAtacar: [
+        "Pasa en diagonal y corta: quien pasa ataca el espacio.",
+        "El delantero contrario baja para mantener el cuadrado.",
+        "Cambia de lado rápido para encontrar al delantero libre.",
+      ],
+      comoDefenderlo: [
+        "Presiona a los dos de atrás para que no salgan cómodos.",
+        "Vigila los cortes en diagonal: comunica y entrega las marcas.",
+        "Mantente compacto para que los de arriba no reciban entre líneas.",
+      ],
+    },
   },
   "presion-alta": {
     tipo: "defensa",
@@ -250,9 +355,38 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
   "portero-jugador-5v4": {
     tipo: "sistema",
     objetivo: "Aprovechar la superioridad de cinco contra cuatro sin perder el balón.",
-    claves: ["Circulación paciente hasta que aparezca el segundo palo.", "Tirar solo con ventaja clara."],
-    errores: ["Pérdida en el centro con la portería vacía.", "Tiro lejano con un defensor delante."],
-    ejercicios: ["jue-portero-jugador"],
+    claves: ["Circulación paciente hasta que aparezca el segundo palo.", "Tirar solo con ventaja clara.", "El portero-jugador no arriesga: si no hay pase claro, la devuelve atrás."],
+    errores: ["Pérdida en el centro con la portería vacía.", "Tiro lejano con un defensor delante.", "Pases interiores arriesgados cuando hay uno libre por fuera."],
+    ejercicios: ["jue-portero-jugador", "jue-4v3-superioridad"],
+    sistema: {
+      organizacion: "El portero sale a jugar como quinto jugador de campo: cinco atacantes contra cuatro defensores, a menudo con tres atrás y dos arriba.",
+      responsabilidades: [
+        "Portero-jugador: da una línea de pase segura atrás y no se juega el balón: si no hay pase claro, la devuelve.",
+        "Los de banda: amplitud y llegada al segundo palo.",
+        "El pívot o los de arriba: fijan a los defensores y esperan el pase que deja a uno libre.",
+      ],
+      rotaciones: "Muy pocas: cada uno mantiene su sitio y el balón circula rápido de un lado a otro hasta que aparece el jugador libre.",
+      ventajas: [
+        "Siempre hay un atacante más que defensores.",
+        "Obliga a la defensa a bascular sin descanso y la desgasta.",
+        "Sirve para remontar en los minutos finales.",
+      ],
+      desventajas: [
+        "La portería queda vacía: una pérdida o un rechace puede acabar en gol desde lejos.",
+        "Exige pases precisos y mucha paciencia.",
+        "Si el rival roba, hay que replegar muy rápido o volver a meter al portero.",
+      ],
+      comoAtacar: [
+        "Circula rápido hasta que un defensor tenga que elegir entre dos atacantes.",
+        "Busca al libre del lado contrario y llega al segundo palo.",
+        "Tira solo con ventaja clara y con alguien preparado para el rechace.",
+      ],
+      comoDefenderlo: [
+        "Defiende en rombo o en cuadrado, cerrando el centro y la zona de remate.",
+        "Presiona solo los pases lentos o los controles malos, todos a la vez.",
+        "Al robar, mira la portería vacía, pero tira solo si la línea está limpia.",
+      ],
+    },
   },
 };
 

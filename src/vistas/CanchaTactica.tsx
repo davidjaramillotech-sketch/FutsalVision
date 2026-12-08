@@ -13,6 +13,7 @@ import { ESCENAS, escenasPara, type Escena } from "@/domain/escenas";
 import {
   agruparPorTipo,
   FICHAS_TACTICAS,
+  type FichaSistema,
   NOMBRE_GRUPO_JUGADA,
   NOMBRE_TIPO_JUGADA,
   ORDEN_TIPOS_JUGADA,
@@ -208,6 +209,8 @@ function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
         </div>
       </div>
 
+      {ficha.sistema ? <SistemaCompleto s={ficha.sistema} /> : null}
+
       <h3 className="titular mt-6 mb-2 text-2xl">Practícala</h3>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {ejercicios.map((e) => (
@@ -217,5 +220,40 @@ function Jugada({ escena, posible }: { escena: Escena; posible: boolean }) {
         ))}
       </ul>
     </Seccion>
+  );
+}
+
+/** El sistema entero (lote 69): organización, papeles, rotaciones, ventajas y desventajas, y cómo atacar con él y defenderlo. */
+function SistemaCompleto({ s }: { s: FichaSistema }) {
+  const lista = (titulo: string, xs: readonly string[]) => (
+    <div>
+      <h4 className="text-lg font-semibold">{titulo}</h4>
+      <ul className="max-w-prose list-disc space-y-1 pl-5">
+        {xs.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <div className="mt-6" data-sistema>
+      <h3 className="titular text-2xl">El sistema, entero</h3>
+      <p className="max-w-prose">
+        <span className="font-semibold">Organización: </span>
+        {s.organizacion}
+      </p>
+      <p className="mt-2 max-w-prose">
+        <span className="font-semibold">Rotaciones: </span>
+        {s.rotaciones}
+      </p>
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+        {lista("Qué hace cada uno", s.responsabilidades)}
+        {lista("Ventajas", s.ventajas)}
+        {lista("Desventajas", s.desventajas)}
+        {lista("Cómo atacar con él", s.comoAtacar)}
+        {lista("Cómo defenderlo si lo usa el rival", s.comoDefenderlo)}
+      </div>
+      <p className="mt-3 text-sm">Práctica de campo: depende del rival, del marcador y de tus jugadores; no hay un sistema mejor para todo.</p>
+    </div>
   );
 }
