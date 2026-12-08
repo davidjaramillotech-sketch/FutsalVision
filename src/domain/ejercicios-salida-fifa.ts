@@ -14,7 +14,7 @@ export const SALIDA_FIFA: Ejercicio[] = [
     id: "jue-salida-tres-pases-bloqueo",
     titulo: "Salida por mitades: tres pases y un bloqueo antes de buscar al pívot",
     categoria: "tactica",
-    temas: ["tac-salida-presion", "tac-combinaciones", "hab-bajo-presion", "por-juego-pies"],
+    temas: ["tac-salida-presion", "tac-combinaciones", "hab-bajo-presion", "por-juego-pies", "tac-pivot"],
     etiquetas: ["salida de balón", "bloqueo", "tres pases", "pívot", "presión", "portero"],
     espacio: "Pista completa: la línea de medio campo separa las dos mitades",
     alternativaIndividual:

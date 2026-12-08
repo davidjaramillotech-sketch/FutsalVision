@@ -142,7 +142,7 @@ export const PRESION_FIFA: Ejercicio[] = [
     id: "jue-pivot-salida-por-zonas",
     titulo: "El pívot como salida por zonas: del portero a la portería rival",
     categoria: "tactica",
-    temas: ["tac-salida-presion", "tac-combinaciones", "hab-proteccion", "por-juego-pies"],
+    temas: ["tac-salida-presion", "tac-combinaciones", "hab-proteccion", "por-juego-pies", "tac-pivot"],
     etiquetas: ["pívot", "superar la presión", "tres zonas", "primer toque"],
     espacio: "Pista completa dividida en tres franjas",
     alternativaIndividual: SOLO,

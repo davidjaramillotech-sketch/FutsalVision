@@ -495,3 +495,27 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - A los apoyos, la contención y el balón parado les falta una situación.
   - La técnica individual (pase, control, recepción, regate y protección) no tiene ningún ejercicio de nivel avanzado. Se deja anotado para un lote de técnica.
 - **Pruebas:** `cobertura.test.ts` fija los 17 huecos conocidos. Cerrar uno obliga a quitarlo de la lista, y abrir uno nuevo hace fallar la prueba.
+
+## Lote 52: el pívot, en ataque y en defensa — cerrado (2026-12-07)
+
+- **Causa del hueco:** las competencias «Juego con pívot» y «Defensa del pívot» no tenían ningún tema de ejercicio, porque no existía en la taxonomía. Ya había dos ejercicios de pívot, pero contaban para otras competencias.
+- **Taxonomía:** temas nuevos `tac-pivot` y `def-pivot`, en el área Táctica y en los fundamentos Táctica y Defensa. Es un cambio aditivo: no toca ids de ejercicios ni datos guardados.
+- **Reetiquetado:**
+  - «El pívot de espaldas» y «Defender al pívot con ayuda» pasan a tener el tema de pívot como principal. Siguen en el área Táctica.
+  - Las dos salidas con pívot de los planes de la FIFA lo añaden como tema secundario.
+- **Cuatro ejercicios nuevos con esquema, para completar la progresión de cada lado:**
+  - **Ataque, iniciación, 2 personas** (o solo contra la pared): recibir de espaldas, proteger y dejar de cara.
+  - **Ataque, avanzado, 5 + portero:** el pívot lee a su defensor y decide entre girarse, dejar de cara o poner el balón al segundo palo.
+  - **Defensa, iniciación, 3 personas:** marcar de espaldas sin dejar girar, con el antebrazo apoyado y sin empujar.
+  - **Defensa, avanzado, 6 + portero:** anticipar solo con cobertura. Es la transferencia a la cancha de las situaciones gemelas del lote 39 y la ficha remite a ellas.
+- **Cobertura real:** «Juego con pívot» y «Defensa del pívot» pasan de 0 a 3 ejercicios principales, en los tres niveles y con demostración. Salen de los huecos conocidos, que bajan de 17 a 15.
+- **Pruebas:**
+  - Las reglas de calidad de los esquemas detectaron, en mis primeros dibujos:
+    - una carrera a 8,75 m/s;
+    - distancias entre personas por debajo del mínimo para no solaparse;
+    - un defensor que esprintaba de lado;
+    - dos pases que atravesaban al defensor del ala.
+    Todo quedó corregido.
+  - 2633 unitarias en verde; tsc y ESLint limpios.
+  - Build y e2e `aprendizaje`, `ruta-competencias` y `demostraciones` 34/34 con 1 worker.
+  - Capturas en móvil sin errores de consola.

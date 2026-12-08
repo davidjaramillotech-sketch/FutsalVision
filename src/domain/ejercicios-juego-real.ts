@@ -84,7 +84,7 @@ export const JUEGO_REAL: Ejercicio[] = [
     id: "jue-pivot-apoyo",
     titulo: "El pívot de espaldas: girar o descargar",
     categoria: "tactica",
-    temas: ["tac-combinaciones", "hab-proteccion", "hab-giros", "tiro-espacio-reducido"],
+    temas: ["tac-pivot", "tac-combinaciones", "hab-proteccion", "hab-giros", "tiro-espacio-reducido"],
     etiquetas: ["pívot", "de espaldas", "descarga", "1 contra 1 ofensivo"],
     espacio: "Media pista con una portería",
     alternativaIndividual: "Sin pasador ni defensor no hay situación de pívot. Otro trabajo: protege y gira con la suela alrededor de un cono y remata a portería vacía.",

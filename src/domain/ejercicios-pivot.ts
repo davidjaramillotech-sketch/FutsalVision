@@ -1,0 +1,181 @@
+import type { Ejercicio } from "./types";
+
+/**
+ * Lote 52: el pívot, en ataque y en defensa. Completa la progresión alrededor de los dos ejercicios que ya había
+ * («El pívot de espaldas: girar o descargar» y «Defender al pívot con ayuda», de nivel intermedio): una base
+ * de iniciación para pocas personas y un reto avanzado que exige decidir. Práctica de campo [P] con S3 como
+ * referencia general de juego; sin revisión de un entrenador titulado.
+ */
+
+const TOBILLO = {
+  riesgo: "Torcedura de tobillo o sobrecarga de rodilla al girar con el defensor pegado",
+  precaucion: "Calentad antes; la primera serie, con el defensor sin entrar al balón; giros con pasos cortos.",
+};
+const CONTACTO = {
+  riesgo: "Golpes en la espalda o en la cara con el contacto entre pívot y defensor",
+  precaucion: "Contacto solo con el antebrazo apoyado en la espalda, sin empujar ni agarrar; nada de codos.",
+};
+const PORTERO = {
+  riesgo: "Choque con el portero en los remates cerca del área",
+  precaucion: "El portero avisa en voz alta cuando sale; quien remata no entra en plancha.",
+};
+
+export const EJERCICIOS_PIVOT: Ejercicio[] = [
+  {
+    id: "piv-espaldas-descarga",
+    titulo: "Pívot en parejas: recibir de espaldas, proteger y dejar de cara",
+    categoria: "tactica",
+    temas: ["tac-pivot", "hab-proteccion", "pas-primera"],
+    etiquetas: ["pívot", "de espaldas", "proteger", "dejar de cara", "parejas"],
+    espacio: "Unos 12 × 8 metros",
+    alternativaIndividual:
+      "Solo: pasa contra una pared desde 5 metros, date la vuelta y recibe de espaldas con un cono detrás; protege con la planta y vuelve a pasar a la pared.",
+    varianteGrupal: "Con tres: el tercero, de pie detrás del pívot, apoya el antebrazo en su espalda sin entrar al balón.",
+    posiciones: ["pivot"],
+    nivel: "iniciacion",
+    intensidad: "baja",
+    objetivo: "Recibir de espaldas sin perder el balón: cuerpo entre el defensor y el balón, control con la planta y pase de cara al compañero.",
+    explicacion: [
+      "El pívot se coloca de espaldas a la portería imaginaria, con un cono medio metro detrás que hace de defensor.",
+      "El compañero, a unos 6 metros, le pasa raso y tenso al pie.",
+      "El pívot recibe con la planta del pie más lejano al cono, con las rodillas flexionadas y el cuerpo entre el cono y el balón.",
+      "Mientras tanto, el pasador se abre un par de metros hacia un lado.",
+      "El pívot le deja el balón de cara, con el interior y sin girarse, para que llegue de frente.",
+      "Diez repeticiones y cambiad los papeles.",
+    ],
+    material: ["balon", "conos"],
+    participantes: { minCampo: 2, minPorteros: 0 },
+    dosis: { series: 3, reps: 10, segundosPorRep: 8, descansoSeg: 60 },
+    zonasCarga: ["rodilla", "tobillo"],
+    erroresFrecuentes: [
+      "Recibir con las piernas rectas: cualquier empujón te desequilibra. Corrección: rodillas flexionadas y peso repartido.",
+      "Controlar con el pie del lado del cono, que es el que alcanzaría el defensor. Corrección: con el pie más lejano.",
+      "Dejar el balón detrás del pasador, que tiene que frenar. Corrección: pásalo hacia donde va, por delante.",
+    ],
+    progresion: "El tercero hace de defensor activo: puede entrar al balón si el control se separa del pie.",
+    regresion: "Pase con la mano a ras de suelo y control sin defensor.",
+    adaptacionFatiga: "Dos series de ocho y descansos de 90 segundos.",
+    riesgos: [CONTACTO, TOBILLO],
+    multimedia: { demos: ["piv-espaldas-descarga"] },
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "piv-girar-o-dejar",
+    titulo: "El pívot decide: girarse, dejar de cara o buscar el segundo palo",
+    categoria: "tactica",
+    temas: ["tac-pivot", "tiro-segundo-palo", "hab-giros", "tac-combinaciones"],
+    etiquetas: ["pívot", "decidir", "girarse", "segundo palo", "dejar de cara"],
+    espacio: "Media pista con una portería",
+    alternativaIndividual:
+      "No se puede hacer solo: la decisión depende del defensor y de los compañeros. Otro trabajo: «Pívot en parejas» contra la pared.",
+    varianteGrupal: "Con un tercer defensor que ayuda en el segundo palo: el pívot tiene que leer también esa ayuda.",
+    posiciones: ["pivot", "ala"],
+    nivel: "avanzado",
+    intensidad: "media",
+    objetivo: "Que el pívot lea a su defensor al recibir: girarse si le deja espacio, y si no, proteger y dejar de cara o poner el balón al segundo palo.",
+    explicacion: [
+      "Media pista con portero. Tres atacantes: dos alas abiertas y el pívot de espaldas cerca del área. Dos defensores: uno sobre el ala con balón y otro sobre el pívot.",
+      "El ala pasa al pívot. Antes de recibir, el pívot nota con la espalda dónde está su defensor.",
+      "Si el defensor está separado, se gira y tira.",
+      "Si está pegado, protege y elige: dejar de cara al ala que pasó o poner el balón en el segundo palo, donde llega el ala contraria.",
+      "El ala contraria arranca hacia el segundo palo en cuanto sale el pase al pívot, no cuando ya ha recibido.",
+      "Si roban, la defensa gana el punto conduciendo hasta el medio campo. Cambiad los papeles cada cinco ataques.",
+    ],
+    material: ["balon", "porteria"],
+    participantes: { minCampo: 5, minPorteros: 1 },
+    dosis: { series: 3, reps: 5, segundosPorRep: 15, descansoSeg: 75 },
+    zonasCarga: ["rodilla", "tobillo", "ingle"],
+    erroresFrecuentes: [
+      "Girarse siempre, aunque el defensor esté pegado: el balón se pierde. Corrección: si notas el contacto, protege y suelta.",
+      "El ala contraria llega tarde al segundo palo porque espera a ver el pase. Corrección: arranca cuando sale el pase al pívot.",
+      "Dejar de cara a un compañero parado. Corrección: solo a quien llega de frente y con espacio para tirar.",
+    ],
+    progresion: "El defensor del pívot decide en cada ataque si se pega o se separa, sin avisar.",
+    regresion: "El defensor del pívot no puede robar: solo marca, para practicar la lectura sin perder el balón.",
+    adaptacionFatiga: "Tres ataques por serie y más descanso; el defensor del pívot, sin disputas fuertes.",
+    riesgos: [CONTACTO, TOBILLO, PORTERO],
+    multimedia: { demos: ["piv-girar-o-dejar"] },
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "piv-def-marcar-espaldas",
+    titulo: "Marcar al pívot de espaldas: no dejarle girar",
+    categoria: "tactica",
+    temas: ["def-pivot", "def-posicion", "def-1v1"],
+    etiquetas: ["pívot", "marca", "de espaldas", "brazo de contacto", "sin girar"],
+    espacio: "Unos 14 × 10 metros con una puerta de conos de 2 metros",
+    alternativaIndividual:
+      "No se puede hacer solo: hace falta alguien a quien marcar. Otro trabajo: «Perfil defensivo y desplazamientos» y la situación «Defiendes al pívot» en Cancha y táctica.",
+    varianteGrupal: "Con cuatro: un segundo pasador en la otra banda obliga al defensor a moverse con el balón.",
+    posiciones: ["cierre", "pivot"],
+    nivel: "iniciacion",
+    intensidad: "media",
+    objetivo: "Marcar al pívot de espaldas sin dejarle girar: detrás, medio paso hacia el balón, con el antebrazo apoyado y sin entrar a destiempo.",
+    explicacion: [
+      "Un pasador, un pívot de espaldas a una puerta de dos conos y un defensor detrás del pívot.",
+      "El defensor se coloca medio paso hacia el lado del balón y apoya el antebrazo en la espalda del pívot, sin agarrar.",
+      "El pasador da el balón al pívot, que intenta girarse y cruzar la puerta de conos conduciendo.",
+      "El defensor se desplaza con él, siempre entre el pívot y la puerta, y solo entra al balón si se le separa del pie.",
+      "Si el pívot cruza la puerta, punto para él; si devuelve el balón o lo pierde, punto para la defensa.",
+      "Seis acciones y rotad los tres papeles.",
+    ],
+    material: ["balon", "conos"],
+    participantes: { minCampo: 3, minPorteros: 0 },
+    dosis: { series: 3, reps: 6, segundosPorRep: 10, descansoSeg: 60 },
+    zonasCarga: ["tobillo", "rodilla", "cadera"],
+    erroresFrecuentes: [
+      "Pegarse tanto que el pívot gira apoyándose en ti. Corrección: un antebrazo de distancia.",
+      "Meter la pierna por un lado: el pívot se gira por el otro. Corrección: entra solo si el balón se separa del pie.",
+      "Agarrar la camiseta o empujar. Corrección: contacto solo para saber dónde está; empujar es falta.",
+    ],
+    progresion: "El pívot puede pedir el balón al espacio, por detrás del defensor.",
+    regresion: "El pívot tiene dos segundos para girarse y el defensor no puede entrar al balón.",
+    adaptacionFatiga: "Cuatro acciones por serie y el pívot sin conducir después de girarse.",
+    riesgos: [CONTACTO, TOBILLO],
+    multimedia: { demos: ["piv-def-marcar-espaldas"] },
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "piv-def-anticipar-cobertura",
+    titulo: "Anticipar al pívot solo con cobertura",
+    categoria: "tactica",
+    temas: ["def-pivot", "def-robo", "def-basculacion"],
+    etiquetas: ["pívot", "anticipar", "cobertura", "cierre", "comunicación"],
+    espacio: "Media pista con una portería",
+    alternativaIndividual:
+      "No se puede hacer solo. Otro trabajo: las situaciones «Anticipar al pívot, con cobertura» y «sin cobertura» de Cancha y táctica, que muestran la misma jugada con los dos desenlaces.",
+    varianteGrupal: "Con cuatro atacantes, el cierre también tiene que vigilar al ala contraria y la cobertura no siempre llega.",
+    posiciones: ["cierre", "ala"],
+    nivel: "avanzado",
+    intensidad: "media",
+    objetivo:
+      "Decidir si adelantarse al pase al pívot según haya o no un compañero cubriendo detrás: anticipar solo con cobertura y quedarse pegado sin ella.",
+    explicacion: [
+      "Media pista con portero. Tres atacantes (dos alas y el pívot) contra tres defensores: uno sobre el ala con balón, otro sobre el pívot y el cierre.",
+      "Antes de cada ataque, el entrenador o un compañero indica al cierre si cubre detrás del pívot o si se va a marcar al ala contraria.",
+      "Con cobertura, el cierre lo dice en voz alta («¡Tengo!») y el defensor del pívot se adelanta a cortar el pase.",
+      "Sin esa señal, el defensor del pívot se queda pegado a su espalda y no le deja girarse.",
+      "Si el pívot recibe y se gira, el cierre le sale de frente; si no hay cierre, el defensor aguanta y espera la ayuda.",
+      "La defensa gana robando o si el pívot tiene que devolver atrás. Cambiad los papeles cada cinco ataques.",
+    ],
+    material: ["balon", "porteria"],
+    participantes: { minCampo: 6, minPorteros: 1 },
+    dosis: { series: 3, reps: 5, segundosPorRep: 15, descansoSeg: 75 },
+    zonasCarga: ["tobillo", "rodilla"],
+    erroresFrecuentes: [
+      "Adelantarse sin mirar quién hay detrás. Corrección: antes del pase, una mirada o la voz del cierre.",
+      "El cierre cubre en silencio y el defensor no lo sabe. Corrección: si cubres, dilo («¡Tengo!»).",
+      "Anticipar tarde, cuando el pase ya ha salido: el pívot recibe y se gira. Corrección: sal cuando el ala levanta la cabeza para pasar.",
+    ],
+    progresion: "Sin señal previa: el cierre decide en cada ataque si cubre o marca al ala contraria, y la defensa lee su decisión.",
+    regresion: "Siempre con cobertura, para practicar solo el momento de salir a anticipar.",
+    adaptacionFatiga: "Tres ataques por serie; los atacantes sin finalizar después de girarse.",
+    riesgos: [CONTACTO, TOBILLO, PORTERO],
+    multimedia: { demos: ["piv-def-anticipar-cobertura"] },
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+];

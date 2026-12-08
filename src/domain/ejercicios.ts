@@ -15,6 +15,7 @@ import { SUPERFICIES_SAQUES } from "./ejercicios-superficies-saques";
 import { TIRO_SUPERFICIES } from "./ejercicios-tiro-superficies";
 import { PRESION_FIFA } from "./ejercicios-presion-fifa";
 import { SALIDA_FIFA } from "./ejercicios-salida-fifa";
+import { EJERCICIOS_PIVOT } from "./ejercicios-pivot";
 import { PORTERO_FIFA } from "./ejercicios-portero-fifa";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
 
@@ -934,6 +935,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...TIRO_SUPERFICIES,
   ...PRESION_FIFA,
   ...SALIDA_FIFA,
+  ...EJERCICIOS_PIVOT,
   ...PORTERO_FIFA,
 ];
 

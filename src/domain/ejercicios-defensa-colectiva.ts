@@ -195,7 +195,7 @@ export const DEFENSA_COLECTIVA: Ejercicio[] = [
     id: "def-pivot",
     titulo: "Defender al pívot con ayuda",
     categoria: "tactica",
-    temas: ["def-posicion", "def-1v1", "tac-defensa"],
+    temas: ["def-pivot", "def-posicion", "def-1v1", "tac-defensa"],
     etiquetas: ["pívot", "marca por detrás", "ayuda", "cobertura"],
     espacio: "Media pista con una portería",
     alternativaIndividual: SOLO,

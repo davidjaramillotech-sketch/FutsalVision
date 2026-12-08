@@ -10,7 +10,6 @@ import { COMPETENCIAS } from "@/domain/competencias";
 const HUECOS_CONOCIDOS: Record<string, string[]> = {
   "ata-apoyos": ["sin-situacion"],
   "ata-amplitud-profundidad": ["pocos-ejercicios", "sin-progresion"],
-  "ata-pivot": ["sin-ejercicios"],
   "ata-rotaciones": ["pocos-ejercicios", "sin-progresion"],
   "ata-balon-parado": ["sin-progresion", "sin-situacion"],
   "def-contencion": ["sin-situacion"],
@@ -19,7 +18,6 @@ const HUECOS_CONOCIDOS: Record<string, string[]> = {
   "def-repliegue": ["pocos-ejercicios"],
   "def-interceptacion": ["pocos-ejercicios", "sin-progresion"],
   "def-inferioridad": ["pocos-ejercicios", "sin-progresion"],
-  "def-pivot": ["sin-ejercicios"],
   "por-desplazamientos": ["sin-leccion"],
   "por-blocaje": ["sin-leccion"],
   "por-salidas": ["pocos-ejercicios"],

@@ -59,12 +59,12 @@ export const FUNDAMENTOS: readonly Fundamento[] = [
   {
     id: "defensa", nombre: "Defensa", corto: "Defensa", grupo: "equipo", area: "tactica",
     descripcion: "Individual y colectiva: posición, temporizar, robar, 1 contra 1, basculación, coberturas, repliegue y presión.",
-    temas: ["def-posicion", "def-temporizar", "def-robo", "def-1v1", "tac-defensa", "def-basculacion", "def-repliegue", "def-presion", "def-inferioridad"],
+    temas: ["def-posicion", "def-temporizar", "def-robo", "def-1v1", "tac-defensa", "def-basculacion", "def-repliegue", "def-presion", "def-inferioridad", "def-pivot"],
   },
   {
     id: "tactica", nombre: "Táctica", corto: "Táctica", grupo: "equipo", area: "tactica",
     descripcion: "Paredes, desmarques, rotaciones y transiciones con compañeros.",
-    temas: ["tac-combinaciones", "tac-rotaciones", "tac-transiciones", "tac-defensa"],
+    temas: ["tac-combinaciones", "tac-rotaciones", "tac-transiciones", "tac-defensa", "tac-pivot"],
   },
   {
     id: "juego", nombre: "Juego real", corto: "Juego real", grupo: "equipo", area: "tactica",
