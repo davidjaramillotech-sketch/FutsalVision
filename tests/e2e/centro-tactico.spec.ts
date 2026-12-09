@@ -229,3 +229,18 @@ test("«¿Seguir en 4-0 o meter un pívot?» muestra la consecuencia y enlaza el
   await page.getByText("Que un compañero entre como pívot entre los defensores", { exact: true }).click();
   await expect(page.getByText(/tiras con espacio/i).first()).toBeVisible();
 });
+
+test("las organizaciones defensivas tienen ficha en Conceptos y la cancha las enlaza (lote 78)", async ({ page }) => {
+  await page.goto("/cancha?jugada=basculacion-bloque");
+  const enlace = page.locator("[data-defensas-jugada] a", { hasText: "Defensa zonal" });
+  await expect(enlace).toHaveAttribute("href", "/conceptos#defensa-zonal");
+  await page.goto("/conceptos#defensa-zonal");
+  const ficha = page.locator('[data-defensa="zonal"]');
+  await expect(ficha.getByRole("heading", { name: "Defensa zonal" })).toBeVisible();
+  await ficha.getByText("Desde el otro lado: cómo atacarla, y cómo se adapta la defensa").click();
+  await expect(ficha.getByText("Mover el balón rápido de lado a lado: la zona tarda en bascular.")).toBeVisible();
+  await expect(page.locator('[data-defensa="presion-alta"]').getByText("Variante: altura de la defensa")).toBeVisible();
+  const r = await new AxeBuilder({ page }).include("#defensas").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { casoPorId } from "@/domain/casos-tacticos";
+import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
 import { participantesDeConsulta, responder, type ContextoAsistente, type Respuesta } from "@/domain/asistente";
 import { CONCEPTOS } from "@/domain/conceptos";
 import { SITUACIONES } from "@/domain/decisiones";
@@ -33,7 +34,7 @@ function existe(href: string): boolean {
   const q = href.includes("?") ? new URLSearchParams(href.split("?")[1]) : undefined;
   if (ruta.startsWith("/biblioteca/")) return EJERCICIOS.some((e) => e.id === ruta.slice(12));
   if (ruta.startsWith("/lecciones/")) return Boolean(leccionPorId(ruta.slice(11)));
-  if (ruta === "/conceptos") return CONCEPTOS.some((c) => c.id === ancla);
+  if (ruta === "/conceptos") return CONCEPTOS.some((c) => c.id === ancla) || FICHAS_DEFENSIVAS.some((f) => `defensa-${f.id}` === ancla);
   if (ruta === "/rutas" && ancla) return RUTAS_APRENDIZAJE.some((r) => `ruta-${r.id}` === ancla);
   if (ruta === "/cancha" && q?.get("jugada")) return Boolean(escenaPorId(q.get("jugada")!));
   if (ruta === "/cancha" && q?.get("situacion")) return SITUACIONES.some((s) => s.id === q.get("situacion"));
@@ -222,5 +223,25 @@ describe("entrenador offline: casos de equipos reales (lote T9)", () => {
 
   it("las preguntas de siempre no cambian: «soy pívot» sigue dando la ruta", () => {
     expect(responder("Soy pívot", ctx()).tipo).toBe("ruta");
+  });
+});
+
+describe("entrenador offline: organizaciones defensivas (lote 78)", () => {
+  const hrefs = (q: string) => responder(q, ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+
+  it("«¿Cuál es la diferencia entre defensa individual y zonal?» compara las dos fichas", () => {
+    const r = responder("¿Cuál es la diferencia entre defensa individual y zonal?", ctx());
+    expect(r.tipo).toBe("comparacion");
+    expect(hrefs("¿Cuál es la diferencia entre defensa individual y zonal?")).toEqual(expect.arrayContaining(["/conceptos#defensa-individual", "/conceptos#defensa-zonal"]));
+  });
+
+  it("«¿Cómo atacar una defensa mixta?» explica cómo atacarla", () => {
+    const r = responder("¿Cómo atacar una defensa mixta?", ctx());
+    expect(hrefs("¿Cómo atacar una defensa mixta?")[0]).toBe("/conceptos#defensa-mixta");
+    expect(r.texto.join(" ")).toMatch(/Cómo atacarla/);
+  });
+
+  it("«¿Cómo defender un portero-jugador?» trae la ficha de esa defensa", () => {
+    expect(hrefs("¿Cómo defender un portero-jugador?")).toContain("/conceptos#defensa-portero-jugador");
   });
 });

@@ -8,6 +8,7 @@ import { ESCENAS } from "./escenas";
 import { NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "./etiquetas";
 import { NOMBRE_TIPO_DATO, informeEvaluacion } from "./evaluacion-jugador";
 import { CASOS_TACTICOS, type CasoTactico, casosDeEquipo, equiposMencionados, resumenDeCaso, textoDeCaso } from "./casos-tacticos";
+import { FICHAS_DEFENSIVAS, enlaceDefensa } from "./defensas";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
 import { FUENTES } from "./fuentes";
 import { FUNDAMENTOS, type IdFundamento } from "./fundamentos";
@@ -172,6 +173,12 @@ function indice(): Doc[] {
     ...COMPETENCIAS.map((c): Doc => ({
       tipo: "competencia", id: c.id, titulo: c.nombre, href: "/academia", resumen: c.observable,
       campos: [[n(c.nombre), 3], [n(...c.temas.map((t) => TEMAS[t]?.nombre)), 2], [n(c.observable), 1]],
+    })),
+    // Organizaciones defensivas (lote 78), como conceptos: su ancla está en Conceptos.
+    ...FICHAS_DEFENSIVAS.map((f): Doc => ({
+      tipo: "concepto", id: `defensa-${f.id}`, titulo: f.nombre, href: enlaceDefensa(f.id),
+      resumen: `${f.resumen} ${f.organizacion} Cómo atacarla: ${f.comoAtacarla.slice(0, 2).join(" ")} Si el rival cambia: ${f.adaptacion[0]}`,
+      campos: [[n(f.nombre), 3], [n(f.resumen, f.impedir), 2], [n(f.organizacion, ...f.claves, ...f.comoAtacarla, ...f.adaptacion), 1]],
     })),
     // Casos de equipos reales (lote T9): el título lleva el equipo y el resumen separa hechos de análisis.
     ...CASOS_TACTICOS.map((c): Doc => ({
@@ -356,9 +363,19 @@ function explicar(consulta: string): Respuesta | null {
   };
   const relacionados = [...relevantes(["jugada", "situacion"], 2), ...relevantes(["ejercicio"], 3)].filter((x) => x.id !== mejor.id);
   const casos = relevantes(["caso"], 2);
+  // Una organización defensiva se explica desde los dos lados (lote 78): si se pregunta cómo atacarla, eso primero.
+  const defensa = mejor.id.startsWith("defensa-") ? FICHAS_DEFENSIVAS.find((f) => `defensa-${f.id}` === mejor.id) : undefined;
+  const quiereAtacarla = /atac|superar|vencer|romper|contrarrest/.test(normalizar(consulta));
+  const texto = defensa
+    ? [
+        `${defensa.nombre}: ${defensa.resumen}`,
+        quiereAtacarla ? `Cómo atacarla: ${defensa.comoAtacarla.join(" ")}` : `Organización: ${defensa.organizacion}`,
+        `Si el rival cambia: ${defensa.adaptacion[0]}`,
+      ]
+    : [`${mejor.titulo}: ${recorte(mejor.resumen)}`];
   return respuesta({
     tipo: "explicacion",
-    texto: [`${mejor.titulo}: ${recorte(mejor.resumen)}`],
+    texto,
     bloques: [
       { titulo: "Para entenderlo", enlaces: [enlace(mejor), ...resto.filter((x) => x.tipo !== mejor.tipo || x.puntos >= mejor.puntos * 0.6).slice(0, 2).map(enlace)] },
       ...(relacionados.length ? [{ titulo: "Para verlo y practicarlo", enlaces: relacionados.map(enlace) }] : []),
@@ -371,12 +388,17 @@ function comparar(consulta: string): Respuesta | null {
   const n = normalizar(consulta);
   const m = n.match(/entre (.+?) y (.+?)[?.!]*$/) ?? n.match(/(.+?) (?:o|vs|versus) (.+?)[?.!]*$/);
   if (!m) return null;
-  const partes = [m[1], m[2]].map((p) => buscarEnCatalogo(p, ["concepto", "leccion", "competencia"])[0]);
-  if (partes.some((p) => !p) || partes[0].id === partes[1].id) return null;
+  // «entre defensa individual y zonal»: la segunda parte hereda el sustantivo de la primera (lote 78).
+  const [kw1, kw2] = [palabrasClave(m[1]), palabrasClave(m[2])];
+  const segunda = kw2.length === 1 && kw1.length >= 2 ? `${kw1[0]} ${m[2]}` : m[2];
+  const primera = buscarEnCatalogo(m[1], ["concepto", "leccion", "competencia"])[0];
+  const partes = [primera, buscarEnCatalogo(segunda, ["concepto", "leccion", "competencia"]).find((x) => x.id !== primera?.id)];
+  const ps = partes.filter((p): p is Encontrado => p !== undefined);
+  if (ps.length < 2 || ps[0].id === ps[1].id) return null;
   return respuesta({
     tipo: "comparacion",
-    texto: partes.map((p) => `${p.titulo}: ${recorte(p.resumen, 180)}`),
-    bloques: [{ titulo: "Compáralos con calma", enlaces: partes.map(enlace) }],
+    texto: ps.map((p) => `${p.titulo}: ${recorte(p.resumen, 180)}`),
+    bloques: [{ titulo: "Compáralos con calma", enlaces: ps.map(enlace) }],
     limites: ["La comparación junta las dos definiciones del catálogo; no es una explicación redactada para tu caso."],
   });
 }
@@ -735,7 +757,12 @@ export function responder(consulta: string, ctx: ContextoAsistente): Respuesta {
     if (casos) return casos;
     if (RE.diferencia.test(q)) return comparar(q) ?? explicar(q);
     if (RE.sesion.test(q) && /sesion|rutina|\d+ ?min/.test(q)) return sesion(q, ctx);
-    if (RE.jugada.test(q)) return jugadas(q) ?? explicar(q);
+    if (RE.jugada.test(q)) {
+      // Si un concepto o una lección encajan mucho mejor que cualquier jugada, se explica (lote 78).
+      const [c, j] = [buscarEnCatalogo(q, ["concepto", "leccion"])[0], buscarEnCatalogo(q, ["jugada"])[0]];
+      if (c && (!j || c.puntos > j.puntos * 1.5)) return explicar(q) ?? jugadas(q);
+      return jugadas(q) ?? explicar(q);
+    }
     if (RE.explicar.test(q) && !RE.ejercicios.test(q)) return explicar(q) ?? jugadas(q);
     if (RE.ejercicios.test(q) || participantesDeConsulta(q)) return ejercicios(q, ctx);
     return explicar(q) ?? jugadas(q);

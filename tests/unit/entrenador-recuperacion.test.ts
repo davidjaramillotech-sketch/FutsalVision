@@ -72,6 +72,13 @@ describe("recuperación del entrenador: posiciones, rutas y diferencias con el f
     expect(h).toContain("/cancha?jugada=pivot-baja-y-ruptura");
   });
 
+  it("Gemini recibe la ficha defensiva con cómo atacarla (lote 78)", () => {
+    const d = docs("¿Cómo atacar una defensa mixta?");
+    const f = d.find((x) => x.href === "/conceptos#defensa-mixta")!;
+    expect(f).toBeDefined();
+    expect(f.resumen).toMatch(/Cómo atacarla: /);
+  });
+
   it("todos los enlaces son internos y no se repiten", () => {
     for (const q of ["Quiero aprender a jugar de pívot", "Soy portero y quiero mejorar las salidas", "¿Qué diferencia hay entre el futsal y el fútbol 11?", "Soy cierre"]) {
       const h = hrefs(q);

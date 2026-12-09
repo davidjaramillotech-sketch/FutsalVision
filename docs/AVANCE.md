@@ -975,3 +975,25 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2 en `recorrido-competencia.test.ts`, cuya comprobación de enlaces ahora reconoce los casos y falla ante un enlace de la cancha desconocido.
   - 2 E2E: abrir el caso desde la ruta, y el recorrido con axe.
   - 2941 unitarias; build; E2E `rutas` 12/12, `recorrido` 8/8 y `offline` 22/22. La primera ejecución de `offline` dio 21/22 con un tiempo agotado mientras el equipo se suspendía (registro de Windows); al repetirla con el equipo despierto, 22/22.
+
+## Lote 78: fichas de las organizaciones defensivas — cerrado (2026-12-09)
+
+- **`domain/defensas.ts`** (nuevo y puro): 8 fichas, cada una con su clase visible para no confundir:
+  - Sistemas: individual, zonal y mixta.
+  - Variantes (la altura a la que se aplica un sistema, no otro sistema): presión alta, presión media y bloque bajo.
+  - Situaciones especiales: defensa del portero-jugador y defensa en inferioridad.
+- **Cada ficha incluye:** organización, qué busca impedir, papeles, claves (orientación, distancia, coberturas, permutas, basculación, saltos, segundo palo), señales, errores con su corrección, cómo atacarla (perspectiva del rival), «si el rival cambia», ventajas, riesgos, jugadas, ejercicios y competencias.
+- **Fuentes:** lo que viene de una fuente concreta la cita: pasarse las marcas en la presión (S65), la señal del segundo pase (S65), el 1-3 de Palma (S61), la presión de Argentina (S58) y el desmarque de la RFU (S69). El resto es práctica de campo [P].
+- **Dónde se ve, sin pantallas nuevas:**
+  - Conceptos: sección «Organizaciones defensivas» con desplegables y acceso desde el índice de tipos.
+  - Cancha: la ficha de cada jugada enlaza «Organización defensiva que se ve aquí».
+- **Entrenadores:**
+  - Las fichas se indexan como conceptos (`/conceptos#defensa-<id>`), sin tipo nuevo en `asistente.ts`.
+  - El entrenador sin conexión explica una defensa desde los dos lados: si se pregunta cómo atacarla, eso va primero.
+  - «Entre defensa individual y zonal» compara ahora las dos fichas: la segunda parte hereda el sustantivo de la primera.
+  - Una pregunta del tipo «cómo atacar…» ya no cae en una jugada poco relacionada cuando un concepto encaja mucho mejor.
+  - Gemini recibe la ficha con «Cómo atacarla».
+- **Pruebas:**
+  - `defensas.test.ts` (12), 3 del asistente y 1 de recuperación.
+  - E2E nuevo en la cancha y en Conceptos, con axe y sin desbordamiento.
+  - 2957 unitarias; build; E2E `centro-tactico` 34/34 y `entrenador` 12/12. Captura móvil revisada.

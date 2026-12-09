@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { CasosReales } from "@/components/CasosReales";
+import { defensasDeJugada, enlaceDefensa } from "@/domain/defensas";
 import { CASOS_TACTICOS, NOMBRE_FASE_CASO, casoPorId, casosDeJugada, type FaseCaso } from "@/domain/casos-tacticos";
 import { useEffect, useState } from "react";
 import { DecideTu } from "@/components/DecideTu";
@@ -217,6 +218,21 @@ function Jugada({ escena, posible, casoAbierto }: { escena: Escena; posible: boo
       </div>
 
       {ficha.sistema ? <SistemaCompleto s={ficha.sistema} /> : null}
+
+      {defensasDeJugada(escena.id).length ? (
+        <p className="mt-4 max-w-prose" data-defensas-jugada>
+          <span className="font-semibold">Organización defensiva que se ve aquí: </span>
+          {defensasDeJugada(escena.id).map((f, i) => (
+            <span key={f.id}>
+              {i > 0 ? ", " : ""}
+              <a href={enlaceDefensa(f.id)} className="font-semibold text-enlace underline underline-offset-4">
+                {f.nombre}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
+      ) : null}
 
       <CasosReales casos={casosDeJugada(escena.id)} abierto={casoAbierto} />
 

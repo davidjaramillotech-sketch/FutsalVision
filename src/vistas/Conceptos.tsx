@@ -5,6 +5,8 @@ import { FichaAprendizaje } from "@/components/Aprendizaje";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Evidencia, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS, NOMBRE_TIPO, type TipoConcepto } from "@/domain/conceptos";
+import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
+import { FichaDefensa } from "@/components/FichaDefensa";
 import { escenaPorId } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
 import { fundamentosDeConcepto, infoFundamento } from "@/domain/fundamentos";
@@ -36,6 +38,11 @@ export function VistaConceptos() {
               </a>
             </li>
           ))}
+          <li>
+            <a href="#defensas" className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-trazo">
+              Organizaciones defensivas <span className="cifra text-enlace">{FICHAS_DEFENSIVAS.length}</span>
+            </a>
+          </li>
         </ul>
       </nav>
       {TIPOS.map((tipo) => (
@@ -72,6 +79,17 @@ export function VistaConceptos() {
           </div>
         </Seccion>
       ))}
+
+      <Seccion titulo="Organizaciones defensivas" ancla="defensas">
+        <p className="mb-3 max-w-prose text-grada-suave">
+          Individual, zonal y mixta son sistemas; la presión alta, la media y el bloque bajo son la altura a la que se aplican; el portero-jugador y la inferioridad, situaciones especiales.
+        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {FICHAS_DEFENSIVAS.map((f) => (
+            <FichaDefensa key={f.id} f={f} />
+          ))}
+        </div>
+      </Seccion>
 
       <Seccion titulo="Fuentes">
         <p className="mb-3 max-w-prose text-grada-suave">
