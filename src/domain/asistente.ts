@@ -8,7 +8,7 @@ import { ESCENAS } from "./escenas";
 import { NOMBRE_MATERIAL, NOMBRE_NIVEL, NOMBRE_POSICION } from "./etiquetas";
 import { NOMBRE_TIPO_DATO, informeEvaluacion } from "./evaluacion-jugador";
 import { CASOS_TACTICOS, type CasoTactico, casosDeEquipo, equiposMencionados, resumenDeCaso, textoDeCaso } from "./casos-tacticos";
-import { FICHAS_DEFENSIVAS, enlaceDefensa } from "./defensas";
+import { FICHAS_DEFENSIVAS, defensasDeJugada, enlaceDefensa } from "./defensas";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
 import { FUENTES } from "./fuentes";
 import { FUNDAMENTOS, type IdFundamento } from "./fundamentos";
@@ -86,7 +86,7 @@ export interface ContextoAsistente {
 export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const VACIAS = new Set(
-  "a al algo como con contra cual cuando de del desde donde el ella en entre es esa ese esta este esto hay la las le lo los me mas mi mis muy no o para pero por que se si sin sobre su sus te tu tus un una uno unos y ya yo quiero puedo puede debo tengo hacer haces hago quieres podria seria favor ayuda ayudame dime explicame explica ensename muestrame mostrar ver quiero mejorar aprender entrenar practicar trabajar ejercicio ejercicios cosa cosas manera forma bien mejor dos tres cuatro cinco seis persona personas jugador jugadores companero companeros solo sola minuto minutos durante hora sesion rutina despues antes ahora luego funciona funcionan funcionar futbol sala futsal tiene tienen hacemos hace haced nuestra nuestro nuestros nuestras vuestra vuestro".split(
+  "a al algo como con contra cual cuando de del desde donde el ella en entre es esa ese esta este esto hay la las le lo los me mas mi mis muy no o para pero por que se si sin sobre su sus te tu tus un una uno unos y ya yo quiero puedo puede debo tengo hacer haces hago quieres podria seria favor ayuda ayudame dime explicame explica ensename muestrame mostrar ver quiero mejorar aprender entrenar practicar trabajar ejercicio ejercicios cosa cosas manera forma bien mejor dos tres cuatro cinco seis persona personas jugador jugadores companero companeros solo sola minuto minutos durante hora sesion rutina despues antes ahora luego funciona funcionan funcionar futbol sala futsal tiene tienen hacemos hace haced nuestra nuestro nuestros nuestras vuestra vuestro estamos somos equipo muchos muchas reacciono practico".split(
     " ",
   ),
 );
@@ -96,6 +96,10 @@ const EXPRESIONES: [RegExp, string][] = [
   [/despues de perder( el balon)?|tras (la )?perdida|al perder( el balon)?/g, "tras perder transicion"],
   [/primer toque/g, "primer toque control orientado"],
   [/de espaldas/g, "de espaldas pivot"],
+  // Lote 87: preguntas de partido dichas con otras palabras.
+  [/nos presionan( arriba| alto)?|presionan (arriba|alto)/g, "salida de presion"],
+  [/perdemos (muchos )?balones en la salida|salir jugando|salida de balon/g, "salida de presion"],
+  [/(con )?uno menos|nos falta uno/g, "inferioridad"],
 ];
 
 /** Palabras que significan lo mismo en el catálogo. */
@@ -103,7 +107,7 @@ const SINONIMOS: Record<string, string> = {
   arquero: "portero", guardameta: "portero", golero: "portero", pivote: "pivot", chut: "tiro", chutar: "tiro", disparo: "tiro",
   disparar: "tiro", disparos: "tiro", tirar: "tiro", rematar: "remate", gambeta: "regate", dribling: "regate", regatear: "regate",
   pasar: "pase", pases: "pase", controlar: "control", recibir: "recepcion", defender: "defensa", presionar: "presion", bascular: "basculacion",
-  cubrir: "cobertura", temporizacion: "temporizar", replegar: "repliegue",
+  cubrir: "cobertura", temporizacion: "temporizar", replegar: "repliegue", defendemos: "defensa", defiendo: "defensa",
 };
 
 const formas = (p: string) => {
@@ -365,7 +369,7 @@ function explicar(consulta: string): Respuesta | null {
   const casos = relevantes(["caso"], 2);
   // Una organización defensiva se explica desde los dos lados (lote 78): si se pregunta cómo atacarla, eso primero.
   const defensa = mejor.id.startsWith("defensa-") ? FICHAS_DEFENSIVAS.find((f) => `defensa-${f.id}` === mejor.id) : undefined;
-  const quiereAtacarla = /atac|superar|vencer|romper|contrarrest/.test(normalizar(consulta));
+  const quiereAtacarla = /atac|superar|vencer|romper|contrarrest|(uso|usar|jugar|juego) contra|contra (una|la|el) /.test(normalizar(consulta));
   const texto = defensa
     ? [
         `${defensa.nombre}: ${defensa.resumen}`,
@@ -373,12 +377,17 @@ function explicar(consulta: string): Respuesta | null {
         `Si el rival cambia: ${defensa.adaptacion[0]}`,
       ]
     : [`${mejor.titulo}: ${recorte(mejor.resumen)}`];
+  // Se pregunta cómo defender una jugada de ataque (lote 87): se dice y se añaden las lecciones de defensa.
+  const defenderAtaque = /defien|defend|parar|frenar/.test(normalizar(consulta)) && mejor.tipo === "jugada" && FICHAS_TACTICAS[mejor.id]?.tipo !== "defensa";
+  const deDefensa = defenderAtaque ? buscarEnCatalogo(`defensa ${consulta}`, ["leccion"]).slice(0, 2) : [];
+  if (defenderAtaque) texto.unshift("La app no tiene todavía una jugada de cómo defender esto. Esta muestra cómo se ataca: entenderla es el primer paso para defenderla.");
   return respuesta({
     tipo: "explicacion",
     texto,
     bloques: [
       { titulo: "Para entenderlo", enlaces: [enlace(mejor), ...resto.filter((x) => x.tipo !== mejor.tipo || x.puntos >= mejor.puntos * 0.6).slice(0, 2).map(enlace)] },
       ...(relacionados.length ? [{ titulo: "Para verlo y practicarlo", enlaces: relacionados.map(enlace) }] : []),
+      ...(deDefensa.length ? [{ titulo: "Para defenderlo", enlaces: deDefensa.map(enlace) }] : []),
       ...(casos.length ? [{ titulo: "En equipos reales", enlaces: casos.map(enlace) }] : []),
     ],
   });
@@ -420,18 +429,23 @@ function jugadas(consulta: string): Respuesta | null {
   const primera = jug[0] ?? sit[0];
   const ficha = jug[0] ? FICHAS_TACTICAS[jug[0].id] : undefined;
   // Se pregunta cómo defender algo y la jugada que hay es de ataque: se dice, y se añaden las lecciones de defensa.
-  const defenderAtaque = /defend|defensa|parar|frenar/.test(q) && ficha !== undefined && ficha.tipo !== "defensa";
+  const defenderAtaque = /defien|defend|defensa|parar|frenar/.test(q) && ficha !== undefined && ficha.tipo !== "defensa";
+  // Si es un sistema, su ficha ya dice cómo defenderlo (lote 87).
+  const comoDefenderlo = defenderAtaque ? ficha?.sistema?.comoDefenderlo : undefined;
   const defensa = defenderAtaque ? buscarEnCatalogo(`defensa ${consulta}`, ["leccion"]).slice(0, 2) : [];
   return respuesta({
     tipo: "jugada",
     texto: [
-      ...(defenderAtaque ? ["La app no tiene todavía una jugada de cómo defender esto. Esta muestra cómo se ataca: entenderla es el primer paso para defenderla."] : []),
+      ...(comoDefenderlo ? [`Para defenderlo: ${comoDefenderlo.join(" ")}`] : defenderAtaque ? ["La app no tiene todavía una jugada de cómo defender esto. Esta muestra cómo se ataca: entenderla es el primer paso para defenderla."] : []),
       `${primera.titulo}: ${recorte(primera.resumen)}`,
       ...(ficha ? [`En qué fijarte: ${ficha.claves.slice(0, 2).join(" ")}`] : []),
     ],
     bloques: [
       ...(jug.length ? [{ titulo: "Verlo en la cancha", enlaces: jug.map(enlace) }] : []),
       ...(sit.length ? [{ titulo: "Decidir tú", enlaces: sit.map(enlace) }] : []),
+      ...(defenderAtaque && jug[0] && defensasDeJugada(jug[0].id).length
+        ? [{ titulo: "La defensa, explicada", enlaces: defensasDeJugada(jug[0].id).map((f) => ({ texto: f.nombre, href: enlaceDefensa(f.id), detalle: "Organización defensiva" })) }]
+        : []),
       ...(defensa.length ? [{ titulo: "Para defenderlo", enlaces: defensa.map(enlace) }] : []),
       ...(ficha?.ejercicios.length
         ? [{ titulo: "Practicarlo", enlaces: ficha.ejercicios.flatMap((id) => EJERCICIOS.filter((e) => e.id === id)).slice(0, 3).map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: describirEjercicio(e) })) }]
@@ -681,7 +695,8 @@ function casosReales(consulta: string): Respuesta | null {
   const equipos = equiposMencionados(consulta);
   if (!equipos.length) {
     // Sin equipo nombrado, solo si se piden ejemplos reales («ejemplos reales», «en el Mundial», «qué equipos…»).
-    if (!/\breal(es)?\b|\bequipos?\b|seleccion|mundial|champions|\beuro\b|\bcasos?\b/.test(normalizar(consulta))) return null;
+    // «Mi equipo…» no pide casos reales: solo «ejemplos reales», «grandes equipos», «selección», «Mundial»… (lote 87).
+    if (!/\breal(es)?\b|grandes equipos|que equipos|seleccion|mundial|champions|\beuro\b|\bcasos?\b/.test(normalizar(consulta))) return null;
     const ids = buscarEnCatalogo(consulta, ["caso"]).map((x) => x.id);
     return ids.length ? respuestaDeCasos(ids.map((id) => CASOS_TACTICOS.find((c) => c.id === id)!)) : null;
   }
@@ -768,7 +783,10 @@ export function responder(consulta: string, ctx: ContextoAsistente): Respuesta {
     if (RE.jugada.test(q)) {
       // Si un concepto o una lección encajan mucho mejor que cualquier jugada, se explica (lote 78).
       const [c, j] = [buscarEnCatalogo(q, ["concepto", "leccion"])[0], buscarEnCatalogo(q, ["jugada"])[0]];
-      if (c && (!j || c.puntos > j.puntos * 1.5)) return explicar(q) ?? jugadas(q);
+      // Al preguntar cómo defender algo, solo si el concepto es una ficha defensiva: si no, la rama de jugadas avisa y
+      // añade las lecciones de defensa (lote 87, corrige una regresión del lote 78).
+      const defiende = /defien|defend|defensa|parar|frenar/.test(q);
+      if (c && (!j || c.puntos > j.puntos * 1.5) && (!defiende || c.id.startsWith("defensa-"))) return explicar(q) ?? jugadas(q);
       return jugadas(q) ?? explicar(q);
     }
     if (RE.explicar.test(q) && !RE.ejercicios.test(q)) return explicar(q) ?? jugadas(q);

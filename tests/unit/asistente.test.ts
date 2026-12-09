@@ -132,7 +132,10 @@ describe("entrenador offline: conectado con la app", () => {
     expect(enlaces(responder("Enséñame cómo funciona el 4-0", ctx()))[0].href).toBe("/cancha?jugada=rotacion-40");
     expect(enlaces(responder("¿Qué hace el cierre en el 3-1?", ctx()))[0].href).toBe("/cancha?jugada=sistema-31");
     expect(enlaces(responder("Muéstrame una jugada para aprender el tercer hombre", ctx()))[0].href).toBe("/cancha?jugada=tercer-hombre");
-    expect(responder("¿Cómo puedo defender un ataque 3-1?", ctx()).texto[0]).toMatch(/no tiene todavía una jugada de cómo defender/);
+    // Lote 87: un sistema ya tiene en su ficha cómo defenderlo (lote 69), así que se dice; el aviso queda para las jugadas
+    // de ataque que no son un sistema.
+    expect(responder("¿Cómo puedo defender un ataque 3-1?", ctx()).texto[0]).toMatch(/^Para defenderlo: /);
+    expect(responder("¿Cómo defiendo un saque de banda con pantalla?", ctx()).texto[0]).toMatch(/no tiene todavía una jugada de cómo defender/);
   });
 
   it("explica y compara con el contenido del catálogo", () => {
@@ -273,5 +276,36 @@ describe("entrenador offline: más transiciones (lote 83)", () => {
   });
   it("«¿Cómo contraatacar después de robar?» enlaza el robo y contraataque", () => {
     expect(hrefs("¿Cómo contraatacar después de robar?")).toContain("/cancha?jugada=robo-y-contraataque");
+  });
+});
+
+describe("entrenador offline: preguntas de partido sobre sistemas y presión (lote 87)", () => {
+  const r = (q: string) => responder(q, ctx());
+  const hrefs = (q: string) => r(q).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+
+  it("«¿Qué sistema uso contra una presión alta?» explica cómo superarla, no cómo presionar", () => {
+    expect(r("¿Qué sistema uso contra una presión alta?").texto.join(" ")).toMatch(/Cómo atacarla/);
+  });
+
+  it("«¿Cómo defiendo un 4-0?» da cómo defender ese sistema", () => {
+    expect(r("¿Cómo defiendo un 4-0?").texto.join(" ")).toMatch(/Para defenderlo/);
+  });
+
+  it("«¿Cómo reacciono si nos presionan arriba?» lleva a salir de la presión", () => {
+    expect(hrefs("¿Cómo reacciono si nos presionan arriba?").some((h) => /salida-de-presion|salida-presion|decide-salida/.test(h))).toBe(true);
+  });
+
+  it("«Mi equipo está desordenado al perder el balón» no se confunde con los casos de equipos reales", () => {
+    const x = r("Mi equipo está desordenado al perder el balón, ¿qué hago?");
+    expect(x.bloques.map((b) => b.titulo)).not.toContain("Casos de equipos reales");
+    expect(hrefs("Mi equipo está desordenado al perder el balón, ¿qué hago?").some((h) => /primer-segundo|repliegue|tras-perdida/.test(h))).toBe(true);
+  });
+
+  it("«Estamos con uno menos, ¿cómo defendemos?» encuentra la defensa en inferioridad", () => {
+    expect(hrefs("Estamos con uno menos, ¿cómo defendemos?").some((h) => /inferioridad/.test(h))).toBe(true);
+  });
+
+  it("«¿Qué practico si perdemos muchos balones en la salida?» propone práctica de salida de presión", () => {
+    expect(hrefs("¿Qué practico si perdemos muchos balones en la salida?").some((h) => /salida/.test(h))).toBe(true);
   });
 });

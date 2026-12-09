@@ -1131,3 +1131,17 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Física de siempre, 2 de lógica (el balón llega antes al ala que a cualquier rival; en corto el rival repliega) y 1 E2E.
   - 3047 unitarias; build; E2E `centro-tactico` 44/44. Captura móvil revisada.
 - Hay 24 situaciones «Decide tú»: 2 de portero y 22 de jugadores de campo.
+
+## Lote 87: el entrenador sin conexión ante preguntas de partido — cerrado (2026-12-09)
+
+- **Auditoría** con las preguntas de la prioridad E. Fallos demostrados y corregidos (prueba para cada uno):
+  - «¿Qué sistema uso contra una presión alta?» explicaba cómo presionar. Ahora «contra la/una…» cuenta como querer atacar esa defensa y responde con «Cómo atacarla».
+  - «¿Cómo defiendo un 4-0?» no daba cómo defenderlo: la expresión buscaba «defend» y «defiendo» no lo contiene. Ahora reconoce «defien» y, si es un sistema, da el «Para defenderlo» de su ficha y enlaza la ficha defensiva de esa jugada («La defensa, explicada»).
+  - «¿Cómo reacciono si nos presionan arriba?» respondía con un ejercicio de zigzag. «Nos presionan (arriba)» se traduce a «salida de presión».
+  - «Mi equipo está desordenado al perder el balón» activaba los casos reales por la palabra «equipo». Ahora solo los activan «real», «grandes equipos», «selección», «Mundial»…, y la pregunta lleva a transiciones y repliegue.
+  - «Estamos con uno menos, ¿cómo defendemos?» y «¿Qué practico si perdemos muchos balones en la salida?» no encontraban nada. Ahora llevan a inferioridad y a salida de presión.
+- **Regresión del lote 78 corregida:** desde ese lote, una pregunta como «¿cómo defiendo un saque de banda con pantalla?» explicaba el ataque sin decir cómo defenderlo. Ahora:
+  - en una pregunta de defensa, solo se prefiere el concepto si es una ficha defensiva;
+  - la explicación de una jugada de ataque avisa y añade las lecciones de defensa.
+- **Prueba antigua actualizada:** decía que el 3-1 no tenía cómo defenderse; desde el lote 69 la ficha lo explica. El aviso se sigue comprobando con una jugada de ataque que no es un sistema.
+- **Pruebas:** 6 nuevas. 3053 unitarias; build; E2E `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
