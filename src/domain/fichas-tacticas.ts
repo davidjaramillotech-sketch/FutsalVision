@@ -361,6 +361,21 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ],
     ejercicios: ["tac-rotacion-40", "jue-pivot-apoyo"],
   },
+  "contraataque-a-posicional": {
+    tipo: "transicion",
+    objetivo: "Saber cuándo no contraatacar: si al robar no hay superioridad, asegurar el balón y organizar el ataque posicional.",
+    claves: [
+      "La señal es contar: si delante hay tantos defensores como atacantes, o más, no hay contraataque.",
+      "Frenar y levantar la cabeza; el pase atrás al que llega es seguro.",
+      "Mientras el balón vuelve atrás, el equipo ocupa su sitio en el sistema (aquí, un 3-1).",
+    ],
+    errores: [
+      "Seguir conduciendo contra dos defensores y perder el balón.",
+      "Tirar de lejos con prisa sin nadie para el rechace.",
+      "Que nadie se ofrezca atrás y el que roba se quede sin pase.",
+    ],
+    ejercicios: ["jue-transicion-oleadas", "jue-3v2-finalizar"],
+  },
   "robo-y-contraataque": {
     tipo: "transicion",
     objetivo: "Pasar de defender a contraatacar en cuanto se roba con el rival desordenado: conducir por el centro, abrir las bandas y dejar a alguien atrás.",

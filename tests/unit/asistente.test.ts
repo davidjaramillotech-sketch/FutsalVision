@@ -309,3 +309,10 @@ describe("entrenador offline: preguntas de partido sobre sistemas y presión (lo
     expect(hrefs("¿Qué practico si perdemos muchos balones en la salida?").some((h) => /salida/.test(h))).toBe(true);
   });
 });
+
+describe("entrenador offline: cuándo no contraatacar (lote 88)", () => {
+  it("«¿Cuándo es mejor asegurar el balón en vez de contraatacar?» enlaza la jugada de asegurar", () => {
+    const hrefs = responder("¿Cuándo es mejor asegurar el balón en vez de contraatacar?", ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+    expect(hrefs).toContain("/cancha?jugada=contraataque-a-posicional");
+  });
+});

@@ -1145,3 +1145,12 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - la explicación de una jugada de ataque avisa y añade las lecciones de defensa.
 - **Prueba antigua actualizada:** decía que el 3-1 no tenía cómo defenderse; desde el lote 69 la ficha lo explica. El aviso se sigue comprobando con una jugada de ataque que no es un sistema.
 - **Pruebas:** 6 nuevas. 3053 unitarias; build; E2E `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
+
+## Lote 88: del contraataque al ataque posicional, animado — cerrado (2026-12-09)
+
+- **Jugada nueva:** «Sin superioridad, asegurar: del contraataque al ataque posicional». Es una simulación didáctica.
+  - Robas, pero el rival ya tiene dos defensores atrás y dos que vuelven. Frenas, juegas atrás al cierre que llega y el equipo se coloca en 3-1.
+  - Su ficha explica la señal (contar atacantes y defensores), los errores y los ejercicios.
+- **Entrenador sin conexión:** «¿Cuándo es mejor asegurar el balón en vez de contraatacar?» la encuentra.
+- **Transición que no se anima:** el paso al portero-jugador. El motor de escenas exige que un portero no se aleje de su portería y modela al portero-jugador como jugador de campo, así que la salida del portero no se puede dibujar sin cambiar esa regla. La ficha del portero-jugador ya explica el cambio y la vuelta, y la pérdida con portero-jugador sí está animada (lote 79).
+- **Pruebas:** 3061 unitarias; build; E2E `centro-tactico` 44/44 y `offline` 22/22. Captura móvil revisada.
