@@ -346,6 +346,36 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ],
     ejercicios: ["def-repliegue", "def-repliegue-senal"],
   },
+  "de-2-2-a-3-1": {
+    tipo: "ataque",
+    objetivo: "Pasar del 2-2 al 3-1 durante la jugada: un delantero se fija de pívot, el otro cae a la banda y un defensor pasa a cierre.",
+    claves: [
+      "La señal: uno de los de delante puede fijarse de espaldas porque su defensor no le anticipa.",
+      "El delantero que no se fija baja a la banda para dar amplitud y una línea de pase.",
+      "Siempre queda uno atrás: el defensor que pasa a cierre no sube.",
+    ],
+    errores: [
+      "Que los dos delanteros bajen a la vez y nadie fije arriba.",
+      "Que los dos de atrás suban y el equipo quede sin cierre.",
+      "Pasar al pívot antes de que se haya fijado.",
+    ],
+    ejercicios: ["tac-rotacion-40", "jue-pivot-apoyo"],
+  },
+  "robo-y-contraataque": {
+    tipo: "transicion",
+    objetivo: "Pasar de defender a contraatacar en cuanto se roba con el rival desordenado: conducir por el centro, abrir las bandas y dejar a alguien atrás.",
+    claves: [
+      "La señal es robar con el rival descolocado: si está ordenado, mejor asegurar el balón.",
+      "Quien roba conduce por el centro para fijar a los defensores; dos compañeros abren las bandas.",
+      "El cierre se queda detrás: si se pierde el balón, evita el contraataque rival.",
+    ],
+    errores: [
+      "Conducir hacia la banda y dejar que el rival se recoloque.",
+      "Que suban los cuatro y nadie quede atrás.",
+      "Pasar demasiado pronto, antes de fijar al defensor.",
+    ],
+    ejercicios: ["jue-3v2-finalizar", "jue-transicion-oleadas"],
+  },
   "pivot-baja-y-ruptura": {
     tipo: "ataque",
     objetivo: "Cambiar de 3-1 a 4-0 durante la jugada: el pívot baja, arrastra a su defensor y un compañero ataca el espacio que deja.",
@@ -429,7 +459,7 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
         { nombre: "2-2 asimétrico", tipo: "variante", texto: "Los dos de delante no están a la misma altura: uno fija arriba como pívot y el otro cae a la banda. Por ese lado se parece a un 3-1." },
       ],
       transiciones: [
-        { hacia: "3-1", senal: "Uno de los de delante se queda fijo de espaldas y el otro baja a apoyar.", quien: "El delantero que baja.", companeros: "Los de atrás se abren: uno hace de cierre y el otro de ala.", equilibrio: "Siempre uno atrás.", espacios: "Queda libre la banda que deja el delantero al bajar.", riesgos: "Si bajan los dos delanteros, nadie fija arriba.", rival: "Puede saltar al que baja y dejar libre su espalda." },
+        { jugada: "de-2-2-a-3-1", hacia: "3-1", senal: "Uno de los de delante se queda fijo de espaldas y el otro baja a apoyar.", quien: "El delantero que baja.", companeros: "Los de atrás se abren: uno hace de cierre y el otro de ala.", equilibrio: "Siempre uno atrás.", espacios: "Queda libre la banda que deja el delantero al bajar.", riesgos: "Si bajan los dos delanteros, nadie fija arriba.", rival: "Puede saltar al que baja y dejar libre su espalda." },
       ],
       adaptacion: [
         "Si presionan a los de atrás, un delantero baja a dar un tercer apoyo.",

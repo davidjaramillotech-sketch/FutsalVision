@@ -265,3 +265,13 @@ describe("entrenador offline: de la presión al repliegue (lote 81)", () => {
     expect(hrefs).toContain("/cancha?jugada=presion-superada-repliegue");
   });
 });
+
+describe("entrenador offline: más transiciones (lote 83)", () => {
+  const hrefs = (q: string) => responder(q, ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+  it("«¿Cómo se pasa del 2-2 al 3-1?» enlaza su jugada animada", () => {
+    expect(hrefs("¿Cómo se pasa del 2-2 al 3-1?")).toContain("/cancha?jugada=de-2-2-a-3-1");
+  });
+  it("«¿Cómo contraatacar después de robar?» enlaza el robo y contraataque", () => {
+    expect(hrefs("¿Cómo contraatacar después de robar?")).toContain("/cancha?jugada=robo-y-contraataque");
+  });
+});

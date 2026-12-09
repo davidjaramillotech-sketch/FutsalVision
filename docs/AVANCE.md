@@ -1079,3 +1079,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Transiciones sin animar:** 2-2 → 3-1, ataque posicional → contraataque, contraataque → ataque posicional, individual → zonal y ataque normal → portero-jugador.
 - **Investigación:** leer los informes técnicos de UEFA (necesita un navegador con JavaScript) y el PDF de la EURO 2022 y el manual de FIFA (necesitan otra vía de lectura). Faltan fuentes para clubes españoles, Kairat e Irán como protagonistas.
 - **Codex:** al integrar `codex/auditoria-entrenador`, conservar los enganches de `docs/ARQUITECTURA.md` (sección «lotes 77–81»).
+
+## Lote 83: transiciones 2-2 → 3-1 y robo → contraataque — cerrado (2026-12-09)
+
+- **Estado de partida verificado:** main en 5283267, sin cambios desde el informe anterior. Solo `AGENTS.md` y `.agents/`, que son ajenos. `codex/auditoria-entrenador` (e70426b) sigue sin integrar y su worktree está limpio. Memoria libre al empezar: unos 600 MB, así que todo se validó en secuencia.
+- **Jugadas nuevas** (simulaciones didácticas, motor de siempre):
+  - «Del 2-2 al 3-1»: un delantero se fija de pívot y el otro cae a la banda; atrás, uno pasa a cierre y el otro sube a ala. Pase al pívot, descarga y tiro.
+  - «Robo y contraataque»: se corta el pase con el rival desordenado, se conduce por el centro con dos compañeros abriendo las bandas y el cierre atrás. 3 contra 2: pase al libre, devolución al centro y tiro.
+- **Enlaces:** la ficha del 2-2 enlaza el cambio con «Verlo animado», y la ficha defensiva «Bloque bajo» enlaza el contraataque.
+- **Física:** el primer dibujo del contraataque hacía pasar la carrera por la banda por encima de un rival. La prueba de colisiones lo detectó y se abrió la carrera.
+- **Pruebas:** 2 del asistente y 1 E2E. 3014 unitarias; build; E2E `centro-tactico` 40/40 y `entrenador` 12/12. Captura móvil revisada.
+- **Transiciones aún sin animar:** paso del ataque normal al portero-jugador, y contraataque → ataque posicional (asegurar cuando no hay superioridad).

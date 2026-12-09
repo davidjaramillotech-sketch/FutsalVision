@@ -268,7 +268,7 @@ export const FICHAS_DEFENSIVAS: readonly FichaDefensiva[] = [
     adaptacion: ["Si el rival tira bien de lejos, adelantar un poco el bloque.", "Si vais ganando al final, bloque bajo y contra."],
     ventajas: ["Protege la zona de remate.", "Resiste mejor el cansancio y el portero-jugador.", "Deja espacio para contraatacar."],
     riesgos: ["Concede la posesión y tiros.", "Una pérdida al salir puede acabar en gol cerca de la portería."],
-    jugadas: ["basculacion-bloque", "inferioridad-temporizar"],
+    jugadas: ["basculacion-bloque", "robo-y-contraataque"],
     ejercicios: ["def-presion-bloque-bajo-pase-banda", "def-segundo-palo"],
     competencias: ["def-basculacion", "def-repliegue"],
     fuentes: ["S3", "S50"],

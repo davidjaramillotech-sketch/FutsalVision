@@ -261,3 +261,14 @@ test("«El regateador te gana los duelos»: la ayuda en zona tiene su consecuenc
   await page.getByText("Que un compañero venga a ayudar y otro cubra su zona", { exact: true }).click();
   await expect(page.getByText(/tiene que jugar atrás/).first()).toBeVisible();
 });
+
+test("las transiciones 2-2 → 3-1 y robo → contraataque se estudian en la cancha (lote 83)", async ({ page }) => {
+  await page.goto("/cancha?jugada=sistema-22");
+  const mas = page.locator("[data-sistema-ampliado]");
+  await mas.getByText("Cambiar a otro sistema durante la jugada").click();
+  await expect(mas.getByRole("link", { name: "Verlo animado" })).toHaveAttribute("href", "/cancha?jugada=de-2-2-a-3-1");
+  await page.goto("/cancha?jugada=robo-y-contraataque");
+  await expect(page.getByRole("heading", { name: /Robo y contraataque/ })).toBeVisible();
+  await page.getByRole("button", { name: "Reproducir" }).click();
+  await expect(page.getByText(/Simulación didáctica, no la recreación de un partido/).first()).toBeVisible();
+});
