@@ -282,3 +282,10 @@ test("los casos reales también aparecen en Conceptos, en «Decide tú» y en la
   await page.getByText("Proteger y descargar al cierre que llega", { exact: true }).click();
   await expect(page.locator("[data-casos-situacion] a").first()).toHaveAttribute("href", /\/cancha\?caso=/);
 });
+
+test("«Portero: atrapas con el rival descolocado»: el saque rápido tiene su consecuencia (lote 86)", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-portero-saque");
+  await page.getByText("Saque rápido con la mano al ala que arranca", { exact: true }).click();
+  await expect(page.getByText(/contraataque con ventaja/).first()).toBeVisible();
+  await expect(page.getByText(/cuatro segundos/).first()).toBeVisible();
+});

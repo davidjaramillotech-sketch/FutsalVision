@@ -97,3 +97,18 @@ describe("«El regateador te gana los duelos» (lote 82)", () => {
     expect(dist(p.a, [20, 0])).toBeLessThan(dist(p.tu, [20, 0]));
   });
 });
+
+describe("«Portero: atrapas con el rival descolocado» (lote 86)", () => {
+  it("el saque con la mano llega al ala antes que cualquier rival, y en corto el rival tiene tiempo de replegar", () => {
+    const p = posicionesEn(rama("decide-portero-saque", "mano-rapida"), 2.6);
+    const rivales = ["a1", "a2", "a3", "a4"].map((id) => dist(p[id], p.balon));
+    expect(dist(p.b1, p.balon)).toBeLessThan(Math.min(...rivales));
+    const q = posicionesEn(rama("decide-portero-saque", "corto"), 3.6);
+    expect(q.a1[0]).toBeLessThan(10);
+  });
+
+  it("da la regla de los cuatro segundos y tiene competencia de distribución", () => {
+    expect(sit("decide-portero-saque").cambiaria).toMatch(/cuatro segundos/);
+    expect(COMPETENCIAS.find((c) => c.id === "por-distribucion")!.situaciones).toContain("decide-portero-saque");
+  });
+});

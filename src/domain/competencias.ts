@@ -279,6 +279,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "por-distribucion", nombre: "Distribución", bloque: "portero", tipo: "destreza",
+    situaciones: ["decide-portero-saque"],
     observable: "Saca rápido y con precisión con la mano o el pie, dentro de los cuatro segundos, al compañero libre.",
     lecciones: ["portero-pies-y-reloj"],
     temas: ["por-saque"],

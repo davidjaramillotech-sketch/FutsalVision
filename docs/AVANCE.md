@@ -1119,3 +1119,15 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 3037 unitarias, incluidas la calidad de los esquemas y la cobertura; build.
   - E2E `demostraciones` 22/22.
   - Las dos fichas en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.
+
+## Lote 86: decisión de portero — poner el balón en juego tras atrapar — cerrado (2026-12-09)
+
+- **Situación nueva:** «Portero: atrapas con el rival descolocado». La competencia «Distribución» no tenía ninguna. Opciones:
+  - Saque rápido con la mano al ala que arranca: contraataque con ventaja. Es la preferible aquí.
+  - Jugar en corto con el cierre: no es un error, pero el rival repliega.
+  - Saque largo al pívot marcado: el defensor anticipa y roba cerca de tu portería.
+- «Cuándo cambiaría»: si el ala ya está marcada o el rival ha replegado, asegurar; con poco tiempo y ventaja, también. Recuerda la regla de los cuatro segundos (S24). Manual de porteros como contexto (S4).
+- **Pruebas:**
+  - Física de siempre, 2 de lógica (el balón llega antes al ala que a cualquier rival; en corto el rival repliega) y 1 E2E.
+  - 3047 unitarias; build; E2E `centro-tactico` 44/44. Captura móvil revisada.
+- Hay 24 situaciones «Decide tú»: 2 de portero y 22 de jugadores de campo.
