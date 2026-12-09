@@ -254,3 +254,10 @@ test("los cambios de sistema enlazan su animación y la pérdida con portero-jug
   await expect(page.getByRole("heading", { name: /Pérdida con portero-jugador/ })).toBeVisible();
   await expect(page.getByText(/Simulación didáctica, no la recreación de un partido/).first()).toBeVisible();
 });
+
+test("«El regateador te gana los duelos»: la ayuda en zona tiene su consecuencia y enlaza el caso de Paraguay (lote 82)", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-regateador-ayuda");
+  await expect(page.locator("[data-caso-real]")).toContainText("Paraguay");
+  await page.getByText("Que un compañero venga a ayudar y otro cubra su zona", { exact: true }).click();
+  await expect(page.getByText(/tiene que jugar atrás/).first()).toBeVisible();
+});

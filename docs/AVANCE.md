@@ -1059,3 +1059,23 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Entrenador sin conexión:** «hacemos», «hace», «nuestra» o «vuestro» pasan a ser palabras vacías. «¿Qué hacemos si superan nuestra presión alta?» encuentra ahora la jugada del repliegue.
 - **Física:** el primer dibujo ponía al que presiona en la línea del saque del portero rival; la prueba de trayectorias lo detectó y se recolocó por fuera.
 - **Pruebas:** 2988 unitarias; build; E2E `centro-tactico` 36/36, `entrenador` 12/12 y `offline` 22/22. Captura móvil revisada.
+
+## Lote 82: «El regateador te gana los duelos» y cierre de la sesión nocturna — cerrado (2026-12-09)
+
+- **Situación original**, inspirada en el caso de Paraguay 2021 (cambio a zona contra los regateadores de España, S71). Opciones:
+  - Seguirle solo: te supera y tira.
+  - Que un compañero venga a ayudar y otro cubra su zona: es pasar a zona cerca del balón, y el regateador tiene que jugar atrás. Es la preferible aquí.
+  - Retroceder hasta el área: tira cómodo.
+- «Cuándo cambiaría»: un tirador libre en el lado contrario, un regateador que siempre va a la banda, o cinco faltas acumuladas.
+- **Competencia:** «Contención y 1 contra 1». El caso de Paraguay enlaza la situación.
+- **Pruebas:**
+  - Física de siempre, 2 de lógica deportiva y 1 E2E.
+  - Regresión final: 2998 unitarias; build; E2E `centro-tactico` 38/38, `recorrido` 8/8, `rutas` 12/12, `offline` 22/22, `entrenador` 12/12 y `entrenador-generativo` (simulado) 8/8.
+
+### Punto de continuación
+
+- **Bloqueado:** mostrar los casos dentro de las lecciones. `vistas/Leccion.tsx` lo modifican 8 ramas de Codex sin integrar.
+- **Pendiente de autorización:** auditorías que consultan registros remotos (`npm audit`, `osv-scanner`, Semgrep con reglas del registro) y HawkScan, que requiere una cuenta de StackHawk.
+- **Transiciones sin animar:** 2-2 → 3-1, ataque posicional → contraataque, contraataque → ataque posicional, individual → zonal y ataque normal → portero-jugador.
+- **Investigación:** leer los informes técnicos de UEFA (necesita un navegador con JavaScript) y el PDF de la EURO 2022 y el manual de FIFA (necesitan otra vía de lectura). Faltan fuentes para clubes españoles, Kairat e Irán como protagonistas.
+- **Codex:** al integrar `codex/auditoria-entrenador`, conservar los enganches de `docs/ARQUITECTURA.md` (sección «lotes 77–81»).

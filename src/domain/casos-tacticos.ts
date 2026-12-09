@@ -587,7 +587,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     lecciones: ["basculacion", "presionar-y-cubrir"],
     ejercicios: ["def-basculacion", "def-bloque-medio-franjas"],
     jugadas: ["basculacion-bloque"],
-    situaciones: ["decide-lado-lejano"],
+    situaciones: ["decide-regateador-ayuda", "decide-lado-lejano"],
   },
   {
     id: "marruecos-2024-bloque-alto-tras-perdida",

@@ -187,7 +187,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   // ── Táctica defensiva ──
   c({
     id: "def-contencion", nombre: "Contención y 1 contra 1", bloque: "defensa", tipo: "comprension",
-    situaciones: ["decide-contencion"],
+    situaciones: ["decide-contencion", "decide-regateador-ayuda"],
     observable: "Se coloca entre el balón y la portería, perfilado, temporiza sin lanzarse y orienta al rival hacia fuera.",
     lecciones: ["entre-balon-y-porteria", "temporizar", "uno-contra-uno-defensivo"],
     temas: ["def-posicion", "def-temporizar", "def-1v1"],

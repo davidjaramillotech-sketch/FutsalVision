@@ -83,3 +83,17 @@ describe("«¿Seguir en 4-0 o meter un pívot?» (lote 76)", () => {
     expect(s.cambiaria).toMatch(/Si el rival defiende arriba/);
   });
 });
+
+describe("«El regateador te gana los duelos» (lote 82)", () => {
+  it("con la ayuda, dos defensores rodean al regateador y la zona del pívot queda cubierta", () => {
+    const p = posicionesEn(rama("decide-regateador-ayuda", "ayuda-zona"), 2.4);
+    expect(dist(p.tu, p.a)).toBeLessThan(2);
+    expect(dist(p.d2, p.a)).toBeLessThan(3.5);
+    expect(dist(p.d3, p.p)).toBeLessThan(2);
+  });
+
+  it("solo, el regateador te supera y queda por delante de ti hacia la portería", () => {
+    const p = posicionesEn(rama("decide-regateador-ayuda", "solo"), 2.8);
+    expect(dist(p.a, [20, 0])).toBeLessThan(dist(p.tu, [20, 0]));
+  });
+});
