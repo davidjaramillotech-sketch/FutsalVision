@@ -886,3 +886,24 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Física de siempre (327 comprobaciones).
   - Prueba de ida y vuelta entre caso y situación, y E2E nuevo.
   - 2903 unitarias; build; E2E `centro-tactico` 26/26 y `recorrido` 6/6. Captura móvil revisada.
+
+## Lote 73: sistemas a fondo — variantes, cambios de sistema, adaptación y conceptos de defensa — cerrado (2026-12-08)
+
+- **Auditoría (T13):** ya existían las cuatro fichas de sistema (3-1, 4-0, 2-2 y portero-jugador) con organización, papeles, ventajas, desventajas y cómo atacar con él y defenderlo. Faltaban las variantes, los cambios de sistema y las defensas como conceptos.
+- **Fichas (T14 y T16):** cada sistema añade:
+  - Variantes y dibujos, cada uno marcado como «variante» o «disposición momentánea». El rombo o 1-2-1 se explica como el dibujo del 3-1, no como otro sistema.
+  - Cambios a otro sistema con su señal, quién lo inicia, los compañeros, el equilibrio, los espacios, los riesgos y la respuesta del rival: 3-1 → 4-0, 4-0 → 3-1, 2-2 → 3-1, del portero-jugador a la defensa tras perder, y vuelta al ataque con portero. El aviso dice que ningún cambio es automático.
+  - «Si el rival cambia» (perspectiva C).
+  - Cuándo conviene, cuándo evitarlo y cómo practicarlo con pocos jugadores, diciendo qué no se puede entrenar solo.
+  - Todo va en desplegables para no cargar la ficha.
+- **Conceptos nuevos (T15):**
+  - «Sistema, variante y disposición», con las notaciones de los informes: 1-4-0, 1-3.
+  - «Defensa individual, zonal y mixta».
+  - «Presión alta, media y bloque bajo».
+  - «Cambiar de organización durante la jugada».
+  - «Superioridades e inferioridades: qué permite el reglamento», con S24.
+  - Los dos entrenadores los consultan sin cambios: ya indexan los conceptos.
+- **Recuperación para Gemini:** con más documentos, la pregunta larga del 3-1 dejó de traer su jugada. Ahora, si falta la explicación, la cancha o la práctica, se busca por partes solo lo que falta.
+- **Pruebas:**
+  - 2 unitarias de sistemas nuevas y 2 E2E.
+  - 2908 unitarias; build; E2E `centro-tactico` 30/30 y `entrenador` 12/12.

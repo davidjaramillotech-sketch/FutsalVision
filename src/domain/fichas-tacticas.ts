@@ -50,6 +50,32 @@ export interface FichaSistema {
   comoAtacar: string[];
   /** Cómo defenderlo cuando lo usa el rival. */
   comoDefenderlo: string[];
+  // Lote 73: variantes, cambios de sistema, adaptación (perspectiva C) y uso.
+  /** Una variante cambia el funcionamiento; una disposición es solo el dibujo de un momento, no otro sistema. */
+  variantes?: { nombre: string; tipo: "variante" | "disposicion"; texto: string }[];
+  /** Cómo pasar a otra organización durante la jugada. Ningún cambio es automático: depende del rival. */
+  transiciones?: TransicionSistema[];
+  /** Qué ajustar si el rival cambia (marcaje, altura, pase al pívot, marcador, fatiga). */
+  adaptacion?: string[];
+  cuandoUsar?: string;
+  cuandoEvitar?: string;
+  /** Cómo practicar partes del sistema con pocos jugadores, y qué no se puede entrenar así. */
+  gruposPequenos?: string;
+}
+
+export interface TransicionSistema {
+  hacia: string;
+  /** Qué activa el cambio. */
+  senal: string;
+  /** Quién inicia el movimiento. */
+  quien: string;
+  companeros: string;
+  equilibrio: string;
+  /** Qué espacios aparecen y qué oportunidades crean. */
+  espacios: string;
+  riesgos: string;
+  /** Cómo puede responder el rival. */
+  rival: string;
 }
 
 export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
@@ -178,6 +204,23 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Rotar todos a la vez al mismo sitio.", "Pasar y quedarse.", "Cortar sin mirar si queda alguien atrás."],
     ejercicios: ["tac-rotacion-40", "jue-4v4-condicionado"],
     sistema: {
+      variantes: [
+        { nombre: "4-0 en línea", tipo: "disposicion", texto: "Cuatro jugadores casi en línea al empezar la jugada, habitual en la salida contra la presión. Es un momento del 4-0, no otro sistema." },
+        { nombre: "4-0 con falso pívot", tipo: "variante", texto: "Un jugador entra unos segundos en la zona del pívot y vuelve a salir: aprovecha que la defensa no tiene una referencia fija y abre el espacio para quien llega." },
+        { nombre: "Rotación en carrusel", tipo: "variante", texto: "Paralelas y diagonales encadenadas: quien pasa corta y los demás ocupan su sitio, sin parar, para que los defensores tengan que elegir constantemente." },
+      ],
+      transiciones: [
+        { hacia: "3-1", senal: "Un jugador recibe de espaldas cerca del área y su defensor no puede girarse con él, o el rival cierra el centro y hace falta una referencia arriba.", quien: "El jugador que corta hacia dentro y se queda como pívot.", companeros: "Los otros tres se reorganizan como cierre y dos alas.", equilibrio: "El más retrasado no sube.", espacios: "Los defensores centrales quedan fijados y aparece la segunda jugada para quien llega.", riesgos: "Si el que se queda arriba no sabe jugar de espaldas, se pierde el balón cerca del área rival con el equipo abierto.", rival: "Puede pasar a anticipar al nuevo pívot o a defender más atrás." },
+      ],
+      adaptacion: [
+        "Si defienden al hombre, usad cortes y bloqueos para que los defensores choquen o tengan que pasarse las marcas.",
+        "Si defienden en zona, mover rápido el balón desplaza la zona: atacad el hueco entre dos defensores.",
+        "Si presionan arriba, el 4-0 da apoyos cortos para salir, como destacó UEFA del 4-0 de Portugal en la EURO 2022.",
+        "Si vuestros movimientos se vuelven previsibles, variadlos o meted unos minutos a un pívot.",
+      ],
+      cuandoUsar: "Con jugadores móviles y polivalentes, para salir de la presión o para controlar el partido con la posesión cuando vais por delante.",
+      cuandoEvitar: "Contra un bloque bajo muy cerrado si nadie rompe ni fija arriba, o con jugadores cansados: exige mucho movimiento.",
+      gruposPequenos: "Con tres compañeros, rondos y 4 contra 0 con la regla de pasar y cortar. Un 4-0 completo necesita cuatro jugadores de campo: con menos se trabajan el pase y el desmarque, pero no la rotación entera.",
       organizacion: "Cuatro jugadores en línea o en un rombo bajo, sin pívot fijo: cualquiera puede ocupar cualquier puesto en cada momento.",
       responsabilidades: [
         "Todos: pasar y moverse, ocupar el espacio que deja el compañero y defender en cuanto se pierde el balón.",
@@ -263,6 +306,23 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Pasar al pívot sin apoyo cercano.", "Nadie queda por detrás tras el pase.", "Forzar el pase al pívot cuando su defensor lo anticipa."],
     ejercicios: ["jue-pivot-apoyo", "jue-4v3-superioridad", "piv-espaldas-descarga"],
     sistema: {
+      variantes: [
+        { nombre: "Rombo o 1-2-1", tipo: "disposicion", texto: "Es el mismo 3-1 visto como un rombo: el cierre atrás, dos alas a los lados y el pívot arriba. No es otro sistema: es su dibujo inicial." },
+        { nombre: "3-1 con pívot móvil", tipo: "variante", texto: "El pívot no se queda fijo: baja a recibir, cae a una banda o arrastra a su defensor para dejar el centro libre a quien llega desde atrás." },
+        { nombre: "3-1 con cambio de pívot", tipo: "variante", texto: "Tras una rotación, otro jugador ocupa unos segundos el puesto de pívot. Sirve si el pívot habitual está anulado o cansado." },
+      ],
+      transiciones: [
+        { hacia: "4-0", senal: "El defensor del pívot lo anticipa y le niega el pase, o el pívot baja a recibir y nadie ocupa su sitio.", quien: "El pívot, al bajar a apoyar.", companeros: "Las alas se abren y una ataca el espacio que deja el pívot; el cierre se queda atrás.", equilibrio: "Siempre queda uno por detrás del balón.", espacios: "Se vacía la zona del pívot y aparece espacio para una ruptura desde atrás.", riesgos: "Sin referencia arriba se pierde profundidad si nadie rompe.", rival: "Si el defensor del pívot lo sigue al bajar, deja libre su zona; si no lo sigue, el pívot recibe de cara." },
+      ],
+      adaptacion: [
+        "Si niegan el pase al pívot, que baje o cambie de lado, y buscad la ruptura al espacio que deja.",
+        "Si presionan más arriba, un pase directo al pívot salta la presión: que proteja y descargue de cara.",
+        "Si defienden atrás, circulad con paciencia y tirad con alguien preparado para el rechace; el pívot fija a los defensores.",
+        "Si el pívot se cansa, pasad unos minutos al 4-0 en lugar de forzar pases a un pívot sin piernas.",
+      ],
+      cuandoUsar: "Con un pívot que protege bien el balón, contra defensas que dejan espacio entre líneas o cuando hace falta una referencia para salir de la presión con un pase directo.",
+      cuandoEvitar: "Si el pívot está anulado o cansado, o si el rival lo anticipa con cobertura y cada pase al pívot acaba en pérdida.",
+      gruposPequenos: "Con tres compañeros, 3 contra 1 o 2 contra 1 con un pívot fijo; con uno, el pase al pívot de espaldas con un defensor pasivo. Un 3-1 completo necesita cuatro jugadores de campo: solo no se puede entrenar el sistema, únicamente gestos como la protección del balón.",
       organizacion: "Un cierre atrás, dos alas abiertas y un pívot fijo arriba, de espaldas a la portería rival.",
       responsabilidades: [
         "Cierre: inicia el juego, da equilibrio y es el último defensor si se pierde el balón.",
@@ -302,6 +362,21 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Cortar los dos a la vez.", "Quedar tres arriba y uno atrás.", "Que el delantero no baje y el sitio quede vacío."],
     ejercicios: ["tac-rotacion-40", "jue-3v3-porteros"],
     sistema: {
+      variantes: [
+        { nombre: "Cuadrado", tipo: "disposicion", texto: "El dibujo inicial: dos atrás y dos delante. Es el punto de partida del 2-2, no un sistema distinto." },
+        { nombre: "2-2 asimétrico", tipo: "variante", texto: "Los dos de delante no están a la misma altura: uno fija arriba como pívot y el otro cae a la banda. Por ese lado se parece a un 3-1." },
+      ],
+      transiciones: [
+        { hacia: "3-1", senal: "Uno de los de delante se queda fijo de espaldas y el otro baja a apoyar.", quien: "El delantero que baja.", companeros: "Los de atrás se abren: uno hace de cierre y el otro de ala.", equilibrio: "Siempre uno atrás.", espacios: "Queda libre la banda que deja el delantero al bajar.", riesgos: "Si bajan los dos delanteros, nadie fija arriba.", rival: "Puede saltar al que baja y dejar libre su espalda." },
+      ],
+      adaptacion: [
+        "Si presionan a los de atrás, un delantero baja a dar un tercer apoyo.",
+        "Si cierran el centro, cambiad de lado rápido entre las dos parejas.",
+        "Si defienden al hombre, cortad en diagonal para cruzar las marcas.",
+      ],
+      cuandoUsar: "Para empezar a rotar con jugadores que aprenden, o cuando interesa equilibrio ante el contraataque.",
+      cuandoEvitar: "Contra una presión alta fuerte si los de atrás no tienen salida, o si los de delante quedan aislados.",
+      gruposPequenos: "Con tres compañeros, 2 contra 2 con la regla de cortar en diagonal tras pasar. El 2-2 completo necesita cuatro jugadores de campo; con uno solo se practican el pase y el corte.",
       organizacion: "Dos jugadores atrás y dos adelante, formando un cuadrado en la pista.",
       responsabilidades: [
         "Los dos de atrás: inician el juego, dan equilibrio y vigilan el contraataque.",
@@ -359,6 +434,24 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Pérdida en el centro con la portería vacía.", "Tiro lejano con un defensor delante.", "Pases interiores arriesgados cuando hay uno libre por fuera."],
     ejercicios: ["jue-portero-jugador", "jue-4v3-superioridad"],
     sistema: {
+      variantes: [
+        { nombre: "3-2", tipo: "disposicion", texto: "Tres atrás, con el portero-jugador en el centro, y dos arriba junto al área: da seguridad para circular." },
+        { nombre: "2-1-2", tipo: "disposicion", texto: "Dos atrás, uno en el centro y dos arriba: más presencia cerca del área y menos seguridad si se pierde el balón." },
+        { nombre: "Portero o jugador con camiseta de portero", tipo: "variante", texto: "El portero-jugador puede ser el propio portero o un jugador de campo con camiseta de portero: cambia la calidad con el balón y quién vuelve a la portería al perderlo." },
+      ],
+      transiciones: [
+        { hacia: "Defensa tras perder el balón", senal: "Una pérdida o un robo del rival.", quien: "El jugador más cercano a vuestra portería corre hacia ella; si el portero-jugador es el portero, vuelve él.", companeros: "Los demás presionan al poseedor un instante para retrasar el tiro a portería vacía.", equilibrio: "Antes de perder, siempre alguien escalonado por detrás del balón.", espacios: "La portería vacía.", riesgos: "Un tiro lejano a portería vacía.", rival: "Tira en cuanto roba si tiene la línea limpia." },
+        { hacia: "Ataque con portero", senal: "Gol, empate conseguido, cansancio o cambio de plan.", quien: "El portero-jugador, al salir; entra el portero.", companeros: "Recuperan su sistema habitual (3-1 o 4-0).", equilibrio: "El cambio se hace con el balón asegurado o parado, nunca en mitad de una pérdida.", espacios: "Se pierde la superioridad, pero se recupera la portería.", riesgos: "Cambiar con el balón en juego cerca de la propia área.", rival: "Puede volver a presionar arriba en cuanto vuelve el portero." },
+      ],
+      adaptacion: [
+        "Si el rival presiona al portero-jugador y solo salta uno, siempre hay alguien libre: pases rápidos al lado contrario.",
+        "Si defiende en un rombo cerrado, tirad con alguien preparado para el rechace y atacad el segundo palo.",
+        "Si vais ganando o empatados, el portero-jugador también sirve para guardar el balón, pero cada pérdida es peligrosa.",
+        "Si hay cansancio, circulad más despacio, sin pases horizontales arriesgados cerca de la banda.",
+      ],
+      cuandoUsar: "Al final, cuando hay que remontar; en inferioridad, para igualar; o para superar una presión alta con un jugador más.",
+      cuandoEvitar: "Si el equipo pierde balones en el centro o el rival tira bien de lejos: cada pérdida puede acabar en gol a portería vacía.",
+      gruposPequenos: "Con cinco, un 3 contra 2 con un comodín atrás que hace de portero-jugador. El 5 contra 4 real necesita cinco atacantes y cuatro defensores: con menos solo se practican la circulación y el tiro con rechace.",
       organizacion: "El portero sale a jugar como quinto jugador de campo: cinco atacantes contra cuatro defensores, a menudo con tres atrás y dos arriba.",
       responsabilidades: [
         "Portero-jugador: da una línea de pase segura atrás y no se juega el balón: si no hay pase claro, la devuelve.",

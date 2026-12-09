@@ -241,15 +241,23 @@ export function recuperarContexto(turnos: readonly TurnoConversacion[], max = 6)
   const casosDelEquipo = new Set(equipos.flatMap(casosDeEquipo).map((c) => c.id));
   if (equipos.length) anadir(buscarEnCatalogo(`${actual} ${equipos.join(" ")}`, ["caso"]).filter((x) => casosDelEquipo.has(x.id)), 2);
 
-  anadir(buscar(actual, ["leccion", "concepto"]), 2);
-  anadir(buscar(actual, ["jugada", "situacion"]), 2);
-  anadir(buscar(actual, ["ejercicio"]), 2);
-  if (!equipos.length) anadir(buscar(actual, ["caso"]), 1);
+  const variedad: (readonly TipoDoc[])[] = [["leccion", "concepto"], ["jugada", "situacion"], ["ejercicio"]];
+  const faltan = variedad.filter((tipos) => {
+    const r = buscar(actual, tipos);
+    anadir(r, 2);
+    return r.length === 0;
+  });
   // Preguntas largas con varias partes: cada parte por separado (si no, casi nada reúne la mitad de las palabras).
-  if (elegidos.length < 4) {
+  // También cuando falta la explicación, la cancha o la práctica, aunque haya otros documentos (lote 73).
+  if (elegidos.length < 4 || faltan.length) {
     const partes = actual.split(/[,;.:¿?¡!]+|\s+y\s+|\s+e\s+/).filter((p) => p.trim().split(/\s+/).length >= 3);
-    if (partes.length > 1) for (const parte of partes) anadir(buscar(parte), 2);
+    if (partes.length > 1) {
+      // Primero lo que falta (la jugada, el ejercicio…), luego lo mejor de cada parte.
+      for (const tipos of faltan) for (const parte of partes) anadir(buscar(parte, tipos), 1);
+      for (const parte of partes) anadir(buscar(parte), 2);
+    }
   }
+  if (!equipos.length) anadir(buscar(actual, ["caso"]), 1);
   // Al rellenar, ningún caso de otro equipo cuando se ha nombrado uno: el modelo podría atribuírselo.
   const sinCasosAjenos = (xs: Encontrado[]) => (equipos.length ? xs.filter((x) => x.tipo !== "caso" || casosDelEquipo.has(x.id)) : xs);
   if (anterior) anadir(sinCasosAjenos(buscar(`${anterior} ${actual}`)), max);

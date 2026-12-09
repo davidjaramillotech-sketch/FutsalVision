@@ -176,4 +176,59 @@ export const CONCEPTOS: Concepto[] = [
     fuentes: ["S10", "S17"],
     nivelEvidencia: "E",
   },
+  {
+    id: "sistema-variante-disposicion",
+    tipo: "tactica",
+    titulo: "Sistema, variante y disposición",
+    resumen: "Un sistema es la forma estable de repartir a los jugadores; una variante cambia cómo funciona; una disposición es solo el dibujo de un momento.",
+    detalle:
+      "El 3-1, el 4-0 y el 2-2 son sistemas: reparten a los cuatro jugadores de campo y dan a cada uno una función. Una variante mantiene el sistema pero cambia cómo funciona, como un 3-1 con el pívot que baja a recibir o un 4-0 con un falso pívot que entra unos segundos. Una disposición es el dibujo de un instante: el rombo o 1-2-1 es el 3-1 visto desde arriba, no otro sistema. Los informes técnicos no escriben siempre igual: algunos cuentan al portero (1-4-0 es el 4-0) y otros describen la defensa (1-3: uno adelantado y tres atrás). Durante una misma posesión un equipo puede pasar por varias disposiciones sin cambiar de sistema.",
+    escenaId: "sistema-31",
+    fuentes: ["S3", "S64"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "individual-zonal-mixta",
+    tipo: "tactica",
+    titulo: "Defensa individual, zonal y mixta",
+    resumen: "Individual: cada uno sigue a un rival. Zonal: cada uno protege un espacio. Mixta: combina las dos según la zona o el rival.",
+    detalle:
+      "En la defensa individual cada defensor sigue a su rival, con ayudas y coberturas; es la más habitual en el fútbol sala de alto nivel y exige comunicar los cambios de marca. En la zonal cada uno defiende un espacio y toma al rival que entra en él; ahorra carreras y protege el centro, pero deja huecos si el balón circula rápido. La mixta combina las dos: por ejemplo, individual cerca del balón y zona lejos de él, o un jugador pegado a un pívot peligroso y el resto en zona. Contra la individual funcionan los cortes y bloqueos que obligan a pasarse las marcas; contra la zonal, mover rápido el balón y atacar el hueco entre dos defensores. El análisis de FIFA del Mundial 2021 advierte de que pasarse las marcas en plena presión abre huecos.",
+    escenaId: "cobertura-2v2",
+    fuentes: ["S3", "S61", "S65"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "alturas-defensa",
+    tipo: "tactica",
+    titulo: "Presión alta, media y bloque bajo",
+    resumen: "La altura de la defensa decide dónde se quiere robar: arriba, en el medio campo o cerca de la propia área.",
+    detalle:
+      "Con presión alta se defiende cerca de la portería rival para robar donde el gol queda cerca; exige saltar todos a la vez y deja espacio a la espalda. Con presión media se espera en el medio campo, se cierran los pases por dentro y se salta a una señal (un pase lento, un control de espaldas). Con bloque bajo se protege la propia área y el centro, se cede el balón y se busca la contra; resiste mejor el cansancio y el portero-jugador, pero concede tiros. Muchos equipos cambian de altura durante el partido según el marcador, el cansancio o el rival. Pasar de presión alta a repliegue exige una señal clara: si uno presiona y otro repliega, el equipo se parte.",
+    escenaId: "presion-alta",
+    fuentes: ["S3", "S65"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "cambios-de-organizacion",
+    tipo: "tactica",
+    titulo: "Cambiar de organización durante la jugada",
+    resumen: "Los equipos pasan de un sistema a otro, del ataque a la contra o de presionar a replegar según señales del juego, no de forma automática.",
+    detalle:
+      "Cada cambio necesita una señal, alguien que lo inicie y equilibrio detrás del balón. Del 3-1 al 4-0: el pívot baja a apoyar y un compañero ataca el espacio que deja. Del 4-0 al 3-1: quien corta hacia dentro se queda arriba como pívot. Del ataque posicional a la contra: al robar, el primero en ver el espacio ataca y dos acompañan por los lados. De presión alta a repliegue: si la presión se supera, todos vuelven por dentro protegiendo primero el centro. De individual a zonal: cerca del área, para no persecución larga. Del ataque normal al portero-jugador, y vuelta: con el balón asegurado, nunca en mitad de una pérdida. La respuesta del rival puede anular el cambio, por eso ninguno es automático.",
+    escenaId: "rotacion-40",
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "superioridades-reglamento",
+    tipo: "regla",
+    titulo: "Superioridades e inferioridades: qué permite el reglamento",
+    resumen: "El 5 contra 4 con portero-jugador es reglamentario; las inferioridades por expulsión duran hasta que pasan dos minutos o hasta que el rival marca.",
+    detalle:
+      "El portero puede salir de su área y jugar en todo el campo, y un jugador de campo puede hacer de portero-jugador con camiseta de portero: así un equipo ataca cinco contra cuatro. En su propia mitad, el portero tiene restricciones de tiempo (cuatro segundos con el balón controlado) y de cuándo puede volver a tocarlo; conviene revisarlas en el reglamento. Si expulsan a un jugador, su equipo juega con uno menos; puede completarse cuando pasan dos minutos o antes si el rival, que tiene más jugadores, marca. Las superioridades también aparecen sin expulsiones: un 4 contra 3 o un 3 contra 2 en una contra duran solo unos segundos, hasta que el rival repliega.",
+    escenaId: "portero-jugador-5v4",
+    fuentes: ["S24"],
+    nivelEvidencia: "E",
+  },
 ];

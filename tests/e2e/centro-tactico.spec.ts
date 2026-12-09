@@ -201,3 +201,22 @@ test("una situación inspirada en un caso real lo dice y enlaza el caso (lote 72
   await aviso.getByRole("link").click();
   await expect(page).toHaveURL(/\/cancha\?caso=argentina-2024-presion-portero-jugador/);
 });
+
+test("la ficha del 3-1 enseña variantes, cambios de sistema y adaptación sin cargar la vista (lote 73)", async ({ page }) => {
+  await page.goto("/cancha?jugada=sistema-31");
+  const mas = page.locator("[data-sistema-ampliado]");
+  await mas.getByText("Variantes y dibujos").click();
+  await expect(mas.getByText("Disposición momentánea").first()).toBeVisible();
+  await mas.getByText("Cambiar a otro sistema durante la jugada").click();
+  await expect(mas.getByText("Hacia 4-0")).toBeVisible();
+  await mas.getByText("Si el rival cambia").click();
+  await expect(mas.getByText(/^Si niegan el pase al pívot/)).toBeVisible();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+});
+
+test("los conceptos nuevos de táctica se pueden abrir desde Conceptos (lote 73)", async ({ page }) => {
+  await page.goto("/conceptos#individual-zonal-mixta");
+  await expect(page.getByRole("heading", { name: "Defensa individual, zonal y mixta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sistema, variante y disposición" })).toBeVisible();
+});

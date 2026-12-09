@@ -262,7 +262,92 @@ function SistemaCompleto({ s }: { s: FichaSistema }) {
         {lista("Cómo atacar con él", s.comoAtacar)}
         {lista("Cómo defenderlo si lo usa el rival", s.comoDefenderlo)}
       </div>
+      <MasDelSistema s={s} />
       <p className="mt-3 text-sm">Práctica de campo: depende del rival, del marcador y de tus jugadores; no hay un sistema mejor para todo.</p>
+    </div>
+  );
+}
+
+/** Lote 73: variantes, cambios de sistema, adaptación y uso, plegados para no cargar la ficha. */
+function MasDelSistema({ s }: { s: FichaSistema }) {
+  const plegable = "mt-3 rounded-lg border border-pista p-3";
+  const resumen = "min-h-11 cursor-pointer py-2 font-semibold";
+  return (
+    <div data-sistema-ampliado>
+      {s.variantes?.length ? (
+        <details className={plegable}>
+          <summary className={resumen}>Variantes y dibujos</summary>
+          <ul className="max-w-prose space-y-2">
+            {s.variantes.map((v) => (
+              <li key={v.nombre}>
+                <span className="font-semibold">{v.nombre}</span>{" "}
+                <span className="rounded border border-current px-1 text-xs font-semibold">{v.tipo === "variante" ? "Variante" : "Disposición momentánea"}</span>
+                <span className="block">{v.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {s.transiciones?.length ? (
+        <details className={plegable}>
+          <summary className={resumen}>Cambiar a otro sistema durante la jugada</summary>
+          {s.transiciones.map((t) => (
+            <dl key={t.hacia} className="max-w-prose space-y-1">
+              <dt className="mt-2 font-semibold">Hacia {t.hacia}</dt>
+              {(
+                [
+                  ["Señal", t.senal],
+                  ["Quién empieza", t.quien],
+                  ["Los compañeros", t.companeros],
+                  ["Equilibrio", t.equilibrio],
+                  ["Espacios que aparecen", t.espacios],
+                  ["Riesgos", t.riesgos],
+                  ["Cómo responde el rival", t.rival],
+                ] as const
+              ).map(([k, v]) => (
+                <dd key={k}>
+                  <span className="font-semibold">{k}: </span>
+                  {v}
+                </dd>
+              ))}
+            </dl>
+          ))}
+          <p className="mt-2 text-sm">Ningún cambio es automático: depende de lo que haga el rival.</p>
+        </details>
+      ) : null}
+      {s.adaptacion?.length ? (
+        <details className={plegable}>
+          <summary className={resumen}>Si el rival cambia</summary>
+          <ul className="max-w-prose list-disc space-y-1 pl-5">
+            {s.adaptacion.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {s.cuandoUsar || s.cuandoEvitar || s.gruposPequenos ? (
+        <details className={plegable}>
+          <summary className={resumen}>Cuándo usarlo y cómo practicarlo</summary>
+          {s.cuandoUsar ? (
+            <p className="max-w-prose">
+              <span className="font-semibold">Conviene: </span>
+              {s.cuandoUsar}
+            </p>
+          ) : null}
+          {s.cuandoEvitar ? (
+            <p className="mt-2 max-w-prose">
+              <span className="font-semibold">Mejor evitarlo: </span>
+              {s.cuandoEvitar}
+            </p>
+          ) : null}
+          {s.gruposPequenos ? (
+            <p className="mt-2 max-w-prose">
+              <span className="font-semibold">Con pocos jugadores: </span>
+              {s.gruposPequenos}
+            </p>
+          ) : null}
+        </details>
+      ) : null}
     </div>
   );
 }

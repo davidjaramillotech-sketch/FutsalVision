@@ -473,6 +473,42 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "resumen",
     url: "https://fifatrainingcentre.com/en/game/tournaments/fifa-futsal-world-cup/attacking-power-play.php",
   },
+  S67: {
+    id: "S67",
+    titulo: "“It's the result of seven years' hard work”: Marquinhos Xavier on Brazil's FIFA Futsal World Cup triumph",
+    organizacion: "FIFA",
+    anio: "2025",
+    tipo: "Entrevista al seleccionador de Brasil tras la Copa Mundial de Futsal 2024",
+    lectura: "resumen",
+    url: "https://www.fifatrainingcentre.com/en/game/tournaments/ffwc/2024/marquinhos-xavier-on-brazil-s-fifa-futsal-world-cup-triumph.php",
+  },
+  S68: {
+    id: "S68",
+    titulo: "Brazil v. Argentina: The TSG's final preview",
+    organizacion: "FIFA Training Centre (Grupo de Estudio Técnico)",
+    anio: "2024",
+    tipo: "Previa técnica de la final de la Copa Mundial de Futsal 2024 (opinión del grupo técnico antes del partido)",
+    lectura: "resumen",
+    url: "https://fifatrainingcentre.com/en/game/tournaments/ffwc/2024/brazil-argentina-fifa-futsal-world-cup-final-preview.php",
+  },
+  S69: {
+    id: "S69",
+    titulo: "Attacking phase",
+    organizacion: "FIFA Training Centre (Grupo de Estudio Técnico)",
+    anio: "2022",
+    tipo: "Análisis técnico del ataque en la Copa Mundial de Futsal 2021",
+    lectura: "resumen",
+    url: "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-futsal-world-cup/attacking-phase.php",
+  },
+  S70: {
+    id: "S70",
+    titulo: "Opposed build-up",
+    organizacion: "FIFA Training Centre",
+    anio: "2021",
+    tipo: "Análisis técnico de la salida de balón con oposición en la Copa Mundial de Futsal 2021",
+    lectura: "resumen",
+    url: "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-futsal-world-cup/opposed-build-up.php",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

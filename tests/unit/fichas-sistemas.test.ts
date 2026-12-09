@@ -27,4 +27,30 @@ describe("fichas de los sistemas", () => {
   it("ninguna ventaja se presenta como absoluta: cada sistema tiene tantas desventajas como ventajas o casi", () => {
     for (const [id, f] of sistemas) expect(f.sistema!.desventajas.length, id).toBeGreaterThanOrEqual(f.sistema!.ventajas.length - 1);
   });
+
+  it.each(sistemas)("%s: variantes, cambios de sistema, adaptación y uso (lote 73)", (_id, f) => {
+    const s = f.sistema!;
+    expect(s.variantes!.length).toBeGreaterThanOrEqual(2);
+    for (const v of s.variantes!) {
+      expect(["variante", "disposicion"]).toContain(v.tipo);
+      expect(v.texto.length).toBeGreaterThan(40);
+    }
+    expect(s.transiciones!.length).toBeGreaterThanOrEqual(1);
+    for (const t of s.transiciones!) {
+      expect(t.hacia.length).toBeGreaterThanOrEqual(3);
+      for (const k of ["senal", "quien", "companeros", "equilibrio", "espacios", "riesgos", "rival"] as const) expect(t[k].length, k).toBeGreaterThan(5);
+    }
+    expect(s.adaptacion!.length).toBeGreaterThanOrEqual(3);
+    for (const x of s.adaptacion!) expect(x).toMatch(/^Si /);
+    expect(s.cuandoUsar!.length).toBeGreaterThan(40);
+    expect(s.cuandoEvitar!.length).toBeGreaterThan(40);
+    // Honestidad: un sistema colectivo no se entrena solo, y se dice.
+    expect(s.gruposPequenos).toMatch(/necesita|no se puede/);
+  });
+
+  it("una variante que es solo un dibujo no se presenta como otro sistema: el rombo es el 3-1", () => {
+    const rombo = FICHAS_TACTICAS["sistema-31"].sistema!.variantes!.find((v) => /rombo/i.test(v.nombre))!;
+    expect(rombo.tipo).toBe("disposicion");
+    expect(rombo.texto).toMatch(/no es otro sistema/i);
+  });
 });
