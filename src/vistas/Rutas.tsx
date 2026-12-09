@@ -5,7 +5,7 @@ import { EnlaceBoton, Pagina, Panel, Seccion } from "@/components/ui";
 import { NOMBRE_ESTADO_LECCION, estadoDeLeccion } from "@/domain/aprendizaje";
 import { leccionPorId } from "@/domain/lecciones";
 import { RUTAS_APRENDIZAJE, progresoDeRuta, type RutaAprendizaje } from "@/domain/rutas";
-import { practicaDeRuta } from "@/domain/rutas-practica";
+import { casosDeRuta, practicaDeRuta } from "@/domain/rutas-practica";
 import { useApp } from "@/lib/almacen";
 
 const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
@@ -95,6 +95,7 @@ function Ruta({ ruta, tuya }: { ruta: RutaAprendizaje; tuya: boolean }) {
         </ol>
       </details>
       <PracticaRuta ruta={ruta} />
+      <CasosRuta ruta={ruta} />
     </Seccion>
   );
 }
@@ -126,6 +127,31 @@ function PracticaRuta({ ruta }: { ruta: RutaAprendizaje }) {
                 </Link>
               </span>
             ) : null}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Equipos reales de la ruta (lote 77): cada caso detrás de la lección que explica su principio. */
+function CasosRuta({ ruta }: { ruta: RutaAprendizaje }) {
+  const casos = casosDeRuta(ruta);
+  if (!casos.length) return null;
+  return (
+    <details className="mt-1" data-casos-ruta={ruta.id}>
+      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Verlo en equipos reales</summary>
+      <ul className="space-y-2">
+        {casos.map(({ caso, trasLeccion }) => (
+          <li key={caso.id}>
+            <span className="block text-sm">Después de «{trasLeccion}»:</span>
+            <Link href={`/cancha?caso=${caso.id}`} className={ENLACE}>
+              {caso.titulo}
+            </Link>
+            <span className="block text-sm">
+              {caso.equipo}
+              {caso.competicion ? ` · ${caso.competicion}` : ""}
+            </span>
           </li>
         ))}
       </ul>

@@ -98,3 +98,13 @@ test("las rutas por objetivo llevan a la pista y a decidir (lote 68)", async ({ 
   await expect(practica.locator("summary")).toHaveText("Llevarlo a la pista: lo clave de este objetivo");
   await expect(practica.getByRole("link", { name: /^Practicar/ }).first()).toHaveAttribute("href", /^\/biblioteca\//);
 });
+
+test("las rutas muestran los casos reales detrás de la lección que los explica, y el enlace abre el caso (lote 77)", async ({ page }) => {
+  await page.goto("/rutas");
+  const casos = page.locator('[data-casos-ruta="jugar-en-equipo"]');
+  await casos.locator("summary").click();
+  await expect(casos.getByText(/^Después de «/).first()).toBeVisible();
+  await casos.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/cancha\?caso=/);
+  await expect(page.locator("[data-casos-reales] details[open]")).toHaveCount(1);
+});

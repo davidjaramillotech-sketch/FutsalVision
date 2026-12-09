@@ -1,3 +1,4 @@
+import { CASOS_TACTICOS } from "./casos-tacticos";
 import { coberturaCompetencias } from "./cobertura";
 import { competenciaPorId } from "./competencias";
 import { SITUACIONES } from "./decisiones";
@@ -12,11 +13,12 @@ import type { Nivel } from "./types";
  * entrar por cualquier paso. Es un cálculo puro sobre el catálogo; no guarda nada.
  */
 
-export type PasoRecorrido = "entender" | "ver" | "practicar" | "decidir" | "evaluar";
+export type PasoRecorrido = "entender" | "ver" | "caso" | "practicar" | "decidir" | "evaluar";
 
 export const NOMBRE_PASO: Record<PasoRecorrido, string> = {
   entender: "Entender",
   ver: "Verlo en la cancha",
+  caso: "Un equipo real",
   practicar: "Practicarlo",
   decidir: "Decidir en una situación",
   evaluar: "Evaluarte",
@@ -37,6 +39,8 @@ const NOMBRE_NIVEL: Record<Nivel, string> = { iniciacion: "iniciación", interme
 /** Enlace a una jugada o a una situación concreta de Cancha y táctica. */
 export const enlaceJugada = (id: string) => `/cancha?jugada=${encodeURIComponent(id)}`;
 export const enlaceSituacion = (id: string) => `/cancha?situacion=${encodeURIComponent(id)}`;
+/** Enlace a un caso de equipo real: abre su jugada con el caso desplegado. */
+export const enlaceCaso = (id: string) => `/cancha?caso=${encodeURIComponent(id)}`;
 
 /** La cobertura se calcula una sola vez: el catálogo no cambia mientras la app está abierta. */
 let cobertura: ReturnType<typeof coberturaCompetencias> | undefined;
@@ -54,6 +58,12 @@ export function recorridoCompetencia(id: string, maxPorPaso = 3): Recorrido {
   const jugadas = [...new Set([...lecciones.map((l) => l.escenaId), ...principales.map((e) => e.multimedia.escenaId)].filter((x) => x !== undefined))]
     .map((j) => escenaPorId(j))
     .filter((e) => e !== undefined);
+
+  // Casos de equipos reales (lote 77). Primero los que no tienen otra competencia donde aparecer (así todo caso se ve
+  // en algún recorrido) y, a igualdad, aquellos en los que esta competencia es la principal.
+  const casos = CASOS_TACTICOS.filter((x) => x.competencias.includes(id)).sort(
+    (a, b) => a.competencias.length - b.competencias.length || a.competencias.indexOf(id) - b.competencias.indexOf(id),
+  );
 
   const situaciones = c.situaciones.map((s) => SITUACIONES.find((x) => x.id === s)).filter((s) => s !== undefined);
 
@@ -73,6 +83,7 @@ export function recorridoCompetencia(id: string, maxPorPaso = 3): Recorrido {
         vacio: "Todavía no tiene lección.",
       },
       { paso: "ver", enlaces: jugadas.slice(0, maxPorPaso).map((e) => ({ texto: e.titulo, href: enlaceJugada(e.id) })), vacio: "Todavía no tiene una jugada animada en la cancha." },
+      { paso: "caso", enlaces: casos.slice(0, maxPorPaso).map((x) => ({ texto: `${x.titulo} (${x.equipo})`, href: enlaceCaso(x.id) })) },
       {
         paso: "practicar",
         enlaces: principales.length
@@ -84,6 +95,9 @@ export function recorridoCompetencia(id: string, maxPorPaso = 3): Recorrido {
       },
       { paso: "decidir", enlaces: situaciones.slice(0, maxPorPaso).map((s) => ({ texto: s.titulo, href: enlaceSituacion(s.id) })), vacio: "Todavía no tiene situación de «Decide tú»." },
       { paso: "evaluar", enlaces: evaluar },
-    ].map((p) => (p.enlaces.length ? { paso: p.paso as PasoRecorrido, enlaces: p.enlaces } : { paso: p.paso as PasoRecorrido, enlaces: [], vacio: p.vacio })),
+    ]
+      // Sin caso real, el paso no aparece: no todas las competencias necesitan uno (técnica, físico).
+      .filter((p) => p.paso !== "caso" || p.enlaces.length > 0)
+      .map((p) => (p.enlaces.length ? { paso: p.paso as PasoRecorrido, enlaces: p.enlaces } : { paso: p.paso as PasoRecorrido, enlaces: [], vacio: p.vacio })),
   };
 }

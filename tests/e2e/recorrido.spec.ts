@@ -61,3 +61,16 @@ test("en Rutas, la de tu posición sale primero y lleva a la pista con un ejerci
   const r = await new AxeBuilder({ page }).include("#ruta-pivot").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("el recorrido de «Rotaciones y sistemas» incluye un equipo real antes de practicar (lote 77)", async ({ page }) => {
+  await sembrar(page);
+  await page.goto("/academia");
+  await page.getByText("Táctica ofensiva", { exact: true }).click();
+  const ficha = page.locator('[data-competencia="ata-rotaciones"]');
+  await ficha.getByText("Recorrido: entender, ver, practicar, decidir y evaluar").click();
+  const recorrido = ficha.locator('[data-recorrido="ata-rotaciones"]');
+  await expect(recorrido.getByText("Un equipo real")).toBeVisible();
+  await expect(recorrido.locator('a[href^="/cancha?caso="]').first()).toBeVisible();
+  const r = await new AxeBuilder({ page }).include('[data-recorrido="ata-rotaciones"]').withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});

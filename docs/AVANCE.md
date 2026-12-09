@@ -956,3 +956,22 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2 de lógica deportiva: los defensores se cierran sobre el pívot y quien descarga recibe libre.
   - E2E nuevo.
   - 2935 unitarias; build; E2E `centro-tactico` 32/32. Captura móvil revisada.
+
+## Lote 77: casos reales dentro de las rutas y de los recorridos de competencia — cerrado (2026-12-09)
+
+- **Auditoría inicial:**
+  - main en 0d7e483; solo están modificados `AGENTS.md` y `.agents/`, que son ajenos. El worktree de Codex está limpio.
+  - `codex/auditoria-entrenador` (e70426b) sigue sin integrar y toca `asistente.ts` y `entrenador-servicio.ts`.
+  - `vistas/Leccion.tsx` lo modifican 8 ramas de Codex sin integrar, así que mostrar casos dentro de la lección SIGUE BLOQUEADO.
+  - Rutas, competencias, fichas, cancha y conceptos no los toca ninguna rama de Codex.
+- **Recorrido de cada competencia (Academia):** paso nuevo «Un equipo real» entre «Verlo en la cancha» y «Practicarlo», con hasta 3 casos.
+  - Van primero los casos que no tienen otra competencia donde aparecer, así todos los casos se ven en algún recorrido.
+  - Si la competencia no tiene casos (técnica, físico), el paso no aparece: no se presenta como deuda.
+- **Rutas:** desplegable «Verlo en equipos reales», con cada caso detrás de la primera lección de la ruta que explica su principio («Después de «Sistemas 3-1, 4-0 y 2-2»: …»).
+  - Hasta 3 casos por ruta, eligiendo primero los que caben en menos rutas y mostrándolos en el orden de la ruta.
+  - Una ruta sin lecciones relacionadas, como «Empiezo desde cero», no muestra ninguno.
+- **Pruebas:**
+  - `rutas-casos.test.ts` (4): cada caso aparece en una ruta pertinente, sin ids rotos ni duplicados, en el orden de la ruta, con los prerrequisitos intactos y nada forzado en «desde cero».
+  - 2 en `recorrido-competencia.test.ts`, cuya comprobación de enlaces ahora reconoce los casos y falla ante un enlace de la cancha desconocido.
+  - 2 E2E: abrir el caso desde la ruta, y el recorrido con axe.
+  - 2941 unitarias; build; E2E `rutas` 12/12, `recorrido` 8/8 y `offline` 22/22. La primera ejecución de `offline` dio 21/22 con un tiempo agotado mientras el equipo se suspendía (registro de Windows); al repetirla con el equipo despierto, 22/22.
