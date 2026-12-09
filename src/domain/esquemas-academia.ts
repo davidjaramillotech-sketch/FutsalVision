@@ -1,4 +1,4 @@
-import type { Esquema, Movimiento, Pieza } from "./demostraciones";
+import type { Esquema, Marca, Movimiento, Pieza } from "./demostraciones";
 import type { Punto } from "./escenas";
 
 /**
@@ -17,6 +17,7 @@ const defensor = (id: string, etiqueta: string, nombre: string, x: number, y: nu
 const a = (t: number, pieza: string, pos: Punto, extra: Partial<Movimiento> = {}): Movimiento => ({ t, pieza, pos, ...extra });
 const mira = (t: number, pieza: string, grados: number): Movimiento => ({ t, pieza, mira: grados });
 const toque = (t: number, pos: Punto): Movimiento => a(t, "balon", pos, { curva: "lineal" });
+const porteria = (largo: number): Marca => ({ tipo: "porteria", desde: [largo / 2 - 0.8, -1.5], hasta: [largo / 2 - 0.8, 1.5] });
 
 export const ESQUEMAS_ACADEMIA: Esquema[] = [
   {
@@ -175,6 +176,63 @@ export const ESQUEMAS_ACADEMIA: Esquema[] = [
     ],
     duracion: 3.6,
     fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "tec-control-suelo-pared",
+    tipo: "esquema",
+    titulo: "Control en el suelo contra la pared",
+    descripcion: "El jugador pasa contra la pared y controla el rebote para dejar el balón parado y jugable delante de él, una vez con el interior y otra con la planta.",
+    zona: { largo: 9, ancho: 6 },
+    requisito: { campo: 1, porteros: 0 },
+    piezas: [{ id: "j", tipo: "campo", etiqueta: "J", nombre: "Jugador", equipo: "A", inicio: [-1, 0], mira: 0 }, balon(-0.6, 0.1)],
+    marcas: [{ tipo: "pared", desde: [4.2, -2.8], hasta: [4.2, 2.8], texto: "Pared" }],
+    movimientos: [
+      toque(0.4, [-0.6, 0.1]),
+      toque(1, [4.05, 0.05]),
+      toque(1.6, [-0.4, 0.05]),
+      toque(1.8, [-0.45, 0.05]),
+      toque(2.2, [-0.45, 0.05]),
+      toque(2.8, [4.05, 0.35]),
+      a(3, "j", [-1, 0]),
+      a(3.3, "j", [-0.9, 0.45]),
+      toque(3.4, [-0.35, 0.42]),
+      toque(3.6, [-0.4, 0.42]),
+    ],
+    pasos: [
+      { t: 0, texto: "Pasa raso a la pared desde unos 5 metros." },
+      { t: 1, texto: "El balón vuelve: recíbelo con el interior, cediendo con el pie para amortiguar." },
+      { t: 1.8, texto: "Queda parado delante de ti, listo para jugar." },
+      { t: 2.2, texto: "Repite y, esta vez, controla con la planta encima del balón." },
+    ],
+    duracion: 4,
+    fuentes: ["S25"],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "fin-potencia-empeine",
+    tipo: "esquema",
+    titulo: "Remate potente con el empeine tras conducción",
+    descripcion: "El jugador conduce hacia la portería y remata fuerte y raso con el empeine, con el último apoyo junto al balón.",
+    zona: { largo: 18, ancho: 12 },
+    requisito: { campo: 1, porteros: 0 },
+    piezas: [{ id: "j", tipo: "campo", etiqueta: "J", nombre: "Jugador", equipo: "A", inicio: [-6, 0], mira: 0 }, balon(-5.6, 0)],
+    marcas: [porteria(18)],
+    movimientos: [
+      a(0.4, "j", [-6, 0]),
+      a(2, "j", [1, 0], { mirando: "avance" }),
+      toque(0.4, [-5.6, 0]),
+      toque(2, [1.5, 0]),
+      toque(2.4, [1.6, 0]),
+      toque(2.8, [8.9, 0.9]),
+    ],
+    pasos: [
+      { t: 0, texto: "Conduce con el balón un poco por delante." },
+      { t: 2, texto: "Último apoyo junto al balón, tobillo firme y punta del pie hacia abajo." },
+      { t: 2.4, texto: "Golpea con el empeine en el centro del balón: raso y fuerte, a un lado del centro." },
+    ],
+    duracion: 3.4,
+    fuentes: ["S43"],
     nivelEvidencia: "P",
   },
 ];

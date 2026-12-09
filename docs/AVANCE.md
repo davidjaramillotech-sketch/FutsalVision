@@ -1104,3 +1104,18 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 1 unitaria y 1 E2E.
   - 3015 unitarias; build; E2E `centro-tactico` 42/42.
   - Axe de Conceptos entero en móvil: sin violaciones, sin desbordamiento y sin errores de consola.
+
+## Lote 85: auditoría de física, técnica y Mente; control en el suelo y potencia de remate — cerrado (2026-12-09)
+
+- **Auditoría de cobertura** (182 ejercicios antes del lote, por tema principal):
+  - Sin ningún ejercicio: control del balón en el suelo, primer toque, recepción perfilada, potencia de remate y selección del momento de disparo.
+  - Con uno solo: movilidad, potencia, elongación, cambios de dirección, estabilidad, coordinación con balón, técnica individual, pase, conducción y giros, entre otros.
+  - El primer toque y la recepción perfilada ya los trabajan los ejercicios de control orientado. No se duplican: queda pendiente reasignar o ampliar el tema.
+- **Ejercicios nuevos**, con esquema propio y la estructura completa (objetivo, pasos, dosis, errores, progresión y regresión de una sola variable, fatiga y riesgos):
+  - «Control en el suelo contra la pared: amortiguar con el interior y la planta»: iniciación, una persona, S25.
+  - «Remate potente con el empeine tras conducción»: intermedio, una persona y portería, S43.
+- **Mente y Flow: decisión pendiente.** No tiene audio grabado. La lectura guiada usa solo voces locales del dispositivo (`speechSynthesis` con `localService`), así que ya funciona sin conexión. Para ofrecer audios descargables hace falta grabar voz propia o una síntesis cuya licencia permita distribuir el audio. No se ha generado nada.
+- **Pruebas:**
+  - 3037 unitarias, incluidas la calidad de los esquemas y la cobertura; build.
+  - E2E `demostraciones` 22/22.
+  - Las dos fichas en móvil con axe sin violaciones, sin desbordamiento y sin errores de consola.
