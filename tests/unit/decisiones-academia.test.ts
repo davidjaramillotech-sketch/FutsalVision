@@ -66,3 +66,20 @@ describe("«Decide tú» del lote 64", () => {
     expect(esperar.pasos.find((x) => /cuatro segundos/.test(x.texto))!.t - 0).toBeGreaterThanOrEqual(3.5);
   });
 });
+
+describe("«¿Seguir en 4-0 o meter un pívot?» (lote 76)", () => {
+  it("al meter el pívot, dos defensores se cierran sobre él y quien descarga recibe libre", () => {
+    const r = rama("decide-4-0-o-pivot", "meter-pivot");
+    const p = posicionesEn(r, 3.6);
+    expect(dist(p.d1, p.a2)).toBeLessThan(2);
+    expect(dist(p.d2, p.a2)).toBeLessThan(2);
+    const q = posicionesEn(r, 4.2);
+    for (const d of ["d1", "d2", "d3", "d4"]) expect(dist(q[d], q.tu), d).toBeGreaterThan(2.5);
+  });
+
+  it("es una situación original inspirada en un caso, y dice de qué depende", () => {
+    const s = sit("decide-4-0-o-pivot");
+    expect(s.casoReal).toBe("portugal-2022-4-0-y-pivot");
+    expect(s.cambiaria).toMatch(/Si el rival defiende arriba/);
+  });
+});

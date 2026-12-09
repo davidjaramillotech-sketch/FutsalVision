@@ -942,3 +942,17 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Física de siempre: velocidades, solapamientos, pases que no atraviesan rivales y tiro entre los postes.
   - 1 prueba de recuperación y 1 del asistente.
   - 2923 unitarias; build; E2E `centro-tactico` 30/30. Captura móvil revisada.
+
+## Lote 76: decisión avanzada «¿Seguir en 4-0 o meter un pívot?» — cerrado (2026-12-08)
+
+- **Situación original**, inspirada en el caso de Portugal 2022 (S64), cuyo 4-0 se volvió previsible y creaba pocas ocasiones claras. Contra un bloque bajo, las opciones son:
+  - Seguir circulando: el balón va y vuelve sin ocasión.
+  - Que un compañero entre como pívot entre los defensores: dos defensores se cierran sobre él, descarga y llega un tiro con espacio. Es la preferible aquí.
+  - Tirar de lejos: el tiro choca con un defensor y el rival sale.
+- «Cuándo cambiaría»: si el rival defiende arriba con espacio a su espalda, si anticipa al pívot con cobertura, o si queda poco tiempo y vais ganando.
+- **Competencia:** «Rotaciones y sistemas». El caso de Portugal enlaza la situación.
+- **Pruebas:**
+  - Física de siempre.
+  - 2 de lógica deportiva: los defensores se cierran sobre el pívot y quien descarga recibe libre.
+  - E2E nuevo.
+  - 2935 unitarias; build; E2E `centro-tactico` 32/32. Captura móvil revisada.

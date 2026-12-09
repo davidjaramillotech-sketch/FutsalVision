@@ -311,7 +311,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     lecciones: ["sistemas-juego", "jugar-con-pivot"],
     ejercicios: ["tac-rotacion-40", "jue-pivot-apoyo"],
     jugadas: ["rotacion-40", "sistema-31"],
-    situaciones: ["decide-pivot"],
+    situaciones: ["decide-4-0-o-pivot", "decide-pivot"],
   },
   {
     id: "mundial-2021-presion-y-marcas",

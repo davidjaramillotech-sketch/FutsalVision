@@ -222,3 +222,10 @@ test("los conceptos nuevos de táctica se pueden abrir desde Conceptos (lote 73)
   await expect(page.getByRole("heading", { name: "Defensa individual, zonal y mixta" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sistema, variante y disposición" })).toBeVisible();
 });
+
+test("«¿Seguir en 4-0 o meter un pívot?» muestra la consecuencia y enlaza el caso que la inspira (lote 76)", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-4-0-o-pivot");
+  await expect(page.locator("[data-caso-real]")).toContainText("Portugal");
+  await page.getByText("Que un compañero entre como pívot entre los defensores", { exact: true }).click();
+  await expect(page.getByText(/tiras con espacio/i).first()).toBeVisible();
+});

@@ -149,7 +149,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
     observable: "Reconoce el sistema del equipo y rota para ocupar el hueco que deja un compañero, arrastrando a su marca.",
     lecciones: ["sistemas-juego", "marcaje-al-hombre"],
     temas: ["tac-rotaciones"],
-    situaciones: ["decide-dejar-espacio"],
+    situaciones: ["decide-dejar-espacio", "decide-4-0-o-pivot"],
     prerrequisitos: ["ata-amplitud-profundidad"],
   }),
   c({
