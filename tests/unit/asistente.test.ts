@@ -38,6 +38,7 @@ function existe(href: string): boolean {
   if (ruta === "/rutas" && ancla) return RUTAS_APRENDIZAJE.some((r) => `ruta-${r.id}` === ancla);
   if (ruta === "/cancha" && q?.get("jugada")) return Boolean(escenaPorId(q.get("jugada")!));
   if (ruta === "/cancha" && q?.get("situacion")) return SITUACIONES.some((s) => s.id === q.get("situacion"));
+  if (ruta === "/cancha" && ancla === "equipos-reales") return true;
   if (ruta === "/cancha" && q?.get("caso")) return Boolean(casoPorId(q.get("caso")!));
   if (ruta === "/entrenar" && q) return Boolean(q.get("fundamento") || q.get("leccion"));
   return RUTAS_FIJAS.has(ruta) && resto === undefined;
@@ -205,6 +206,8 @@ describe("entrenador offline: casos de equipos reales (lote T9)", () => {
     const r = responder("¿Qué errores tácticos cometió Irán?", ctx());
     expect(r.texto.join(" ")).toMatch(/no tiene casos documentados de Irán/);
     expect(r.bloques.flatMap((b) => b.enlaces).every((e) => e.href.startsWith("/cancha"))).toBe(true);
+    expect(r.bloques.flatMap((b) => b.enlaces).length).toBeLessThanOrEqual(9);
+    for (const e of r.bloques.flatMap((b) => b.enlaces)) expect(existe(e.href), e.href).toBe(true);
   });
 
   it("los casos también aparecen al buscar un principio sin nombrar equipos", () => {

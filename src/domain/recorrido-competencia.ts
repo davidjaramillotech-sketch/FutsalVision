@@ -1,4 +1,4 @@
-import { CASOS_TACTICOS } from "./casos-tacticos";
+import { CASOS_TACTICOS, type CasoTactico } from "./casos-tacticos";
 import { coberturaCompetencias } from "./cobertura";
 import { competenciaPorId } from "./competencias";
 import { SITUACIONES } from "./decisiones";
@@ -45,6 +45,29 @@ export const enlaceCaso = (id: string) => `/cancha?caso=${encodeURIComponent(id)
 /** La cobertura se calcula una sola vez: el catálogo no cambia mientras la app está abierta. */
 let cobertura: ReturnType<typeof coberturaCompetencias> | undefined;
 
+/**
+ * Reparto de los casos reales entre los recorridos (lotes 77 y 80): cada caso tiene sitio garantizado en la
+ * competencia menos ocupada de las suyas (los casos con menos competencias, primero); después, los huecos que quedan
+ * se rellenan con los demás casos de la competencia, empezando por aquellos en los que es la principal.
+ */
+const repartos = new Map<number, Map<string, CasoTactico[]>>();
+function casosDeRecorrido(max: number): Map<string, CasoTactico[]> {
+  const hecho = repartos.get(max);
+  if (hecho) return hecho;
+  const r = new Map<string, CasoTactico[]>();
+  const de = (id: string) => r.get(id) ?? (r.set(id, []), r.get(id)!);
+  for (const c of [...CASOS_TACTICOS].sort((a, b) => a.competencias.length - b.competencias.length)) {
+    const libre = c.competencias.filter((id) => de(id).length < max).sort((a, b) => de(a).length - de(b).length)[0];
+    if (libre) de(libre).push(c);
+  }
+  for (const c of CASOS_TACTICOS) {
+    for (const id of c.competencias) if (de(id).length < max && !de(id).includes(c)) de(id).push(c);
+  }
+  for (const [id, xs] of r) xs.sort((a, b) => a.competencias.indexOf(id) - b.competencias.indexOf(id));
+  repartos.set(max, r);
+  return r;
+}
+
 export function recorridoCompetencia(id: string, maxPorPaso = 3): Recorrido {
   const c = competenciaPorId(id);
   if (!c) return { pasos: [] };
@@ -59,11 +82,7 @@ export function recorridoCompetencia(id: string, maxPorPaso = 3): Recorrido {
     .map((j) => escenaPorId(j))
     .filter((e) => e !== undefined);
 
-  // Casos de equipos reales (lote 77). Primero los que no tienen otra competencia donde aparecer (así todo caso se ve
-  // en algún recorrido) y, a igualdad, aquellos en los que esta competencia es la principal.
-  const casos = CASOS_TACTICOS.filter((x) => x.competencias.includes(id)).sort(
-    (a, b) => a.competencias.length - b.competencias.length || a.competencias.indexOf(id) - b.competencias.indexOf(id),
-  );
+  const casos = casosDeRecorrido(maxPorPaso).get(id) ?? [];
 
   const situaciones = c.situaciones.map((s) => SITUACIONES.find((x) => x.id === s)).filter((s) => s !== undefined);
 

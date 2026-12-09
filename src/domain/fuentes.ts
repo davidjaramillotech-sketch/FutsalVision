@@ -509,6 +509,33 @@ export const FUENTES: Record<string, Fuente> = {
     lectura: "resumen",
     url: "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-futsal-world-cup/opposed-build-up.php",
   },
+  S71: {
+    id: "S71",
+    titulo: "The low-block and low press",
+    organizacion: "FIFA Training Centre (Grupo de Estudio Técnico)",
+    anio: "2022",
+    tipo: "Análisis técnico de la defensa en bloque bajo en la Copa Mundial de Futsal 2021",
+    lectura: "resumen",
+    url: "https://www.fifatrainingcentre.com/en/game/tournaments/fifa-futsal-world-cup/the-low-block-and-low-press.php",
+  },
+  S72: {
+    id: "S72",
+    titulo: "Group Stage Review",
+    organizacion: "FIFA Training Centre (Grupo de Estudio Técnico y FIFA Performance Analysis)",
+    anio: "2024",
+    tipo: "Balance técnico de la fase de grupos de la Copa Mundial de Futsal 2024",
+    lectura: "resumen",
+    url: "https://www.fifatrainingcentre.com/en/game/tournaments/ffwc/2024/group-stage-review.php",
+  },
+  S73: {
+    id: "S73",
+    titulo: "Understanding FIFA Futsal World Cup 2024 in five key observations",
+    organizacion: "FIFA Training Centre (Grupo de Estudio Técnico y Performance Insights)",
+    anio: "2025",
+    tipo: "Balance técnico final de la Copa Mundial de Futsal 2024",
+    lectura: "resumen",
+    url: "https://fifatrainingcentre.com/en/game/tournaments/ffwc/2024/understanding-fifa-futsal-world-cup-2024-in-5-key-observations.php",
+  },
 };
 
 export const ETIQUETA_EVIDENCIA = {

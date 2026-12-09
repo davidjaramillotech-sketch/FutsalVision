@@ -690,7 +690,15 @@ function casosReales(consulta: string): Respuesta | null {
     return respuesta({
       tipo: "explicacion",
       texto: [`La app no tiene casos documentados de ${equipos.join(" ni de ")}: prefiero no contarte nada que no esté respaldado por una fuente. Estos son los equipos con casos documentados por FIFA o UEFA.`],
-      bloques: [{ titulo: "Casos de equipos reales", enlaces: CASOS_TACTICOS.map((c) => ({ texto: c.titulo, href: `/cancha?caso=${c.id}`, detalle: c.equipo })) }],
+      bloques: [
+        {
+          titulo: "Casos de equipos reales",
+          enlaces: [
+            ...CASOS_TACTICOS.slice(0, 8).map((c) => ({ texto: c.titulo, href: `/cancha?caso=${c.id}`, detalle: c.equipo })),
+            { texto: `Ver los ${CASOS_TACTICOS.length} casos, filtrables por equipo`, href: "/cancha#equipos-reales" },
+          ],
+        },
+      ],
       limites: ["Solo cuento lo que dicen las fuentes de cada caso."],
     });
   }

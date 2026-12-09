@@ -1013,3 +1013,38 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 1 de fichas, 2 del asistente, 1 de recuperación y 1 E2E.
   - 2975 unitarias; build; E2E `centro-tactico` 36/36, `entrenador` 12/12 y `offline` 22/22. Captura móvil revisada.
 - **Transiciones todavía sin animar**, que dependen de una escena defensiva nueva: 2-2 → 3-1, ataque posicional → contraataque, presión alta → repliegue e individual → zonal. Hay jugadas existentes de contraataque y repliegue (`contraataque-3v2`, `repliegue-3v2`).
+
+## Lote 80: cinco casos nuevos y reparto global de los casos en los recorridos — cerrado (2026-12-09)
+
+- **Investigación de informes completos** (subagente; páginas leídas mediante extracción resumida y vídeos no vistos). No se pudieron leer, y se documenta:
+  - Los informes técnicos de la UEFA Futsal Champions League: uefatechnicalreports.com solo carga con JavaScript.
+  - El PDF de la EURO de Futsal 2022 y el FIFA Futsal Coaching Manual: superan el tamaño máximo de lectura.
+  - Los informes de partido de FIFA de 2024: son imágenes sin texto.
+  - No hay ningún PDF dentro del proyecto.
+- **Fuentes nuevas:** S71 («The low-block and low press», FIFA 2021), S72 («Group Stage Review», FIFA 2024) y S73 («five key observations», FIFA 2024).
+- **Casos nuevos (18 en total):**
+  - Palma 2022/23: el 4-0 para controlar con ventaja en la final contra Sporting, con el planteamiento del entrenador que elogia el observador de UEFA (S61).
+  - Paraguay 2021: cambio rápido a un 2-2 zonal contra los regateadores de España (S71), y su bloque alto contra Argentina (S65).
+  - Marruecos 2024: bloque alto mantenido tras perder contra Portugal (S72 y S73). Es una referencia: la fuente no da el marcador.
+  - Francia 2024: rompe la presión de Argentina con regates y desmarques a la espalda (S68).
+  - Uzbekistán 2024: power play paciente contra Paraguay (S73), sin resultado en la fuente.
+- **Sin fuente sólida, no se añadió nada sobre:** Barcelona, Inter Movistar, ElPozo, Kairat, Japón en 2024 (no jugó ese Mundial), el plan de Kazajistán contra Ferrão (no se describe) ni Irán (solo menciones de estilo).
+- **Reparto en los recorridos:** con más casos, uno se quedaba sin sitio. Ahora el reparto es global: cada caso tiene un sitio garantizado en la competencia menos ocupada de las suyas, y luego se rellenan los huecos.
+- **Entrenador sin conexión:** ante un equipo sin casos, lista 8 casos y un enlace a la lista completa de la cancha, en vez de los 18.
+- **Pruebas:** 2980 unitarias; build; E2E `centro-tactico` 36/36, `rutas` 12/12 y `recorrido` 8/8.
+
+## Auditoría de seguridad (fase G, 2026-12-09)
+
+- **HawkScan: NO EJECUTADO.**
+  - Es el plugin «stackhawk-hawkscan» de Claude Code: un análisis dinámico que necesita la herramienta `hawk` y una cuenta de StackHawk con `HAWK_API_KEY`.
+  - Ninguna de las dos está en el equipo y el repositorio no tiene `stackhawk.yml`.
+  - No forma parte del proyecto, y `AGENTS.md` prohíbe los servicios externos: no se instala ni se pide ninguna clave.
+- **Ejecutado:**
+  - Gitleaks 8 local sobre `src`, `tests` y `docs`, y sobre todo el historial de Git: sin fugas.
+  - Búsqueda de la clave de Gemini en 3929 archivos compilados (cliente, servidor y `public`): 0 coincidencias.
+  - `.env.local` está ignorado y no hay ningún `.env` versionado.
+- **Revisión manual del endpoint `/api/entrenador`:**
+  - Sin cambios desde el lote 62.
+  - Solo POST; mismo origen, o 403; cuerpo limitado a 40 kB por cabecera y por lectura; JSON inválido, 400; `no-store`; límites de uso.
+  - La clave solo está en `src/servidor`, con `server-only`. `NEXT_PUBLIC_` solo se usa para el selector de paleta de revisión.
+- **NO EJECUTADO por la regla de `AGENTS.md`** («sin auditorías que consulten registros remotos»): `npm audit`, `osv-scanner` y Semgrep con reglas del registro (`p/typescript`, `p/react`, `p/secrets`), aunque están instalados. Su último resultado documentado es del 2026-11-17 (GHSA-fc5q-39xc-vjpf en `picomatch`, solo en desarrollo). Ejecutarlos requiere autorizar esa consulta remota.
