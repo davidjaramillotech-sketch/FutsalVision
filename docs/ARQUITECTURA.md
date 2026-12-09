@@ -549,3 +549,26 @@ Cada punto que suma o resta es una **señal** con texto y **fuente**, para disti
   - Una regla en `SISTEMA_ENTRENADOR`: atribuir a un equipo solo lo que el documento da como hecho.
   - Al integrar la rama de Codex basta con conservar estos enganches; la lógica vive en `casos-tacticos.ts` (`equiposMencionados`, `casosDeEquipo`, `resumenDeCaso`).
 
+## Organizaciones defensivas, transiciones y enganches con Codex (lotes 77–81)
+
+- **`domain/defensas.ts`:** fichas de individual, zonal y mixta (sistemas), presión alta, media y bloque bajo (variantes: la altura a la que se aplica un sistema) y defensa del portero-jugador y de la inferioridad (situaciones). Se ven en Conceptos (`#defensa-<id>`) y la ficha de cada jugada las enlaza.
+- **Casos en el aprendizaje:**
+  - `recorrido-competencia.ts`: paso «Un equipo real» (reparto global para que todo caso salga en algún recorrido).
+  - `rutas-practica.ts`: `casosDeRuta`, que coloca cada caso detrás de la lección que lo explica.
+  - `Leccion.tsx` no se toca: la modifican 8 ramas de Codex.
+- **Jugadas de transición** (`escenas-sistemas.ts`): 3-1 → 4-0, 4-0 → 3-1, pérdida con portero-jugador y presión superada → repliegue. Los cambios de sistema de las fichas las enlazan (`TransicionSistema.jugada`).
+- **Enganches en archivos que también cambia `codex/auditoria-entrenador`** (sin integrar). Al integrar la rama hay que conservarlos:
+  - `asistente.ts`:
+    - `TipoDoc` incluye `"caso"`, con su entrada en `NOMBRE_TIPO_DOC`.
+    - El índice añade los casos (tipo `caso`) y las fichas defensivas (tipo `concepto`, id `defensa-<id>`).
+    - La intención `casosReales`, tras la de posición, con `respuestaDeCasos`.
+    - `explicar`: bloque «En equipos reales» y explicación de las defensas desde los dos lados.
+    - `comparar`: la segunda parte hereda el sustantivo de la primera.
+    - La rama `RE.jugada` prefiere un concepto que encaje mucho mejor.
+    - Palabras vacías nuevas.
+  - `entrenador-servicio.ts`:
+    - `NOMBRE_TIPO.caso`.
+    - En `recuperarContexto`: anclas de posición, desde cero, fútbol 11, sistema nombrado y equipo nombrado; búsqueda por partes de lo que falta; y nunca casos de otro equipo.
+    - Regla de atribución de casos en `SISTEMA_ENTRENADOR`.
+  - La lógica de los casos vive en `casos-tacticos.ts` (`equiposMencionados`, `casosDeEquipo`, `resumenDeCaso`) y la de las defensas en `defensas.ts`: la integración solo tiene que conservar estas llamadas.
+
