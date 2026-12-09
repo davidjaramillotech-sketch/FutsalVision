@@ -84,4 +84,17 @@ describe("casos tácticos reales", () => {
       expect(x.cambiaria, x.id).toMatch(/Si /);
     }
   });
+
+  it("cada buena decisión se enseña también desde el otro lado, como análisis o propuesta (lote 74)", () => {
+    for (const c of CASOS_TACTICOS.filter((x) => x.valoracion === "acierto")) {
+      expect(c.comoContrarrestarlo?.length, c.id).toBeGreaterThan(0);
+      for (const a of c.comoContrarrestarlo!) expect(["analisis", "hipotesis"], `${c.id}: ${a.texto}`).toContain(a.tipo);
+    }
+  });
+
+  it("un entrenador solo aparece si un hecho con fuente recoge sus palabras", () => {
+    for (const c of CASOS_TACTICOS.filter((x) => x.entrenador)) {
+      expect(c.queSucedio.some((a) => a.tipo === "hecho" && /seleccionador|entrenador/.test(a.texto)), c.id).toBe(true);
+    }
+  });
 });

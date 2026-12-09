@@ -689,6 +689,7 @@ function respuestaDeCasos(casos: readonly CasoTactico[]): Respuesta {
       `${c.titulo} (${[c.competicion, c.temporada].filter(Boolean).join(", ")}).`,
       ...(hecho ? [`Hecho documentado${fuente ? ` (${fuente})` : ""}: ${hecho.texto}`] : []),
       ...c.porQue.slice(0, 1).map((a) => `Análisis: ${a.texto}`),
+      ...(c.comoContrarrestarlo ?? []).slice(0, 1).map((a) => `Desde el otro lado (análisis): ${a.texto}`),
       `Principio: ${c.principio}`,
     ],
     bloques: [

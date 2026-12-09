@@ -210,6 +210,12 @@ describe("entrenador offline: casos de equipos reales (lote T9)", () => {
     expect(hrefs("ejemplos reales de errores con portero-jugador").some((h) => h.startsWith("/cancha?caso="))).toBe(true);
   });
 
+  it("enseña la estrategia desde los dos lados: «¿Cómo contrarresto el pase directo al pívot de Argentina?» (lote 74)", () => {
+    const r = responder("¿Cómo contrarresto el pase directo al pívot de Argentina?", ctx());
+    expect(hrefs("¿Cómo contrarresto el pase directo al pívot de Argentina?")[0]).toBe("/cancha?caso=argentina-2024-pase-directo-al-pivot");
+    expect(r.texto.join(" ")).toMatch(/Desde el otro lado/);
+  });
+
   it("las preguntas de siempre no cambian: «soy pívot» sigue dando la ruta", () => {
     expect(responder("Soy pívot", ctx()).tipo).toBe("ruta");
   });

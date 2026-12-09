@@ -168,7 +168,9 @@ test("casos de equipos reales en la cancha: filtro, enlace directo y hechos sepa
   const total = await lista.count();
   expect(total).toBeGreaterThanOrEqual(8);
   await page.getByLabel("Ver", { exact: true }).selectOption({ label: "Argentina" });
-  await expect(lista).toHaveCount(1);
+  // Filtrar deja solo casos de ese equipo (lote 74: Argentina ya tiene más de uno).
+  expect(await lista.count()).toBeLessThan(total);
+  for (const item of await lista.all()) await expect(item).toContainText("Argentina");
   await page.getByLabel("Ver", { exact: true }).selectOption({ label: "Solo errores y su corrección" });
   expect(await lista.count()).toBeLessThan(total);
 

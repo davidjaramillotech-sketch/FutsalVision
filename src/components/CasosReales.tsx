@@ -51,7 +51,7 @@ export function CasosReales({ casos, titulo = "Así lo hicieron equipos reales",
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                 {c.titulo}
                 <span className="block text-sm font-normal">
-                  {[c.equipo, c.rival ? `contra ${c.rival}` : "", c.competicion, c.temporada].filter(Boolean).join(" · ")} · {NOMBRE_FASE_CASO[c.fase]} · {VALORACION[c.valoracion]}
+                  {[c.equipo, c.entrenador ? `entrenador: ${c.entrenador}` : "", c.rival ? `contra ${c.rival}` : "", c.competicion, c.temporada].filter(Boolean).join(" · ")} · {NOMBRE_FASE_CASO[c.fase]} · {VALORACION[c.valoracion]}
                 </span>
               </summary>
               <p className="max-w-prose">
@@ -61,6 +61,7 @@ export function CasosReales({ casos, titulo = "Así lo hicieron equipos reales",
               <Afirmaciones titulo="Qué sucedió" xs={c.queSucedio} />
               <Afirmaciones titulo="Por qué importa" xs={c.porQue} />
               <Afirmaciones titulo="Qué se puede practicar" xs={c.alternativa} />
+              <Afirmaciones titulo="Desde el otro lado: cómo contrarrestarlo" xs={c.comoContrarrestarlo ?? []} />
               <p className="mt-3 max-w-prose">
                 <span className="font-semibold">Cómo reconocerlo en tu partido: </span>
                 {c.reconocerlo}

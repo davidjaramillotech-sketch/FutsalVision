@@ -907,3 +907,25 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:**
   - 2 unitarias de sistemas nuevas y 2 E2E.
   - 2908 unitarias; build; E2E `centro-tactico` 30/30 y `entrenador` 12/12.
+
+## Lote 74: grandes estrategias y entrenadores, enseñadas desde los dos lados — cerrado (2026-12-08)
+
+- **Investigación** (subagente; páginas leídas mediante extracción resumida y vídeos no vistos):
+  - Solo hay táctica contada por el propio entrenador en el caso de Marquinhos Xavier (entrevista de FIFA, S67).
+  - De Jorge Braz, las entrevistas de FIFA no tienen contenido táctico. De Jesús Velasco no hay transcripción (vídeo de la RFEF). Nuno Dias, Vadillo y Lucuix no tienen fuentes propias. No se ha atribuido nada a ninguno de ellos.
+  - Fuentes nuevas: S67 a S70.
+- **Casos nuevos (5, todos buenas decisiones o referencias):**
+  - Brasil 2024: defensa organizada y alternancia entre 3-1 y 4-0, con el entrenador citado (S67 y S68).
+  - Argentina 2024: 3-1 y pase directo al pívot para saltar la presión (S68).
+  - RFU 2021: 4-0 con desmarque vertical hacia atrás y cambio de lado (S69).
+  - Portugal 2021: varios sistemas en un mismo partido (S69).
+  - Marruecos 2021: salida de presión en 4-0 y el portero como quinto en los saques de banda (S70).
+  - Kazajistán contra Ferrão en 2021 se descartó como caso de defensa: Brasil ganó y Ferrão marcó, así que la fuente no basta para enseñarlo como acierto.
+- **Desde los dos lados:**
+  - Campo `comoContrarrestarlo` («Desde el otro lado»), obligatorio en todas las buenas decisiones y siempre como análisis o propuesta.
+  - Campo `entrenador`, solo si un hecho con fuente recoge sus palabras.
+  - El entrenador sin conexión y Gemini incluyen esa perspectiva.
+- **Pruebas:**
+  - 2 de casos y 1 del asistente.
+  - El E2E del filtro ahora comprueba que todo lo filtrado es del equipo elegido, en vez de contar exactamente un caso.
+  - 2916 unitarias; build; E2E `centro-tactico` 30/30 y `offline` 22/22.

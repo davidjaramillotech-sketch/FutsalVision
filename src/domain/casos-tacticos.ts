@@ -62,6 +62,10 @@ export interface CasoTactico {
   porQue: Afirmacion[];
   /** Qué opciones había o qué alternativa se puede practicar. */
   alternativa: Afirmacion[];
+  /** Perspectiva del rival (lote 74): cómo se puede contrarrestar lo que hizo el equipo. Análisis o propuestas. */
+  comoContrarrestarlo?: Afirmacion[];
+  /** Entrenador, solo si la fuente recoge sus palabras o su planteamiento. */
+  entrenador?: string;
   /** Cómo reconocer lo mismo en un partido propio. */
   reconocerlo: string;
   certeza: "alta" | "media" | "baja";
@@ -100,6 +104,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     alternativa: [
       { tipo: "hipotesis", texto: "Para practicarlo: acordar una sola señal (el primer pase lento o el control de espaldas) y que nadie salte antes ni después; si la señal no llega, mantener el bloque medio cerrando el centro." },
     ],
+    comoContrarrestarlo: [{ tipo: "analisis", texto: "Contra una presión así, el portero-jugador tiene que jugar rápido al libre del lado contrario antes de que la presión se cierre, o volver a meter al portero y salir con un pase largo." }],
     reconocerlo: "Si el rival saca a su portero y vuestra presión llega de uno en uno, el balón siempre encuentra a un libre. Mirad si saltáis juntos o por turnos.",
     certeza: "alta",
     limites: "El análisis no da minutos ni posiciones exactas, y no permite concluir que este plan funcione contra cualquier rival. No se han visto los vídeos del análisis.",
@@ -133,6 +138,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     alternativa: [
       { tipo: "hipotesis", texto: "Para practicarlo: un 4 contra 4 en el que, al encajar, el equipo tiene que completar varios pases con rotación antes de poder tirar." },
     ],
+    comoContrarrestarlo: [{ tipo: "analisis", texto: "Contra un 4-0 paciente, defender compacto y cerrar el centro obliga a circular por fuera; la clave es no perder la concentración cuando los cortes se repiten." }],
     reconocerlo: "Tras encajar, ¿empezáis a tirar de lejos y a pasar largo? Si es así, habéis dejado vuestro plan por la prisa.",
     certeza: "alta",
     limites: "El análisis no describe errores tácticos ni posiciones exactas, ni cuándo cambiaba de sistema. Las cifras de tiros y pases están en la fuente.",
@@ -198,6 +204,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     alternativa: [
       { tipo: "hipotesis", texto: "Para practicarlo: un 5 contra 4 en el que el defensor de delante solo tiene una tarea, tapar el pase cruzado, y los demás defienden su zona cerca de la portería." },
     ],
+    comoContrarrestarlo: [{ tipo: "analisis", texto: "Contra un 1-3 que corta el pase cruzado, el ataque puede atraer al defensor de delante a un lado y cambiar el juego con dos pases cortos, o meter un jugador más cerca del área." }],
     reconocerlo: "Si el rival con portero-jugador os marca siempre con un pase de lado a lado, nadie está cortando ese pase.",
     certeza: "alta",
     limites: "La fuente no explica qué cambió Benfica tras el descanso ni da minutos ni posiciones exactas.",
@@ -338,6 +345,178 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     jugadas: ["presion-alta"],
     situaciones: ["decide-tras-perdida"],
   },
+  {
+    id: "brasil-2024-defensa-y-alternancia",
+    titulo: "Brasil campeón: defensa organizada y alternancia entre 3-1 y 4-0",
+    equipo: "Brasil",
+    tipoEquipo: "seleccion",
+    competicion: "Copa Mundial de Futsal 2024",
+    temporada: "2024",
+    entrenador: "Marquinhos Xavier",
+    fase: "ataque",
+    sistema: "Alternancia entre 3-1 y 4-0, con bloque variable",
+    principio: "Un equipo completo cambia de sistema y de altura defensiva según el momento, en lugar de jugar siempre igual.",
+    valoracion: "acierto",
+    queSucedio: [
+      { tipo: "hecho", texto: "En una entrevista de FIFA tras el título, el seleccionador dijo que todo empieza con una defensa bien organizada, que su equipo quiere tanto el balón que va a recuperarlo a campo rival y que buscó jugadores capaces de rendir en más de una posición.", fuentes: ["S67"] },
+      { tipo: "hecho", texto: "La previa técnica de FIFA de la final describe a Brasil alternando con disciplina entre el 3-1 y el 4-0, defendiendo en bloque bajo y medio, y subiendo a bloque alto contra Ucrania.", fuentes: ["S68"] },
+    ],
+    porQue: [
+      { tipo: "analisis", texto: "Si el rival se prepara contra un solo sistema, cambiar entre 3-1 y 4-0 le obliga a reajustar las marcas. Tener jugadores para varios puestos permite cambiar sin perder calidad cuando falta un pívot." },
+    ],
+    alternativa: [
+      { tipo: "hipotesis", texto: "Para practicarlo: un 4 contra 4 en el que, a la señal del entrenador, el equipo pasa del 4-0 al 3-1 sin detener la posesión." },
+    ],
+    comoContrarrestarlo: [
+      { tipo: "analisis", texto: "Contra un equipo que alterna sistemas, defender al hombre con comunicación permite seguir los cambios; lo peligroso es quedarse con referencias de zona que el ataque ya ha vaciado." },
+    ],
+    reconocerlo: "Si vuestro rival juega cada partido igual, os está dando ventaja; si sois vosotros, preparad un segundo sistema para cuando el primero se atasque.",
+    certeza: "media",
+    limites: "La entrevista recoge la filosofía del entrenador, no jugadas concretas. La previa es una opinión del grupo técnico antes de la final, no un análisis de cómo se jugó.",
+    fuentes: ["S67", "S68"],
+    competencias: ["ata-rotaciones", "def-presion"],
+    lecciones: ["sistemas-juego", "presion-alta"],
+    ejercicios: ["tac-rotacion-40", "jue-pivot-apoyo"],
+    jugadas: ["sistema-31", "rotacion-40"],
+    situaciones: ["decide-pivot"],
+  },
+  {
+    id: "argentina-2024-pase-directo-al-pivot",
+    titulo: "Argentina: 3-1 y pase directo al pívot para saltar la presión",
+    equipo: "Argentina",
+    tipoEquipo: "seleccion",
+    competicion: "Copa Mundial de Futsal 2024",
+    temporada: "2024",
+    fase: "ataque",
+    sistema: "3-1 con cambio rápido al 4-0 y pase largo al pívot",
+    principio: "Si el rival presiona arriba, un pase directo al pívot salta la presión; el pívot protege y los demás llegan.",
+    valoracion: "acierto",
+    queSucedio: [
+      { tipo: "hecho", texto: "Según la previa técnica de FIFA de la final, Argentina jugaba sobre todo en 3-1, con cambio rápido al 4-0, y fue el equipo del torneo que más balones largos lanzó, dirigidos a sus pívots.", fuentes: ["S68"] },
+      { tipo: "hecho", texto: "La misma previa describe su defensa como marcaje individual que cambiaba entre dibujos 1-2-1 y 1-2-2 según la estructura del rival.", fuentes: ["S68"] },
+    ],
+    porQue: [
+      { tipo: "analisis", texto: "Contra una presión alta, cada pase corto es una oportunidad de robo. Un pase largo y preciso al pívot salta esa presión de golpe, y si el pívot protege, sus compañeros llegan de cara." },
+    ],
+    alternativa: [
+      { tipo: "hipotesis", texto: "Para practicarlo: salida contra presión con una regla, si hay dos rivales encima del poseedor, el pase va directo al pívot, que tiene que proteger y descargar." },
+    ],
+    comoContrarrestarlo: [
+      { tipo: "analisis", texto: "Contra el pase directo al pívot, presionar al pasador para que no pueda levantar la cabeza y anticipar al pívot con un compañero en cobertura detrás; si el pase llega, impedir el giro." },
+    ],
+    reconocerlo: "Si el rival os presiona arriba y vosotros siempre salís con pases cortos, buscad antes al pívot; si defendéis, mirad quién puede lanzar largo.",
+    certeza: "media",
+    limites: "Es una opinión del grupo técnico antes de la final. No da minutos ni posiciones, ni dice cuántos balones largos acabaron bien.",
+    fuentes: ["S68"],
+    competencias: ["ata-pivot", "ata-salida-presion"],
+    lecciones: ["jugar-con-pivot", "salida-de-presion"],
+    ejercicios: ["jue-pivot-apoyo", "piv-espaldas-descarga"],
+    jugadas: ["sistema-31", "pivot-girar-y-tirar"],
+    situaciones: ["decide-pivot"],
+  },
+  {
+    id: "rfu-2021-4-0-desmarque-hacia-atras",
+    titulo: "El 4-0 de la RFU: bajar de espaldas y abrir al otro lado",
+    equipo: "RFU (Rusia)",
+    tipoEquipo: "seleccion",
+    competicion: "Copa Mundial de Futsal 2021",
+    temporada: "2021",
+    fase: "ataque",
+    sistema: "4-0 con desmarque vertical hacia atrás",
+    principio: "Un jugador que baja a recibir de espaldas atrae a su defensor y deja espacio para que un compañero del otro lado salga solo hacia la portería.",
+    valoracion: "acierto",
+    queSucedio: [
+      { tipo: "hecho", texto: "El análisis técnico de FIFA del ataque en el Mundial 2021 describe que, en el 4-0 de la RFU, un jugador adelantado retrocedía en vertical, recibía de espaldas y abría el balón al lado contrario para que un compañero saliera solo hacia portería.", fuentes: ["S69"] },
+    ],
+    porQue: [
+      { tipo: "analisis", texto: "Al bajar, el jugador arrastra a su defensor y vacía la zona de atrás. Si el balón cambia de lado enseguida, la defensa tiene que bascular cuando el compañero ya está atacando ese espacio." },
+    ],
+    alternativa: [
+      { tipo: "hipotesis", texto: "Para practicarlo: un 4 contra 4 en el que vale doble el gol que llega tras un pase a un jugador que ha bajado de espaldas y un cambio de lado." },
+    ],
+    comoContrarrestarlo: [
+      { tipo: "analisis", texto: "Para defenderlo: el defensor que sigue al que baja no debe ir más allá de la línea del balón, y el del lado contrario vigila la espalda; si el defensor se queda, el que baja recibe de cara." },
+    ],
+    reconocerlo: "Si vuestro defensor os sigue siempre cuando bajáis a recibir, dejáis espacio detrás: que un compañero lo ataque.",
+    certeza: "media",
+    limites: "El análisis describe el movimiento en general: no da partidos, minutos ni cuántas veces salió bien.",
+    fuentes: ["S69"],
+    competencias: ["ata-rotaciones", "ata-amplitud-profundidad"],
+    lecciones: ["sistemas-juego", "amplitud-y-profundidad"],
+    ejercicios: ["tac-rotacion-40", "jue-4v4-condicionado"],
+    jugadas: ["rotacion-40", "paralela-diagonal"],
+    situaciones: ["decide-dejar-espacio"],
+  },
+  {
+    id: "portugal-2021-sistemas-flexibles",
+    titulo: "Portugal 2021: varios sistemas en un mismo partido",
+    equipo: "Portugal",
+    tipoEquipo: "seleccion",
+    rival: "Tailandia",
+    competicion: "Copa Mundial de Futsal 2021",
+    temporada: "2021",
+    fase: "ataque",
+    sistema: "1-3, 3-1, 2-2 y 4-0 según el momento",
+    principio: "Cambiar de sistema dentro del partido según el rival: los sistemas rígidos durante todo el partido ya no son lo habitual.",
+    valoracion: "acierto",
+    queSucedio: [
+      { tipo: "hecho", texto: "Según el análisis técnico de FIFA, Portugal usó 1-3, 3-1, 2-2 y 4-0 dentro de las mismas fases de juego, y contra Tailandia pasó del 4-0 al 2-2.", fuentes: ["S69"] },
+      { tipo: "hecho", texto: "El grupo técnico opina que los sistemas rígidos durante todo el partido ya no son habituales y que no está convencido de que un sistema sea más eficaz que otro: importa más la flexibilidad.", fuentes: ["S69"] },
+    ],
+    porQue: [
+      { tipo: "analisis", texto: "Cada sistema plantea problemas distintos al rival. Cambiar cuando el rival ya se ha ajustado le obliga a resolver un problema nuevo." },
+    ],
+    alternativa: [
+      { tipo: "hipotesis", texto: "Para practicarlo: posesiones cortas en las que el equipo tiene que pasar por dos sistemas distintos antes de poder tirar." },
+    ],
+    comoContrarrestarlo: [
+      { tipo: "analisis", texto: "Contra un rival flexible, fijarse en sus señales de cambio (quién baja, quién se queda arriba) y comunicarlo para reajustar las marcas a tiempo." },
+    ],
+    reconocerlo: "Si vuestro rival os ha cogido el truco a mitad del partido, es el momento de cambiar de sistema.",
+    certeza: "media",
+    limites: "El análisis no dice en qué minuto cambió Portugal contra Tailandia ni con qué efecto.",
+    fuentes: ["S69"],
+    competencias: ["ata-rotaciones"],
+    lecciones: ["sistemas-juego"],
+    ejercicios: ["tac-rotacion-40", "jue-3v3-porteros"],
+    jugadas: ["rotacion-40", "sistema-22"],
+    situaciones: ["decide-dejar-espacio"],
+  },
+  {
+    id: "marruecos-2021-salida-en-4-0",
+    titulo: "Salida de presión en 4-0: atraer al rival y mantener el dibujo",
+    equipo: "Marruecos",
+    tipoEquipo: "seleccion",
+    rival: "Portugal",
+    competicion: "Copa Mundial de Futsal 2021",
+    temporada: "2021",
+    fase: "ataque",
+    sistema: "4-0 en la salida de balón",
+    principio: "Para salir de la presión, el 4-0 atrae a los rivales y abre espacios; el portero puede sumarse como quinto en los saques cerca de su portería.",
+    valoracion: "referencia",
+    queSucedio: [
+      { tipo: "hecho", texto: "El análisis de FIFA sobre la salida de balón en el Mundial 2021 pone el partido Portugal-Marruecos como ejemplo del 4-0 para atraer al rival, y señala que Marruecos mantuvo el 4-0 en cualquier zona del campo.", fuentes: ["S70"] },
+      { tipo: "hecho", texto: "El mismo análisis describe que, en los saques de banda cerca de su portería, el portero actuaba como quinto jugador en el lado contrario, y que los equipos usaban señales preparadas antes del partido.", fuentes: ["S70"] },
+    ],
+    porQue: [
+      { tipo: "analisis", texto: "Con cuatro jugadores a la misma altura, cada presionador deja a alguien libre detrás. Mantener el dibujo hace que la salida no dependa de un solo pase." },
+    ],
+    alternativa: [
+      { tipo: "hipotesis", texto: "Para practicarlo: salida 4 contra 3 con portero, en la que el portero puede ser el quinto apoyo en los saques de banda." },
+    ],
+    comoContrarrestarlo: [
+      { tipo: "analisis", texto: "Contra una salida en 4-0, presionar solo con una señal y orientar hacia una banda; presionar a cuatro con tres deja siempre uno libre." },
+    ],
+    reconocerlo: "Si os presionan y vuestros jugadores se acercan todos al balón, nadie queda libre detrás: abríos y mantened el dibujo.",
+    certeza: "media",
+    limites: "El análisis no da datos ni diagramas, no dice si la salida de Marruecos tuvo éxito ni da el resultado del partido.",
+    fuentes: ["S70"],
+    competencias: ["ata-salida-presion"],
+    lecciones: ["salida-de-presion"],
+    ejercicios: ["jue-salida-presion"],
+    jugadas: ["rotacion-40", "presion-alta"],
+    situaciones: ["decide-salida", "decide-saque-banda"],
+  },
 ];
 
 export const casoPorId = (id: string) => CASOS_TACTICOS.find((c) => c.id === id);
@@ -401,5 +580,5 @@ export const casosDeEquipo = (equipo: string) => CASOS_TACTICOS.filter((c) => c.
 export function resumenDeCaso(c: CasoTactico): string {
   const linea = (a: Afirmacion) => `${a.tipo === "hecho" ? "Hecho documentado" : a.tipo === "analisis" ? "Análisis" : "Propuesta"}: ${a.texto}`;
   // Los límites van antes de los hechos: el resumen se recorta y nunca deben perderse.
-  return [`${c.equipo}${c.rival ? ` contra ${c.rival}` : ""}, ${c.competicion ?? ""}.`, `Límites: ${c.limites}`, ...c.queSucedio.map(linea), ...c.porQue.slice(0, 1).map(linea)].join(" ");
+  return [`${c.equipo}${c.rival ? ` contra ${c.rival}` : ""}, ${c.competicion ?? ""}.`, `Límites: ${c.limites}`, ...c.queSucedio.map(linea), ...c.porQue.slice(0, 1).map(linea), ...(c.comoContrarrestarlo ?? []).slice(0, 1).map((a) => `Para contrarrestarlo (análisis): ${a.texto}`)].join(" ");
 }
