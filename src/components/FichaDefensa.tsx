@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Evidencia } from "@/components/ui";
+import { casosDeJugadas } from "@/domain/casos-tacticos";
 import { NOMBRE_CLASE_DEFENSA, type FichaDefensiva } from "@/domain/defensas";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
@@ -76,6 +77,13 @@ export function FichaDefensa({ f }: { f: FichaDefensiva }) {
             <li key={j.id}>
               <Link href={enlaceJugada(j.id)} className={ENLACE}>
                 En la cancha: {j.titulo}
+              </Link>
+            </li>
+          ))}
+          {casosDeJugadas(f.jugadas).slice(0, 3).map((c) => (
+            <li key={c.id}>
+              <Link href={`/cancha?caso=${c.id}`} className={ENLACE}>
+                Equipo real: {c.titulo}
               </Link>
             </li>
           ))}

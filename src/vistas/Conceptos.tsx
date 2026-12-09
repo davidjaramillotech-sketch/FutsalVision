@@ -6,6 +6,7 @@ import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { Evidencia, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS, NOMBRE_TIPO, type TipoConcepto } from "@/domain/conceptos";
 import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
+import { casosDeJugada } from "@/domain/casos-tacticos";
 import { FichaDefensa } from "@/components/FichaDefensa";
 import { escenaPorId } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
@@ -73,6 +74,7 @@ export function VistaConceptos() {
                   pie={escena ? undefined : <Evidencia nivel={c.nivelEvidencia} fuentes={c.fuentes} />}
                 >
                   <p>{c.detalle}</p>
+                  <CasosDelConcepto escenaId={c.escenaId} />
                 </FichaAprendizaje>
               );
             })}
@@ -113,5 +115,24 @@ export function VistaConceptos() {
         </ul>
       </Seccion>
     </Pagina>
+  );
+}
+
+/** Equipos reales que muestran el concepto en su jugada (lote 84): como mucho dos, para no cargar la ficha. */
+function CasosDelConcepto({ escenaId }: { escenaId?: string }) {
+  const casos = escenaId ? casosDeJugada(escenaId).slice(0, 2) : [];
+  if (!casos.length) return null;
+  return (
+    <p className="mt-2 text-sm" data-casos-concepto>
+      <span className="font-semibold">En equipos reales: </span>
+      {casos.map((c, i) => (
+        <span key={c.id}>
+          {i > 0 ? " · " : ""}
+          <Link href={`/cancha?caso=${c.id}`} className="font-semibold underline underline-offset-2">
+            {c.titulo}
+          </Link>
+        </span>
+      ))}
+    </p>
   );
 }

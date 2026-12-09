@@ -1090,3 +1090,17 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Física:** el primer dibujo del contraataque hacía pasar la carrera por la banda por encima de un rival. La prueba de colisiones lo detectó y se abrió la carrera.
 - **Pruebas:** 2 del asistente y 1 E2E. 3014 unitarias; build; E2E `centro-tactico` 40/40 y `entrenador` 12/12. Captura móvil revisada.
 - **Transiciones aún sin animar:** paso del ataque normal al portero-jugador, y contraataque → ataque posicional (asegurar cuando no hay superioridad).
+
+## Lote 84: casos reales también en Conceptos, «Decide tú» y las fichas defensivas — cerrado (2026-12-09)
+
+- **Dónde estaban:** cancha, rutas, recorridos de competencia, biblioteca y entrenadores. Ahora además:
+  - **Conceptos:** cada concepto con jugada muestra «En equipos reales», como mucho dos casos.
+  - **«Decide tú»:** tras elegir, «Equipos reales en situaciones parecidas», como mucho dos y sin repetir el caso que inspira la situación.
+  - **Fichas defensivas:** «Equipo real: …» en «Ventajas, riesgos y práctica», como mucho tres casos que comparten jugada.
+- **Lecciones: sigue bloqueado.** `Leccion.tsx` lo modifican 8 ramas de Codex. Mientras tanto, la lección llega a los casos por su jugada en la cancha.
+- **Dominio:** `casosDeSituacion` y `casosDeJugadas` en `casos-tacticos.ts`.
+- **Codex:** ninguno de los archivos tocados aparece en sus ramas sin integrar (comprobado).
+- **Pruebas:**
+  - 1 unitaria y 1 E2E.
+  - 3015 unitarias; build; E2E `centro-tactico` 42/42.
+  - Axe de Conceptos entero en móvil: sin violaciones, sin desbordamiento y sin errores de consola.

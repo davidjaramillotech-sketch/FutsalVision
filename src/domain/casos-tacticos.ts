@@ -702,6 +702,10 @@ export const casoPorId = (id: string) => CASOS_TACTICOS.find((c) => c.id === id)
 export const casosDeJugada = (jugadaId: string) => CASOS_TACTICOS.filter((c) => c.jugadas.includes(jugadaId));
 /** Casos que enlazan con una lección. */
 export const casosDeLeccion = (leccionId: string) => CASOS_TACTICOS.filter((c) => c.lecciones.includes(leccionId));
+/** Casos que enlazan con una situación de «Decide tú». */
+export const casosDeSituacion = (situacionId: string) => CASOS_TACTICOS.filter((c) => c.situaciones.includes(situacionId));
+/** Casos que comparten alguna jugada con una lista (por ejemplo, las de una ficha defensiva). */
+export const casosDeJugadas = (jugadas: readonly string[]) => CASOS_TACTICOS.filter((c) => c.jugadas.some((j) => jugadas.includes(j)));
 /** Casos que enlazan con un ejercicio. */
 export const casosDeEjercicio = (ejercicioId: string) => CASOS_TACTICOS.filter((c) => c.ejercicios.includes(ejercicioId));
 

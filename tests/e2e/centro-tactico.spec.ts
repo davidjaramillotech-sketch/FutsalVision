@@ -272,3 +272,13 @@ test("las transiciones 2-2 → 3-1 y robo → contraataque se estudian en la can
   await page.getByRole("button", { name: "Reproducir" }).click();
   await expect(page.getByText(/Simulación didáctica, no la recreación de un partido/).first()).toBeVisible();
 });
+
+test("los casos reales también aparecen en Conceptos, en «Decide tú» y en las fichas defensivas (lote 84)", async ({ page }) => {
+  await page.goto("/conceptos#sistemas");
+  await expect(page.locator("#sistemas [data-casos-concepto] a").first()).toHaveAttribute("href", /\/cancha\?caso=/);
+  await page.locator('[data-defensa="zonal"]').getByText("Ventajas, riesgos y práctica").click();
+  await expect(page.locator('[data-defensa="zonal"]').getByRole("link", { name: /^Equipo real:/ }).first()).toBeVisible();
+  await page.goto("/cancha?situacion=decide-pivot");
+  await page.getByText("Proteger y descargar al cierre que llega", { exact: true }).click();
+  await expect(page.locator("[data-casos-situacion] a").first()).toHaveAttribute("href", /\/cancha\?caso=/);
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CASOS_TACTICOS, casosDeJugada, textoDeCaso } from "@/domain/casos-tacticos";
+import { CASOS_TACTICOS, casosDeJugada, casosDeJugadas, casosDeSituacion, textoDeCaso } from "@/domain/casos-tacticos";
 import { COMPETENCIAS } from "@/domain/competencias";
 import { SITUACIONES } from "@/domain/decisiones";
 import { ejercicioPorId } from "@/domain/ejercicios";
@@ -96,5 +96,12 @@ describe("casos tácticos reales", () => {
     for (const c of CASOS_TACTICOS.filter((x) => x.entrenador)) {
       expect(c.queSucedio.some((a) => a.tipo === "hecho" && /seleccionador|entrenador/.test(a.texto)), c.id).toBe(true);
     }
+  });
+
+  it("se encuentran por situación de «Decide tú» y por jugadas de una ficha (lote 84)", () => {
+    expect(casosDeSituacion("decide-pivot").length).toBeGreaterThan(0);
+    for (const c of casosDeSituacion("decide-pivot")) expect(c.situaciones).toContain("decide-pivot");
+    expect(casosDeJugadas(["basculacion-bloque"]).map((c) => c.id)).toContain("paraguay-2021-cambio-a-zona");
+    expect(casosDeJugadas([])).toEqual([]);
   });
 });

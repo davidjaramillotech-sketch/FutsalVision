@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { casoPorId } from "@/domain/casos-tacticos";
+import { casoPorId, casosDeSituacion } from "@/domain/casos-tacticos";
 
 import { useEffect, useRef, useState } from "react";
 import { escenaDeRama, gemelas, type Situacion } from "@/domain/decisiones";
@@ -21,6 +21,8 @@ export function DecideTu({ situacion, alCambiar, enfocar = false }: { situacion:
     if (enfocar) datoClave.current?.focus();
   }, [enfocar]);
   const rama = situacion.opciones.find((o) => o.id === elegida);
+  // Casos reales que enlazan esta situación (lote 84); el que la inspira ya se muestra arriba.
+  const casosRelacionados = casosDeSituacion(situacion.id).filter((c) => c.id !== situacion.casoReal).slice(0, 2);
   const ctx = situacion.contexto;
   const otras = gemelas(situacion);
 
@@ -101,6 +103,19 @@ export function DecideTu({ situacion, alCambiar, enfocar = false }: { situacion:
           <p className="text-sm text-grada-suave">Mira la jugada y elige. Después verás la consecuencia.</p>
         )}
       </div>
+      {rama && casosRelacionados.length ? (
+        <p className="max-w-prose text-sm" data-casos-situacion>
+          <span className="font-semibold">Equipos reales en situaciones parecidas: </span>
+          {casosRelacionados.map((c, i) => (
+            <span key={c.id}>
+              {i > 0 ? " · " : ""}
+              <Link href={`/cancha?caso=${c.id}`} className="font-semibold underline underline-offset-2">
+                {c.titulo}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
       {rama ? (
         <div className="flex flex-wrap gap-3">
           <Boton variante="secundario" onClick={() => setElegida(null)}>
