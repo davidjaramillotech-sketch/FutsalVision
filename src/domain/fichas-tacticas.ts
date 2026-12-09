@@ -331,6 +331,21 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     ],
     ejercicios: ["jue-portero-jugador", "jue-presion-tras-perdida"],
   },
+  "presion-superada-repliegue": {
+    tipo: "transicion",
+    objetivo: "Pasar de la presión alta al repliegue cuando el rival la supera: volver todos por dentro y proteger primero el centro.",
+    claves: [
+      "La señal es que el balón pasa por encima de la presión, por ejemplo un pase largo al pívot.",
+      "Se vuelve por dentro, por el camino más corto a la portería, no persiguiendo el balón por fuera.",
+      "Quien defiende al pívot no se lanza: lo frena hasta que llegan los compañeros.",
+    ],
+    errores: [
+      "Que unos sigan presionando y otros replieguen: el equipo se parte.",
+      "Volver por la banda y dejar libre el centro.",
+      "Que el cierre entre a robar al pívot de espaldas y se deje girar.",
+    ],
+    ejercicios: ["def-repliegue", "def-repliegue-senal"],
+  },
   "pivot-baja-y-ruptura": {
     tipo: "ataque",
     objetivo: "Cambiar de 3-1 a 4-0 durante la jugada: el pívot baja, arrastra a su defensor y un compañero ataca el espacio que deja.",

@@ -86,7 +86,7 @@ export interface ContextoAsistente {
 export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const VACIAS = new Set(
-  "a al algo como con contra cual cuando de del desde donde el ella en entre es esa ese esta este esto hay la las le lo los me mas mi mis muy no o para pero por que se si sin sobre su sus te tu tus un una uno unos y ya yo quiero puedo puede debo tengo hacer haces hago quieres podria seria favor ayuda ayudame dime explicame explica ensename muestrame mostrar ver quiero mejorar aprender entrenar practicar trabajar ejercicio ejercicios cosa cosas manera forma bien mejor dos tres cuatro cinco seis persona personas jugador jugadores companero companeros solo sola minuto minutos durante hora sesion rutina despues antes ahora luego funciona funcionan funcionar futbol sala futsal tiene tienen".split(
+  "a al algo como con contra cual cuando de del desde donde el ella en entre es esa ese esta este esto hay la las le lo los me mas mi mis muy no o para pero por que se si sin sobre su sus te tu tus un una uno unos y ya yo quiero puedo puede debo tengo hacer haces hago quieres podria seria favor ayuda ayudame dime explicame explica ensename muestrame mostrar ver quiero mejorar aprender entrenar practicar trabajar ejercicio ejercicios cosa cosas manera forma bien mejor dos tres cuatro cinco seis persona personas jugador jugadores companero companeros solo sola minuto minutos durante hora sesion rutina despues antes ahora luego funciona funcionan funcionar futbol sala futsal tiene tienen hacemos hace haced nuestra nuestro nuestros nuestras vuestra vuestro".split(
     " ",
   ),
 );

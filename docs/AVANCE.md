@@ -1048,3 +1048,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Solo POST; mismo origen, o 403; cuerpo limitado a 40 kB por cabecera y por lectura; JSON inválido, 400; `no-store`; límites de uso.
   - La clave solo está en `src/servidor`, con `server-only`. `NEXT_PUBLIC_` solo se usa para el selector de paleta de revisión.
 - **NO EJECUTADO por la regla de `AGENTS.md`** («sin auditorías que consulten registros remotos»): `npm audit`, `osv-scanner` y Semgrep con reglas del registro (`p/typescript`, `p/react`, `p/secrets`), aunque están instalados. Su último resultado documentado es del 2026-11-17 (GHSA-fc5q-39xc-vjpf en `picomatch`, solo en desarrollo). Ejecutarlos requiere autorizar esa consulta remota.
+
+## Lote 81: de la presión alta al repliegue, animado — cerrado (2026-12-09)
+
+- **Jugada nueva:** «Presión alta superada: replegar por dentro». Es una simulación didáctica y lo dice.
+  - Los cuatro presionan arriba, el portero rival saca a la banda y un pase largo al pívot supera la presión.
+  - A la señal, todos vuelven por dentro protegiendo el centro, y el pívot recibe de espaldas con el equipo ya detrás del balón.
+  - Su ficha incluye la señal, cómo volver y los errores: equipo partido, volver por la banda, cierre que se lanza.
+  - La ficha defensiva «Presión alta» la enlaza.
+- **Entrenador sin conexión:** «hacemos», «hace», «nuestra» o «vuestro» pasan a ser palabras vacías. «¿Qué hacemos si superan nuestra presión alta?» encuentra ahora la jugada del repliegue.
+- **Física:** el primer dibujo ponía al que presiona en la línea del saque del portero rival; la prueba de trayectorias lo detectó y se recolocó por fuera.
+- **Pruebas:** 2988 unitarias; build; E2E `centro-tactico` 36/36, `entrenador` 12/12 y `offline` 22/22. Captura móvil revisada.

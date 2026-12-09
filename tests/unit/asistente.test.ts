@@ -258,3 +258,10 @@ describe("entrenador offline: transiciones animadas (lote 79)", () => {
     expect(hrefs("¿Qué hago si perdemos el balón con portero-jugador?")).toContain("/cancha?jugada=perdida-portero-jugador");
   });
 });
+
+describe("entrenador offline: de la presión al repliegue (lote 81)", () => {
+  it("«¿Qué hacemos si superan nuestra presión alta?» enlaza la jugada del repliegue", () => {
+    const hrefs = responder("¿Qué hacemos si superan nuestra presión alta?", ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+    expect(hrefs).toContain("/cancha?jugada=presion-superada-repliegue");
+  });
+});

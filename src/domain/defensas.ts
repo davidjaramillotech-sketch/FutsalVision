@@ -222,7 +222,7 @@ export const FICHAS_DEFENSIVAS: readonly FichaDefensiva[] = [
     adaptacion: ["Si el rival saca el balón con pases largos, presionar al pasador para que no levante la cabeza.", "Si hay cansancio, bajar a presión media."],
     ventajas: ["Robos cerca de la portería rival.", "Obliga al rival a decidir con prisa."],
     riesgos: ["Mucho espacio a la espalda si se supera.", "Gran desgaste físico."],
-    jugadas: ["presion-alta"],
+    jugadas: ["presion-alta", "presion-superada-repliegue"],
     ejercicios: ["def-presion-senal-pase-lento", "def-presion-salida"],
     competencias: ["def-presion"],
     fuentes: ["S3", "S39", "S65"],
