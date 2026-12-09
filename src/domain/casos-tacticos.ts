@@ -444,7 +444,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     competencias: ["ata-rotaciones", "ata-amplitud-profundidad"],
     lecciones: ["sistemas-juego", "amplitud-y-profundidad"],
     ejercicios: ["tac-rotacion-40", "jue-4v4-condicionado"],
-    jugadas: ["rotacion-40", "paralela-diagonal"],
+    jugadas: ["pivot-baja-y-ruptura", "rotacion-40"],
     situaciones: ["decide-dejar-espacio"],
   },
   {

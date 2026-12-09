@@ -67,6 +67,11 @@ describe("recuperación del entrenador: posiciones, rutas y diferencias con el f
     expect(d.some((x) => x.tipo === "jugada")).toBe(true);
   });
 
+  it("«Enséñame una transición del 3-1 al 4-0» trae la jugada animada del cambio y la ficha del sistema (lote 75)", () => {
+    const h = hrefs("Enséñame una transición del 3-1 al 4-0");
+    expect(h).toContain("/cancha?jugada=pivot-baja-y-ruptura");
+  });
+
   it("todos los enlaces son internos y no se repiten", () => {
     for (const q of ["Quiero aprender a jugar de pívot", "Soy portero y quiero mejorar las salidas", "¿Qué diferencia hay entre el futsal y el fútbol 11?", "Soy cierre"]) {
       const h = hrefs(q);

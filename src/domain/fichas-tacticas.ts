@@ -299,6 +299,21 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Esperar a que el apoyo controle para moverse.", "Mirar solo al balón y no ver al tercero."],
     ejercicios: ["jue-pivot-apoyo", "tac-pared"],
   },
+  "pivot-baja-y-ruptura": {
+    tipo: "ataque",
+    objetivo: "Cambiar de 3-1 a 4-0 durante la jugada: el pívot baja, arrastra a su defensor y un compañero ataca el espacio que deja.",
+    claves: [
+      "La señal es que el defensor del pívot le sigue al bajar: si no le sigue, el pívot recibe de cara.",
+      "El ala contraria arranca cuando el pívot empieza a bajar, no cuando ya ha recibido.",
+      "El cierre se queda atrás: alguien tiene que mantener el equilibrio si se pierde el balón.",
+    ],
+    errores: [
+      "Que el ala ataque el espacio demasiado pronto y llegue antes de que se vacíe.",
+      "Que nadie ocupe la zona que deja el pívot: el cambio no crea ninguna ventaja.",
+      "Que el cierre también suba y el equipo quede sin nadie atrás.",
+    ],
+    ejercicios: ["tac-rotacion-40", "rot-31-pivot-llegada"],
+  },
   "sistema-31": {
     tipo: "sistema",
     objetivo: "Usar al pívot como referencia para hundir a la defensa y llegar desde atrás.",

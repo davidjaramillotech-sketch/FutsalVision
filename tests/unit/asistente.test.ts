@@ -216,6 +216,10 @@ describe("entrenador offline: casos de equipos reales (lote T9)", () => {
     expect(r.texto.join(" ")).toMatch(/Desde el otro lado/);
   });
 
+  it("sin conexión, «¿Cómo se pasa del 3-1 al 4-0?» enlaza la jugada animada del cambio (lote 75)", () => {
+    expect(hrefs("¿Cómo se pasa del 3-1 al 4-0?")).toContain("/cancha?jugada=pivot-baja-y-ruptura");
+  });
+
   it("las preguntas de siempre no cambian: «soy pívot» sigue dando la ruta", () => {
     expect(responder("Soy pívot", ctx()).tipo).toBe("ruta");
   });

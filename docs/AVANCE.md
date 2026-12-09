@@ -929,3 +929,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 2 de casos y 1 del asistente.
   - El E2E del filtro ahora comprueba que todo lo filtrado es del equipo elegido, en vez de contar exactamente un caso.
   - 2916 unitarias; build; E2E `centro-tactico` 30/30 y `offline` 22/22.
+
+## Lote 75: cambio de sistema animado — del 3-1 al 4-0 — cerrado (2026-12-08)
+
+- **Jugada nueva:** «Del 3-1 al 4-0: el pívot baja y el ala ataca su espacio» (`escenas-sistemas.ts`).
+  - Es una simulación didáctica y lo dice en su descripción: no recrea ningún partido. Se inspira en el 4-0 con desmarque vertical hacia atrás que describe FIFA (S69).
+  - 4 contra 4 con portero: el pívot baja, su defensor le sigue, el ala contraria ataca en diagonal la zona vacía, el pívot juega de primeras al espacio y el ala tira. El cierre se queda atrás para mantener el equilibrio.
+  - Su ficha explica la señal (que el defensor siga al pívot), cuándo arrancar y qué errores evitar.
+  - Enlaza con el caso de la RFU.
+- **Entrenadores:** los dos encuentran la jugada al preguntar «Enséñame una transición del 3-1 al 4-0» o «¿Cómo se pasa del 3-1 al 4-0?».
+- **Pruebas:**
+  - Física de siempre: velocidades, solapamientos, pases que no atraviesan rivales y tiro entre los postes.
+  - 1 prueba de recuperación y 1 del asistente.
+  - 2923 unitarias; build; E2E `centro-tactico` 30/30. Captura móvil revisada.
