@@ -244,3 +244,13 @@ test("las organizaciones defensivas tienen ficha en Conceptos y la cancha las en
   expect(r.violations.map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("los cambios de sistema enlazan su animación y la pérdida con portero-jugador se ve en la cancha (lote 79)", async ({ page }) => {
+  await page.goto("/cancha?jugada=rotacion-40");
+  const mas = page.locator("[data-sistema-ampliado]");
+  await mas.getByText("Cambiar a otro sistema durante la jugada").click();
+  await expect(mas.getByRole("link", { name: "Verlo animado" })).toHaveAttribute("href", "/cancha?jugada=corte-se-queda-de-pivot");
+  await page.goto("/cancha?jugada=perdida-portero-jugador");
+  await expect(page.getByRole("heading", { name: /Pérdida con portero-jugador/ })).toBeVisible();
+  await expect(page.getByText(/Simulación didáctica, no la recreación de un partido/).first()).toBeVisible();
+});

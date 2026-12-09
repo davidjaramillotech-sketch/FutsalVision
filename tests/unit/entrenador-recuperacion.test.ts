@@ -79,6 +79,10 @@ describe("recuperación del entrenador: posiciones, rutas y diferencias con el f
     expect(f.resumen).toMatch(/Cómo atacarla: /);
   });
 
+  it("«Enséñame una transición del 4-0 al 3-1» llega a Gemini con su jugada animada (lote 79)", () => {
+    expect(hrefs("Enséñame una transición del 4-0 al 3-1")).toContain("/cancha?jugada=corte-se-queda-de-pivot");
+  });
+
   it("todos los enlaces son internos y no se repiten", () => {
     for (const q of ["Quiero aprender a jugar de pívot", "Soy portero y quiero mejorar las salidas", "¿Qué diferencia hay entre el futsal y el fútbol 11?", "Soy cierre"]) {
       const h = hrefs(q);

@@ -245,3 +245,13 @@ describe("entrenador offline: organizaciones defensivas (lote 78)", () => {
     expect(hrefs("¿Cómo defender un portero-jugador?")).toContain("/conceptos#defensa-portero-jugador");
   });
 });
+
+describe("entrenador offline: transiciones animadas (lote 79)", () => {
+  const hrefs = (q: string) => responder(q, ctx()).bloques.flatMap((b) => b.enlaces.map((e) => e.href));
+  it("«Enséñame una transición del 4-0 al 3-1» enlaza su jugada animada", () => {
+    expect(hrefs("Enséñame una transición del 4-0 al 3-1")).toContain("/cancha?jugada=corte-se-queda-de-pivot");
+  });
+  it("«¿Qué hago si perdemos el balón con portero-jugador?» enlaza la reorganización", () => {
+    expect(hrefs("¿Qué hago si perdemos el balón con portero-jugador?")).toContain("/cancha?jugada=perdida-portero-jugador");
+  });
+});

@@ -76,6 +76,8 @@ export interface TransicionSistema {
   riesgos: string;
   /** Cómo puede responder el rival. */
   rival: string;
+  /** Jugada animada de la cancha que muestra este cambio (lote 79). */
+  jugada?: string;
 }
 
 export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
@@ -210,7 +212,7 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
         { nombre: "Rotación en carrusel", tipo: "variante", texto: "Paralelas y diagonales encadenadas: quien pasa corta y los demás ocupan su sitio, sin parar, para que los defensores tengan que elegir constantemente." },
       ],
       transiciones: [
-        { hacia: "3-1", senal: "Un jugador recibe de espaldas cerca del área y su defensor no puede girarse con él, o el rival cierra el centro y hace falta una referencia arriba.", quien: "El jugador que corta hacia dentro y se queda como pívot.", companeros: "Los otros tres se reorganizan como cierre y dos alas.", equilibrio: "El más retrasado no sube.", espacios: "Los defensores centrales quedan fijados y aparece la segunda jugada para quien llega.", riesgos: "Si el que se queda arriba no sabe jugar de espaldas, se pierde el balón cerca del área rival con el equipo abierto.", rival: "Puede pasar a anticipar al nuevo pívot o a defender más atrás." },
+        { jugada: "corte-se-queda-de-pivot", hacia: "3-1", senal: "Un jugador recibe de espaldas cerca del área y su defensor no puede girarse con él, o el rival cierra el centro y hace falta una referencia arriba.", quien: "El jugador que corta hacia dentro y se queda como pívot.", companeros: "Los otros tres se reorganizan como cierre y dos alas.", equilibrio: "El más retrasado no sube.", espacios: "Los defensores centrales quedan fijados y aparece la segunda jugada para quien llega.", riesgos: "Si el que se queda arriba no sabe jugar de espaldas, se pierde el balón cerca del área rival con el equipo abierto.", rival: "Puede pasar a anticipar al nuevo pívot o a defender más atrás." },
       ],
       adaptacion: [
         "Si defienden al hombre, usad cortes y bloqueos para que los defensores choquen o tengan que pasarse las marcas.",
@@ -299,6 +301,36 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Esperar a que el apoyo controle para moverse.", "Mirar solo al balón y no ver al tercero."],
     ejercicios: ["jue-pivot-apoyo", "tac-pared"],
   },
+  "corte-se-queda-de-pivot": {
+    tipo: "ataque",
+    objetivo: "Cambiar de 4-0 a 3-1 durante la jugada: quien corta hacia el área se queda arriba como pívot y un compañero ocupa su sitio atrás.",
+    claves: [
+      "La señal es que el defensor del que corta no puede girarse con él, o que el rival cierra el centro y hace falta una referencia arriba.",
+      "Quien se queda de pívot recibe de espaldas: protege y descarga, no se gira de golpe.",
+      "Otro jugador ocupa el sitio que deja el que corta: el equipo no se queda sin nadie atrás.",
+    ],
+    errores: [
+      "Que el que corta se quede arriba sin saber jugar de espaldas: se pierde el balón cerca del área rival.",
+      "Que nadie ocupe el sitio que deja y el equipo quede abierto ante el contraataque.",
+      "Pasar al nuevo pívot antes de que se haya fijado de espaldas.",
+    ],
+    ejercicios: ["tac-rotacion-40", "jue-pivot-apoyo"],
+  },
+  "perdida-portero-jugador": {
+    tipo: "transicion",
+    objetivo: "Reorganizarse al perder el balón con portero-jugador: proteger la portería vacía y retrasar el tiro del rival.",
+    claves: [
+      "Quien vuelve a la portería es el más cercano a ella o el propio portero-jugador, por el camino más corto.",
+      "El compañero más cercano al que roba le persigue para que tire con prisa, no para entrar a lo loco.",
+      "Antes de perder, el pase horizontal cerca de un defensor es el más arriesgado: si hay dudas, el balón vuelve atrás.",
+    ],
+    errores: [
+      "Que todos miren el balón y nadie corra a la portería.",
+      "Entrar en falta al que roba en vez de retrasarle.",
+      "Pasar en horizontal con un defensor a la altura de la línea de pase.",
+    ],
+    ejercicios: ["jue-portero-jugador", "jue-presion-tras-perdida"],
+  },
   "pivot-baja-y-ruptura": {
     tipo: "ataque",
     objetivo: "Cambiar de 3-1 a 4-0 durante la jugada: el pívot baja, arrastra a su defensor y un compañero ataca el espacio que deja.",
@@ -327,7 +359,7 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
         { nombre: "3-1 con cambio de pívot", tipo: "variante", texto: "Tras una rotación, otro jugador ocupa unos segundos el puesto de pívot. Sirve si el pívot habitual está anulado o cansado." },
       ],
       transiciones: [
-        { hacia: "4-0", senal: "El defensor del pívot lo anticipa y le niega el pase, o el pívot baja a recibir y nadie ocupa su sitio.", quien: "El pívot, al bajar a apoyar.", companeros: "Las alas se abren y una ataca el espacio que deja el pívot; el cierre se queda atrás.", equilibrio: "Siempre queda uno por detrás del balón.", espacios: "Se vacía la zona del pívot y aparece espacio para una ruptura desde atrás.", riesgos: "Sin referencia arriba se pierde profundidad si nadie rompe.", rival: "Si el defensor del pívot lo sigue al bajar, deja libre su zona; si no lo sigue, el pívot recibe de cara." },
+        { jugada: "pivot-baja-y-ruptura", hacia: "4-0", senal: "El defensor del pívot lo anticipa y le niega el pase, o el pívot baja a recibir y nadie ocupa su sitio.", quien: "El pívot, al bajar a apoyar.", companeros: "Las alas se abren y una ataca el espacio que deja el pívot; el cierre se queda atrás.", equilibrio: "Siempre queda uno por detrás del balón.", espacios: "Se vacía la zona del pívot y aparece espacio para una ruptura desde atrás.", riesgos: "Sin referencia arriba se pierde profundidad si nadie rompe.", rival: "Si el defensor del pívot lo sigue al bajar, deja libre su zona; si no lo sigue, el pívot recibe de cara." },
       ],
       adaptacion: [
         "Si niegan el pase al pívot, que baje o cambie de lado, y buscad la ruptura al espacio que deja.",
@@ -455,7 +487,7 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
         { nombre: "Portero o jugador con camiseta de portero", tipo: "variante", texto: "El portero-jugador puede ser el propio portero o un jugador de campo con camiseta de portero: cambia la calidad con el balón y quién vuelve a la portería al perderlo." },
       ],
       transiciones: [
-        { hacia: "Defensa tras perder el balón", senal: "Una pérdida o un robo del rival.", quien: "El jugador más cercano a vuestra portería corre hacia ella; si el portero-jugador es el portero, vuelve él.", companeros: "Los demás presionan al poseedor un instante para retrasar el tiro a portería vacía.", equilibrio: "Antes de perder, siempre alguien escalonado por detrás del balón.", espacios: "La portería vacía.", riesgos: "Un tiro lejano a portería vacía.", rival: "Tira en cuanto roba si tiene la línea limpia." },
+        { jugada: "perdida-portero-jugador", hacia: "Defensa tras perder el balón", senal: "Una pérdida o un robo del rival.", quien: "El jugador más cercano a vuestra portería corre hacia ella; si el portero-jugador es el portero, vuelve él.", companeros: "Los demás presionan al poseedor un instante para retrasar el tiro a portería vacía.", equilibrio: "Antes de perder, siempre alguien escalonado por detrás del balón.", espacios: "La portería vacía.", riesgos: "Un tiro lejano a portería vacía.", rival: "Tira en cuanto roba si tiene la línea limpia." },
         { hacia: "Ataque con portero", senal: "Gol, empate conseguido, cansancio o cambio de plan.", quien: "El portero-jugador, al salir; entra el portero.", companeros: "Recuperan su sistema habitual (3-1 o 4-0).", equilibrio: "El cambio se hace con el balón asegurado o parado, nunca en mitad de una pérdida.", espacios: "Se pierde la superioridad, pero se recupera la portería.", riesgos: "Cambiar con el balón en juego cerca de la propia área.", rival: "Puede volver a presionar arriba en cuanto vuelve el portero." },
       ],
       adaptacion: [

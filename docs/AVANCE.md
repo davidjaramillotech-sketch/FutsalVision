@@ -997,3 +997,19 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `defensas.test.ts` (12), 3 del asistente y 1 de recuperación.
   - E2E nuevo en la cancha y en Conceptos, con axe y sin desbordamiento.
   - 2957 unitarias; build; E2E `centro-tactico` 34/34 y `entrenador` 12/12. Captura móvil revisada.
+
+## Lote 79: más transiciones animadas — del 4-0 al 3-1 y la pérdida con portero-jugador — cerrado (2026-12-09)
+
+- **Jugadas nuevas** (motor de escenas de siempre; las dos son simulaciones didácticas y lo dicen):
+  - «Del 4-0 al 3-1: pasa, corta y se queda de pívot»: contra marcaje al hombre, quien corta se queda arriba de espaldas, el ala ocupa su sitio atrás, el nuevo pívot protege y descarga, y el ala que llega tira.
+  - «Pérdida con portero-jugador: volver a la portería y retrasar el tiro»: el pase horizontal arriesgado se corta; el portero-jugador vuelve por el camino más corto y el ala persigue al que roba para que tire con prisa. Se inspira en lo que documentan S62 y S63, sin reconstruir sus partidos.
+  - Cada una tiene su ficha: objetivo, señal, errores y ejercicios.
+- **Enlaces:**
+  - Los cambios de sistema de las fichas enlazan su animación con «Verlo animado»: 3-1 → 4-0, 4-0 → 3-1 y portero-jugador → defensa.
+  - Los casos de Sporting 2026 y Kazajistán 2022 enlazan la jugada de la reorganización.
+- **Recuperación para Gemini:** las jugadas de cambio de sistema también contienen «3-1» y empataban con la ficha del 3-1 en las preguntas sobre el sistema. Ahora, si se nombra un solo sistema y no se pide una transición («del X al Y»), su ficha va siempre.
+- **Pruebas:**
+  - Física de siempre.
+  - 1 de fichas, 2 del asistente, 1 de recuperación y 1 E2E.
+  - 2975 unitarias; build; E2E `centro-tactico` 36/36, `entrenador` 12/12 y `offline` 22/22. Captura móvil revisada.
+- **Transiciones todavía sin animar**, que dependen de una escena defensiva nueva: 2-2 → 3-1, ataque posicional → contraataque, presión alta → repliegue e individual → zonal. Hay jugadas existentes de contraataque y repliegue (`contraataque-3v2`, `repliegue-3v2`).

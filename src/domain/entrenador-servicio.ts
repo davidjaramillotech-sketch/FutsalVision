@@ -198,6 +198,8 @@ const ANCLAS_POSICION: readonly { re: RegExp; ruta: string; titulo: RegExp }[] =
 const APRENDER = /aprend|jugar de|juego de|\bsoy\b|empez|empiezo|mejorar|por donde|\bruta\b|posicion|que (debo|tengo que)/;
 const DESDE_CERO = /desde cero|nunca he jugado|principiante|novato|no se nada|acabo de empezar/;
 const FUTBOL_11 = /futbol ?(11|once)|futbol de (campo|once)|futbol playa/;
+/** La jugada con la ficha completa de cada sistema. */
+const JUGADA_DE_SISTEMA: Record<string, string> = { "3-1": "sistema-31", "4-0": "rotacion-40", "2-2": "sistema-22" };
 /** Conceptos de la app que explican en qué se diferencia el fútbol sala. */
 const CONCEPTOS_DIFERENCIA = ["jugadores", "balon", "cuatro-segundos", "faltas-acumuladas", "cancha", "tiempo"];
 
@@ -236,6 +238,10 @@ export function recuperarContexto(turnos: readonly TurnoConversacion[], max = 6)
   if (aprende) anadir([docDelCatalogo("ruta", posicion!.ruta)], 1);
   else if (DESDE_CERO.test(q)) anadir([docDelCatalogo("ruta", "desde-cero")], 1);
   if (FUTBOL_11.test(q)) anadir(CONCEPTOS_DIFERENCIA.map((id) => docDelCatalogo("concepto", id)), 3);
+  // Un solo sistema nombrado y sin pedir una transición («del 4-0 al 3-1»): su ficha va siempre (lote 79). Si no, las
+  // jugadas de cambio de sistema, que también contienen «3-1», pueden desplazarla en un empate.
+  const sistemas = [...new Set(q.match(/\b[234]-[0-4]\b/g) ?? [])].filter((x) => x in JUGADA_DE_SISTEMA);
+  if (sistemas.length === 1 && !/\bdel? .*\bal\b|transicion|cambi|pasar/.test(q)) anadir([docDelCatalogo("jugada", JUGADA_DE_SISTEMA[sistemas[0]])], 1);
   // Casos de equipos reales (lote T9): si se nombra un equipo, solo sus casos y primero; si no, como mucho uno.
   const equipos = equiposMencionados(actual);
   const casosDelEquipo = new Set(equipos.flatMap(casosDeEquipo).map((c) => c.id));

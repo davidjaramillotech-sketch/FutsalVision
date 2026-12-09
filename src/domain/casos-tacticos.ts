@@ -245,7 +245,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     competencias: ["ata-superioridades", "ata-transiciones"],
     lecciones: ["portero-jugador", "primer-segundo"],
     ejercicios: ["jue-portero-jugador"],
-    jugadas: ["portero-jugador-5v4"],
+    jugadas: ["perdida-portero-jugador", "portero-jugador-5v4"],
     situaciones: ["decide-portero-jugador-propio"],
   },
   {
@@ -278,7 +278,7 @@ export const CASOS_TACTICOS: readonly CasoTactico[] = [
     competencias: ["por-juego-pies", "ata-superioridades"],
     lecciones: ["portero-pies-y-reloj", "portero-jugador"],
     ejercicios: ["por-pies-presion"],
-    jugadas: ["portero-jugador-5v4"],
+    jugadas: ["portero-jugador-5v4", "perdida-portero-jugador"],
     situaciones: ["decide-portero-jugador-propio"],
   },
   {

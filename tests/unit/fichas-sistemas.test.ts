@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ejercicioPorId } from "@/domain/ejercicios";
+import { escenaPorId } from "@/domain/escenas";
 import { FICHAS_TACTICAS } from "@/domain/fichas-tacticas";
 
 /** Lote 69: cada sistema enseña organización, papeles, rotaciones, ventajas, desventajas, cómo atacar con él y cómo defenderlo. */
@@ -52,5 +53,11 @@ describe("fichas de los sistemas", () => {
     const rombo = FICHAS_TACTICAS["sistema-31"].sistema!.variantes!.find((v) => /rombo/i.test(v.nombre))!;
     expect(rombo.tipo).toBe("disposicion");
     expect(rombo.texto).toMatch(/no es otro sistema/i);
+  });
+
+  it("los cambios de sistema enlazan una jugada animada que existe (lote 79)", () => {
+    const conJugada = sistemas.flatMap(([, f]) => f.sistema!.transiciones!.filter((t) => t.jugada));
+    expect(conJugada.length).toBeGreaterThanOrEqual(3);
+    for (const t of conJugada) expect(escenaPorId(t.jugada!), t.jugada).toBeDefined();
   });
 });

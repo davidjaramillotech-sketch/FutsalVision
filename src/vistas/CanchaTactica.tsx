@@ -310,6 +310,13 @@ function MasDelSistema({ s }: { s: FichaSistema }) {
           {s.transiciones.map((t) => (
             <dl key={t.hacia} className="max-w-prose space-y-1">
               <dt className="mt-2 font-semibold">Hacia {t.hacia}</dt>
+              {t.jugada ? (
+                <dd>
+                  <a href={`/cancha?jugada=${t.jugada}`} className="inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4">
+                    Verlo animado
+                  </a>
+                </dd>
+              ) : null}
               {(
                 [
                   ["Señal", t.senal],
