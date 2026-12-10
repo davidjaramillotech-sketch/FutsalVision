@@ -5,10 +5,22 @@ import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { Boton, Pagina, Panel } from "@/components/ui";
 import { SUGERENCIAS_INICIALES, responder, type Respuesta } from "@/domain/asistente";
 import { modelosLocales, proveedorOllama, redactarConModelo, type ProveedorGenerativo, type ResultadoGenerativo } from "@/domain/asistente-generativo";
+import {
+  decidirRuta,
+  disponibilidadGenerativo,
+  historialParaServicio,
+  nombreGenerativo,
+  type EleccionEntrenador,
+  type EstadoGenerativo,
+} from "@/domain/eleccion-entrenador";
 import { useApp } from "@/lib/almacen";
+import { guardarEleccionEntrenador, useEleccionEntrenador } from "@/lib/eleccion-entrenador";
 
 /**
- * Pantalla del entrenador. Dos modos:
+ * Pantalla del entrenador. La persona elige con quién habla (lote 89, `eleccion-entrenador.ts`):
+ * - «Entrenador Futsal Vision»: el motor propio en el dispositivo, sin conexión y sin peticiones al servidor.
+ * - «Gemini»: el servicio generativo del servidor, si está activado y hay conexión.
+ * Modos de respuesta:
  * - Generativo (lote 60): si el servidor tiene configurado un modelo, las preguntas van a `/api/entrenador` con la
  *   conversación actual; el servidor recupera contenido de la app y devuelve solo enlaces validados.
  * - Offline (lote 57): sin servicio, sin conexión o si el servicio falla, responde el motor de reglas de
@@ -48,12 +60,7 @@ interface Turno {
   aviso?: string;
 }
 
-type EstadoServicio =
-  | { tipo: "comprobando" }
-  | { tipo: "conectado"; simulado: boolean; modelo: string | null; usaLosDatos: boolean }
-  | { tipo: "no-configurado" }
-  | { tipo: "no-disponible" }
-  | { tipo: "sin-conexion" };
+type EstadoServicio = EstadoGenerativo;
 
 const API = "/api/entrenador";
 const ESPERA_MS = 50_000;
@@ -82,6 +89,7 @@ export function VistaEntrenadorIA() {
   const [esperando, setEsperando] = useState(false);
   /** Compartir posición y nivel con el servicio generativo: solo en esta visita y solo si se marca. */
   const [compartir, setCompartir] = useState(false);
+  const eleccion = useEleccionEntrenador();
   const campo = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
@@ -120,29 +128,31 @@ export function VistaEntrenadorIA() {
     if (!limpia || esperando) return;
     setTexto("");
     campo.current?.focus();
-    if (servicio.tipo !== "conectado" || !navigator.onLine) {
-      anadir({ pregunta: limpia, respuesta: offline(limpia) });
+    // El entrenador propio responde siempre aquí, sin tocar la red; Gemini solo si está elegido y disponible.
+    const ruta = decidirRuta(eleccion, servicio, navigator.onLine);
+    if (ruta.via === "local") {
+      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: ruta.aviso });
       return;
     }
-    // La conversación actual (solo la de esta pantalla) da el hilo al modelo.
-    const historial = turnos
-      .filter((t) => t.servicio?.modo === "generativo")
-      .slice(-5)
-      .flatMap((t) => [{ rol: "usuario", texto: t.pregunta }, { rol: "entrenador", texto: t.servicio!.texto }]);
+    // La conversación actual (solo la de esta pantalla, también lo que respondió el entrenador propio) da el hilo.
+    const hilo = turnos.map((t) => ({
+      pregunta: t.pregunta,
+      respuesta: t.servicio?.modo === "generativo" ? t.servicio.texto : t.respuesta ? t.respuesta.texto.join("\n") : "",
+    }));
     const perfil = compartir && app.datos.perfil ? { posicion: app.datos.perfil.posicion, nivel: app.datos.perfil.nivel } : undefined;
     setEsperando(true);
     try {
       const r = await fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turnos: [...historial, { rol: "usuario", texto: limpia }], perfil }),
+        body: JSON.stringify({ turnos: historialParaServicio(hilo, limpia), perfil }),
         signal: AbortSignal.timeout(ESPERA_MS),
       });
       const j = (await r.json().catch(() => null)) as (RespuestaServicioOk | { estado: "error"; mensaje?: string }) | null;
       if (j?.estado === "ok") anadir({ pregunta: limpia, servicio: j });
-      else anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: j?.mensaje ?? "El entrenador generativo no está disponible ahora." });
+      else anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: j?.mensaje ?? "Gemini no está disponible ahora." });
     } catch {
-      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: navigator.onLine ? "El entrenador generativo no ha respondido a tiempo." : "Te has quedado sin conexión." });
+      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: navigator.onLine ? "Gemini no ha respondido a tiempo." : "Te has quedado sin conexión." });
     } finally {
       setEsperando(false);
     }
@@ -158,15 +168,16 @@ export function VistaEntrenadorIA() {
       cabecera="pista"
       entrada="Pregunta por ejercicios, táctica, lecciones o qué estudiar después. Te responde con el contenido de Futsal Vision y tus datos, con enlaces a cada cosa."
     >
-      <Panel className="space-y-2 text-sm">
-        <EstadoModo servicio={servicio} conexion={conexion} />
+      <Panel className="space-y-3 text-sm">
+        <SelectorEntrenador eleccion={eleccion} servicio={servicio} conexion={conexion} />
+        <EstadoModo eleccion={eleccion} servicio={servicio} conexion={conexion} />
         <p>
           <span className="font-semibold">Privacidad:</span> la conversación no se guarda: al salir de esta pantalla se borra.{" "}
-          {servicio.tipo === "conectado"
+          {eleccion === "gemini" && servicio.tipo === "conectado"
             ? `Al servidor solo se envían tus preguntas de esta conversación, nunca tu perfil ni tu historial (salvo tu posición y nivel si lo marcas abajo).${servicio.usaLosDatos ? " El modelo es de Google, en su nivel gratuito: Google puede usar las preguntas para mejorar sus productos, así que no escribas datos personales." : ""}`
-            : "El entrenador sin conexión lee tu perfil y tu historial en tu dispositivo, solo para filtrar y explicar."}
+            : "El Entrenador Futsal Vision lee tu perfil y tu historial en tu dispositivo, solo para filtrar y explicar, y no envía nada."}
         </p>
-        {servicio.tipo === "conectado" && app.datos.perfil ? (
+        {eleccion === "gemini" && servicio.tipo === "conectado" && app.datos.perfil ? (
           <label className="flex min-h-11 items-start gap-2">
             <input type="checkbox" className="mt-1 size-5" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
             <span>Usar mi posición y mi nivel para adaptar las respuestas (no se envía nada más del perfil)</span>
@@ -215,7 +226,7 @@ export function VistaEntrenadorIA() {
                   <RespuestaServicio r={t.servicio} ultima={i === turnos.length - 1} />
                 ) : (
                   <>
-                    {t.aviso ? <p className="mt-3 max-w-prose text-sm font-semibold">{t.aviso} Te responde el entrenador sin conexión:</p> : null}
+                    {t.aviso ? <p className="mt-3 max-w-prose text-sm font-semibold">{t.aviso} Te responde el Entrenador Futsal Vision:</p> : null}
                     <RespuestaEntrenador pregunta={t.pregunta} respuesta={t.respuesta!} ultima={i === turnos.length - 1} proveedor={proveedor} />
                   </>
                 )}
@@ -256,7 +267,7 @@ export function VistaEntrenadorIA() {
           </Boton>
           {turnos.length ? (
             <Boton variante="secundario" onClick={() => setTurnos([])}>
-              Borrar la conversación
+              Nueva conversación
             </Boton>
           ) : null}
         </div>
@@ -339,22 +350,76 @@ function PanelModeloLocal({ alCambiar }: { alCambiar: (p: ProveedorGenerativo | 
   );
 }
 
-/** Qué está respondiendo ahora: lo distingue siempre, para no confundir reglas con un modelo. */
-function EstadoModo({ servicio, conexion }: { servicio: EstadoServicio; conexion: boolean | null }) {
-  const [titulo, texto] =
-    conexion === false || servicio.tipo === "sin-conexion"
-      ? ["Sin conexión", "Responde el entrenador sin conexión: reglas fijas y el contenido de la app, en tu dispositivo. No es un modelo de lenguaje."]
-      : servicio.tipo === "comprobando"
-        ? ["Comprobando el entrenador…", "Mientras tanto puedes preguntar: responde el entrenador sin conexión."]
-        : servicio.tipo === "conectado"
-          ? servicio.simulado
-            ? ["Modo de pruebas", "El servidor usa un proveedor SIMULADO: las respuestas no son de un modelo real."]
-            : ["IA generativa conectada", `Responde un modelo de lenguaje (${servicio.modelo}) con el contenido de la app. Puede equivocarse: contrasta con las fichas enlazadas.`]
-          : servicio.tipo === "no-configurado"
-            ? ["Entrenador sin conexión (limitado)", "El entrenador generativo no está activado en este servidor. Responde con reglas fijas y el contenido de la app: no es un modelo de lenguaje."]
-            : ["Servicio no disponible", "El entrenador generativo no responde ahora. Responde el entrenador sin conexión, con reglas fijas: no es un modelo de lenguaje."];
+/**
+ * Elegir con quién hablar. Dos opciones nativas (radio) con aspecto de interruptor: accesibles con teclado y lector
+ * de pantalla, y cómodas en el móvil. Gemini se puede elegir aunque no esté disponible: entonces responde el
+ * entrenador propio y se dice por qué.
+ */
+function SelectorEntrenador({ eleccion, servicio, conexion }: { eleccion: EleccionEntrenador; servicio: EstadoServicio; conexion: boolean | null }) {
+  const id = useId();
+  const opciones: { valor: EleccionEntrenador; nombre: string; detalle: string }[] = [
+    { valor: "futsal-vision", nombre: "Entrenador Futsal Vision", detalle: "Funciona sin conexión" },
+    {
+      valor: "gemini",
+      nombre: servicio.tipo === "conectado" ? nombreGenerativo(servicio.modelo, servicio.simulado) : "Gemini",
+      detalle: disponibilidadGenerativo(servicio, conexion),
+    },
+  ];
   return (
-    <p data-modo={servicio.tipo} role="status">
+    <fieldset data-selector-entrenador>
+      <legend className="mb-2 font-semibold">¿Con quién quieres hablar?</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {opciones.map((o) => (
+          <label
+            key={o.valor}
+            className="flex min-h-11 cursor-pointer items-start gap-2 rounded-(--radius-control) border-2 border-borde-control px-3 py-2 has-checked:border-pista has-checked:bg-pista-clara has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          >
+            <input
+              type="radio"
+              name={`${id}-entrenador`}
+              value={o.valor}
+              checked={eleccion === o.valor}
+              onChange={() => guardarEleccionEntrenador(o.valor)}
+              className="mt-1 size-5 shrink-0 accent-pista"
+            />
+            <span>
+              <span className="block font-semibold">{o.nombre}</span>
+              <span className="block text-grada-suave" data-disponibilidad={o.valor}>
+                {o.detalle}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Quién está respondiendo ahora: lo distingue siempre, para no confundir reglas con un modelo. */
+function EstadoModo({ eleccion, servicio, conexion }: { eleccion: EleccionEntrenador; servicio: EstadoServicio; conexion: boolean | null }) {
+  const sinRed = conexion === false || servicio.tipo === "sin-conexion";
+  const [titulo, texto] =
+    eleccion === "futsal-vision"
+      ? [
+          "Entrenador Futsal Vision",
+          `${sinRed ? "Sin conexión. " : ""}Responde en tu dispositivo con reglas fijas y el contenido de la app (ejercicios, lecciones, conceptos, jugadas y casos): no es un modelo de lenguaje y funciona sin conexión.`,
+        ]
+      : sinRed
+        ? ["Gemini necesita conexión", "Sin conexión. Mientras tanto responde el Entrenador Futsal Vision: reglas fijas y el contenido de la app, en tu dispositivo. No es un modelo de lenguaje."]
+        : servicio.tipo === "comprobando"
+          ? ["Comprobando Gemini…", "Mientras tanto puedes preguntar: responde el Entrenador Futsal Vision."]
+          : servicio.tipo === "conectado"
+            ? servicio.simulado
+              ? ["Modo de pruebas", "El servidor usa un proveedor SIMULADO: las respuestas no son de un modelo real."]
+              : [
+                  `${nombreGenerativo(servicio.modelo)}: IA generativa conectada`,
+                  `Responde un modelo de lenguaje (${servicio.modelo}) con el contenido de la app. Puede equivocarse: contrasta con las fichas enlazadas.`,
+                ]
+            : servicio.tipo === "no-configurado"
+              ? ["Gemini no está activado", "Este servidor no tiene el entrenador generativo. Responde el Entrenador Futsal Vision, con reglas fijas: no es un modelo de lenguaje."]
+              : ["Gemini no disponible", "El servicio no responde ahora. Responde el Entrenador Futsal Vision, con reglas fijas: no es un modelo de lenguaje."];
+  return (
+    <p data-modo={servicio.tipo} data-proveedor={eleccion} role="status">
       <span className="font-semibold">{titulo}.</span> {texto}
     </p>
   );
@@ -366,7 +431,7 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
     <div className={`mt-3 max-w-prose rounded-(--radius-panel) border-2 p-4 ${r.modo === "reglas" ? "border-alerta" : "border-borde"} bg-linea`} aria-live={ultima ? "polite" : undefined} data-respuesta={r.modo === "generativo" ? "generativo" : "seguridad"}>
       <p className="sr-only">Respuesta del entrenador:</p>
       <p className="text-sm font-semibold text-grada-suave">
-        {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : `IA generativa · ${r.modelo}`}
+        {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : `${nombreGenerativo(r.modelo)} · ${r.modelo}`}
       </p>
       <p className="mt-2 whitespace-pre-line">{r.texto}</p>
       {r.truncado ? <p className="mt-2 text-sm text-grada-suave">La respuesta se ha cortado por su longitud: pregunta por la parte que te falte.</p> : null}
@@ -429,6 +494,9 @@ function RespuestaEntrenador({ pregunta, respuesta: r, ultima, proveedor }: { pr
       data-respuesta={r.tipo}
     >
       <p className="sr-only">Respuesta del entrenador:</p>
+      <p className="text-sm font-semibold text-grada-suave" data-autor="futsal-vision">
+        Entrenador Futsal Vision · reglas y contenido de la app
+      </p>
       {TITULO_TIPO[r.tipo] ? <p className="font-semibold">{TITULO_TIPO[r.tipo]}</p> : null}
       <div className="space-y-2">
         {r.texto.map((p) => (

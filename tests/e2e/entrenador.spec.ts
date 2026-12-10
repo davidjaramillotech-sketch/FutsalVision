@@ -23,7 +23,9 @@ test("responde con el catálogo real, dice que no es un modelo de lenguaje y no 
   // Lote 60: el aviso de modo sustituye a la línea «Modelo generativo: no configurado». Sin proveedor en el servidor:
   const modo = page.locator("[data-modo]");
   await expect(modo).toHaveAttribute("data-modo", "no-configurado");
-  await expect(modo).toContainText("Entrenador sin conexión (limitado)");
+  // Lote 89: por defecto habla el entrenador propio, que se presenta por su nombre.
+  await expect(modo).toHaveAttribute("data-proveedor", "futsal-vision");
+  await expect(modo).toContainText("Entrenador Futsal Vision");
   await expect(modo).toContainText("no es un modelo de lenguaje");
 
   await page.getByRole("button", { name: "¿Qué diferencia hay entre cobertura y temporización?" }).click();
@@ -46,7 +48,7 @@ test("responde con el catálogo real, dice que no es un modelo de lenguaje y no 
   expect(desborda).toBeLessThanOrEqual(0);
   expect(await page.evaluate((c) => localStorage.getItem(c), CLAVE)).toBe(antes);
 
-  await page.getByRole("button", { name: "Borrar la conversación" }).click();
+  await page.getByRole("button", { name: "Nueva conversación" }).click();
   await expect(page.locator("[data-respuesta]")).toHaveCount(0);
 });
 
@@ -127,7 +129,73 @@ test("con Gemini en el nivel gratuito avisa de que Google puede usar las pregunt
   );
   await sembrar(page);
   await page.goto("/entrenador");
+  await page.getByRole("radio", { name: /^Gemini/ }).check();
   await expect(page.locator("[data-modo]")).toContainText("IA generativa conectada");
   await expect(page.locator("[data-modo]")).toContainText("gemini-3.8-flash");
   await expect(page.getByText(/Google puede usar las preguntas para mejorar sus productos, así que no escribas datos personales/)).toBeVisible();
+});
+
+test("selector de entrenador: el propio nunca pregunta a Gemini, la elección se recuerda y cambiar no borra la conversación (Gemini SIMULADO)", async ({ page }) => {
+  // Servicio SIMULADO con page.route: no hay ninguna petición real a Gemini.
+  const preguntas: { turnos: { rol: string; texto: string }[] }[] = [];
+  await page.route("**/api/entrenador", (r) => {
+    const cuerpo = JSON.parse(r.request().postData() ?? "{}");
+    if (cuerpo.tipo === "estado") return r.fulfill({ json: { disponible: true, simulado: false, modelo: "gemini-3.8-flash", usaLosDatos: true } });
+    preguntas.push(cuerpo);
+    return r.fulfill({ json: { estado: "ok", modo: "generativo", texto: "Texto de prueba de Gemini.", enlaces: [], relacionados: [], modelo: "gemini-3.8-flash" } });
+  });
+  await sembrar(page);
+  await page.goto("/entrenador");
+  const selector = page.locator("[data-selector-entrenador]");
+  await expect(selector.getByRole("radio", { name: /^Entrenador Futsal Vision/ })).toBeChecked();
+  await expect(selector.locator('[data-disponibilidad="gemini"]')).toHaveText("Disponible con conexión");
+
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("¿Qué es el tercer hombre?");
+  await campo.press("Enter");
+  await expect(ultima(page)).not.toHaveAttribute("data-respuesta", "generativo");
+  await expect(ultima(page).locator('[data-autor="futsal-vision"]')).toHaveText(/Entrenador Futsal Vision/);
+  expect(preguntas).toHaveLength(0);
+
+  // Con Gemini: el hilo incluye lo que respondió el entrenador propio, pero nunca el perfil.
+  await selector.getByRole("radio", { name: /^Gemini/ }).check();
+  await expect(page.locator("[data-modo]")).toHaveAttribute("data-proveedor", "gemini");
+  await campo.fill("¿Y cómo lo practico?");
+  await campo.press("Enter");
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "generativo");
+  await expect(ultima(page)).toContainText("Gemini · gemini-3.8-flash");
+  expect(preguntas).toHaveLength(1);
+  expect(preguntas[0].turnos.map((t) => t.rol)).toEqual(["usuario", "entrenador", "usuario"]);
+  expect(preguntas[0].turnos[0].texto).toBe("¿Qué es el tercer hombre?");
+  expect(JSON.stringify(preguntas[0])).not.toMatch(/Dani|"perfil":\{/);
+  await expect(page.locator("[data-respuesta]")).toHaveCount(2);
+
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+  // La elección se recuerda al volver; los datos de la persona no cambian.
+  const antes = await page.evaluate((c) => localStorage.getItem(c), CLAVE);
+  await page.reload();
+  await expect(page.locator("[data-selector-entrenador]").getByRole("radio", { name: /^Gemini/ })).toBeChecked();
+  expect(await page.evaluate((c) => localStorage.getItem(c), CLAVE)).toBe(antes);
+
+  // De vuelta al propio: responde en el dispositivo y no hay más preguntas al servicio.
+  await page.locator("[data-selector-entrenador]").getByRole("radio", { name: /^Entrenador Futsal Vision/ }).check();
+  await campo.fill("¿Qué es una cobertura?");
+  await campo.press("Enter");
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "explicacion");
+  expect(preguntas).toHaveLength(1);
+});
+
+test("con Gemini elegido pero no activado en el servidor, responde el propio y lo dice", async ({ page }) => {
+  await sembrar(page);
+  await page.addInitScript(() => localStorage.setItem("fv-entrenador-proveedor", "gemini"));
+  await page.goto("/entrenador");
+  await expect(page.locator("[data-modo]")).toHaveAttribute("data-modo", "no-configurado");
+  await expect(page.locator("[data-modo]")).toContainText("Gemini no está activado");
+  await expect(page.locator('[data-disponibilidad="gemini"]')).toHaveText("No activado en este servidor");
+  await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
+  await expect(page.getByText("Gemini no está activado en este servidor. Te responde el Entrenador Futsal Vision:")).toBeVisible();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
 });

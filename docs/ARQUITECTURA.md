@@ -350,6 +350,17 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
 - **Privacidad:** en el nivel gratuito, Google puede usar el contenido para mejorar sus productos (fila «Used to improve our products»: «Yes»). La API de estado lo indica (`usaLosDatos`) y la pantalla pide no escribir datos personales.
 - **Pruebas sin peticiones reales:** `next start` carga `.env.local`. Por eso `playwright.config.ts` fija `FV_IA_PROVEEDOR=ninguno` salvo con `simulado`, y el e2e `entrenador` comprueba que el servidor de pruebas sale «no configurado» aunque `.env.local` tenga Gemini.
 
+### Elegir con quién hablar: Entrenador Futsal Vision o Gemini (lote 89)
+
+- **Antes:** si el servidor tenía Gemini activado, todas las preguntas iban a Gemini; el entrenador propio solo respondía como respaldo.
+- **Ahora:** un selector en la pantalla («¿Con quién quieres hablar?», dos opciones de radio) decide.
+  - **Entrenador Futsal Vision** (por defecto): el motor de `asistente.ts` en el dispositivo. Reglas explicables y recuperación sobre el contenido de la app; **no es un modelo de lenguaje**. Funciona sin conexión y **no hace ninguna petición** a `/api/entrenador` con preguntas (solo la consulta de estado para mostrar si Gemini está disponible).
+  - **Gemini:** el servicio del servidor de siempre (lotes 60–62), sin cambios en la ruta, los límites ni las claves. Si no está activado, no hay conexión o falla, responde el propio y se dice por qué.
+- **Lógica pura** en `domain/eleccion-entrenador.ts`: `decidirRuta` (quién responde), `historialParaServicio` (el hilo para Gemini incluye también lo que respondió el propio, dentro de `MAX_TEXTO_TOTAL`, sin perfil ni historial), `nombreGenerativo` y `disponibilidadGenerativo`.
+- **Preferencia del dispositivo** en `lib/eleccion-entrenador.ts`: clave propia `fv-entrenador-proveedor`, como el tema. No forma parte de `DatosApp` ni de las copias (no necesita migración) y se sincroniza entre pestañas con el evento `storage`. Un valor desconocido vuelve al entrenador propio.
+- **Cada respuesta dice quién la escribió:** «Entrenador Futsal Vision · reglas y contenido de la app» o «Gemini · modelo».
+- **Codex:** `codex/auditoria-entrenador` también cambia `preguntar` en `EntrenadorIA.tsx` (`conversarLocal`, práctica personal siempre local, recorte del historial). Al integrarla: conservar `decidirRuta` como primera decisión, mantener su regla de práctica personal después y sustituir su recorte por `historialParaServicio`.
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.

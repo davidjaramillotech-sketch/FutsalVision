@@ -1154,3 +1154,22 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Entrenador sin conexión:** «¿Cuándo es mejor asegurar el balón en vez de contraatacar?» la encuentra.
 - **Transición que no se anima:** el paso al portero-jugador. El motor de escenas exige que un portero no se aleje de su portería y modela al portero-jugador como jugador de campo, así que la salida del portero no se puede dibujar sin cambiar esa regla. La ficha del portero-jugador ya explica el cambio y la vuelta, y la pérdida con portero-jugador sí está animada (lote 79).
 - **Pruebas:** 3061 unitarias; build; E2E `centro-tactico` 44/44 y `offline` 22/22. Captura móvil revisada.
+
+## Lote 89: elegir entre el Entrenador Futsal Vision y Gemini — cerrado (2026-12-09)
+
+- **Estado de partida verificado:** main en 3459d39; solo `AGENTS.md` y `.agents/`, ajenos y conservados. `codex/auditoria-entrenador` (e70426b) sin integrar; se revisó su diff de `EntrenadorIA.tsx` para que la integración sea sencilla (ver `ARQUITECTURA.md`). Unos 450–600 MB libres: todo en secuencia.
+- **Auditoría del entrenador:** el propio es un motor de reglas con recuperación sobre el contenido de la app (no un modelo de lenguaje, y la pantalla lo dice). Gemini es un servicio del servidor. **No había forma de elegir:** con Gemini activado, todo iba a Gemini.
+- **Hecho:**
+  - Selector «¿Con quién quieres hablar?» con dos opciones: Entrenador Futsal Vision (por defecto, funciona sin conexión) y Gemini (con su disponibilidad: «Disponible con conexión», «Necesita conexión», «No activado en este servidor»…).
+  - La elección se recuerda en el dispositivo (clave propia, fuera de los datos y de las copias).
+  - Cambiar de entrenador no borra la conversación; al pasar a Gemini, el hilo incluye lo que respondió el propio.
+  - Cada respuesta dice quién la escribió. «Borrar la conversación» pasa a «Nueva conversación».
+- **Archivos:** `domain/eleccion-entrenador.ts`, `lib/eleccion-entrenador.ts`, `vistas/EntrenadorIA.tsx`; pruebas `eleccion-entrenador.test.ts` y `e2e/entrenador.spec.ts`.
+- **Pruebas:**
+  - 7 unitarias: el propio responde en local con cualquier estado y con o sin red; Gemini solo si está elegido, conectado y con red; avisos de cada caso; historial aceptado por `validarPeticion` y recortado sin cortar la pregunta.
+  - 2 E2E nuevas con Gemini **simulado** (`page.route`): el propio no hace ninguna petición de pregunta, el hilo pasa a Gemini sin el perfil, la elección sobrevive a la recarga y los datos no cambian; Gemini elegido sin activar responde el propio y lo dice. Axe sin violaciones y sin desbordamiento.
+  - Pruebas actualizadas (justificado): el modo por defecto se presenta como «Entrenador Futsal Vision»; las pruebas del servicio simulado eligen Gemini primero; el aviso de respaldo nombra al entrenador propio.
+  - tsc y ESLint limpios; 3068 unitarias (+1 `todo`); build; E2E `entrenador` 8/8 en móvil y escritorio y `entrenador-generativo` (simulado) 4/4. Captura móvil a 390 px revisada.
+  - Ninguna llamada real a Gemini.
+- **Siguiente:** inventario audiovisual de la biblioteca y manifiesto de vídeos.
+
