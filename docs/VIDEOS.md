@@ -26,15 +26,16 @@ Estado verificado el 2026-12-09. El manifiesto vive en `src/domain/videos.ts` y 
 - **Evidencia del permiso de inserción:** las Condiciones de Servicio de YouTube permiten mostrar un vídeo con el reproductor insertado; el servicio oEmbed de YouTube responde 200 si el autor permite la inserción y 401 si la desactivó. Se comprobó para cada vídeo el 2026-12-09.
 - **Nada se descarga, recorta ni copia.** No se elude ninguna protección.
 
-## 3. Manifiesto (19 vídeos integrados, 23 ejercicios)
+## 3. Manifiesto (24 vídeos integrados, 27 ejercicios)
 
 Cada registro incluye: id, ejercicios, título en español, título original, autor y canal (de oEmbed), URL, plataforma, idioma, duración, licencia, evidencia del permiso, fecha de verificación, modalidad, atribución, restricciones, estado y correspondencia.
 
 - **15 vídeos de divulgación que ya eran fuentes** (S33–S47): su contenido se estudió por la transcripción automática; **las imágenes no las ha revisado nadie del proyecto**. Canales: La casa del entrenador, DT Gabriel Villalba, Análisis Portero Futsal, Filó Futsal (portugués), Futsal Training, André Caro Futsal (inglés) y Arcomania.
-- **4 vídeos del programa «11+» de FIFA** (canal oficial `@fifa`, lista «The "11+" Warm-up»):
+- **9 vídeos del programa «11+» de FIFA** (canal oficial `@fifa`, lista «The "11+" Warm-up»):
   - Parte 11c, sentadilla a una pierna → `fue-sentadilla-bulgara`.
   - Parte 12a, saltos verticales, y parte 15, apoyo y cambio de dirección → `fis-prevencion-aterrizajes`.
   - Parte 14, zancadas largas → `fis-potencia-saltos-horizontales`.
+  - Lote 94: partes 7a y 8a, plancha frontal y lateral → `fis-core-planchas`; 9a, isquiotibiales → `fis-prevencion-nordico`; 10a, equilibrio a una pierna → `fis-equilibrio-unipodal`; 12b, saltos laterales → `fis-pliometria-laterales`. Se eligió el nivel 1 (a) de cada ejercicio, salvo los saltos laterales, que en el 11+ son el nivel 2.
   - La correspondencia entre número de parte y ejercicio sale del índice del manual del 11+ (ejercicios 7–12 con tres niveles a, b y c; 13–15 de carrera), consultado en copias secundarias del manual. Los vídeos no tienen descripción. Las imágenes tampoco se han revisado.
 - **Correspondencia:** todos son «tema» (tratan el gesto o la idea con otro montaje). La ficha lo dice: no son la demostración del ejercicio ni los ha revisado un entrenador de Futsal Vision.
 

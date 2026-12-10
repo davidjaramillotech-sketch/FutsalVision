@@ -1211,3 +1211,8 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** física de siempre; 5 de lógica (al decidir, balón en la banda y portero centrado; cerrando, el portero queda en la línea balón–centro de la portería y ataja; desde el centro el tiro entra por el primer palo lejos de él; saliendo, el pase atrás llega al pívot y el remate entra con el portero lejos); 1 E2E con axe. 3101 unitarias (+1 `todo`); build; E2E `centro-tactico` 23/23 en móvil y escritorio.
 - Hay 25 situaciones «Decide tú»: 3 de portero.
 
+## Lote 94: más vídeos oficiales del 11+ en ejercicios de fuerza y prevención — cerrado (2026-12-09)
+
+- 5 vídeos más del canal oficial de FIFA (programa «11+»), comprobados con oEmbed (inserción permitida) y con su duración: plancha frontal y lateral (`fis-core-planchas`), isquiotibiales (`fis-prevencion-nordico`), equilibrio a una pierna (`fis-equilibrio-unipodal`) y saltos laterales (`fis-pliometria-laterales`).
+- **Total:** 24 vídeos integrados en 27 ejercicios, todos insertados con el reproductor oficial y ninguno alojado. Mismas cautelas: correspondencia «tema» e imágenes sin revisar; la relación entre número de parte y ejercicio sale del índice del manual del 11+ (copias secundarias). Detalle en `VIDEOS.md`.- **Pruebas:** unitarias del manifiesto (8/8); build; E2E `videos` y `demostraciones` en móvil (13/13).
+
