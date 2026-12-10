@@ -1284,3 +1284,13 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - E2E `favoritos` 2/2 en móvil y escritorio: persistencia tras recargar sin escrituras repetidas, «hecho» frente a «visto», filtro, vistos, axe, desbordamiento y marcar sin conexión.
   - Regresión: 3119 unitarias (+1 `todo`); build; E2E `copias` 42/42, `sesion-persistente` 16/16 y `app` 9/9 en móvil. Capturas a 390 px revisadas.
 
+## Lote 102: guion de grabación de los 23 vídeos imprescindibles — cerrado (2026-12-10)
+
+- **Comprobado:** ninguno de los 23 ejercicios de clase 1 tiene material audiovisual verificable; no se descargó nada de terceros.
+- **Hecho:** `docs/GUION-GRABACION.md`, generado por `domain/guion-grabacion.ts` con los datos de cada ficha y en el orden de prioridad de la auditoría (portero de iniciación, tronco, movilidad…). Para cada ejercicio:
+  - Tomas con su ángulo de cámara según lo que hay que ver: portero (frontal desde el lanzador y lateral a ras de suelo), tronco (lateral para la zona lumbar y desde arriba para la cadera), tren inferior (lateral y frontal para la rodilla) y movilidad (cuerpo entero y simetría).
+  - Errores de la ficha que conviene mostrar «así no», siempre sin riesgo, más la regresión y la progresión.
+  - Formato propuesto (20–45 s, MP4 H.264/AAC de menos de 8 MB, subtítulos) y permisos de quien aparece.
+- Los recursos siguen **pendientes**: un guion no es un vídeo.
+- **Pruebas:** 4 unitarias (cubre exactamente la clase 1, en orden; datos reales de la ficha; ángulo adecuado al tronco; documento al día).
+
