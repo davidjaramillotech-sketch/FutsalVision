@@ -1,0 +1,70 @@
+import { readdirSync, existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { EJERCICIOS } from "@/domain/ejercicios";
+import { FUENTES } from "@/domain/fuentes";
+import { VIDEOS, duracionLegible, urlInsercion, videosDeEjercicio } from "@/domain/videos";
+
+const IDS = new Set(EJERCICIOS.map((e) => e.id));
+
+describe("manifiesto audiovisual (lotes 90–91)", () => {
+  it("ids únicos y cada vídeo acompaña a ejercicios que existen", () => {
+    expect(new Set(VIDEOS.map((v) => v.id)).size).toBe(VIDEOS.length);
+    for (const v of VIDEOS) {
+      expect(v.ejercicios.length, v.id).toBeGreaterThan(0);
+      for (const e of v.ejercicios) expect(IDS.has(e), `${v.id} → ${e}`).toBe(true);
+    }
+  });
+
+  it("todo registro dice quién lo publica, con qué licencia, qué permiso lo respalda, cuándo se comprobó y sus restricciones", () => {
+    for (const v of VIDEOS) {
+      for (const campo of [v.titulo, v.autor, v.canal, v.licencia, v.evidenciaPermiso, v.atribucion, v.queVer]) expect(campo.trim().length, v.id).toBeGreaterThan(3);
+      expect(v.verificado, v.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(v.restricciones.length, v.id).toBeGreaterThan(0);
+      expect(v.url, v.id).toMatch(/^https:\/\//);
+      expect(v.urlCanal, v.id).toMatch(/^https:\/\/www\.youtube\.com\/@/);
+      expect(v.duracionSegundos, v.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("los de YouTube se insertan con el reproductor oficial sin cookies, nunca se alojan ni se descargan", () => {
+    for (const v of VIDEOS.filter((x) => x.plataforma === "youtube")) {
+      expect(v.modalidad, v.id).not.toBe("local");
+      expect(v.idPlataforma, v.id).toMatch(/^[\w-]{11}$/);
+      expect(v.url).toBe(`https://www.youtube.com/watch?v=${v.idPlataforma}`);
+      expect(urlInsercion(v)).toBe(`https://www.youtube-nocookie.com/embed/${v.idPlataforma}?rel=0`);
+      expect(v.restricciones.join(" ")).toMatch(/No descargar/);
+    }
+  });
+
+  it("no hay ningún vídeo alojado sin autorización: hoy ninguno es local y la carpeta de medios no tiene vídeos", () => {
+    expect(VIDEOS.filter((v) => v.modalidad === "local")).toEqual([]);
+    const carpeta = "public/media";
+    const archivos = existsSync(carpeta) ? readdirSync(carpeta, { recursive: true }).map(String) : [];
+    expect(archivos.filter((a) => /\.(mp4|webm|mov|mkv)$/i.test(a))).toEqual([]);
+  });
+
+  it("si el vídeo era ya una fuente, el registro apunta a la misma dirección que la fuente", () => {
+    for (const v of VIDEOS.filter((x) => x.fuente)) {
+      expect(FUENTES[v.fuente!], v.id).toBeDefined();
+      expect(FUENTES[v.fuente!].url, v.id).toBe(v.url);
+    }
+  });
+
+  it("ninguno se presenta como la demostración exacta del ejercicio sin haberlo revisado", () => {
+    // Las imágenes no las ha revisado nadie del proyecto: hoy todos son «tema».
+    expect(VIDEOS.filter((v) => v.correspondencia === "exacta")).toEqual([]);
+  });
+
+  it("la ficha solo muestra los integrados", () => {
+    const conVideo = EJERCICIOS.filter((e) => videosDeEjercicio(e.id).length);
+    expect(conVideo.length).toBeGreaterThanOrEqual(20);
+    for (const e of conVideo) for (const v of videosDeEjercicio(e.id)) expect(v.estado).toBe("integrado");
+    expect(videosDeEjercicio("no-existe")).toEqual([]);
+  });
+
+  it("duración legible", () => {
+    expect(duracionLegible(76)).toBe("1 min 16 s");
+    expect(duracionLegible(120)).toBe("2 min");
+    expect(duracionLegible(45)).toBe("45 s");
+  });
+});

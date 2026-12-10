@@ -7,6 +7,8 @@ import { IconoBuscar, IconoFiltros } from "@/components/Iconos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
+import { VideosExternos } from "@/components/VideoExterno";
+import { videosDeEjercicio } from "@/domain/videos";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
 import { coincideBusqueda } from "@/domain/busqueda";
@@ -488,7 +490,11 @@ export function VistaEjercicio({ id }: { id: string }) {
       </Seccion>
 
       <Seccion titulo="Vídeo">
-        <ReproductorVideo src={e.multimedia.video} titulo={e.titulo} alternativa={escena ? "cancha" : demos.length ? "demostracion" : null} />
+        {!e.multimedia.video && videosDeEjercicio(e.id).length ? (
+          <VideosExternos videos={videosDeEjercicio(e.id)} tituloEjercicio={e.titulo} />
+        ) : (
+          <ReproductorVideo src={e.multimedia.video} titulo={e.titulo} alternativa={escena ? "cancha" : demos.length ? "demostracion" : null} />
+        )}
       </Seccion>
 
       <Seccion titulo="Riesgos y precauciones">

@@ -361,6 +361,12 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
 - **Cada respuesta dice quién la escribió:** «Entrenador Futsal Vision · reglas y contenido de la app» o «Gemini · modelo».
 - **Codex:** `codex/auditoria-entrenador` también cambia `preguntar` en `EntrenadorIA.tsx` (`conversarLocal`, práctica personal siempre local, recorte del historial). Al integrarla: conservar `decidirRuta` como primera decisión, mantener su regla de práctica personal después y sustituir su recorte por `historialParaServicio`.
 
+## Vídeos externos en las fichas (lotes 90–91)
+
+- **Manifiesto** `domain/videos.ts` (datos del código, fuera de las copias): cada vídeo con su autor, licencia, evidencia del permiso, fecha de verificación, modalidad (`insercion`, `enlace`, `local`), restricciones y estado. La ficha solo muestra los `integrado` (`videosDeEjercicio`).
+- **Componente** `components/VideoExterno.tsx`: no contacta con YouTube hasta que se pulsa; usa `youtube-nocookie.com` y un solo iframe por ficha. `ReproductorVideo` sigue para `multimedia.video` (archivos propios, hoy ninguno).
+- El service worker solo guarda GET del mismo origen, así que los vídeos externos nunca se precargan ni se guardan. Detalle y propuesta de vídeos propios descargables en `docs/VIDEOS.md`.
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.

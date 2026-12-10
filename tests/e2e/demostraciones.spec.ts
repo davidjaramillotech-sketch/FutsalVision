@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { EJERCICIOS } from "../../src/domain/ejercicios";
+import { videosDeEjercicio } from "../../src/domain/videos";
 
 /**
  * Demostraciones de ejercicios (esquemas vistos desde arriba) en la ficha de la biblioteca: se
@@ -21,7 +22,9 @@ test("cada ficha con demostración la muestra, dice qué es y aclara que no es u
     const n = (e.multimedia.demos ?? []).length;
     await expect(seccion.getByText(/^(Esquema del ejercicio · vista desde arriba|Ilustración del gesto · vista (lateral|frontal))$/), e.id).toHaveCount(n);
     await expect(seccion.getByRole("img", { name: /^(Esquema del ejercicio, visto desde arriba|Ilustración del gesto, vista (lateral|frontal)):/ }), e.id).toHaveCount(n);
-    await expect(page.getByText("Mientras tanto, sigue la demostración animada y la explicación paso a paso.")).toBeVisible();
+    // Lote 91: si tiene vídeos externos, la sección «Vídeo» los muestra (sin cargarlos) en lugar del estado vacío.
+    if (videosDeEjercicio(e.id).length) await expect(page.locator("[data-videos-externos]"), e.id).toBeVisible();
+    else await expect(page.getByText("Mientras tanto, sigue la demostración animada y la explicación paso a paso.")).toBeVisible();
   }
 });
 

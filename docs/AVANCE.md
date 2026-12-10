@@ -1173,3 +1173,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - Ninguna llamada real a Gemini.
 - **Siguiente:** inventario audiovisual de la biblioteca y manifiesto de vídeos.
 
+## Lotes 90–91: inventario audiovisual, manifiesto de vídeos y primeros vídeos en las fichas — cerrado (2026-12-09)
+
+- **Detalle completo** en `docs/VIDEOS.md` (auditoría, derechos, manifiesto, candidatos pendientes, offline e infraestructura).
+- **Auditoría:** 184 ejercicios; 18 sin ninguna ayuda visual, sobre todo físicos, de prevención, de recuperación y de portero.
+- **Derechos:** tres modalidades (inserción con el reproductor oficial, enlace y alojamiento propio). **Ningún vídeo descargado ni alojado:** ninguno tiene licencia que lo permita. La inserción se comprobó vídeo a vídeo con oEmbed de YouTube (200 = permitida).
+- **Manifiesto** (`domain/videos.ts`): 19 vídeos integrados en 23 ejercicios, todos «tema» (no son la demostración exacta y las imágenes no se han revisado):
+  - 15 vídeos de divulgación que ya eran fuentes (S33–S47), con autor, canal y título original sacados de oEmbed.
+  - 4 del programa «11+» del canal oficial de FIFA para sentadilla a una pierna, aterrizajes y zancadas.
+- **Ficha:** tarjetas con título, canal, duración, idioma y «Qué mirar». No se pide nada a YouTube hasta pulsar «Ver el vídeo» (sin miniatura previa, dominio sin cookies); un reproductor a la vez; sin conexión se desactiva y se dice.
+- **Archivos:** `domain/videos.ts`, `components/VideoExterno.tsx`, `vistas/Biblioteca.tsx`, `docs/VIDEOS.md`; pruebas `videos.test.ts`, `e2e/videos.spec.ts` y `e2e/demostraciones.spec.ts` (ajustada: si la ficha tiene vídeos, ya no muestra el estado vacío).
+- **Pruebas:** 8 unitarias del manifiesto (referencias, campos de derechos, nada local, carpeta de medios sin vídeos, misma URL que la fuente, ninguno «exacta»); E2E `videos` 2/2 en móvil y escritorio con YouTube interceptado (ninguna petición antes de pulsar, un solo iframe, axe, sin desbordamiento, aviso sin conexión); E2E `demostraciones` 11/11. Captura móvil a 390 px revisada.
+- **Pendiente:** revisión visual de los vídeos; Copenhague, caídas del portero, movilidad y coordinación sin vídeo fiable; vídeos propios descargables (propuesta en `VIDEOS.md`, sin hacer).
+

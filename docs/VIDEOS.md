@@ -1,0 +1,69 @@
+# Biblioteca audiovisual (lotes 90–91)
+
+Estado verificado el 2026-12-09. El manifiesto vive en `src/domain/videos.ts` y lo vigila `tests/unit/videos.test.ts`.
+
+## 1. Auditoría de la biblioteca
+
+184 ejercicios: táctica 64, técnica 25, finalización 23, portero 23, fuerza 13, movilidad 11, regate 10, agilidad 6, velocidad 5 y resistencia 4.
+
+- **Con ayuda visual propia** (animación de cancha, esquema desde arriba o ilustración del gesto): 166.
+- **Sin ninguna ayuda visual: 18.** Son los que más necesitan ver el movimiento real:
+  - Físico y prevención: `fis-prevencion-aterrizajes`, `fis-prevencion-aductores`, `fis-potencia-saltos-horizontales`, `fis-coordinacion-escalera`, `fis-coordinacion-carrera`, `fis-estabilidad-antirrotacion-banda`, `fue-sentadilla-bulgara`.
+  - Recuperación: `rec-movilidad-columna`, `rec-cadera-90-90`.
+  - Portero: `por-caidas`, `por-borde-area-tres-segundos`, `por-leer-primer-toque-media-distancia`, `por-linea-meta-dos-opciones`.
+  - Táctica: `def-presion-cruce-conduciendo`, `def-presion-bloque-bajo-pase-banda`, `def-bloque-medio-franjas`, `jue-pivot-salida-por-zonas`, `jue-salida-tres-pases-bloqueo`.
+- **Prioridad pedagógica para vídeo real:** primero los gestos corporales que un esquema no representa bien (aterrizajes, sentadilla a una pierna, Copenhague, caídas del portero, movilidad); después la técnica individual con balón. Para la táctica, la animación de cancha suele explicar mejor que un vídeo.
+
+## 2. Derechos: qué se puede hacer con cada vídeo
+
+| Modalidad | Cuándo | Qué hace la app |
+|---|---|---|
+| `insercion` | La plataforma permite insertar el vídeo con su reproductor y el autor no lo ha desactivado | Muestra el reproductor oficial de YouTube (`youtube-nocookie.com`) solo cuando la persona pulsa «Ver el vídeo» |
+| `enlace` | Solo se puede enlazar (por ejemplo, las páginas del FIFA Training Centre) | Enlace a la página original |
+| `local` | Licencia o autorización escrita que permita copiar y distribuir el archivo | Archivo en `public/media`, validado con `check_media.py` |
+
+- **Hoy no hay ningún vídeo alojado** (`local`): ningún recurso encontrado tiene licencia que permita descargarlo y distribuirlo. La prueba lo exige.
+- **Evidencia del permiso de inserción:** las Condiciones de Servicio de YouTube permiten mostrar un vídeo con el reproductor insertado; el servicio oEmbed de YouTube responde 200 si el autor permite la inserción y 401 si la desactivó. Se comprobó para cada vídeo el 2026-12-09.
+- **Nada se descarga, recorta ni copia.** No se elude ninguna protección.
+
+## 3. Manifiesto (19 vídeos integrados, 23 ejercicios)
+
+Cada registro incluye: id, ejercicios, título en español, título original, autor y canal (de oEmbed), URL, plataforma, idioma, duración, licencia, evidencia del permiso, fecha de verificación, modalidad, atribución, restricciones, estado y correspondencia.
+
+- **15 vídeos de divulgación que ya eran fuentes** (S33–S47): su contenido se estudió por la transcripción automática; **las imágenes no las ha revisado nadie del proyecto**. Canales: La casa del entrenador, DT Gabriel Villalba, Análisis Portero Futsal, Filó Futsal (portugués), Futsal Training, André Caro Futsal (inglés) y Arcomania.
+- **4 vídeos del programa «11+» de FIFA** (canal oficial `@fifa`, lista «The "11+" Warm-up»):
+  - Parte 11c, sentadilla a una pierna → `fue-sentadilla-bulgara`.
+  - Parte 12a, saltos verticales, y parte 15, apoyo y cambio de dirección → `fis-prevencion-aterrizajes`.
+  - Parte 14, zancadas largas → `fis-potencia-saltos-horizontales`.
+  - La correspondencia entre número de parte y ejercicio sale del índice del manual del 11+ (ejercicios 7–12 con tres niveles a, b y c; 13–15 de carrera), consultado en copias secundarias del manual. Los vídeos no tienen descripción. Las imágenes tampoco se han revisado.
+- **Correspondencia:** todos son «tema» (tratan el gesto o la idea con otro montaje). La ficha lo dice: no son la demostración del ejercicio ni los ha revisado un entrenador de Futsal Vision.
+
+### Candidatos pendientes (no integrados)
+
+| Ejercicio | Candidato | Por qué queda pendiente |
+|---|---|---|
+| `fis-prevencion-aductores` (Copenhague corto) | Vídeos de fisioterapeutas en YouTube (p. ej. The MSK Physio, «Copenhagen raise») | Canales clínicos sin verificar y sin revisión visual; el «sideways bench» del 11+ (parte 8) es parecido pero no es el Copenhague |
+| `por-caidas`, `rec-movilidad-columna`, `rec-cadera-90-90`, `fis-estabilidad-antirrotacion-banda`, `fis-coordinacion-*` | Sin fuente oficial encontrada | Buscar en federaciones (RFEF, The FA) y en el manual de porteros de FIFA |
+| Ejercicios del FIFA Training Centre (S25–S32) | Las páginas oficiales incluyen vídeo | Solo `enlace`: no hay permiso de inserción; las fuentes ya enlazan esas páginas |
+
+## 4. Integración en la ficha
+
+- Sección «Vídeo»: si el ejercicio tiene vídeos integrados, una tarjeta por vídeo (título, título original si difiere, canal, plataforma, duración, idioma y «Qué mirar»). Si no, el estado vacío de siempre, que remite a la animación o la demostración.
+- **Privacidad:** hasta pulsar «Ver el vídeo» no se pide nada a YouTube, ni siquiera la miniatura (por eso no hay miniatura previa). El reproductor usa el dominio sin cookies y `rel=0`.
+- **Un solo reproductor a la vez** por ficha. Enlace «Abrir en YouTube» con `noopener noreferrer`.
+
+## 5. Offline e infraestructura
+
+- **Vídeos externos:** necesitan conexión y la ficha lo dice. Sin conexión, el botón se desactiva y aparece «Sin conexión: este vídeo no está disponible». No se prometen sin conexión.
+- **El service worker no toca los vídeos:** solo guarda peticiones GET del mismo origen, así que el reproductor de YouTube nunca entra en la caché ni en la precarga.
+- **Vídeos propios (cuando los haya):** propuesta para un lote futuro, sin hacer:
+  - archivos cortos (3–180 s, hasta 8 MB, H.264/AAC o WebM) en `public/media`, validados con `check_media.py`;
+  - fuera de la precarga del service worker (que hoy limita a 6 descargas simultáneas); descarga solo a petición, en una caché aparte con nombre versionado, con botón para borrarla y el espacio usado a la vista (`navigator.storage.estimate`);
+  - comprobar la reproducción sin conexión en el E2E de offline.
+- **Costes:** con vídeos insertados el alojamiento y la transferencia los pone YouTube, sin coste para el proyecto. Alojar vídeos propios en el mismo despliegue sube la transferencia; no se ha cambiado de proveedor ni activado ningún servicio.
+
+## 6. Pendientes
+
+- Revisión visual de cada vídeo por una persona del proyecto o un entrenador titulado, para poder marcar alguno como «exacta».
+- Volver a comprobar la inserción (oEmbed) antes de cada publicación: un autor puede retirar o bloquear un vídeo. Estado «enlace no disponible» si falla.
+- Autorizaciones escritas de autores para alojar vídeos propios o grabar demostraciones originales con permiso de quien aparece.
