@@ -111,3 +111,21 @@ describe("entrenador propio: preguntas de partido, sistemas y portero (lote 92)"
       }
   });
 });
+
+describe("respuestas de ejercicios con guía (lote 96)", () => {
+  it("dan la idea, por dónde empezar, errores frecuentes y cómo comprobar el progreso, con datos de la app", () => {
+    const t = r("¿Cómo puedo mejorar mi primer toque?").texto;
+    expect(t[0]).toMatch(/encaja/);
+    expect(t.join(" ")).toMatch(/La idea: .*primer toque/);
+    expect(t.join(" ")).toMatch(/Empieza por «.+»: /);
+    expect(t.join(" ")).toMatch(/Errores frecuentes: /);
+    expect(t.join(" ")).toMatch(/Cómo comprobar tu progreso: /);
+  });
+
+  it("no enlaza una idea que no toca: la potencia de salto no es la defensa zonal, ni las caídas el ángulo del portero", () => {
+    const salto = r("¿Cómo mejoro la potencia de salto?");
+    expect(salto.texto.join(" ")).not.toMatch(/defensor|zona/i);
+    expect(salto.bloques.map((b) => b.titulo)).not.toContain("Antes, entiéndelo");
+    expect(r("Ejercicios de portero para las caídas").texto.join(" ")).not.toMatch(/La idea: Colocarte entre el balón y la portería/);
+  });
+});

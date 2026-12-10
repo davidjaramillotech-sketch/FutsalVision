@@ -8,7 +8,9 @@
  */
 
 import type { Respuesta } from "./asistente";
+import { COMPETENCIAS } from "./competencias";
 import { escenaPorId } from "./escenas";
+import type { Ejercicio } from "./types";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
 import { enlaceSituacion } from "./recorrido-competencia";
 
@@ -166,3 +168,21 @@ function atacarEnSuperioridad(q: string): Respuesta | null {
 export function respuestaAmpliada(q: string): Respuesta | null {
   return resultados(q) ?? saludo(q) ?? rombo(q) ?? recomendarSistema(q) ?? cuandoPivot(q) ?? porteroTrasRecuperar(q) ?? atacarEnSuperioridad(q);
 }
+
+/**
+ * Lote 96: una respuesta de ejercicios no es solo una lista. Con datos de la app añade la idea (resumen de la lección o
+ * el concepto relacionado), por dónde empezar (objetivo del primer ejercicio), los errores frecuentes de ese ejercicio
+ * y cómo comprobar el progreso (lo observable de su competencia). Si falta un dato, se omite esa línea.
+ */
+export function guiaDeEjercicios(lista: readonly Ejercicio[], idea?: string): string[] {
+  const e = lista[0];
+  if (!e) return [];
+  const lineas: string[] = [];
+  if (idea) lineas.push(`La idea: ${idea}`);
+  lineas.push(`Empieza por «${e.titulo}»: ${e.objetivo}`);
+  if (e.erroresFrecuentes.length) lineas.push(`Errores frecuentes: ${e.erroresFrecuentes.slice(0, 2).join(" ")}`);
+  const competencia = COMPETENCIAS.find((c) => c.temas.includes(e.temas[0]));
+  if (competencia) lineas.push(`Cómo comprobar tu progreso: ${competencia.observable}`);
+  return lineas;
+}
+

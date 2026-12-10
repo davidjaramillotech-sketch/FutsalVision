@@ -1,4 +1,4 @@
-import { respuestaAmpliada } from "./asistente-ampliado";
+import { guiaDeEjercicios, respuestaAmpliada } from "./asistente-ampliado";
 import type { ProgresoAprendizaje } from "./aprendizaje";
 import { COMPETENCIAS, evaluarCompetencias } from "./competencias";
 import { CONCEPTOS } from "./conceptos";
@@ -542,10 +542,19 @@ function ejercicios(consulta: string, ctx: ContextoAsistente): Respuesta {
   }
   // Lote 92: verbos genéricos («jugar», «hacer») no bastan para enlazar una lección («movilidad antes de jugar» → pívot).
   const temaConsulta = palabrasClave(consulta).filter((p) => !GENERICAS_LECCION.has(p)).join(" ");
-  const relacionada = temaConsulta ? buscarEnCatalogo(temaConsulta, ["leccion", "concepto"])[0] : undefined;
+  const candidata = temaConsulta ? buscarEnCatalogo(temaConsulta, ["leccion", "concepto"])[0] : undefined;
+  // Y su título tiene que compartir alguna palabra de la pregunta: «potencia de salto» no es la defensa zonal (lote 96).
+  const enTitulo = candidata ? palabrasClave(candidata.titulo).flatMap(formas) : [];
+  // «Portero» solo cuenta si no hay otra palabra: «caídas del portero» no es «el ángulo del portero».
+  const temas = temaConsulta.split(" ").filter((p, _, todas) => p !== "portero" || todas.length === 1);
+  const relacionada = candidata && temas.some((p) => formas(p).some((f) => enTitulo.includes(f))) ? candidata : undefined;
   return respuesta({
     tipo: "ejercicios",
-    texto: [`${lista.length === 1 ? "Este ejercicio encaja" : `Estos ${lista.length} ejercicios encajan`} con lo que pides${fatiga ? ", todos suaves" : ""}.`],
+    texto: [
+      `${lista.length === 1 ? "Este ejercicio encaja" : `Estos ${lista.length} ejercicios encajan`} con lo que pides${fatiga ? ", todos suaves" : ""}.`,
+      // Lote 96: idea, por dónde empezar, errores y cómo comprobarlo (`asistente-ampliado.ts`).
+      ...guiaDeEjercicios(lista, relacionada?.resumen),
+    ],
     bloques: [
       { titulo: "Ejercicios posibles", enlaces: lista.map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: describirEjercicio(e) })) },
       ...(relacionada ? [{ titulo: "Antes, entiéndelo", enlaces: [enlace(relacionada)] }] : []),

@@ -1222,3 +1222,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Ahora** (`e2e/offline.spec.ts`): con el service worker controlando la página y la caché HTTP vaciada, se corta la red y se **recarga** `/entrenador`. El Entrenador Futsal Vision responde («¿Cómo ataco una defensa zonal?» → «Cómo atacarla»), el selector marca Gemini como «Necesita conexión» y, si se elige Gemini sin red, responde el propio y lo dice. No sale ninguna pregunta hacia `/api/entrenador`.
 - **Pruebas:** E2E `offline` 12/12 en escritorio y la nueva también en móvil.
 
+## Lote 96: respuestas de ejercicios con guía, no solo una lista — cerrado (2026-12-10)
+
+- **Antes:** «¿Cómo puedo mejorar mi primer toque?» respondía «Estos 5 ejercicios encajan con lo que pides» y la lista.
+- **Ahora** (`guiaDeEjercicios` en `asistente-ampliado.ts`), con datos de la app:
+  - La idea: el resumen de la lección o el concepto relacionado.
+  - Por dónde empezar: el objetivo del primer ejercicio.
+  - Errores frecuentes: los dos primeros de ese ejercicio.
+  - Cómo comprobar tu progreso: lo observable de la competencia de su tema.
+- **Fallo hallado y corregido:** la lección relacionada se elegía por cualquier palabra suelta («potencia de salto» → defensa zonal; «caídas del portero» → el ángulo del portero). Ahora su título tiene que compartir una palabra de la pregunta, y «portero» solo cuenta si es la única. Afecta también al bloque «Antes, entiéndelo».
+- **Pruebas:** 2 unitarias nuevas; 3103 unitarias (+1 `todo`); build; E2E `entrenador` 8/8 y `entrenador-generativo` (simulado) 4/4.
+
