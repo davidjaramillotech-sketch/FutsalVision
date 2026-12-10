@@ -1,3 +1,4 @@
+import { respuestaAmpliada } from "./asistente-ampliado";
 import type { ProgresoAprendizaje } from "./aprendizaje";
 import { COMPETENCIAS, evaluarCompetencias } from "./competencias";
 import { CONCEPTOS } from "./conceptos";
@@ -100,6 +101,10 @@ const EXPRESIONES: [RegExp, string][] = [
   [/nos presionan( arriba| alto)?|presionan (arriba|alto)/g, "salida de presion"],
   [/perdemos (muchos )?balones en la salida|salir jugando|salida de balon/g, "salida de presion"],
   [/(con )?uno menos|nos falta uno/g, "inferioridad"],
+  // Lote 92: más preguntas de partido.
+  [/(con )?(un jugador|uno) (mas|de mas)|superioridad numerica/g, "superioridad"],
+  [/(despues de|tras|al) (recuperar|robar|atrapar|blocar)( el balon)?|recupera(r|mos)? el balon/g, "robo atrapas saque rapido contraataque"],
+  [/cuando perdemos (la posesion|el balon)|perdemos la posesion|al perder la posesion/g, "tras perder transicion repliegue"],
 ];
 
 /** Palabras que significan lo mismo en el catálogo. */
@@ -108,6 +113,8 @@ const SINONIMOS: Record<string, string> = {
   disparar: "tiro", disparos: "tiro", tirar: "tiro", rematar: "remate", gambeta: "regate", dribling: "regate", regatear: "regate",
   pasar: "pase", pases: "pase", controlar: "control", recibir: "recepcion", defender: "defensa", presionar: "presion", bascular: "basculacion",
   cubrir: "cobertura", temporizacion: "temporizar", replegar: "repliegue", defendemos: "defensa", defiendo: "defensa",
+  // Lote 92.
+  saltar: "salto", salta: "salto", saltamos: "salto",
 };
 
 const formas = (p: string) => {
@@ -262,14 +269,16 @@ const RE = {
   siguiente: /(que|cual) (debo|tengo que|puedo|toca|deberia) (estudiar|aprender|hacer|repasar|practicar)? ?(despues|ahora|luego|siguiente|hoy)|por donde (sigo|empiezo|continuo)|mi ruta|siguiente paso|que estudio/,
   evaluacion: /evaluaci|mi nivel|que se de mi|estoy preparado|domino|que significa mi/,
   partido: /partido/,
-  despues: /despues del partido|tras el partido|analiz/,
-  carga: /cansad|fatiga|agotad|recuper|descans|sobrecarg|sobreentren|carga/,
+  despues: /despues (del|de un|de los|de mis) partido|tras (el|un|los) partido|analiz/,
+  // «Recuperar el balón» es táctica, no recuperación física (lote 92).
+  carga: /cansad|fatiga|agotad|recuper(?!(ar|amos|a|o|e|an)? (el|la) (balon|pelota|posesion))|descans|sobrecarg|sobreentren|carga/,
   // «Soy pívot», «quiero aprender a jugar de portero», «me gustaría ser cierre», «juego de ala».
   posicion: /\b(soy|ser|jugar de|juego de|juega de|jugando de|posicion de) (?:el |un |una )?(pivot|ala|cierre|portero|arquero)\b/,
   diferencia: /diferencia|distingue|distinguir|\bvs\b|versus|comparar|compara/,
   jugada: /jugada|cancha|sistema|\b[234]-[0-4]\b|animaci|portero.jugador|5 ?contra ?4|como (se )?(defiende|defender|ataca|atacar|funciona)|movimiento/,
-  sesion: /sesion|rutina|entrenamiento de|\d+ ?min/,
-  ejercicios: /ejercicio|entrenar|practicar|mejorar|trabajar|perfeccionar|aprender a|para (el|la|mi)/,
+  // «\b»: «posesión» contiene «sesion» (lote 92).
+  sesion: /\bsesion|rutina|entrenamiento de|\d+ ?min/,
+  ejercicios: /ejercicio|entrenar|practicar|mejorar|mejoro|mejoramos|trabajar|perfeccionar|aprender a|para (el|la|mi)/,
   explicar: /que es|que son|explica|en que consiste|para que sirve|que hace|como funciona|que significa|ensena/,
 };
 
@@ -456,6 +465,8 @@ function jugadas(consulta: string): Respuesta | null {
 }
 
 /** Ejercicios posibles para la consulta, con las restricciones del perfil y de la consulta. */
+const GENERICAS_LECCION = new Set(["jugar", "juego", "hacer", "hago", "antes", "despues", "mejorar", "mejoro", "ejercicio", "ejercicios", "entrenar", "practicar", "trabajar"]);
+
 function ejercicios(consulta: string, ctx: ContextoAsistente): Respuesta {
   const datosUsados: string[] = [];
   const limites: string[] = [];
@@ -529,7 +540,9 @@ function ejercicios(consulta: string, ctx: ContextoAsistente): Respuesta {
       limites: [...limites, "No invento ejercicios: solo propongo los de la biblioteca."],
     });
   }
-  const relacionada = buscarEnCatalogo(consulta, ["leccion", "concepto"])[0];
+  // Lote 92: verbos genéricos («jugar», «hacer») no bastan para enlazar una lección («movilidad antes de jugar» → pívot).
+  const temaConsulta = palabrasClave(consulta).filter((p) => !GENERICAS_LECCION.has(p)).join(" ");
+  const relacionada = temaConsulta ? buscarEnCatalogo(temaConsulta, ["leccion", "concepto"])[0] : undefined;
   return respuesta({
     tipo: "ejercicios",
     texto: [`${lista.length === 1 ? "Este ejercicio encaja" : `Estos ${lista.length} ejercicios encajan`} con lo que pides${fatiga ? ", todos suaves" : ""}.`],
@@ -770,6 +783,9 @@ export function responder(consulta: string, ctx: ContextoAsistente): Respuesta {
     ? ["Futsal Vision es de fútbol sala: balón más pequeño y con menos bote, 5 contra 5, sin fueras de juego y con 4 segundos para sacar. Lo de otras modalidades no se traslada sin adaptarlo."]
     : [];
   const r = (() => {
+    // Lote 92 (`asistente-ampliado.ts`): resultados que no tenemos, saludo, rombo, qué sistema elegir y el pívot.
+    const ampliada = respuestaAmpliada(q);
+    if (ampliada) return ampliada;
     if (RE.porQue.test(q)) return porQue(ctx);
     if (RE.siguiente.test(q)) return siguiente(ctx);
     if (RE.evaluacion.test(q)) return evaluacion(ctx);
@@ -779,7 +795,7 @@ export function responder(consulta: string, ctx: ContextoAsistente): Respuesta {
     const casos = casosReales(q);
     if (casos) return casos;
     if (RE.diferencia.test(q)) return comparar(q) ?? explicar(q);
-    if (RE.sesion.test(q) && /sesion|rutina|\d+ ?min/.test(q)) return sesion(q, ctx);
+    if (RE.sesion.test(q) && /\bsesion|rutina|\d+ ?min/.test(q)) return sesion(q, ctx);
     if (RE.jugada.test(q)) {
       // Si un concepto o una lección encajan mucho mejor que cualquier jugada, se explica (lote 78).
       const [c, j] = [buscarEnCatalogo(q, ["concepto", "leccion"])[0], buscarEnCatalogo(q, ["jugada"])[0]];

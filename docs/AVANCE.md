@@ -1186,3 +1186,17 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** 8 unitarias del manifiesto (referencias, campos de derechos, nada local, carpeta de medios sin vídeos, misma URL que la fuente, ninguno «exacta»); E2E `videos` 2/2 en móvil y escritorio con YouTube interceptado (ninguna petición antes de pulsar, un solo iframe, axe, sin desbordamiento, aviso sin conexión); E2E `demostraciones` 11/11. Captura móvil a 390 px revisada.
 - **Pendiente:** revisión visual de los vídeos; Copenhague, caídas del portero, movilidad y coordinación sin vídeo fiable; vídeos propios descargables (propuesta en `VIDEOS.md`, sin hacer).
 
+## Lote 92: el Entrenador Futsal Vision ante las preguntas del encargo — cerrado (2026-12-09)
+
+- **Auditoría** con las 10 preguntas de ejemplo y 10 más (física, portero, ambiguas y sin información). Fallos demostrados y corregidos, con una prueba cada uno:
+  - «¿Quién ganó el Mundial de 2032?» respondía con un caso de Argentina como si fuera la respuesta. Ahora dice que no tiene resultados, marcadores ni estadísticas y no los inventa.
+  - «¿Cómo debe reaccionar el portero después de recuperar el balón?» daba consejos de carga física («recuper»). Ahora explica saque rápido o asegurar, los cuatro segundos y cómo evaluarlo, con la situación del lote 86.
+  - «¿Cómo organizar la defensa cuando perdemos la posesión?» respondía con una sesión: «po**sesión**» contenía «sesion». Ahora lleva a transición y repliegue.
+  - «¿Qué es el rombo?» no explicaba su relación con el 3-1. Ahora: el rombo o 1-2-1 es una disposición del 3-1, no otro sistema (con la ficha del 3-1), y avisa del «rombo» defensivo.
+  - «¿Qué sistema me recomiendas?» solo daba el título de un concepto. Ahora explica de qué depende y, con los datos de las fichas, cuándo usar y cuándo evitar el 3-1, el 4-0 y el 2-2, y reconoce que no conoce al equipo.
+  - «¿Cuándo conviene un pívot?», «¿Cómo atacar con un jugador más?» (iba a un 1 contra 1), «¿Cómo mejoro la potencia de salto?» (sin resultados), «recuperarme después de un partido» (iba a prepararlo), «movilidad antes de jugar» (enlazaba la lección del pívot por «jugar») y «Hola».
+- **Diseño:** las respuestas nuevas viven en `domain/asistente-ampliado.ts` y salen de datos de la app (fichas de sistemas, conceptos, «Decide tú»); los títulos de las jugadas se leen de `escenas`. En `asistente.ts` solo hay enganches: la llamada a `respuestaAmpliada`, tres expresiones, sinónimos de «saltar», `\bsesion`, la excepción de «recuperar el balón» en `carga`, «después de un partido» y los verbos genéricos al elegir la lección relacionada.
+- **Sigue siendo un motor de reglas:** ninguna respuesta se presenta como de un modelo de lenguaje.
+- **Pruebas:** 11 unitarias nuevas (`asistente-ampliado.test.ts`, incluida una de enlaces que existen); 3088 unitarias (+1 `todo`); build; E2E `entrenador` 8/8.
+- **Codex:** al integrar `codex/auditoria-entrenador`, conservar estos enganches (ver `ARQUITECTURA.md`).
+

@@ -587,5 +587,6 @@ Cada punto que suma o resta es una **señal** con texto y **fuente**, para disti
     - `NOMBRE_TIPO.caso`.
     - En `recuperarContexto`: anclas de posición, desde cero, fútbol 11, sistema nombrado y equipo nombrado; búsqueda por partes de lo que falta; y nunca casos de otro equipo.
     - Regla de atribución de casos en `SISTEMA_ENTRENADOR`.
+  - Lote 92, en `asistente.ts`: la llamada a `respuestaAmpliada` (de `asistente-ampliado.ts`) al principio de `responder`, tras la seguridad; las expresiones de «jugador más», «recuperar el balón» y «perdemos la posesión»; `\bsesion` en `RE.sesion` y en `responder`; la excepción de «recuperar el balón» en `RE.carga`; `RE.despues` con «después de un partido»; «mejoro» en `RE.ejercicios`; y `GENERICAS_LECCION` al elegir la lección de «Antes, entiéndelo».
   - La lógica de los casos vive en `casos-tacticos.ts` (`equiposMencionados`, `casosDeEquipo`, `resumenDeCaso`) y la de las defensas en `defensas.ts`: la integración solo tiene que conservar estas llamadas.
 

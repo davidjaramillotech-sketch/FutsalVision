@@ -1,0 +1,168 @@
+/**
+ * Respuestas del Entrenador Futsal Vision para preguntas que el motor general resolvía mal (lote 92). Se consultan al
+ * principio de `responder` (después de la seguridad) y devuelven `null` si no aplican. Todo sale de datos de la app:
+ * las fichas de sistemas (`fichas-tacticas.ts`), los conceptos y «Decide tú». No hay modelo de lenguaje.
+ *
+ * Módulo aparte a propósito: `asistente.ts` lo modifica también la rama `codex/auditoria-entrenador`, y así la
+ * integración solo tiene que conservar una llamada.
+ */
+
+import type { Respuesta } from "./asistente";
+import { escenaPorId } from "./escenas";
+import { FICHAS_TACTICAS } from "./fichas-tacticas";
+import { enlaceSituacion } from "./recorrido-competencia";
+
+const LIMITE_REGLAS = "Respondo con el contenido de la app y reglas fijas: no soy un modelo de lenguaje y no invento datos.";
+
+const base = (r: Pick<Respuesta, "tipo" | "texto" | "bloques"> & Partial<Respuesta>): Respuesta => ({
+  datosUsados: [],
+  limites: [LIMITE_REGLAS],
+  origen: "reglas",
+  ...r,
+});
+
+const SISTEMAS = [
+  { id: "sistema-31", nombre: "3-1" },
+  { id: "rotacion-40", nombre: "4-0" },
+  { id: "sistema-22", nombre: "2-2" },
+] as const;
+
+/** Enlace a una jugada con su título real (si cambia en `escenas`, cambia aquí). */
+const jugada = (id: string, _alternativo?: string) => ({ texto: escenaPorId(id)?.titulo ?? _alternativo ?? id, href: `/cancha?jugada=${id}`, detalle: "Jugada animada" });
+const CONCEPTO_SISTEMAS = { texto: "Sistema, variante y disposición", href: "/conceptos#sistema-variante-disposicion", detalle: "Concepto" };
+const DECIDE_PIVOT = { texto: "¿Seguir en 4-0 o meter un pívot?", href: enlaceSituacion("decide-4-0-o-pivot"), detalle: "Decide tú" };
+
+/** Resultados, marcadores, campeones y estadísticas de partidos: la app no los tiene y no los inventa. */
+function resultados(q: string): Respuesta | null {
+  if (/\bmis? (estadistic|resultado)/.test(q)) return null;
+  if (!/quien (gano|gana|ganara|ganaria|fue campeon|es (el )?campeon)|que (equipo|seleccion) (gano|gana)|cuantos goles (marco|metio|hizo|lleva|tiene|marcaron|metieron)|marcador|resultado (del|de la|final|de los)|campeon(es)? (del|de la|de)|estadisticas de(l| la| los)? (partido|mundial|liga|jugador|equipo|seleccion)/.test(q)) return null;
+  return base({
+    tipo: "sin-resultados",
+    texto: [
+      "No tengo resultados, marcadores, campeones ni estadísticas de partidos, y no me los invento.",
+      "Lo que sí tengo son casos de equipos reales con su fuente: qué hicieron tácticamente y qué se puede aprender de ello. Para un resultado, consulta la web oficial de la competición.",
+    ],
+    bloques: [{ titulo: "Te puede servir", enlaces: [{ texto: "Aprende de equipos reales", href: "/cancha#equipos-reales", detalle: "Casos con su fuente" }] }],
+  });
+}
+
+function saludo(q: string): Respuesta | null {
+  if (!/^[¡\s]*(hola|buenas( tardes| noches)?|buenos dias|hey|saludos|que tal|ey)[\s!.,?]*$/.test(q)) return null;
+  return base({
+    tipo: "ayuda",
+    texto: [
+      "¡Hola! Soy el Entrenador Futsal Vision. Respondo con los ejercicios, lecciones, conceptos, jugadas y casos reales de la app, y con tu perfil si lo tienes.",
+      "Pregúntame, por ejemplo: «¿Cómo ataco una defensa zonal?», «¿Qué ejercicio hago para mejorar el remate?» o «¿Qué debo estudiar después?».",
+    ],
+    bloques: [],
+  });
+}
+
+/** El rombo (1-2-1) es una disposición del 3-1, no otro sistema. */
+function rombo(q: string): Respuesta | null {
+  if (!/\brombo\b|\b1-2-1\b/.test(q) || /defien|defend|defensa|presion/.test(q)) return null;
+  const variante = FICHAS_TACTICAS["sistema-31"]?.sistema?.variantes?.find((v) => /rombo/i.test(v.nombre));
+  return base({
+    tipo: "explicacion",
+    texto: [
+      `El rombo o 1-2-1 no es un sistema distinto del 3-1. ${variante?.texto ?? "Es el dibujo del 3-1: el cierre atrás, dos alas a los lados y el pívot arriba."}`,
+      "Un sistema reparte las funciones de forma estable; una disposición es el dibujo de un momento. Por eso, durante una misma posesión, un 3-1 puede verse como un rombo, como una línea de tres o como un 2-2 sin dejar de ser 3-1.",
+      "Ojo: en defensa también se habla de «defender en rombo» (por ejemplo, contra el portero-jugador). Ahí describe cómo se colocan cuatro defensores, no el sistema de ataque.",
+    ],
+    bloques: [
+      { titulo: "Para entenderlo", enlaces: [CONCEPTO_SISTEMAS, jugada("sistema-31", "Sistema 3-1")] },
+    ],
+  });
+}
+
+const PIDE_SISTEMA = /(que|cual|que tipo de) sistema (me )?(recomiend|uso|usar|elijo|elegir|deberia|conviene|usamos|juego|jugar|pongo|poner)|sistema (para|de) mi equipo|mejor sistema|sistema me recomiendas/;
+
+/** «¿Qué sistema me recomiendas?»: no hay uno mejor para todos; depende de los jugadores y del rival. */
+function recomendarSistema(q: string): Respuesta | null {
+  // Contra una defensa o presión concreta ya responde el motor general con «Cómo atacarla» (lote 87).
+  if (!PIDE_SISTEMA.test(q) || /\bcontra\b/.test(q)) return null;
+  const lineas = SISTEMAS.flatMap(({ id, nombre }) => {
+    const s = FICHAS_TACTICAS[id]?.sistema;
+    return s?.cuandoUsar ? [`${nombre}: ${s.cuandoUsar}${s.cuandoEvitar ? ` Evítalo ${s.cuandoEvitar.charAt(0).toLowerCase()}${s.cuandoEvitar.slice(1)}` : ""}`] : [];
+  });
+  return base({
+    tipo: "explicacion",
+    texto: [
+      "No hay un sistema mejor para todos: depende de tus jugadores y del rival. Para elegir, fíjate en tres cosas: si tienes un pívot que proteja el balón de espaldas, si tus jugadores rotan y cambian de puesto con soltura, y cómo defiende el rival (al hombre, en zona, arriba o abajo).",
+      ...lineas,
+      "Una forma prudente de empezar: el sistema que tus jugadores entienden mejor, y practicar el cambio a otro durante la jugada (ver las transiciones animadas). Si me dices cómo es tu equipo o cómo defiende el rival, te concreto más.",
+    ],
+    bloques: [
+      { titulo: "Verlo en la cancha", enlaces: SISTEMAS.map(({ id, nombre }) => jugada(id, `Sistema ${nombre}`)) },
+      { titulo: "Decidir tú", enlaces: [DECIDE_PIVOT] },
+      { titulo: "Para entenderlo", enlaces: [CONCEPTO_SISTEMAS] },
+    ],
+    limites: [LIMITE_REGLAS, "No conozco a tu equipo: es una orientación general a partir de las fichas de la app, no un análisis de tus jugadores."],
+  });
+}
+
+/** «¿Cuándo conviene un pívot?»: la ficha del 3-1 dice cuándo y cuándo no. */
+function cuandoPivot(q: string): Respuesta | null {
+  const pregunta = /cuando (conviene|interesa|vale la pena|es mejor|usar|utilizar|poner|meter|jugar)( (usar|utilizar|poner|meter|jugar con|tener))?( a| con)? (un |el )?pivot|para que sirve (un |el )?pivot|merece la pena (un |el )?pivot/;
+  if (!pregunta.test(q)) return null;
+  const s = FICHAS_TACTICAS["sistema-31"]?.sistema;
+  if (!s?.cuandoUsar) return null;
+  return base({
+    tipo: "explicacion",
+    texto: [
+      `Conviene jugar con pívot (3-1): ${s.cuandoUsar.charAt(0).toLowerCase()}${s.cuandoUsar.slice(1)}`,
+      ...(s.cuandoEvitar ? [`Mejor sin pívot fijo (4-0) ${s.cuandoEvitar.charAt(0).toLowerCase()}${s.cuandoEvitar.slice(1)}`] : []),
+      "El pívot fija a los defensores y da un pase de referencia: protege, gira si puede o descarga para el que llega. Si el rival lo anticipa con cobertura, que baje a recibir o que entre solo unos segundos (falso pívot).",
+    ],
+    bloques: [
+      { titulo: "Verlo en la cancha", enlaces: [jugada("sistema-31", "Sistema 3-1"), jugada("pivot-girar-y-tirar", "Pívot: proteger, girar y tirar")] },
+      { titulo: "Decidir tú", enlaces: [DECIDE_PIVOT] },
+    ],
+  });
+}
+
+/** El portero acaba de atrapar o el equipo acaba de robar: ¿saque rápido o asegurar? (situación del lote 86). */
+function porteroTrasRecuperar(q: string): Respuesta | null {
+  if (!/portero|arquero|guardameta/.test(q) || !/recuper|atrap|blocar|blocad|robo|robar|despues de parar|tras parar/.test(q)) return null;
+  return base({
+    tipo: "explicacion",
+    texto: [
+      "Lo primero es mirar antes de soltar el balón: ¿el rival está descolocado y hay un compañero libre arrancando? Entonces, saque rápido con la mano, raso y por delante de él: es la mejor ocasión de contraataque.",
+      "Si el compañero ya está marcado o el rival ha replegado, asegura en corto con el cierre o el compañero más cercano: no es un error, solo se pierde la ventaja del contraataque. Y si vais ganando y queda poco tiempo, también conviene asegurar.",
+      "Evita el saque largo a un compañero marcado: si el defensor anticipa, roba cerca de tu portería. Recuerda que en tu mitad solo tienes cuatro segundos con el balón controlado.",
+      "Para comprobar si lo haces bien: cuenta cuántos saques rápidos acaban en ocasión y cuántos en pérdida; si pierdes muchos, mira antes y asegura más.",
+    ],
+    bloques: [
+      { titulo: "Decidir tú", enlaces: [{ texto: "Portero: atrapas con el rival descolocado", href: enlaceSituacion("decide-portero-saque"), detalle: "Decide tú" }] },
+      { titulo: "Verlo en la cancha", enlaces: [jugada("robo-y-contraataque", "Robo y contraataque"), jugada("contraataque-a-posicional", "Sin superioridad, asegurar")] },
+    ],
+    limites: [LIMITE_REGLAS, "Es una orientación general: la decisión depende de lo que veas en cada jugada."],
+  });
+}
+
+/** Atacar con uno más (expulsión del rival o portero-jugador): cómo crear, reconocer y no regalar la ventaja. */
+function atacarEnSuperioridad(q: string): Respuesta | null {
+  if (/defien|defend|defensa|frenar|parar/.test(q)) return null;
+  if (!/(jugador|uno) (mas|de mas)|superioridad( numerica)?\b/.test(q) || !/ataca|ataco|atacamos|aprovech|jugar|juego|hago|hacemos|como/.test(q)) return null;
+  return base({
+    tipo: "explicacion",
+    texto: [
+      "Con uno más sobra un atacante: el objetivo es encontrarlo. Reconócelo contando: si un defensor tiene que elegir entre dos de los vuestros, la ventaja está ahí.",
+      "Cómo crearla: mover el balón rápido de lado a lado para que la defensa bascule tarde, fijar al defensor conduciendo hacia él antes de pasar y atacar el segundo palo, donde suele quedar el libre.",
+      "Errores frecuentes: precipitarse y tirar de lejos contra la defensa cerrada, pases horizontales lentos que el rival anticipa y quedarse todos por delante del balón sin nadie que asegure atrás.",
+      "Si el rival se adapta (defiende en rombo o en cuadrado y solo salta a los pases lentos), acelera la circulación y busca el tiro con alguien preparado para el rechace. Por reglamento, una inferioridad por expulsión dura dos minutos o hasta que el equipo con uno más marca.",
+      "Para comprobar si lo haces bien: en el ejercicio de 4 contra 3, cuenta cuántos ataques acaban en tiro desde dentro y cuántos en pérdida.",
+    ],
+    bloques: [
+      { titulo: "Verlo en la cancha", enlaces: [jugada("portero-jugador-5v4", "Portero-jugador: 5 contra 4")] },
+      { titulo: "Practicarlo", enlaces: [{ texto: "4 contra 3: mover el balón y atacar el segundo palo", href: "/biblioteca/jue-4v3-superioridad", detalle: "Ejercicio" }] },
+      { titulo: "Para entenderlo", enlaces: [{ texto: "Superioridades e inferioridades: qué permite el reglamento", href: "/conceptos#superioridades-reglamento", detalle: "Regla" }] },
+      { titulo: "Desde el otro lado", enlaces: [jugada("inferioridad-temporizar")] },
+    ],
+  });
+}
+
+/** Primera respuesta especializada que encaje, o `null` para seguir con el motor general. `q` ya va normalizada. */
+export function respuestaAmpliada(q: string): Respuesta | null {
+  return resultados(q) ?? saludo(q) ?? rombo(q) ?? recomendarSistema(q) ?? cuandoPivot(q) ?? porteroTrasRecuperar(q) ?? atacarEnSuperioridad(q);
+}
