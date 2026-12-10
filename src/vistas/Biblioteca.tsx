@@ -7,9 +7,11 @@ import { IconoBuscar, IconoFiltros } from "@/components/Iconos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
+import { MarcasEjercicio } from "@/components/MarcasEjercicio";
 import { VideosExternos } from "@/components/VideoExterno";
 import { guiaDeVideo } from "@/domain/guia-video";
 import { videosDeEjercicio } from "@/domain/videos";
+import type { BibliotecaPersonal } from "@/domain/biblioteca-personal";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
 import { coincideBusqueda } from "@/domain/busqueda";
@@ -33,7 +35,7 @@ const POSICIONES = Object.keys(NOMBRE_POSICION) as Posicion[];
 export function VistaBiblioteca() {
   const app = useApp();
   if (!app) return <Cargando />;
-  return <Listado habituales={app.datos.perfil?.participantesHabituales ?? { total: 1, porteros: 0 }} />;
+  return <Listado habituales={app.datos.perfil?.participantesHabituales ?? { total: 1, porteros: 0 }} personal={app.datos.biblioteca} />;
 }
 
 type FiltroModalidad = Modalidad | "";
@@ -58,12 +60,15 @@ function useRecordado<T>(clave: string, inicial: T) {
   return [valor, cambiar] as const;
 }
 
-function Listado({ habituales }: { habituales: Participantes }) {
+function Listado({ habituales, personal }: { habituales: Participantes; personal?: BibliotecaPersonal }) {
   const [busqueda, setBusqueda] = useRecordado("busqueda", "");
   const [fundamento, setFundamento] = useRecordado<IdFundamento | "">("fundamento", "");
   const [modo, setModo] = useRecordado<FiltroModalidad>("modo", "");
   const [conPortero, setConPortero] = useRecordado("conPortero", false);
   const [conVideo, setConVideo] = useRecordado("conVideo", false);
+  const [soloFavoritos, setSoloFavoritos] = useRecordado("soloFavoritos", false);
+  const favoritos = new Set((personal?.favoritos ?? []).map((f) => f.ejercicioId));
+  const vistos = (personal?.vistos ?? []).map((v) => ejercicioPorId(v.ejercicioId)).filter((x) => x !== undefined).slice(0, 5);
   const [area, setArea] = useRecordado<Area | "">("area", "");
   const [tema, setTema] = useRecordado<Tema | "">("tema", "");
   const [posicion, setPosicion] = useRecordado<Posicion | "">("posicion", "");
@@ -80,15 +85,16 @@ function Listado({ habituales }: { habituales: Participantes }) {
     if (modo && modalidad(e) !== modo) return false;
     if (conPortero && !requierePortero(e)) return false;
     if (conVideo && !videosDeEjercicio(e.id).length) return false;
+    if (soloFavoritos && !favoritos.has(e.id)) return false;
     if (area && !areasDe(e).includes(area)) return false;
     if (tema && !e.temas.includes(tema)) return false;
     if (posicion && e.posiciones.length > 0 && !e.posiciones.includes(posicion)) return false;
     if (soloPosibles && !encaja(e.participantes, reparto)) return false;
     return coincideBusqueda(e, texto);
   });
-  const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || conVideo || area || tema || posicion);
+  const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || conVideo || soloFavoritos || area || tema || posicion);
   // De 12 en 12 para que la lista no sea interminable; al cambiar un filtro vuelve a empezar.
-  const claveFiltros = JSON.stringify([texto, fundamento, modo, conPortero, conVideo, area, tema, posicion, soloPosibles, reparto]);
+  const claveFiltros = JSON.stringify([texto, fundamento, modo, conPortero, conVideo, soloFavoritos, area, tema, posicion, soloPosibles, reparto]);
   const limite = pagina.clave === claveFiltros ? pagina.n : POR_PAGINA;
   const visibles = resultados.slice(0, limite);
   const extras = [area, tema, posicion].filter(Boolean).length;
@@ -150,6 +156,10 @@ function Listado({ habituales }: { habituales: Participantes }) {
           <label className="flex min-h-11 items-center gap-3 font-semibold">
             <input type="checkbox" className="size-5 accent-pista" checked={conVideo} onChange={(e) => setConVideo(e.target.checked)} />
             Con vídeo o enlace a vídeo
+          </label>
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5 accent-pista" checked={soloFavoritos} onChange={(e) => setSoloFavoritos(e.target.checked)} />
+            Solo mis favoritos{favoritos.size ? ` (${favoritos.size})` : ""}
           </label>
         </div>
 
@@ -232,6 +242,27 @@ function Listado({ habituales }: { habituales: Participantes }) {
         </div>
       </div>
 
+      {vistos.length && !hayFiltros ? (
+        <nav aria-label="Vistos hace poco" className="mt-6" data-vistos>
+          <p className="mb-2 text-sm font-semibold text-grada-suave">Vistos hace poco</p>
+          <ul className="flex flex-wrap gap-2">
+            {vistos.map((v) => (
+              <li key={v.id}>
+                <Link href={`/biblioteca/${v.id}`} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-borde-control bg-linea px-4 text-sm underline-offset-4 hover:underline">
+                  {favoritos.has(v.id) ? (
+                    <>
+                      <span aria-hidden="true" className="mr-1">★</span>
+                      <span className="sr-only">Favorito: </span>
+                    </>
+                  ) : null}
+                  {v.titulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
       <p aria-live="polite" className="mt-6 mb-3 border-b-2 border-trazo/70 pb-2 font-semibold">
         {resultados.length === 1 ? "1 ejercicio" : `${resultados.length} ejercicios`}
         {soloPosibles ? ` para ${describirReparto(reparto)}` : ""}
@@ -250,6 +281,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
                   setModo("");
                   setConPortero(false);
                   setConVideo(false);
+                  setSoloFavoritos(false);
                   setArea("");
                   setTema("");
                   setPosicion("");
@@ -313,6 +345,7 @@ export function VistaEjercicio({ id }: { id: string }) {
           <ModalidadEjercicio ejercicio={e} />
         </span>
       </p>
+      <MarcasEjercicio ejercicioId={e.id} />
 
       {/* Marcador de la dosis: lo que se mira en la cancha, en cifras grandes. */}
       <section aria-label="Dosis" className="motivo-cancha mb-6 rounded-(--radius-panel) border-2 border-trazo/80 bg-pista-oscura p-4 text-blanco sm:p-5">

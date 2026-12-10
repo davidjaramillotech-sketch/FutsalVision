@@ -1271,3 +1271,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - **Bloqueado:** sesiones personalizadas en Entrenar y casos en las lecciones. 8 ramas Codex sin integrar modifican `Entrenar.tsx`, `lib/almacen.ts` y `lib/copias.ts` (además de `Leccion.tsx`); tocarlos ahora crearía conflictos. Hace falta autorización para integrarlas antes.
 - Sin cambios de código.
 
+## Lote 101: favoritos, vistos hace poco y «última vez que lo hiciste» — cerrado (2026-12-10)
+
+- **Antes:** no había favoritos; el historial de sesiones ya decía qué ejercicios se hicieron, pero la ficha no lo usaba.
+- **Hecho, sobre la biblioteca existente (sin catálogo nuevo):**
+  - Ficha: botón «Añadir a favoritos / En favoritos» (`aria-pressed`) y «Lo has hecho en N sesiones; la última, el …» o «Todavía no lo has hecho en ninguna sesión registrada».
+  - Listado: filtro «Solo mis favoritos (N)» y fila «Vistos hace poco» (5 últimos, con estrella si son favoritos) cuando no hay filtros.
+  - Funciona sin conexión: todo es local.
+- **Persistencia:** campo opcional `biblioteca` con validación, unión en las copias y compatibilidad con datos antiguos (ver `ARQUITECTURA.md`). Sin migración destructiva.
+- **Pruebas:**
+  - 7 unitarias: datos y copias antiguos idénticos, ida y vuelta, forma inválida rechazada, marcas dañadas ignoradas, recargar sin escribir, límite de vistos, unión al combinar y «hecho» solo con series hechas.
+  - E2E `favoritos` 2/2 en móvil y escritorio: persistencia tras recargar sin escrituras repetidas, «hecho» frente a «visto», filtro, vistos, axe, desbordamiento y marcar sin conexión.
+  - Regresión: 3119 unitarias (+1 `todo`); build; E2E `copias` 42/42, `sesion-persistente` 16/16 y `app` 9/9 en móvil. Capturas a 390 px revisadas.
+

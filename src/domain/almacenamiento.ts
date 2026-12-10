@@ -1,4 +1,5 @@
 import { MAX_LECCIONES_GUARDADAS, type ProgresoAprendizaje, type ProgresoLeccion } from "./aprendizaje";
+import { leerBiblioteca } from "./biblioteca-personal";
 import { ejercicioPorId } from "./ejercicios";
 import { esISO } from "./fechas";
 import { leccionPorId } from "./lecciones";
@@ -217,6 +218,8 @@ export function validarDatos(x: unknown): ResultadoValidacion {
         ajustes: { reducirMovimiento: ajustes.reducirMovimiento === true },
         // Solo si viene: así los datos antiguos y los nuevos sin progreso son idénticos.
         ...(o.aprendizaje == null ? {} : { aprendizaje: aprendizaje(o.aprendizaje) }),
+        // Lote 101: favoritos y vistos, también solo si vienen. Si el campo no tiene forma de lista, se rechaza.
+        ...(o.biblioteca == null ? {} : { biblioteca: leerBiblioteca(o.biblioteca) ?? fallo("biblioteca") }),
       },
     };
   } catch (e) {

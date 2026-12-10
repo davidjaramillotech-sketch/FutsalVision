@@ -4,6 +4,7 @@
  * para poder reutilizarlo tal cual en una app Expo/React Native.
  */
 
+import type { BibliotecaPersonal } from "./biblioteca-personal";
 import type { ProgresoAprendizaje } from "./aprendizaje";
 import type { Tema } from "./taxonomia";
 
@@ -224,4 +225,9 @@ export interface DatosApp {
    * anteriores no lo tienen y siguen siendo válidos sin migrar nada.
    */
   aprendizaje?: ProgresoAprendizaje;
+  /**
+   * Favoritos y ejercicios vistos (lote 101, ver `biblioteca-personal.ts`). Opcional, como `aprendizaje`: sin
+   * migración y compatible con datos y copias anteriores.
+   */
+  biblioteca?: BibliotecaPersonal;
 }

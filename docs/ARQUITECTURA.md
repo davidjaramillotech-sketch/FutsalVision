@@ -367,6 +367,14 @@ Configuración y claves: src/servidor/entrenador-ia.ts (solo servidor, variables
 - **Componente** `components/VideoExterno.tsx`: no contacta con YouTube hasta que se pulsa; usa `youtube-nocookie.com` y un solo iframe por ficha. `ReproductorVideo` sigue para `multimedia.video` (archivos propios, hoy ninguno).
 - El service worker solo guarda GET del mismo origen, así que los vídeos externos nunca se precargan ni se guardan. Detalle y propuesta de vídeos propios descargables en `docs/VIDEOS.md`.
 
+## Favoritos, vistos y «última vez que lo hiciste» (lote 101)
+
+- **Campo opcional `DatosApp.biblioteca`** (`domain/biblioteca-personal.ts`): `favoritos` y `vistos`, cada uno con `{ ejercicioId, fecha }`. Como `aprendizaje`: sin migración, solo aparece cuando se usa, y los datos y copias anteriores se leen idénticos (probado).
+- **Validación:** si el campo no tiene forma de listas, se rechaza como cualquier dato inválido; las marcas dañadas o de ejercicios que ya no existen se ignoran y se quitan repetidas. Límites: 300 favoritos y 20 vistos.
+- **Copias:** al combinar se unen favoritos y vistos (`combinarBiblioteca`). Un favorito quitado en un dispositivo vuelve si se combina con una copia que lo tenía: combinar solo añade.
+- **Tres cosas distintas:** favorito (lo marca la persona), visto (abrió la ficha) y hecho (sale de `registros[].items` con alguna serie hecha; no se guarda aparte).
+- **Sin escrituras inútiles:** `anotarVisto` devuelve el mismo objeto si ese ejercicio ya es el último visto de hoy, y la ficha solo llama a `actualizar` cuando hay cambio. No se tocó `lib/almacen.ts` (lo modifican 8 ramas Codex).
+
 ## Camino a servidor
 
 1. Implementar `Repositorio` contra una API (rutas de Next.js) con PostgreSQL. Tablas previstas: `usuarios`, `perfiles`, `planes`, `sesiones_plan`, `registros`, `series_registro`, `evaluaciones`. El contenido (`ejercicios`, `escenas`) puede seguir en código o pasar a tablas.

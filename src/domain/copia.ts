@@ -1,5 +1,6 @@
 import { CLAVE, DATOS_VACIOS, validarDatos } from "./almacenamiento";
 import { combinarAprendizaje } from "./aprendizaje";
+import { combinarBiblioteca } from "./biblioteca-personal";
 import { CLAVE_BORRADOR, validarBorrador, type BorradorSesion } from "./borrador";
 import type { DatosApp, Evaluacion, RegistroSesion } from "./types";
 
@@ -218,6 +219,8 @@ export function combinarDatos(actual: DatosApp, copia: DatosApp): { datos: Datos
       evaluaciones,
       // El progreso de lecciones se une (gana la respuesta más reciente de cada una); sin él en ninguno, el campo no aparece.
       ...(actual.aprendizaje || copia.aprendizaje ? { aprendizaje: combinarAprendizaje(actual.aprendizaje, copia.aprendizaje) } : {}),
+      // Lote 101: favoritos y vistos se unen; sin ellos en ninguno, el campo no aparece.
+      ...(actual.biblioteca || copia.biblioteca ? { biblioteca: combinarBiblioteca(actual.biblioteca, copia.biblioteca) } : {}),
     },
     nuevosRegistros: nuevos.length,
     nuevasEvaluaciones: nuevasEv.length,
