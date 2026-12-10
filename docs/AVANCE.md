@@ -1294,3 +1294,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - Los recursos siguen **pendientes**: un guion no es un vídeo.
 - **Pruebas:** 4 unitarias (cubre exactamente la clase 1, en orden; datos reales de la ficha; ángulo adecuado al tronco; documento al día).
 
+## Lote 103: comparaciones «así sí, así no» en la ficha — cerrado (2026-12-10)
+
+- **Estructura** (`domain/comparaciones.ts`): aspecto, así sí, así no, por qué importa, cómo corregirlo y tipo de recurso. Hoy todas son `explicacion-escrita`, y la ficha lo dice: no hay vídeo propio ni con permiso que muestre el error.
+- **9 comparaciones**, una por cada ejemplo del encargo: pase con el interior, control orientado, conducción, regate (cambio de ritmo), remate con el empeine, blocaje, caída lateral del portero, movilidad de cadera 90/90 y frenada.
+- **Sin inventar:** la prueba exige que el «así no» corresponda a un error de la propia ficha y que el «así sí» salga de sus pasos. No se añaden cargas ni consejos médicos.
+- Se ven en la sección «Errores frecuentes» de la ficha.
+- **Pruebas:** 2 unitarias; E2E `videos` 8/8 en móvil y escritorio (incluida axe del bloque y sin desbordamiento). Captura a 390 px revisada.
+

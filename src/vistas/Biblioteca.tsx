@@ -11,6 +11,7 @@ import { MarcasEjercicio } from "@/components/MarcasEjercicio";
 import { VideosExternos } from "@/components/VideoExterno";
 import { guiaDeVideo } from "@/domain/guia-video";
 import { videosDeEjercicio } from "@/domain/videos";
+import { comparacionesDe } from "@/domain/comparaciones";
 import type { BibliotecaPersonal } from "@/domain/biblioteca-personal";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
@@ -428,6 +429,33 @@ export function VistaEjercicio({ id }: { id: string }) {
                 <li key={x} className="border-l-4 border-alerta pl-3">{x}</li>
               ))}
             </ul>
+            {comparacionesDe(e.id).length ? (
+              <div className="mt-5 max-w-prose" data-comparaciones>
+                <h3 className="text-lg font-semibold">Así sí, así no</h3>
+                <p className="text-sm text-grada-suave">Explicación escrita, no un vídeo: compárala con la demostración y con lo que notas al hacerlo.</p>
+                {comparacionesDe(e.id).map((x) => (
+                  <div key={x.aspecto} className="mt-3 rounded-(--radius-panel) border-2 border-borde bg-linea p-4">
+                    <p className="font-semibold">{x.aspecto}</p>
+                    <dl className="mt-2 grid gap-3 sm:grid-cols-2">
+                      <div className="border-l-4 border-pista pl-3">
+                        <dt className="text-sm font-semibold">Así sí</dt>
+                        <dd>{x.asi}</dd>
+                      </div>
+                      <div className="border-l-4 border-alerta pl-3">
+                        <dt className="text-sm font-semibold">Así no</dt>
+                        <dd>{x.asiNo}</dd>
+                      </div>
+                    </dl>
+                    <p className="mt-3">
+                      <span className="font-semibold">Por qué importa:</span> {x.porque}
+                    </p>
+                    <p className="mt-1">
+                      <span className="font-semibold">Cómo corregirlo:</span> {x.corregir}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </Seccion>
 
           <Seccion titulo="Hazlo más fácil o más difícil">

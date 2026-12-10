@@ -69,3 +69,16 @@ test("lote 98: guía para aprender con el vídeo, enlaces a la web de FIFA y fil
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("lote 103: la ficha compara así sí / así no, presentado como explicación escrita", async ({ page }) => {
+  await page.goto("/biblioteca/por-caidas");
+  const bloque = page.locator("[data-comparaciones]");
+  await expect(bloque.getByRole("heading", { name: "Así sí, así no" })).toBeVisible();
+  await expect(bloque).toContainText("Explicación escrita, no un vídeo");
+  await expect(bloque).toContainText("Cómo corregirlo:");
+  const r = await new AxeBuilder({ page }).include("[data-comparaciones]").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.goto("/biblioteca/fis-core-planchas");
+  await expect(page.locator("[data-comparaciones]")).toHaveCount(0);
+});
