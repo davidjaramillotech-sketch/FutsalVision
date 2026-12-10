@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Boton } from "@/components/ui";
 import { alternarFavorito, anotarVisto, esFavorito, ultimaRealizacion } from "@/domain/biblioteca-personal";
 import { fechaLarga } from "@/domain/fechas";
-import { actualizar, useApp } from "@/lib/almacen";
+import { actualizar, leerBorrador, useApp } from "@/lib/almacen";
+import { EnlaceBoton } from "@/components/ui";
 
 /**
  * Favorito, última vez que se hizo y anotación de «visto» en la ficha (lote 101). «Hecho» sale de las sesiones
@@ -36,3 +37,27 @@ export function MarcasEjercicio({ ejercicioId }: { ejercicioId: string }) {
     </div>
   );
 }
+
+/**
+ * Si este ejercicio está en una sesión empezada y sin terminar, ofrece volver a ella (lote 105). Solo LEE el borrador,
+ * después de montar (en el servidor no hay almacenamiento); continuar o descartar se decide en Entrenar.
+ */
+export function VolverASesion({ ejercicioId }: { ejercicioId: string }) {
+  const [enSesion, setEnSesion] = useState(false);
+  useEffect(() => {
+    const l = leerBorrador();
+    // Leer el almacenamiento solo es posible tras montar; el aviso aparece en el siguiente pintado.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEnSesion(l.estado === "ok" && l.borrador.items.some((i) => i.ejercicioId === ejercicioId));
+  }, [ejercicioId]);
+  if (!enSesion) return null;
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-(--radius-panel) border-2 border-peto-oscuro bg-aviso-clara p-3" data-volver-sesion>
+      <p className="font-semibold">Este ejercicio está en tu sesión sin terminar.</p>
+      <EnlaceBoton href="/entrenar" variante="accion">
+        Volver a la sesión
+      </EnlaceBoton>
+    </div>
+  );
+}
+

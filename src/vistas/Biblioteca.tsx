@@ -7,7 +7,7 @@ import { IconoBuscar, IconoFiltros } from "@/components/Iconos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
-import { MarcasEjercicio } from "@/components/MarcasEjercicio";
+import { MarcasEjercicio, VolverASesion } from "@/components/MarcasEjercicio";
 import { VideosExternos } from "@/components/VideoExterno";
 import { guiaDeVideo } from "@/domain/guia-video";
 import { videosDeEjercicio } from "@/domain/videos";
@@ -346,6 +346,7 @@ export function VistaEjercicio({ id }: { id: string }) {
           <ModalidadEjercicio ejercicio={e} />
         </span>
       </p>
+      <VolverASesion ejercicioId={e.id} />
       <MarcasEjercicio ejercicioId={e.id} />
 
       {/* Marcador de la dosis: lo que se mira en la cancha, en cifras grandes. */}

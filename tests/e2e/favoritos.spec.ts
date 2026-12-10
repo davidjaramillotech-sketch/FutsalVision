@@ -72,3 +72,33 @@ test("sin conexión se puede marcar y desmarcar un favorito", async ({ page, con
   expect((await guardado(page)).biblioteca.favoritos).toHaveLength(0);
   await context.setOffline(false);
 });
+
+test("desde una sesión en curso, la ficha ofrece volver a la sesión sin perderla (lote 105)", async ({ page }) => {
+  const perfil = {
+    nombre: "Dani", posicion: "ala", nivel: "intermedio", experienciaAnios: 3, menorDeEdad: false, objetivos: ["regate"],
+    material: ["balon", "conos", "pared", "porteria"], dias: [0, 1, 2, 3, 4, 5, 6], minutosPorSesion: 15, molestias: [],
+    participantesHabituales: { total: 1, porteros: 0 },
+  };
+  await page.addInitScript(([c, v]) => { if (!localStorage.getItem(c)) localStorage.setItem(c, v); }, [CLAVE, JSON.stringify({ ...datos, perfil })] as const);
+  await page.goto("/entrenar");
+  await page.getByRole("button", { name: "Empezar sesión" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sesión en curso" })).toBeVisible();
+  const borrador = await page.evaluate(() => localStorage.getItem("futsal-vision:sesion-en-curso"));
+  const id = JSON.parse(borrador!).items[0].ejercicioId as string;
+
+  await page.goto(`/biblioteca/${id}`);
+  const aviso = page.locator("[data-volver-sesion]");
+  await expect(aviso).toContainText("Este ejercicio está en tu sesión sin terminar.");
+  await aviso.getByRole("link", { name: "Volver a la sesión" }).click();
+  // Entrenar protege la sesión: la ofrece como pendiente y se continúa con un toque, sin perder nada.
+  await expect(page.getByRole("heading", { name: "Sesión pendiente" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuar sesión" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sesión en curso" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("futsal-vision:sesion-en-curso"))).not.toBeNull();
+
+  // Un ejercicio que no está en la sesión no muestra el aviso.
+  const otro = (await page.evaluate(() => JSON.parse(localStorage.getItem("futsal-vision:sesion-en-curso")!).items.map((i: { ejercicioId: string }) => i.ejercicioId))) as string[];
+  await page.goto(`/biblioteca/${["fis-core-planchas", "por-caidas", "rec-cadera-90-90"].find((x) => !otro.includes(x))}`);
+  await expect(page.locator("[data-marcas-ejercicio]")).toBeVisible();
+  await expect(page.locator("[data-volver-sesion]")).toHaveCount(0);
+});

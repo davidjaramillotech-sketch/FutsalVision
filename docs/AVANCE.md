@@ -1309,3 +1309,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Ya existía y se conserva:** solo recomienda ejercicios del catálogo, con nivel, personas y material, filtrados por el perfil.
 - **Pruebas:** unitarias del entrenador (73); build; E2E `entrenador` 8/8 y `entrenador-generativo` (simulado) 4/4.
 
+## Lote 105: de la sesión a la ficha y de vuelta — cerrado (2026-12-10)
+
+- **Ya existía y se conserva:** Entrenar enlaza cada ejercicio de la sesión con su ficha, y la sesión en curso se guarda como borrador.
+- **Faltaba:** la ficha solo ofrecía «Volver a la biblioteca».
+- **Hecho sin tocar `Entrenar.tsx`** (8 ramas Codex lo modifican): si el ejercicio está en una sesión sin terminar, la ficha muestra «Este ejercicio está en tu sesión sin terminar» con «Volver a la sesión». Solo lee el borrador (con `leerBorrador`, el mismo que usa Inicio) después de montar; Entrenar la ofrece como pendiente y se continúa con un toque, con su protección intacta.
+- **Pruebas:** E2E `favoritos` 6/6 en móvil y escritorio (empezar una sesión real, abrir la ficha de uno de sus ejercicios, volver y continuar; sin aviso en un ejercicio que no está en la sesión) y `sesion-persistente` 16/16 en móvil.
+- **Sigue bloqueado:** componer sesiones a mano, reordenar, guardar y repetir sesiones personalizadas. Necesita cambiar `Entrenar.tsx`.
+
