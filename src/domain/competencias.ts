@@ -251,6 +251,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   // ── Portero ──
   c({
     id: "por-posicionamiento", nombre: "Posicionamiento", bloque: "portero", tipo: "destreza",
+    situaciones: ["decide-portero-banda"],
     observable: "Se mueve en arco entre el balón y el centro de la portería, en posición base, y reduce el ángulo antes del tiro.",
     lecciones: ["portero-angulo"],
     temas: ["por-posicion"],

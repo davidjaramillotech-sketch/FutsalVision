@@ -289,3 +289,13 @@ test("«Portero: atrapas con el rival descolocado»: el saque rápido tiene su c
   await expect(page.getByText(/contraataque con ventaja/).first()).toBeVisible();
   await expect(page.getByText(/cuatro segundos/).first()).toBeVisible();
 });
+
+test("«Portero: el ala tira desde la banda»: cerrar el primer palo y cuándo cambiaría (lote 93)", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-portero-banda");
+  await page.getByText("Dar un paso al primer palo y cerrar el ángulo", { exact: true }).click();
+  await expect(page.getByText(/tira donde estás y lo atajas/).first()).toBeVisible();
+  await expect(page.getByText(/el peligro pasa a ser el pase atrás/).first()).toBeVisible();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

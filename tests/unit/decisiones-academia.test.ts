@@ -112,3 +112,46 @@ describe("«Portero: atrapas con el rival descolocado» (lote 86)", () => {
     expect(COMPETENCIAS.find((c) => c.id === "por-distribucion")!.situaciones).toContain("decide-portero-saque");
   });
 });
+
+describe("«Decide tú» del lote 93: el ala tira desde la banda", () => {
+  const ID = "decide-portero-banda";
+  const centroPorteria: Punto = [20, 0];
+
+  it("al decidir, el balón está en la banda y el portero en el centro de la portería", () => {
+    const p = posicionesEn(escenaDeRama(sit(ID), sit(ID).opciones[0]), 1.3);
+    expect(Math.abs(p.balon[1])).toBeGreaterThan(5);
+    expect(Math.abs(p.po[1])).toBeLessThan(0.3);
+  });
+
+  it("cerrar el primer palo: el portero queda en la línea entre el balón y el centro de la portería, del lado del balón, y ataja", () => {
+    const e = rama(ID, "primer-palo");
+    const p = posicionesEn(e, 1.7);
+    expect(p.po[1]).toBeLessThan(0);
+    expect(aLinea(p.po, p.balon, centroPorteria)).toBeLessThan(0.8);
+    const fin = posicionesEn(e, 2.2);
+    expect(dist(fin.balon, fin.po)).toBeLessThan(0.6);
+    expect(Math.abs(fin.balon[0])).toBeLessThan(19.99);
+  });
+
+  it("quedarse en el centro deja el primer palo: el tiro entra por el lado del balón, lejos del portero", () => {
+    const e = rama(ID, "centro");
+    const fin = posicionesEn(e, 2.8);
+    expect(fin.balon[0]).toBeGreaterThanOrEqual(19.99);
+    expect(fin.balon[1]).toBeLessThan(0);
+    expect(aLinea(fin.po, [14.4, -6.5], fin.balon)).toBeGreaterThan(1.5);
+  });
+
+  it("salir lejos: el pase atrás llega al pívot y el remate entra con el portero lejos de la portería", () => {
+    const e = rama(ID, "salir");
+    const pase = posicionesEn(e, 2.4);
+    expect(dist(pase.balon, pase.p)).toBeLessThan(0.5);
+    const fin = posicionesEn(e, 3.4);
+    expect(fin.balon[0]).toBeGreaterThanOrEqual(19.99);
+    expect(dist(fin.po, centroPorteria)).toBeGreaterThan(4);
+  });
+
+  it("está en la competencia de posicionamiento, que no tenía situación", () => {
+    expect(COMPETENCIAS.find((c) => c.id === "por-posicionamiento")!.situaciones).toContain(ID);
+    expect(sit(ID).opciones.filter((o) => o.correcta).map((o) => o.id)).toEqual(["primer-palo"]);
+  });
+});

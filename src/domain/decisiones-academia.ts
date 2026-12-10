@@ -743,4 +743,92 @@ export const SITUACIONES_ACADEMIA: readonly Situacion[] = [
       },
     ],
   },
+  {
+    id: "decide-portero-banda",
+    titulo: "Portero: el ala tira desde la banda",
+    fase: "defensa",
+    pregunta: "Eres el portero. El ala rival conduce pegado a la banda hacia tu portería y va a tirar; su pívot entra al segundo palo, con tu cierre cerca. ¿Dónde te colocas?",
+    cambiaria:
+      "Si tu cierre no puede seguir al pívot y el ala levanta la cabeza para pasar, el peligro pasa a ser el pase atrás: cierra el primer palo sin salir y prepárate para desplazarte al segundo. Si el ala está casi en la línea de fondo, el ángulo es tan pequeño que basta con pegarte al palo.",
+    base: {
+      id: "decide-portero-banda",
+      titulo: "Tiro desde la banda: ¿dónde te colocas?",
+      descripcion: "El ala rival conduce por la banda hacia tu portería; el pívot rival entra al segundo palo y tu cierre le sigue.",
+      cancha: CANCHA,
+      requisito: { campo: 4, porteros: 1 },
+      entidades: [
+        atacante("a", "A", "Ala rival con balón", "ala", [11, -7.5]),
+        atacante("p", "P", "Pívot rival", "pivot", [13, 2.5]),
+        defensor("d1", "A", "Tu ala, superada", [9.6, -6.8], "ala"),
+        defensor("d2", "C", "Tu cierre", [12.4, 1.4]),
+        { ...porteroDe([18.9, 0]), nombre: "Tú, portero" },
+        pelota([11.4, -7.4]),
+      ],
+      fotogramas: [
+        ...ruta("a", [1.2, 14, -6.6]),
+        ...ruta("balon", [1.2, 14.4, -6.5]),
+        ...ruta("p", [1.2, 16.3, 2.2]),
+        ...ruta("d1", [1.2, 12, -4.6]),
+        ...ruta("d2", [1.2, 14.6, 0.4]),
+        ...ruta("po", [1.2, 18.9, 0]),
+      ],
+      pasos: [
+        { t: 0, texto: "El ala rival conduce por la banda hacia tu portería; su pívot entra al segundo palo." },
+        { t: 0.8, texto: "Está a punto de tirar. Decide." },
+      ],
+      duracion: 1.3,
+      fuentes: ["S4"],
+      nivelEvidencia: "P",
+    },
+    opciones: [
+      {
+        id: "centro",
+        texto: "Quedarte en el centro de la portería",
+        correcta: false,
+        consecuencia: "Desde la banda, el centro de la portería deja libre el primer palo: el ala ve el hueco corto y tira por ahí. Gol.",
+        fotogramas: [
+          ...ruta("po", [2.2, 18.9, 0]),
+          ...ruta("balon", [1.7, 14.4, -6.5], [2.2, 20, -1.1]),
+        ],
+        pasos: [
+          { t: 1.3, texto: "Te quedas en el centro de la portería…" },
+          { t: 1.8, texto: "…el ala ve libre el primer palo…" },
+          { t: 2.2, texto: "…y marca por el hueco corto." },
+        ],
+        duracion: 2.8,
+      },
+      {
+        id: "primer-palo",
+        texto: "Dar un paso al primer palo y cerrar el ángulo",
+        correcta: true,
+        consecuencia: "Te colocas entre el balón y el centro de la portería, más cerca del primer palo: el ala apenas ve hueco, tira donde estás y lo atajas. Tu cierre sigue al pívot por si hubiera pase atrás.",
+        fotogramas: [
+          ...ruta("po", [1.7, 19, -1]),
+          ...ruta("balon", [1.7, 14.4, -6.5], [2.1, 18.7, -1.2]),
+        ],
+        pasos: [
+          { t: 1.3, texto: "Das un paso hacia el primer palo y cierras el ángulo…" },
+          { t: 1.8, texto: "…el ala apenas ve portería y tira donde estás…" },
+          { t: 2.2, texto: "…y lo atajas." },
+        ],
+        duracion: 2.8,
+      },
+      {
+        id: "salir",
+        texto: "Salir a por el ala",
+        correcta: false,
+        consecuencia: "Sales lejos de la portería. El ala te ve venir, la pasa atrás al pívot del segundo palo y él empuja a la portería vacía.",
+        fotogramas: [
+          ...ruta("po", [2.3, 16.6, -4.4]),
+          ...ruta("balon", [1.8, 14.4, -6.5], [2.4, 16.3, 2], [2.9, 20, 0.5]),
+        ],
+        pasos: [
+          { t: 1.3, texto: "Sales a por el ala…" },
+          { t: 2, texto: "…te ve salir y la pasa atrás al segundo palo…" },
+          { t: 2.6, texto: "…el pívot empuja a la portería vacía." },
+        ],
+        duracion: 3.4,
+      },
+    ],
+  },
 ];
