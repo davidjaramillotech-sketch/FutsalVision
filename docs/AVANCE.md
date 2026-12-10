@@ -1302,3 +1302,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - Se ven en la sección «Errores frecuentes» de la ficha.
 - **Pruebas:** 2 unitarias; E2E `videos` 8/8 en móvil y escritorio (incluida axe del bloque y sin desbordamiento). Captura a 390 px revisada.
 
+## Lote 104: el entrenador propio dice qué tipo de recurso tiene cada ejercicio — cerrado (2026-12-10)
+
+- **Antes:** «con vídeo de otro autor en la ficha», sin distinguir un enlace a otra web de un vídeo insertado, ni mencionar animaciones propias.
+- **Ahora** (`recursosVisuales`), en cada ejercicio recomendado: «vídeo de otro autor», «enlace a vídeo en otra web», «animación en la cancha», «esquema o ilustración propios» o «sin ayuda visual», y «con así sí, así no» si tiene comparación. Todo sale del manifiesto y de la ficha.
+- **Ya existía y se conserva:** solo recomienda ejercicios del catálogo, con nivel, personas y material, filtrados por el perfil.
+- **Pruebas:** unitarias del entrenador (73); build; E2E `entrenador` 8/8 y `entrenador-generativo` (simulado) 4/4.
+

@@ -136,7 +136,9 @@ describe("vídeos en las respuestas y guía para aprender con ellos (lote 98)", 
     const lista = r("Ejercicios para mejorar el regate").bloques[0].enlaces;
     for (const e of lista) {
       const id = e.href.replace("/biblioteca/", "");
-      expect(/con vídeo/.test(e.detalle ?? ""), id).toBe(videosDeEjercicio(id).length > 0);
+      const vs = videosDeEjercicio(id);
+      expect(/vídeo de otro autor/.test(e.detalle ?? ""), id).toBe(vs.some((v) => v.modalidad === "insercion"));
+      expect(/enlace a vídeo en otra web/.test(e.detalle ?? ""), id).toBe(vs.some((v) => v.modalidad === "enlace"));
     }
   });
 
@@ -149,3 +151,15 @@ describe("vídeos en las respuestas y guía para aprender con ellos (lote 98)", 
     expect(g.comprobar?.length ?? 0).toBeGreaterThan(10);
   });
 });
+
+describe("tipo de recurso en las recomendaciones (lote 104)", () => {
+  it("distingue vídeo insertable, enlace externo, animación propia y comparación escrita, sin inventar", async () => {
+    const { recursosVisuales } = await import("@/domain/asistente-ampliado");
+    const e = (id: string) => EJERCICIOS.find((x) => x.id === id)!;
+    expect(recursosVisuales(e("por-blocaje"), [{ modalidad: "enlace" }])).toBe("enlace a vídeo en otra web, esquema o ilustración propios");
+    expect(recursosVisuales(e("rec-cadera-90-90"), [])).toBe("sin ayuda visual");
+    const caidas = r("Ejercicios de portero para las caídas").bloques[0].enlaces.find((x) => x.href === "/biblioteca/por-caidas");
+    expect(caidas?.detalle).toMatch(/sin ayuda visual · con «así sí, así no»/);
+  });
+});
+

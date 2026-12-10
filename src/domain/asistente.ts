@@ -1,4 +1,5 @@
-import { guiaDeEjercicios, respuestaAmpliada } from "./asistente-ampliado";
+import { guiaDeEjercicios, recursosVisuales, respuestaAmpliada } from "./asistente-ampliado";
+import { comparacionesDe } from "./comparaciones";
 import { videosDeEjercicio } from "./videos";
 import type { ProgresoAprendizaje } from "./aprendizaje";
 import { COMPETENCIAS, evaluarCompetencias } from "./competencias";
@@ -342,7 +343,7 @@ const respuesta = (r: Partial<Respuesta> & Pick<Respuesta, "tipo" | "texto">): R
 };
 
 const describirEjercicio = (e: Ejercicio) =>
-  `${NOMBRE_NIVEL[e.nivel]} · ${e.participantes.minCampo === 1 && !e.participantes.minPorteros ? "solo" : `${e.participantes.minCampo} de campo${e.participantes.minPorteros ? ` + ${e.participantes.minPorteros} portero` : ""}`} · ${e.material.map((m) => NOMBRE_MATERIAL[m].toLowerCase()).join(", ") || "sin material"}${videosDeEjercicio(e.id).length ? " · con vídeo de otro autor en la ficha" : ""}`;
+  `${NOMBRE_NIVEL[e.nivel]} · ${e.participantes.minCampo === 1 && !e.participantes.minPorteros ? "solo" : `${e.participantes.minCampo} de campo${e.participantes.minPorteros ? ` + ${e.participantes.minPorteros} portero` : ""}`} · ${e.material.map((m) => NOMBRE_MATERIAL[m].toLowerCase()).join(", ") || "sin material"} · ${recursosVisuales(e, videosDeEjercicio(e.id))}${comparacionesDe(e.id).length ? " · con «así sí, así no»" : ""}`;
 
 const SUGERENCIAS_INICIALES = [
   "¿Cómo puedo mejorar mi primer toque?",

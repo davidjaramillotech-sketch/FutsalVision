@@ -186,3 +186,16 @@ export function guiaDeEjercicios(lista: readonly Ejercicio[], idea?: string): st
   return lineas;
 }
 
+/**
+ * Lote 104: qué ayuda visual tiene un ejercicio, distinguiendo el tipo, para que el entrenador no confunda un vídeo de
+ * otro autor con un enlace a otra web, ni una animación propia con una grabación. Solo lo que existe en la app.
+ */
+export function recursosVisuales(e: Ejercicio, videos: readonly { modalidad: string }[]): string {
+  const partes: string[] = [];
+  if (videos.some((v) => v.modalidad === "insercion")) partes.push("vídeo de otro autor");
+  if (videos.some((v) => v.modalidad === "enlace")) partes.push("enlace a vídeo en otra web");
+  if (e.multimedia.escenaId) partes.push("animación en la cancha");
+  else if ((e.multimedia.demos ?? []).length) partes.push("esquema o ilustración propios");
+  return partes.length ? partes.join(", ") : "sin ayuda visual";
+}
+
