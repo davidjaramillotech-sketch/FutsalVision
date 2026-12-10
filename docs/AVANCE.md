@@ -1263,3 +1263,11 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Auditoría** (regenerada): clase 1: 23, clase 2: 53, clase 3: 75, clase 4: 33, clase 5: 0. Se corrigió el criterio para que un vídeo complementario no rebaje a un ejercicio que ya tiene animación suficiente.
 - **Pruebas:** unitarias del manifiesto y de la auditoría; 3112 unitarias (+1 `todo`); build; E2E `centro-tactico` y `videos` 27/27 en móvil y escritorio y `app` 9/9 en móvil.
 
+## Lote 100: auditoría de la biblioteca — cerrado (2026-12-10)
+
+- Matriz completa en `docs/AUDITORIA-BIBLIOTECA.md`. Resumen:
+  - **Funciona y se conserva:** catálogo (184, ids únicos, sin duplicados reales), contenido de las fichas, búsqueda y filtros, demostraciones, cancha, offline y persistencia.
+  - **No existe:** favoritos. **Incompleto:** historial (los registros ya dicen qué se hizo, pero la ficha no lo muestra).
+  - **Bloqueado:** sesiones personalizadas en Entrenar y casos en las lecciones. 8 ramas Codex sin integrar modifican `Entrenar.tsx`, `lib/almacen.ts` y `lib/copias.ts` (además de `Leccion.tsx`); tocarlos ahora crearía conflictos. Hace falta autorización para integrarlas antes.
+- Sin cambios de código.
+
