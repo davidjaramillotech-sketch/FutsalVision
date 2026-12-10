@@ -8,6 +8,7 @@ import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
 import { VideosExternos } from "@/components/VideoExterno";
+import { guiaDeVideo } from "@/domain/guia-video";
 import { videosDeEjercicio } from "@/domain/videos";
 import { SelectorParticipantes } from "@/components/SelectorParticipantes";
 import { Campo, Cargando, EnlaceBoton, EstadoVacio, Evidencia, Boton, Pagina, Panel, Seccion } from "@/components/ui";
@@ -62,6 +63,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
   const [fundamento, setFundamento] = useRecordado<IdFundamento | "">("fundamento", "");
   const [modo, setModo] = useRecordado<FiltroModalidad>("modo", "");
   const [conPortero, setConPortero] = useRecordado("conPortero", false);
+  const [conVideo, setConVideo] = useRecordado("conVideo", false);
   const [area, setArea] = useRecordado<Area | "">("area", "");
   const [tema, setTema] = useRecordado<Tema | "">("tema", "");
   const [posicion, setPosicion] = useRecordado<Posicion | "">("posicion", "");
@@ -77,15 +79,16 @@ function Listado({ habituales }: { habituales: Participantes }) {
   const resultados = base.filter((e) => {
     if (modo && modalidad(e) !== modo) return false;
     if (conPortero && !requierePortero(e)) return false;
+    if (conVideo && !videosDeEjercicio(e.id).length) return false;
     if (area && !areasDe(e).includes(area)) return false;
     if (tema && !e.temas.includes(tema)) return false;
     if (posicion && e.posiciones.length > 0 && !e.posiciones.includes(posicion)) return false;
     if (soloPosibles && !encaja(e.participantes, reparto)) return false;
     return coincideBusqueda(e, texto);
   });
-  const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || area || tema || posicion);
+  const hayFiltros = Boolean(busqueda || fundamento || modo || conPortero || conVideo || area || tema || posicion);
   // De 12 en 12 para que la lista no sea interminable; al cambiar un filtro vuelve a empezar.
-  const claveFiltros = JSON.stringify([texto, fundamento, modo, conPortero, area, tema, posicion, soloPosibles, reparto]);
+  const claveFiltros = JSON.stringify([texto, fundamento, modo, conPortero, conVideo, area, tema, posicion, soloPosibles, reparto]);
   const limite = pagina.clave === claveFiltros ? pagina.n : POR_PAGINA;
   const visibles = resultados.slice(0, limite);
   const extras = [area, tema, posicion].filter(Boolean).length;
@@ -143,6 +146,10 @@ function Listado({ habituales }: { habituales: Participantes }) {
             <input type="checkbox" className="size-5 accent-pista" checked={conPortero} onChange={(e) => setConPortero(e.target.checked)} />
             <span aria-hidden="true" className="size-3.5 rounded-[3px] bg-portero shadow-[0_0_0_1.5px_var(--color-blanco)]" />
             Solo los que necesitan portero
+          </label>
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" className="size-5 accent-pista" checked={conVideo} onChange={(e) => setConVideo(e.target.checked)} />
+            Con vídeo o enlace a vídeo
           </label>
         </div>
 
@@ -242,6 +249,7 @@ function Listado({ habituales }: { habituales: Participantes }) {
                   setFundamento("");
                   setModo("");
                   setConPortero(false);
+                  setConVideo(false);
                   setArea("");
                   setTema("");
                   setPosicion("");
@@ -491,7 +499,7 @@ export function VistaEjercicio({ id }: { id: string }) {
 
       <Seccion titulo="Vídeo">
         {!e.multimedia.video && videosDeEjercicio(e.id).length ? (
-          <VideosExternos videos={videosDeEjercicio(e.id)} tituloEjercicio={e.titulo} />
+          <VideosExternos videos={videosDeEjercicio(e.id)} tituloEjercicio={e.titulo} guia={guiaDeVideo(e)} />
         ) : (
           <ReproductorVideo src={e.multimedia.video} titulo={e.titulo} alternativa={escena ? "cancha" : demos.length ? "demostracion" : null} />
         )}

@@ -21,8 +21,10 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
       expect(v.verificado, v.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(v.restricciones.length, v.id).toBeGreaterThan(0);
       expect(v.url, v.id).toMatch(/^https:\/\//);
-      expect(v.urlCanal, v.id).toMatch(/^https:\/\/www\.youtube\.com\/@/);
-      expect(v.duracionSegundos, v.id).toBeGreaterThan(0);
+      if (v.plataforma === "youtube") {
+        expect(v.urlCanal, v.id).toMatch(/^https:\/\/www\.youtube\.com\/@/);
+        expect(v.duracionSegundos, v.id).toBeGreaterThan(0);
+      }
     }
   });
 
@@ -44,7 +46,7 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
   });
 
   it("si el vídeo era ya una fuente, el registro apunta a la misma dirección que la fuente", () => {
-    for (const v of VIDEOS.filter((x) => x.fuente)) {
+    for (const v of VIDEOS.filter((x) => x.fuente && x.plataforma === "youtube")) {
       expect(FUENTES[v.fuente!], v.id).toBeDefined();
       expect(FUENTES[v.fuente!].url, v.id).toBe(v.url);
     }
@@ -66,5 +68,17 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
     expect(duracionLegible(76)).toBe("1 min 16 s");
     expect(duracionLegible(120)).toBe("2 min");
     expect(duracionLegible(45)).toBe("45 s");
+  });
+
+  it("lote 98: los del FIFA Training Centre solo se enlazan a la web oficial, nunca se insertan", () => {
+    const ftc = VIDEOS.filter((v) => v.plataforma === "fifa-training-centre");
+    expect(ftc.length).toBeGreaterThanOrEqual(6);
+    for (const v of ftc) {
+      expect(v.modalidad, v.id).toBe("enlace");
+      expect(urlInsercion(v), v.id).toBeNull();
+      expect(v.url, v.id).toMatch(/^https:\/\/www\.fifatrainingcentre\.com\/en\/practice\/futsal\/.+\.php$/);
+      expect(v.restricciones.join(" "), v.id).toMatch(/Solo enlace/);
+      if (v.fuente) expect(FUENTES[v.fuente], v.id).toBeDefined();
+    }
   });
 });

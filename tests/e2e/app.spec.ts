@@ -144,7 +144,9 @@ test("la biblioteca solo muestra ejercicios posibles para un portero solo", asyn
   await page.getByLabel("Solo los que necesitan portero").check();
   await page.getByRole("link", { name: /Blocajes con lanzador/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Blocajes con lanzador" })).toBeVisible();
-  await expect(page.getByText("Este ejercicio todavía no tiene vídeo")).toBeVisible();
+  // Lote 98: ya enlaza los tutoriales de porteros de FIFA (sin reproductor insertado) en lugar del estado vacío.
+  await expect(page.locator('[data-video="ftc-goalkeeper-techniques"]')).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
 });
 
 test("la cancha táctica adapta las jugadas a los participantes y se reproduce", async ({ page }) => {

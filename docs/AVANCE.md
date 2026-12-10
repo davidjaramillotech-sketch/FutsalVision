@@ -1246,3 +1246,13 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Límite:** es un criterio aplicado igual a todos, no la opinión de un entrenador sobre cada ejercicio.
 - **Pruebas:** 6 unitarias.
 
+## Lote 98: porteros con los vídeos oficiales de FIFA (enlace), guía para aprender con el vídeo y filtro — cerrado (2026-12-10)
+
+- **Revisados:** los 23 ejercicios de portero (la prioridad tras los de iniciación). Necesitaban vídeo 21 (clases 1, 2 y 4 de la auditoría).
+- **Encontrados y verificados:** 6 páginas oficiales del FIFA Training Centre con vídeo (tutoriales de técnica y 5 sesiones de porteros). **Integrados:** los 6, como enlace (no se pueden insertar), en 10 ejercicios de portero.
+- **Descartados:** vídeos de porteros de canales sin verificar; no se puede comprobar su contenido sin descargarlos.
+- **Aprender con el vídeo**, filtro «Con vídeo» y aviso de vídeo en las respuestas del entrenador: ver `VIDEOS.md` §7.
+- **Cobertura tras el lote** (`AUDITORIA-AUDIOVISUAL.md`, regenerada): clase 1: 23, clase 2: 55, clase 3: 63, clase 4: 43, clase 5: 0.
+- **Prueba ajustada (justificado):** `app.spec.ts` esperaba que «Blocajes con lanzador» no tuviera vídeo; ahora comprueba el enlace a FIFA y que no haya ningún iframe.
+- **Pruebas:** 3 unitarias nuevas; 3112 unitarias (+1 `todo`); build; E2E `videos` 3/3 en móvil y escritorio, `app` 9/9, `areas` 6/6 y `demostraciones` 11/11 en móvil.
+

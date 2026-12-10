@@ -46,3 +46,26 @@ test("una ficha sin vídeos sigue mostrando el estado vacío de siempre", async 
   await expect(page.locator("[data-videos-externos]")).toHaveCount(0);
   await expect(page.getByText("Este ejercicio todavía no tiene vídeo")).toBeVisible();
 });
+
+test("lote 98: guía para aprender con el vídeo, enlaces a la web de FIFA y filtro «Con vídeo»", async ({ page, context }) => {
+  await context.route(/youtube|ytimg|googlevideo|fifatrainingcentre/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
+  await page.goto("/biblioteca/fis-prevencion-aterrizajes");
+  const guia = page.locator("[data-guia-video]");
+  await expect(guia).toContainText("Errores que debes saber reconocer");
+  await expect(guia).toContainText("Cómo saber si lo haces bien:");
+
+  await page.goto("/biblioteca/por-borde-area-tres-segundos");
+  const tarjeta = page.locator('[data-video="ftc-defending-the-edge-of-the-penalty-area"]');
+  await expect(tarjeta).toContainText("FIFA Training Centre · enlace a su web");
+  await expect(tarjeta.getByRole("button", { name: "Ver el vídeo" })).toHaveCount(0);
+  await expect(tarjeta.getByRole("link", { name: /Ver en FIFA Training Centre/ })).toHaveAttribute("href", /^https:\/\/www\.fifatrainingcentre\.com\//);
+  await expect(page.locator("iframe")).toHaveCount(0);
+
+  await page.goto("/biblioteca");
+  await page.getByRole("button", { name: "Más filtros" }).click();
+  await page.getByLabel("Con vídeo o enlace a vídeo").check();
+  const primero = page.locator('a[href^="/biblioteca/"]').first();
+  await expect(primero).toBeVisible();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(r.violations).toEqual([]);
+});

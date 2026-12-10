@@ -33,11 +33,12 @@ export interface RecursoVideo {
   canal: string;
   urlCanal: string;
   url: string;
-  plataforma: "youtube" | "propia";
+  plataforma: "youtube" | "fifa-training-centre" | "propia";
   /** Identificador del vídeo en la plataforma (YouTube: 11 caracteres). */
   idPlataforma?: string;
   idioma: "es" | "en" | "pt";
-  duracionSegundos: number;
+  /** Solo si se conoce (en los enlaces a páginas con varios vídeos, no). */
+  duracionSegundos?: number;
   licencia: string;
   /** Qué demuestra que se puede usar como se usa. */
   evidenciaPermiso: string;
@@ -365,6 +366,79 @@ export const VIDEOS: RecursoVideo[] = [
     queVer: "Aterrizar suave sobre la otra pierna, con la rodilla sobre el pie y sin que se vaya hacia dentro.",
   }),
 ];
+
+/**
+ * Lote 98: vídeos del FIFA Training Centre. Su reproductor no se puede insertar, así que solo se ENLAZA la página
+ * oficial: enlazar no reproduce ni copia el contenido. Comprobado: cada página responde 200 y contiene módulos de vídeo
+ * (6 tutoriales en la de técnicas; 2 vídeos en cada sesión de Antonio García). Las imágenes no se han visto.
+ */
+const FTC = { autor: "FIFA Training Centre", canal: "FIFA Training Centre", urlCanal: "https://www.fifatrainingcentre.com/en/practice/futsal.php" } as const;
+const PERMISO_ENLACE =
+  "Solo se enlaza la página oficial, que se abre en la web de FIFA: enlazar no reproduce, copia ni almacena el vídeo. La página respondió 200 y contenía módulos de vídeo en la fecha de verificación.";
+
+function enlaceFifa(
+  ruta: string,
+  datos: Pick<RecursoVideo, "ejercicios" | "titulo" | "tituloOriginal" | "queVer"> & { fuente?: string },
+): RecursoVideo {
+  return {
+    id: `ftc-${ruta.split("/").at(-1)!.replace(/\.php$/, "")}`,
+    ...FTC,
+    plataforma: "fifa-training-centre",
+    url: `https://www.fifatrainingcentre.com/en/practice/futsal/${ruta}`,
+    idioma: "en",
+    licencia: "Contenido de FIFA (todos los derechos reservados)",
+    evidenciaPermiso: PERMISO_ENLACE,
+    verificado: HOY,
+    modalidad: "enlace",
+    atribucion: `«${datos.tituloOriginal}», FIFA Training Centre.`,
+    restricciones: ["Solo enlace: no insertar, descargar ni copiar.", "Se ve en la web de FIFA, con conexión; la web puede pedir registro."],
+    estado: "integrado",
+    correspondencia: "tema",
+    ...datos,
+  };
+}
+
+VIDEOS.push(
+  enlaceFifa("gk-skills/goalkeeper-techniques.php", {
+    tituloOriginal: "Goalkeeper techniques",
+    titulo: "Técnicas del portero de futsal: 6 tutoriales (desplazamientos, blocaje, saques…)",
+    ejercicios: ["por-desplazamientos", "por-arco-posicion", "por-salir-volver", "por-blocaje", "por-saque-mano"],
+    queVer: "Los tutoriales «Defensive movements» (desplazarse), «Catching» (blocar) y «Throwing» (sacar con la mano).",
+  }),
+  enlaceFifa("block-6/defending-the-edge-of-the-penalty-area.php", {
+    tituloOriginal: "Defending the edge of the penalty area",
+    titulo: "Defender el borde del área (sesión de porteros de FIFA)",
+    ejercicios: ["por-borde-area-tres-segundos"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: 1 contra 1 en la «zona 3», sobre todo por fuera.",
+    fuente: "S53",
+  }),
+  enlaceFifa("block-6/defending-from-the-goal-line.php", {
+    tituloOriginal: "Defending from the goal-line",
+    titulo: "Defender desde la línea de meta (sesión de porteros de FIFA)",
+    ejercicios: ["por-linea-meta-dos-opciones"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: tiro o llegada al segundo palo en la «zona 1».",
+    fuente: "S54",
+  }),
+  enlaceFifa("block-6/defending-mid-range-shots.php", {
+    tituloOriginal: "Defending mid-range shots",
+    titulo: "Defender tiros de media distancia (sesión de porteros de FIFA)",
+    ejercicios: ["por-leer-primer-toque-media-distancia"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: leer el primer toque antes del tiro.",
+    fuente: "S55",
+  }),
+  enlaceFifa("block-6/saving-frontal-shots.php", {
+    tituloOriginal: "Saving frontal shots",
+    titulo: "Parar tiros frontales y desviar a banda (sesión de porteros de FIFA)",
+    ejercicios: ["por-desvio-banda"],
+    queVer: "La colocación respecto a la línea de meta y desviar el balón hacia fuera, no al centro.",
+  }),
+  enlaceFifa("block-6/blocking-and-continuing-play.php", {
+    tituloOriginal: "Blocking and continuing play",
+    titulo: "Blocar y seguir jugando (sesión de porteros de FIFA)",
+    ejercicios: ["por-blocar-sacar"],
+    queVer: "Tras atrapar, poner el balón en juego rápido para el contraataque.",
+  }),
+);
 
 /** Vídeos que se muestran en la ficha de un ejercicio: solo los integrados. */
 export function videosDeEjercicio(ejercicioId: string): RecursoVideo[] {

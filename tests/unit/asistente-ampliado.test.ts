@@ -129,3 +129,23 @@ describe("respuestas de ejercicios con guía (lote 96)", () => {
     expect(r("Ejercicios de portero para las caídas").texto.join(" ")).not.toMatch(/La idea: Colocarte entre el balón y la portería/);
   });
 });
+
+describe("vídeos en las respuestas y guía para aprender con ellos (lote 98)", () => {
+  it("el entrenador dice qué ejercicios recomendados tienen vídeo, solo si existe", async () => {
+    const { videosDeEjercicio } = await import("@/domain/videos");
+    const lista = r("Ejercicios para mejorar el regate").bloques[0].enlaces;
+    for (const e of lista) {
+      const id = e.href.replace("/biblioteca/", "");
+      expect(/con vídeo/.test(e.detalle ?? ""), id).toBe(videosDeEjercicio(id).length > 0);
+    }
+  });
+
+  it("la guía del vídeo sale de la ficha y de su competencia", async () => {
+    const { guiaDeVideo } = await import("@/domain/guia-video");
+    const e = EJERCICIOS.find((x) => x.id === "fis-prevencion-aterrizajes")!;
+    const g = guiaDeVideo(e);
+    expect(g.errores).toEqual(e.erroresFrecuentes.slice(0, 3));
+    expect(g.progresar).toBe(e.progresion);
+    expect(g.comprobar?.length ?? 0).toBeGreaterThan(10);
+  });
+});

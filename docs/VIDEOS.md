@@ -68,3 +68,14 @@ Cada registro incluye: id, ejercicios, título en español, título original, au
 - Revisión visual de cada vídeo por una persona del proyecto o un entrenador titulado, para poder marcar alguno como «exacta».
 - Volver a comprobar la inserción (oEmbed) antes de cada publicación: un autor puede retirar o bloquear un vídeo. Estado «enlace no disponible» si falla.
 - Autorizaciones escritas de autores para alojar vídeos propios o grabar demostraciones originales con permiso de quien aparece.
+
+## 7. Lote 98: porteros (enlaces al FIFA Training Centre), guía para aprender y filtro
+
+- **6 recursos más, en modalidad `enlace`** (el reproductor de FIFA no se puede insertar): la página «Goalkeeper techniques» (6 tutoriales: desplazamientos defensivos, blocaje, paradas aéreas, despejes, saque con la mano y tiro) y 5 sesiones de porteros de Antonio García (borde del área, línea de meta, tiros de media distancia, tiros frontales y blocar y seguir jugando). Cada página respondió 200 y tiene módulos de vídeo; las imágenes no se han visto.
+  - Ejercicios: `por-desplazamientos`, `por-arco-posicion`, `por-salir-volver`, `por-blocaje`, `por-saque-mano`, `por-borde-area-tres-segundos`, `por-linea-meta-dos-opciones`, `por-leer-primer-toque-media-distancia`, `por-desvio-banda` y `por-blocar-sacar`. Los tres primeros de sesión son las mismas sesiones FIFA en las que se basan esos ejercicios (S53–S55).
+- **Total del manifiesto:** 30 recursos (24 vídeos insertables de YouTube y 6 enlaces a FIFA) en 37 ejercicios.
+- **Aprender con el vídeo** (`domain/guia-video.ts`): bajo los vídeos, «Mientras lo ves, y luego al practicarlo»: errores que debes saber reconocer, cómo saber si lo haces bien (lo observable de su competencia) y qué hacer cuando ya te salga (la progresión). Sale de la ficha; no describe lo que muestra el vídeo.
+- **Arquitectura compartida:** un solo manifiesto (`videos.ts`) con la procedencia y los derechos de cada recurso; la biblioteca y el entrenador lo consultan por id de ejercicio, sin duplicar datos.
+- **Biblioteca:** filtro «Con vídeo o enlace a vídeo».
+- **Entrenador propio:** en los ejercicios que recomienda dice «con vídeo de otro autor en la ficha» solo si el manifiesto lo tiene.
+
