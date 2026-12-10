@@ -1233,3 +1233,16 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Fallo hallado y corregido:** la lección relacionada se elegía por cualquier palabra suelta («potencia de salto» → defensa zonal; «caídas del portero» → el ángulo del portero). Ahora su título tiene que compartir una palabra de la pregunta, y «portero» solo cuenta si es la única. Afecta también al bloque «Antes, entiéndelo».
 - **Pruebas:** 2 unitarias nuevas; 3103 unitarias (+1 `todo`); build; E2E `entrenador` 8/8 y `entrenador-generativo` (simulado) 4/4.
 
+## Lote 97: auditoría audiovisual ejercicio por ejercicio — cerrado (2026-12-10)
+
+- **Encargo:** auditar los 184 ejercicios (no solo los que no tienen nada) y clasificarlos por necesidad audiovisual.
+- **Hecho** (`domain/auditoria-audiovisual.ts`): cinco clases excluyentes con criterios escritos y probados, calculadas para cada ejercicio con sus datos (categoría, tema principal, participantes y recursos):
+  - 1. Falta vídeo imprescindible (fuerza, movilidad y técnica corporal del portero sin vídeo): **30**.
+  - 2. Falta vídeo muy recomendable (gesto técnico individual, velocidad, agilidad y resistencia sin vídeo): **56**.
+  - 3. Animación o ilustración suficiente (colocación de varias personas con animación propia): **64**.
+  - 4. Recurso pendiente de mejorar (vídeo relacionado sin revisar, o táctica sin animación): **34**.
+  - 5. Demostración verificada e integrada: **0**. Ningún vídeo se ha revisado visualmente, y verlo exigiría descargarlo sin permiso.
+- **Informe:** `docs/AUDITORIA-AUDIOVISUAL.md`, con la cobertura por categoría, la lista de prioridad (principiantes, técnica, portero y físico primero) y la tabla de los 184 con su motivo y las demostraciones que convendrían (ejecución, progresión y regresión). Lo genera `informeAudiovisual` y la prueba exige que coincida con los datos.
+- **Límite:** es un criterio aplicado igual a todos, no la opinión de un entrenador sobre cada ejercicio.
+- **Pruebas:** 6 unitarias.
+
