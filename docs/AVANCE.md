@@ -1216,3 +1216,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - 5 vídeos más del canal oficial de FIFA (programa «11+»), comprobados con oEmbed (inserción permitida) y con su duración: plancha frontal y lateral (`fis-core-planchas`), isquiotibiales (`fis-prevencion-nordico`), equilibrio a una pierna (`fis-equilibrio-unipodal`) y saltos laterales (`fis-pliometria-laterales`).
 - **Total:** 24 vídeos integrados en 27 ejercicios, todos insertados con el reproductor oficial y ninguno alojado. Mismas cautelas: correspondencia «tema» e imágenes sin revisar; la relación entre número de parte y ejercicio sale del índice del manual del 11+ (copias secundarias). Detalle en `VIDEOS.md`.- **Pruebas:** unitarias del manifiesto (8/8); build; E2E `videos` y `demostraciones` en móvil (13/13).
 
+## Lote 95: el entrenador propio, sin conexión de verdad — cerrado (2026-12-09)
+
+- **Antes:** las E2E del entrenador solo cortaban la red con la página ya abierta.
+- **Ahora** (`e2e/offline.spec.ts`): con el service worker controlando la página y la caché HTTP vaciada, se corta la red y se **recarga** `/entrenador`. El Entrenador Futsal Vision responde («¿Cómo ataco una defensa zonal?» → «Cómo atacarla»), el selector marca Gemini como «Necesita conexión» y, si se elige Gemini sin red, responde el propio y lo dice. No sale ninguna pregunta hacia `/api/entrenador`.
+- **Pruebas:** E2E `offline` 12/12 en escritorio y la nueva también en móvil.
+

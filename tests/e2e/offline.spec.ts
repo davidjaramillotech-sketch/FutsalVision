@@ -286,3 +286,31 @@ test("accesibilidad básica sin conexión: indicador, página de respaldo y pant
   await revisar("página de respaldo");
   await conRed(context);
 });
+
+test("el Entrenador Futsal Vision responde sin conexión tras recargar, y Gemini se marca como dependiente de la red (lote 95)", async ({ page, context }) => {
+  await sembrar(page);
+  await page.goto("/");
+  await esperarSW(page);
+  await page.goto("/entrenador");
+  await expect(page.getByLabel("Tu pregunta")).toBeVisible();
+  const preguntas: string[] = [];
+  page.on("request", (r) => { if (r.url().endsWith("/api/entrenador")) preguntas.push(r.postData() ?? ""); });
+  await vaciarCacheHttp(page, context);
+  await sinRed(context);
+  await page.reload();
+  expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect(page.locator("[data-modo]")).toHaveAttribute("data-proveedor", "futsal-vision");
+  await expect(page.locator("[data-modo]")).toContainText("Sin conexión.");
+  await expect(page.locator('[data-disponibilidad="gemini"]')).toHaveText("Necesita conexión");
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("¿Cómo ataco una defensa zonal?");
+  await campo.press("Enter");
+  await expect(page.locator("[data-respuesta]").last()).toContainText("Cómo atacarla");
+  // Elegir Gemini sin red: responde el propio y lo dice; nunca se intenta una pregunta al servicio.
+  await page.getByRole("radio", { name: /^Gemini/ }).check();
+  await campo.fill("¿Qué es la basculación?");
+  await campo.press("Enter");
+  await expect(page.getByText("Gemini necesita conexión y ahora no la tienes. Te responde el Entrenador Futsal Vision:")).toBeVisible();
+  expect(preguntas.filter((p) => !p.includes('"estado"'))).toEqual([]);
+  await conRed(context);
+});
