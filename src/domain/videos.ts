@@ -24,6 +24,8 @@ export interface RecursoVideo {
   id: string;
   /** Ejercicios de la biblioteca a los que acompaña. */
   ejercicios: string[];
+  /** Jugadas de la cancha a las que acompaña (lote 99): el mismo registro se reutiliza, sin duplicar la procedencia. */
+  jugadas?: string[];
   /** Título en español para la ficha (traducido si el original está en otro idioma). */
   titulo: string;
   /** Título exacto en la plataforma (según oEmbed), el que se usa en la atribución. */
@@ -378,7 +380,7 @@ const PERMISO_ENLACE =
 
 function enlaceFifa(
   ruta: string,
-  datos: Pick<RecursoVideo, "ejercicios" | "titulo" | "tituloOriginal" | "queVer"> & { fuente?: string },
+  datos: Pick<RecursoVideo, "ejercicios" | "titulo" | "tituloOriginal" | "queVer"> & { fuente?: string; jugadas?: string[] },
 ): RecursoVideo {
   return {
     id: `ftc-${ruta.split("/").at(-1)!.replace(/\.php$/, "")}`,
@@ -439,6 +441,58 @@ VIDEOS.push(
     queVer: "Tras atrapar, poner el balón en juego rápido para el contraataque.",
   }),
 );
+
+// Lote 99: técnica individual y sistemas (sesiones oficiales en las que se basan ejercicios y jugadas de la app).
+VIDEOS.push(
+  enlaceFifa("block-1/control-under-pressure.php", {
+    tituloOriginal: "#01 Control under pressure",
+    titulo: "Control bajo presión (sesión de FIFA)",
+    ejercicios: ["tec-mirar-antes", "tec-posesion-dos-toques", "pas-triangulo-mirar", "tec-control-suelo-pared"],
+    queVer: "La sesión oficial de la que salen estos ejercicios: mirar antes de recibir y controlar con la planta o el interior para proteger el balón.",
+    fuente: "S25",
+  }),
+  enlaceFifa("block-1/dribbling-to-beat-an-opponent.php", {
+    tituloOriginal: "#04 Dribbling to beat an opponent",
+    titulo: "Regatear para superar a un rival (sesión de FIFA)",
+    ejercicios: ["reg-2v2-calle"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: cuándo y dónde encarar.",
+    fuente: "S26",
+  }),
+  enlaceFifa("block-1/passing-to-progress-play.php", {
+    tituloOriginal: "#03 Passing to progress play",
+    titulo: "Pasar para avanzar (sesión de FIFA)",
+    ejercicios: ["pas-progresar-zonas"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: pases que hacen avanzar al equipo.",
+    fuente: "S27",
+  }),
+  enlaceFifa("block-1/shooting-in-tight-spaces.php", {
+    tituloOriginal: "#07 Shooting in tight spaces",
+    titulo: "Tirar en espacios reducidos (sesión de FIFA)",
+    ejercicios: ["tiro-juego-zonas"],
+    queVer: "La sesión oficial en la que se basa este ejercicio: tiro rápido con poco espacio.",
+    fuente: "S28",
+  }),
+  enlaceFifa("block-5/1-3-system-space-and-verticality.php", {
+    tituloOriginal: "1-3 system: Space and verticality",
+    titulo: "Sistema 1-3: espacio y verticalidad (sesión de FIFA)",
+    ejercicios: ["jue-1-3-dos-balones"],
+    queVer: "La sesión oficial en la que se basa este ejercicio.",
+    fuente: "S30",
+  }),
+  enlaceFifa("block-5/3-1-system-role-of-the-pivot.php", {
+    tituloOriginal: "3-1 system: Role of the pivot",
+    titulo: "Sistema 3-1: el papel del pívot (sesión de FIFA)",
+    ejercicios: [],
+    jugadas: ["pivot-girar-y-tirar", "sistema-31"],
+    queVer: "La sesión oficial que inspira la jugada del pívot: proteger, girar o descargar.",
+    fuente: "S31",
+  }),
+);
+
+/** Vídeos de una jugada de la cancha: solo los integrados. */
+export function videosDeJugada(jugadaId: string): RecursoVideo[] {
+  return VIDEOS.filter((v) => v.estado === "integrado" && (v.jugadas ?? []).includes(jugadaId));
+}
 
 /** Vídeos que se muestran en la ficha de un ejercicio: solo los integrados. */
 export function videosDeEjercicio(ejercicioId: string): RecursoVideo[] {

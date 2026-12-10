@@ -1,5 +1,7 @@
 "use client";
 
+import { VideosExternos } from "@/components/VideoExterno";
+import { videosDeJugada } from "@/domain/videos";
 import { useSearchParams } from "next/navigation";
 import { CasosReales } from "@/components/CasosReales";
 import { defensasDeJugada, enlaceDefensa } from "@/domain/defensas";
@@ -235,6 +237,13 @@ function Jugada({ escena, posible, casoAbierto }: { escena: Escena; posible: boo
       ) : null}
 
       <CasosReales casos={casosDeJugada(escena.id)} abierto={casoAbierto} />
+
+      {videosDeJugada(escena.id).length ? (
+        <div className="mt-6">
+          <h3 className="titular mb-2 text-2xl">Vídeo de otro autor</h3>
+          <VideosExternos videos={videosDeJugada(escena.id)} tituloEjercicio={escena.titulo} />
+        </div>
+      ) : null}
 
       <h3 className="titular mt-6 mb-2 text-2xl">Practícala</h3>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

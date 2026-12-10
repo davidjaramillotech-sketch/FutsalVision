@@ -299,3 +299,12 @@ test("«Portero: el ala tira desde la banda»: cerrar el primer palo y cuándo c
   expect(r.violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("la jugada del pívot enlaza la sesión oficial de FIFA sin insertar nada (lote 99)", async ({ page, context }) => {
+  await context.route(/fifatrainingcentre|youtube/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
+  await page.goto("/cancha?jugada=pivot-girar-y-tirar");
+  const tarjeta = page.locator('[data-video="ftc-3-1-system-role-of-the-pivot"]');
+  await expect(tarjeta).toBeVisible();
+  await expect(tarjeta.getByRole("link", { name: /Ver en FIFA Training Centre/ })).toHaveAttribute("href", /3-1-system-role-of-the-pivot\.php$/);
+  await expect(page.locator("iframe")).toHaveCount(0);
+});

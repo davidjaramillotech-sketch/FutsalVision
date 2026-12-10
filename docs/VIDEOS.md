@@ -79,3 +79,12 @@ Cada registro incluye: id, ejercicios, título en español, título original, au
 - **Biblioteca:** filtro «Con vídeo o enlace a vídeo».
 - **Entrenador propio:** en los ejercicios que recomienda dice «con vídeo de otro autor en la ficha» solo si el manifiesto lo tiene.
 
+## 8. Lote 99: técnica individual y sistemas (sesiones oficiales de FIFA)
+
+- **Revisadas:** las 7 sesiones del FIFA Training Centre que ya eran fuentes (S25–S28 y S30–S32).
+- **Verificadas e integradas como enlace (6):** control bajo presión (4 ejercicios), regatear para superar a un rival, pasar para avanzar, tirar en espacios reducidos, sistema 1-3 y sistema 3-1 (papel del pívot). Cada página respondió 200 y tiene 2 módulos de vídeo.
+- **Descartada:** «4-0 system: creating space in behind» (S32): la página no tiene ningún módulo de vídeo detectable.
+- **Reutilización:** el registro admite `jugadas` además de `ejercicios`. La sesión del 3-1 aparece en las jugadas «Pívot: proteger, girar y tirar» y «3-1: circular, pívot y llegada» de la cancha, con la misma tarjeta y los mismos datos de procedencia (`videosDeJugada`).
+- **Criterio de la auditoría corregido:** un vídeo complementario no rebaja a «pendiente de mejorar» un ejercicio que ya se entiende con su animación.
+- **Total del manifiesto:** 36 recursos (24 insertables de YouTube y 12 enlaces a FIFA) en 45 ejercicios y 2 jugadas.
+

@@ -21,7 +21,10 @@ describe("auditoría audiovisual (lote 97)", () => {
   });
 
   it("un vídeo relacionado sin revisar no da el ejercicio por resuelto", () => {
-    for (const a of A.filter((x) => videosDeEjercicio(x.id).length)) expect(a.clase, a.id).toBe(4);
+    for (const a of A.filter((x) => videosDeEjercicio(x.id).length)) {
+      const cubierto = a.necesidad === "suficiente" && (a.recursos.animacionCancha || a.recursos.esquemas > 0);
+      expect(a.clase, a.id).toBe(cubierto ? 3 : 4);
+    }
   });
 
   it("criterios: fuerza y movilidad sin vídeo, imprescindible; técnica del portero corporal, imprescindible; táctica con animación, suficiente", () => {

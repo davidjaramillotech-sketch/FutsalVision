@@ -1256,3 +1256,10 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Prueba ajustada (justificado):** `app.spec.ts` esperaba que «Blocajes con lanzador» no tuviera vídeo; ahora comprueba el enlace a FIFA y que no haya ningún iframe.
 - **Pruebas:** 3 unitarias nuevas; 3112 unitarias (+1 `todo`); build; E2E `videos` 3/3 en móvil y escritorio, `app` 9/9, `areas` 6/6 y `demostraciones` 11/11 en móvil.
 
+## Lote 99: técnica individual y sistemas con las sesiones oficiales de FIFA, también en la cancha — cerrado (2026-12-10)
+
+- **Revisadas:** 7 páginas de sesiones de FIFA que ya eran fuentes. **Verificadas e integradas:** 6, como enlace (2 vídeos cada una). **Descartada:** la del 4-0, sin vídeo detectable. Detalle en `VIDEOS.md` §8.
+- **Reutilización entre secciones:** un recurso puede acompañar a ejercicios y a jugadas; la ficha de la jugada del pívot enlaza la sesión oficial del 3-1.
+- **Auditoría** (regenerada): clase 1: 23, clase 2: 53, clase 3: 75, clase 4: 33, clase 5: 0. Se corrigió el criterio para que un vídeo complementario no rebaje a un ejercicio que ya tiene animación suficiente.
+- **Pruebas:** unitarias del manifiesto y de la auditoría; 3112 unitarias (+1 `todo`); build; E2E `centro-tactico` y `videos` 27/27 en móvil y escritorio y `app` 9/9 en móvil.
+

@@ -1,6 +1,7 @@
 import { readdirSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EJERCICIOS } from "@/domain/ejercicios";
+import { escenaPorId } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
 import { VIDEOS, duracionLegible, urlInsercion, videosDeEjercicio } from "@/domain/videos";
 
@@ -10,8 +11,9 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
   it("ids únicos y cada vídeo acompaña a ejercicios que existen", () => {
     expect(new Set(VIDEOS.map((v) => v.id)).size).toBe(VIDEOS.length);
     for (const v of VIDEOS) {
-      expect(v.ejercicios.length, v.id).toBeGreaterThan(0);
+      expect(v.ejercicios.length + (v.jugadas?.length ?? 0), v.id).toBeGreaterThan(0);
       for (const e of v.ejercicios) expect(IDS.has(e), `${v.id} → ${e}`).toBe(true);
+      for (const j of v.jugadas ?? []) expect(escenaPorId(j), `${v.id} → ${j}`).toBeDefined();
     }
   });
 

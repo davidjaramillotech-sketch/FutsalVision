@@ -87,6 +87,10 @@ export function auditarEjercicio(e: Ejercicio): AuditoriaEjercicio {
   if (recursos.videosVerificados > 0) {
     clase = 5;
     motivos.push("Tiene un vídeo revisado que muestra la ejecución exacta.");
+  } else if (necesidad === "suficiente" && animacion) {
+    // Un vídeo complementario no empeora a quien ya se entiende con su animación.
+    clase = 3;
+    motivos.push("Tiene animación propia de la colocación y los movimientos.");
   } else if (recursos.videosRelacionados > 0) {
     clase = 4;
     motivos.push("Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio.");
