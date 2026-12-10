@@ -69,6 +69,12 @@ export function disponibilidadGenerativo(servicio: EstadoGenerativo, enLinea: bo
   }
 }
 
+/**
+ * Lo que se envía a Gemini en lugar de una respuesta del entrenador propio. Esa respuesta puede usar el perfil, las
+ * molestias o el historial de la persona, que nunca salen del dispositivo: solo viaja la pregunta que la originó.
+ */
+export const RESPUESTA_LOCAL_NO_ENVIADA = "(Esta pregunta la respondió el Entrenador Futsal Vision en el dispositivo; su respuesta no se comparte.)";
+
 /** Un turno de la conversación de la pantalla, sea quien sea el que respondió. */
 export interface TurnoHilo {
   pregunta: string;
@@ -78,7 +84,7 @@ export interface TurnoHilo {
 
 /**
  * Historial que se envía a Gemini para no perder el hilo al cambiar de entrenador: los últimos intercambios
- * completos (también los del entrenador propio) y la pregunta nueva, dentro de los límites que acepta el servidor.
+ * completos (de los del entrenador propio, solo la pregunta: ver `RESPUESTA_LOCAL_NO_ENVIADA`) y la pregunta nueva, dentro de los límites que acepta el servidor.
  * Nunca incluye perfil ni historial de entrenamiento: solo lo escrito en esta conversación.
  */
 export function historialParaServicio(anteriores: readonly TurnoHilo[], pregunta: string): { rol: "usuario" | "entrenador"; texto: string }[] {

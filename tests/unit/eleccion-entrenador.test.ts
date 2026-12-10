@@ -75,3 +75,12 @@ describe("elección de entrenador (lote 89)", () => {
     expect(validarPeticion({ turnos }).ok).toBe(true);
   });
 });
+
+describe("privacidad al cambiar a Gemini", () => {
+  it("el marcador de una respuesta local no contiene nada de la persona y el servidor lo acepta como turno", async () => {
+    const { RESPUESTA_LOCAL_NO_ENVIADA } = await import("@/domain/eleccion-entrenador");
+    const turnos = historialParaServicio([{ pregunta: "¿Qué hago hoy?", respuesta: RESPUESTA_LOCAL_NO_ENVIADA }], "¿Y mañana?");
+    expect(turnos[1].texto).toBe(RESPUESTA_LOCAL_NO_ENVIADA);
+    expect(validarPeticion({ turnos }).ok).toBe(true);
+  });
+});

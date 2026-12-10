@@ -167,6 +167,8 @@ test("selector de entrenador: el propio nunca pregunta a Gemini, la elección se
   expect(preguntas).toHaveLength(1);
   expect(preguntas[0].turnos.map((t) => t.rol)).toEqual(["usuario", "entrenador", "usuario"]);
   expect(preguntas[0].turnos[0].texto).toBe("¿Qué es el tercer hombre?");
+  // La respuesta del propio puede usar el perfil: no viaja, solo un marcador neutro.
+  expect(preguntas[0].turnos[1].texto).toMatch(/su respuesta no se comparte/);
   expect(JSON.stringify(preguntas[0])).not.toMatch(/Dani|"perfil":\{/);
   await expect(page.locator("[data-respuesta]")).toHaveCount(2);
 

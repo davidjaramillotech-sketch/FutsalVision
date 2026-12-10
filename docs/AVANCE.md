@@ -1162,7 +1162,7 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Hecho:**
   - Selector «¿Con quién quieres hablar?» con dos opciones: Entrenador Futsal Vision (por defecto, funciona sin conexión) y Gemini (con su disponibilidad: «Disponible con conexión», «Necesita conexión», «No activado en este servidor»…).
   - La elección se recuerda en el dispositivo (clave propia, fuera de los datos y de las copias).
-  - Cambiar de entrenador no borra la conversación; al pasar a Gemini, el hilo incluye lo que respondió el propio.
+  - Cambiar de entrenador no borra la conversación; al pasar a Gemini, el hilo incluye las preguntas hechas al propio, pero no sus respuestas (pueden usar el perfil y el historial, que nunca se envían): en su lugar va un marcador neutro. Lo señaló la revisión de seguridad automática tras el commit.
   - Cada respuesta dice quién la escribió. «Borrar la conversación» pasa a «Nueva conversación».
 - **Archivos:** `domain/eleccion-entrenador.ts`, `lib/eleccion-entrenador.ts`, `vistas/EntrenadorIA.tsx`; pruebas `eleccion-entrenador.test.ts` y `e2e/entrenador.spec.ts`.
 - **Pruebas:**

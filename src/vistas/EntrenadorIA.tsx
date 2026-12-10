@@ -10,6 +10,7 @@ import {
   disponibilidadGenerativo,
   historialParaServicio,
   nombreGenerativo,
+  RESPUESTA_LOCAL_NO_ENVIADA,
   type EleccionEntrenador,
   type EstadoGenerativo,
 } from "@/domain/eleccion-entrenador";
@@ -134,10 +135,11 @@ export function VistaEntrenadorIA() {
       anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: ruta.aviso });
       return;
     }
-    // La conversación actual (solo la de esta pantalla, también lo que respondió el entrenador propio) da el hilo.
+    // La conversación actual (solo la de esta pantalla) da el hilo. De lo que respondió el entrenador propio solo
+    // viaja la pregunta: su respuesta puede usar el perfil y el historial, que nunca se envían.
     const hilo = turnos.map((t) => ({
       pregunta: t.pregunta,
-      respuesta: t.servicio?.modo === "generativo" ? t.servicio.texto : t.respuesta ? t.respuesta.texto.join("\n") : "",
+      respuesta: t.servicio?.modo === "generativo" ? t.servicio.texto : RESPUESTA_LOCAL_NO_ENVIADA,
     }));
     const perfil = compartir && app.datos.perfil ? { posicion: app.datos.perfil.posicion, nivel: app.datos.perfil.nivel } : undefined;
     setEsperando(true);
