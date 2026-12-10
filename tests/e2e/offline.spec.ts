@@ -314,3 +314,22 @@ test("el Entrenador Futsal Vision responde sin conexión tras recargar, y Gemini
   expect(preguntas.filter((p) => !p.includes('"estado"'))).toEqual([]);
   await conRed(context);
 });
+
+test("sin conexión tras recargar: favoritos, vistos y comparaciones de la biblioteca funcionan (lote 106)", async ({ page, context }) => {
+  await sembrar(page);
+  await page.goto("/");
+  await esperarSW(page);
+  await vaciarCacheHttp(page, context);
+  await sinRed(context);
+  await page.goto("/biblioteca/por-caidas");
+  expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect(page.locator("[data-comparaciones]")).toContainText("Así sí, así no");
+  await page.getByRole("button", { name: /Añadir a favoritos/ }).click();
+  await expect(page.getByRole("button", { name: /En favoritos/ })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/biblioteca");
+  await expect(page.locator("[data-vistos]").getByRole("link", { name: /Caídas laterales/ })).toBeVisible();
+  await page.getByLabel(/Solo mis favoritos/).check();
+  await page.getByRole("button", { name: "Añadir portero" }).click();
+  await expect(page.locator('a[href="/biblioteca/por-caidas"]').first()).toBeVisible();
+  await conRed(context);
+});

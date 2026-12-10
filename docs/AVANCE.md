@@ -1317,3 +1317,8 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:** E2E `favoritos` 6/6 en móvil y escritorio (empezar una sesión real, abrir la ficha de uno de sus ejercicios, volver y continuar; sin aviso en un ejercicio que no está en la sesión) y `sesion-persistente` 16/16 en móvil.
 - **Sigue bloqueado:** componer sesiones a mano, reordenar, guardar y repetir sesiones personalizadas. Necesita cambiar `Entrenar.tsx`.
 
+## Lote 106: la biblioteca nueva, sin conexión de verdad — cerrado (2026-12-10)
+
+- E2E en `offline.spec.ts`: con el service worker controlando la página, la caché HTTP vaciada y sin red, la ficha muestra las comparaciones, se marca un favorito, el listado enseña «Vistos hace poco» y el filtro de favoritos funciona.
+- **Regresión:** E2E `offline` 13/13 en móvil y escritorio; `responsive` 7/7, `areas` 6/6 y `recorridos` 4/4 en móvil.
+
