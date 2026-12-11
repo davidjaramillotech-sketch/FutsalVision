@@ -4,7 +4,7 @@
  * Tres modalidades, y la app las distingue siempre:
  * - `insercion`: el reproductor oficial de la plataforma (YouTube, dominio sin cookies), cargado SOLO cuando la persona
  *   lo pide. Necesita conexión. El archivo no se descarga, no se copia y no se guarda para verlo sin conexión.
- * - `enlace`: solo un enlace a la página original.
+ * - `enlace`: solo un enlace a la página original (FIFA Training Centre, The FA y TikTok, lote 109).
  * - `local`: un archivo alojado por la app (`public/media`). Solo con una licencia o autorización que permita copiarlo y
  *   distribuirlo; hoy NO hay ninguno.
  *
@@ -19,6 +19,20 @@ export type EstadoVideo = "verificado" | "pendiente" | "descartado" | "integrado
 export type ModalidadVideo = "insercion" | "enlace" | "local";
 /** `exacta`: muestra este mismo ejercicio. `tema`: trata el gesto o la idea, con otros montajes. */
 export type Correspondencia = "exacta" | "tema";
+/**
+ * Dónde está publicado. Lote 109: además de YouTube y FIFA, The FA (federación inglesa, su web «The Boot Room», con
+ * vídeos de Vimeo que solo se reproducen en su web) y TikTok.
+ */
+export type PlataformaVideo = "youtube" | "fifa-training-centre" | "the-fa" | "tiktok" | "propia";
+
+/** Nombre de la plataforma tal y como lo ve la persona en la tarjeta («Ver en …»). */
+export const NOMBRE_PLATAFORMA: Record<PlataformaVideo, string> = {
+  youtube: "YouTube",
+  "fifa-training-centre": "FIFA Training Centre",
+  "the-fa": "The FA",
+  tiktok: "TikTok",
+  propia: "Futsal Vision",
+};
 
 export interface RecursoVideo {
   id: string;
@@ -28,14 +42,17 @@ export interface RecursoVideo {
   jugadas?: string[];
   /** Título en español para la ficha (traducido si el original está en otro idioma). */
   titulo: string;
-  /** Título exacto en la plataforma (según oEmbed), el que se usa en la atribución. */
+  /**
+   * Título exacto en la plataforma (según oEmbed), el que se usa en la atribución. En TikTok, que no tiene títulos, el
+   * comienzo de la descripción que escribió su autor.
+   */
   tituloOriginal: string;
   /** Quién lo publica, tal y como figura en la plataforma (el nombre del canal según oEmbed). */
   autor: string;
   canal: string;
   urlCanal: string;
   url: string;
-  plataforma: "youtube" | "fifa-training-centre" | "propia";
+  plataforma: PlataformaVideo;
   /** Identificador del vídeo en la plataforma (YouTube: 11 caracteres). */
   idPlataforma?: string;
   idioma: "es" | "en" | "pt";
@@ -55,10 +72,18 @@ export interface RecursoVideo {
   queVer: string;
   /** Fuente de `fuentes.ts` cuando el vídeo ya se citaba como fuente. */
   fuente?: string;
+  /**
+   * Lote 109: publicación de una red social (TikTok). Su enlace puede dejar de funcionar sin aviso: la autora o el autor
+   * puede borrarla u ocultarla, y la plataforma puede pedir sesión o no mostrarla en algunos países.
+   */
+  puedeCaducar?: boolean;
 }
 
-/** Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). */
-const HOY = "2026-12-10";
+/**
+ * Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). Lote 109: los 66
+ * recursos anteriores se volvieron a comprobar el 2026-12-11 (todos disponibles) junto con los nuevos.
+ */
+const HOY = "2026-12-11";
 const LICENCIA_YT = "Licencia estándar de YouTube (todos los derechos reservados por su autor)";
 const PERMISO_YT =
   "Las Condiciones de Servicio de YouTube permiten mostrar el vídeo con su reproductor insertado cuando el autor no lo ha desactivado; el servicio oEmbed de YouTube respondió 200 (inserción permitida) en la fecha de verificación.";
@@ -497,7 +522,7 @@ VIDEOS.push(
  * revisado nadie del proyecto. Descartados en esta búsqueda: «Cómo entrenar la defensa en zona» (Acadef Fútbol: no
  * consta que sea fútbol sala), una jugada de 6 s sin explicación y dos vídeos que repetían un tema ya cubierto.
  */
-const DIA_107 = "2026-12-10";
+const DIA_107 = HOY; // Comprobados el 2026-12-10 y de nuevo, con todo el manifiesto, el 2026-12-11 (lote 109).
 const CABEZAS = { autor: "Carlos Cabezas Futsal", canal: "Carlos Cabezas Futsal", urlCanal: "https://www.youtube.com/@CarlosCabezasfutsal" } as const;
 const lote107 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: DIA_107 });
 
@@ -834,6 +859,264 @@ VIDEOS.push(
       queVer: "Según sus capítulos: ejemplos (1:54), análisis de la técnica (3:51) y cuándo usarla según la distancia (12:09).",
     }),
   ].map(lote107),
+);
+
+/**
+ * Lote 109: otras plataformas. Se buscó en TikTok, Instagram, Facebook, YouTube (y Shorts), Vimeo, webs de clubes,
+ * federaciones y academias; el informe con los descartados está en `docs/VIDEOS.md` §10. Comprobado el 2026-12-11:
+ * - YouTube: oEmbed 200, `playableInEmbed: true`, estado OK y duración (como en el lote 107).
+ * - The FA (federación inglesa): la página respondió 200 y contiene los vídeos; están en Vimeo con la inserción limitada a
+ *   la web de The FA (el oEmbed de Vimeo devuelve `domain_status_code` 403), así que solo se enlaza la página.
+ * - TikTok: la página pública de la publicación respondió con la publicación activa (`statusCode` 0, no privada),
+ *   su autor, su fecha y su duración. El oEmbed de TikTok NO sirve para comprobarlo: responde 200 hasta con un id inventado.
+ * Lo que dice cada «Qué mirar» sale de la descripción que publica el autor o de la página oficial; las imágenes no las ha
+ * revisado nadie del proyecto. Todos son «tema».
+ */
+const LICENCIA_FA = "Contenido de The FA (todos los derechos reservados)";
+const PERMISO_FA =
+  "Solo se enlaza la página oficial de The FA: sus vídeos están en Vimeo con la inserción limitada a la web de la federación (fuera de ella Vimeo responde 403), así que no se insertan. Enlazar no reproduce, copia ni almacena el vídeo. La página respondió 200 y contenía los vídeos en la fecha de verificación.";
+
+function enlaceFa(
+  ruta: string,
+  datos: Pick<RecursoVideo, "ejercicios" | "titulo" | "tituloOriginal" | "autor" | "queVer"> & { jugadas?: string[] },
+): RecursoVideo {
+  return {
+    id: `fa-${ruta}`,
+    canal: "The FA",
+    urlCanal: "https://www.thefa.com/bootroom",
+    plataforma: "the-fa",
+    url: `https://www.thefa.com/bootroom/resources/coaching/${ruta}`,
+    idioma: "en",
+    licencia: LICENCIA_FA,
+    evidenciaPermiso: PERMISO_FA,
+    verificado: HOY,
+    modalidad: "enlace",
+    atribucion: `«${datos.tituloOriginal}», The FA (The Boot Room).`,
+    restricciones: ["Solo enlace: no insertar, descargar ni copiar.", "Se ve en la web de The FA, con conexión."],
+    estado: "integrado",
+    correspondencia: "tema",
+    ...datos,
+  };
+}
+
+const LICENCIA_TT = "Condiciones de servicio de TikTok (todos los derechos reservados por su autor)";
+const PERMISO_TT =
+  "TikTok permite insertar sus publicaciones, pero la app solo las enlaza: su reproductor carga código de TikTok al abrir la tarjeta y no tiene un modo sin cookies como el de YouTube. Enlazar no copia ni aloja el vídeo. La página pública mostraba la publicación activa y no privada en la fecha de verificación.";
+
+function tiktok(
+  usuario: string,
+  id: string,
+  datos: Pick<RecursoVideo, "ejercicios" | "jugadas" | "titulo" | "tituloOriginal" | "autor" | "canal" | "idioma" | "duracionSegundos" | "queVer">,
+): RecursoVideo {
+  return {
+    id: `tt-${id}`,
+    plataforma: "tiktok",
+    idPlataforma: id,
+    url: `https://www.tiktok.com/@${usuario}/video/${id}`,
+    urlCanal: `https://www.tiktok.com/@${usuario}`,
+    licencia: LICENCIA_TT,
+    evidenciaPermiso: PERMISO_TT,
+    verificado: HOY,
+    modalidad: "enlace",
+    atribucion: `«${datos.tituloOriginal}», ${datos.canal} (TikTok).`,
+    restricciones: [
+      "Solo enlace: no insertar, descargar ni copiar.",
+      "Se ve en TikTok, con conexión; puede pedir iniciar sesión.",
+      "Publicación de una red social: puede dejar de estar disponible si su autor la borra u oculta.",
+    ],
+    estado: "integrado",
+    correspondencia: "tema",
+    puedeCaducar: true,
+    ...datos,
+  };
+}
+
+const VALLE = { autor: "Jose Antonio Valle", canal: "Jose Antonio Valle", urlCanal: "https://www.youtube.com/@VALLEGALLEGO" } as const;
+const USYF = { autor: "US Youth Futsal y Senda Athletics (Keith Tozer)", canal: "Senda", urlCanal: "https://www.youtube.com/@SendaAthletics" } as const;
+const CARO_TT = { autor: "André Caro", canal: "André Caro (@andrecarofutsal)" } as const;
+
+VIDEOS.push(
+  // --- YouTube, insertables: academias y federaciones que publican allí ---
+  youtube("1LPbR9REAKA", {
+    tituloOriginal: "Ejercicio de entrenamiento de porteros de fútbol sala nº 14",
+    ...VALLE,
+    titulo: "Portero: de palo a palo rodeando un cono para despejar",
+    ejercicios: ["por-desplazamientos"],
+    jugadas: ["portero-desplazamientos"],
+    idioma: "es",
+    duracionSegundos: 36,
+    correspondencia: "tema",
+    queVer: "Según la ficha que publica el autor: el portero va de palo a palo rodeando un cono para despejar los balones de dos colaboradores a 6 m.",
+  }),
+  youtube("tIqEmuQ0MfY", {
+    tituloOriginal: "Ejercicio de entrenamiento de porteros de fútbol sala nº 9",
+    ...VALLE,
+    titulo: "Portero: dos porterías en L y cambiar de portería en cada lanzamiento",
+    ejercicios: ["por-segundo-balon", "por-desplazamientos"],
+    idioma: "es",
+    duracionSegundos: 43,
+    correspondencia: "tema",
+    queVer: "Según la ficha del autor: posición base, orientación y velocidad para llegar colocado a la otra portería después de cada parada.",
+  }),
+  youtube("eVGw3O8Vm5o", {
+    tituloOriginal: "Futsal Training Drill: Level 1 Futsal Moves",
+    ...USYF,
+    titulo: "Movimientos básicos del fútbol sala, nivel 1 (US Youth Futsal)",
+    ejercicios: ["tec-toques", "reg-suela"],
+    idioma: "en",
+    duracionSegundos: 84,
+    correspondencia: "tema",
+    queVer: "Keith Tozer, seleccionador de futsal de EE. UU., dirige el nivel 1 de los movimientos básicos con balón; los niveles 2 y 3 están en el mismo canal.",
+  }),
+  youtube("7MiEKmKN8EQ", {
+    tituloOriginal: "Futsal Training Drill: Level 1 Directional Sole Roll",
+    ...USYF,
+    titulo: "Rodar el balón con la suela hacia donde quieres ir, nivel 1 (US Youth Futsal)",
+    ejercicios: ["reg-suela"],
+    idioma: "en",
+    duracionSegundos: 29,
+    correspondencia: "tema",
+    queVer: "El rodado de suela para llevar el balón hacia un lado, en su versión más sencilla, dirigido por Keith Tozer.",
+  }),
+
+  // --- The FA (federación inglesa): solo enlace a su web ---
+  enlaceFa("futsal-goalkeeping-fundamentals", {
+    tituloOriginal: "SESSION: Futsal - goalkeeping fundamentals",
+    autor: "The FA (sesión de Tony Elliott)",
+    titulo: "Fundamentos del portero de futsal: leer al atacante, bloquear y colocarse (The FA)",
+    ejercicios: ["por-salida-1v1", "por-arco-posicion"],
+    jugadas: ["uno-contra-portero"],
+    queVer: "Según la página, en tres vídeos: formas de bloqueo y paradas con caída, leer el cuerpo del atacante, reaccionar a las señales y colocarse para defender la portería.",
+  }),
+  enlaceFa("futsal-goalkeeper-technical-warm-up", {
+    tituloOriginal: "Futsal: goalkeeper technical warm up",
+    autor: "The FA (sesión de Tony Elliott)",
+    titulo: "Calentamiento técnico del portero: manos, desplazamientos y reacciones (The FA)",
+    ejercicios: ["por-blocaje", "por-desplazamientos"],
+    queVer: "Con dos porteros de la selección inglesa: repetición técnica dentro del calentamiento (blocaje, desplazamientos y reacciones), adaptable a cualquier nivel.",
+  }),
+  enlaceFa("futsal-goalkeeper-activation", {
+    tituloOriginal: "Futsal: goalkeeper activation",
+    autor: "The FA (sesión de Tony Elliott)",
+    titulo: "Activación del portero: agilidad, equilibrio y coordinación (The FA)",
+    ejercicios: ["por-desplazamientos"],
+    queVer: "Actividades de movimiento con globos, petos y pelotas de tenis para la agilidad, el equilibrio y la coordinación del portero, de cualquier edad.",
+  }),
+  enlaceFa("futsal-press-or-cover", {
+    tituloOriginal: "SESSION: Futsal - press or cover?",
+    autor: "The FA (sesión de Mike Skubala)",
+    titulo: "¿Presionar o cubrir? Defender decidiendo (seleccionador de Inglaterra, The FA)",
+    ejercicios: ["def-cobertura-sombra", "def-interceptar-lineas", "def-presion-senal-pase-lento"],
+    queVer: "Según la página: cuándo presionar rápido o lento, fijar las líneas defensivas y presionar las líneas de pase en lugar del balón. Con jugadores de la selección inglesa.",
+  }),
+  enlaceFa("futsal-defensive-techniques", {
+    tituloOriginal: "SESSION: Futsal – defensive techniques",
+    autor: "The FA (sesión de Luis de Barros)",
+    titulo: "Defender en inferioridad 1 contra 2: presión, cobertura y equilibrio (The FA)",
+    ejercicios: ["def-inferioridad-1v2", "def-inferioridad-con-portero", "tac-cobertura"],
+    jugadas: ["cobertura-2v2"],
+    queVer: "Con jugadores de base: perfil del cuerpo, cuándo interceptar y cómo cerrar el pase en el 1 contra 2; después, presión, cobertura y equilibrio entre tres.",
+  }),
+  enlaceFa("futsal-possession-and-counter-attacking", {
+    tituloOriginal: "SESSION: Futsal - possession and counter-attacking",
+    autor: "The FA (sesión de Julie Callaghan)",
+    titulo: "Posesión y contraataque, en cuatro partes (The FA)",
+    ejercicios: ["jue-4v3-superioridad", "jue-transicion-oleadas"],
+    jugadas: ["robo-y-contraataque"],
+    queVer: "Moverse para recibir, recibir para jugar hacia delante, crear superioridades y, al defender, cobertura y equilibrio.",
+  }),
+  enlaceFa("futsal-passing-receiving-and-combination-play", {
+    tituloOriginal: "SESSION: Futsal - passing, receiving and combination play",
+    autor: "The FA (sesión de Pete Sturgess)",
+    titulo: "Pase, recepción y combinaciones con jugadores de 5 a 11 años (The FA)",
+    // Sin `jue-4v4-condicionado`: llevaría esta sesión de pase a la lección «Gestionar el final», que es de reglamento.
+    ejercicios: ["tec-pared-pases", "jue-2v2-apoyos-dos-toques"],
+    queVer: "Calentamiento de pase y recepción, 2 contra 2 de pase preciso y posesión 4 contra 4: reaccionar a señales y combinar para abrir una defensa cerrada.",
+  }),
+  enlaceFa("linking-futsal-and-football", {
+    tituloOriginal: "SESSION: Linking futsal and football",
+    autor: "The FA (sesión de Ian Bateman)",
+    titulo: "Crear y aprovechar espacios: desmarques, 2 contra 2 y 2 contra 3 (The FA)",
+    ejercicios: ["jue-amaga-y-pide", "jue-2v1-fijar", "tac-pared"],
+    queVer: "Perder la marca y leer las señales, ataques 2 contra 2 y 2 contra 3, pase y movimiento y un partido reducido. La federación presenta el futsal como herramienta de formación.",
+  }),
+
+  // --- TikTok: solo enlace; publicaciones que pueden desaparecer ---
+  tiktok("andrecarofutsal", "7485542729821326610", {
+    tituloOriginal: "Futsal Toe Poke Tutorial + 3 Drills to Improve Your Shot!",
+    ...CARO_TT,
+    titulo: "Tiro de puntera: el gesto y tres ejercicios",
+    ejercicios: ["tiro-puntera-dianas", "tiro-puntera-tres-pasos"],
+    idioma: "en",
+    duracionSegundos: 206,
+    queVer: "Según su descripción: el tiro de puntera paso a paso y tres ejercicios de velocidad, precisión y finalización.",
+  }),
+  tiktok("andrecarofutsal", "7675298917654727956", {
+    tituloOriginal: "DICESAR MOVEMENT",
+    ...CARO_TT,
+    titulo: "El movimiento «Dicesar»: pasar del 2-2 al 3-1",
+    ejercicios: [],
+    jugadas: ["de-2-2-a-3-1"],
+    idioma: "en",
+    duracionSegundos: 23,
+    queVer: "Según su descripción: un jugador sale desde la espalda del defensor de su compañero hacia el centro y el 2-2 se convierte en 3-1. Es corto: míralo junto a la jugada animada.",
+  }),
+  tiktok("hassfutsal", "7625447754629909767", {
+    tituloOriginal: "En el fútbol sala, el juego se construye a partir de relaciones cortas entre jugadores",
+    autor: "HassFutsal",
+    canal: "HassFutsal",
+    titulo: "Dos 2 contra 2 a la vez en 20 × 20: paredes, bloqueos y paralelas",
+    ejercicios: ["jue-2v2-porteros", "tac-paralela-diagonal"],
+    idioma: "es",
+    duracionSegundos: 47,
+    queVer: "Según su descripción: 20 × 20 m en dos zonas con dos 2 contra 2 simultáneos para repetir paredes, cortinas, bloqueos y paralelas y rematar mucho.",
+  }),
+  tiktok("cristian.mieles12", "7390727302008573190", {
+    tituloOriginal: "Algunos #tips para #porteros de futsal, reacción y achique en cruz.",
+    autor: "cristian.mieles12",
+    canal: "cristian.mieles12",
+    titulo: "Consejos para porteros: reacción y achique en cruz",
+    ejercicios: ["por-cruz", "por-salida-1v1"],
+    idioma: "es",
+    duracionSegundos: 89,
+    queVer: "Según su descripción: la reacción y cómo achicar en cruz, en formato corto. Para el análisis completo de la cruz, el vídeo de Análisis Portero Futsal.",
+  }),
+  tiktok("neideoliveira_13", "7508770452303531269", {
+    tituloOriginal: "Beginner’s Tip 🔥 Want better ball control in futsal? ✅ Use the sole of your foot!",
+    autor: "Neide Oliveira",
+    canal: "Neide Oliveira",
+    titulo: "Consejo para empezar: controlar con la suela",
+    ejercicios: ["reg-suela", "tec-toques"],
+    idioma: "en",
+    duracionSegundos: 66,
+    queVer: "Según su descripción: usar la suela para parar, arrastrar y cambiar de dirección rápido; empezar despacio y con el cuerpo bajo.",
+  }),
+
+  // --- FIFA Training Centre: preparación física (solo enlace, como el resto de FIFA) ---
+  enlaceFifa("fitness/agility-speed-activation.php", {
+    tituloOriginal: "2. Agility & speed activation",
+    titulo: "Activación de agilidad y velocidad: reacción al color y cambios de dirección (FIFA)",
+    ejercicios: ["vel-reaccion-color", "vel-reaccion"],
+    queVer: "Dos partes: tocar el cono del color que se canta y esprintar a la puerta; después, agilidad en un cuadrado de 5 × 5 m con movimientos hacia atrás y laterales.",
+  }),
+  enlaceFifa("fitness/mulitball-passing.php", {
+    tituloOriginal: "1a. Multiball passing",
+    titulo: "Pases con varios balones: mirar a los ojos y pasar (FIFA)",
+    ejercicios: ["pas-multibalon-contacto-visual"],
+    queVer: "Conducir a ritmo con la cabeza alta, mirar a los ojos al compañero de fuera y pasarle; después, con pared y con más balones.",
+  }),
+  enlaceFifa("fitness/anaerobic-training-using-a-possession-game.php", {
+    tituloOriginal: "4. Anaerobic training using a possession game",
+    titulo: "Resistencia anaeróbica con un juego de posesión 3 contra 3 más 1 (FIFA)",
+    ejercicios: ["res-intermitente"],
+    queVer: "3 contra 3 más un comodín en 15 × 20 m, a dos toques: 60 s de juego y 40 s de descanso, 4 o 5 veces, presionando fuerte al perder.",
+  }),
+  enlaceFifa("training-foundations/gary-phillips-on-fitness.php", {
+    tituloOriginal: "Gary Phillips on fitness",
+    titulo: "Gary Phillips: las exigencias físicas del futsal (entrevista, FIFA)",
+    ejercicios: ["fis-resistencia-intermitente-15", "res-sprints-repetidos-balon"],
+    queVer: "Entrevista con el experto técnico de FIFA: unos 30 sprints y 80–100 aceleraciones y frenadas por partido, y consejos para diseñar las sesiones.",
+  }),
 );
 
 /** Vídeos de una jugada de la cancha: solo los integrados. */

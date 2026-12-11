@@ -55,7 +55,8 @@ describe("videoteca (lote 107)", () => {
     const porteros = filtrarVideos(todos, { bloque: "portero" });
     expect(porteros.length).toBeGreaterThan(0);
     expect(porteros.every((v) => clasificacionDe(v)?.bloque === "portero")).toBe(true);
-    expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => v.plataforma === "fifa-training-centre")).toBe(true);
+    // Lote 109: los enlaces son de FIFA, The FA y TikTok; ninguno de YouTube.
+    expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => ["fifa-training-centre", "the-fa", "tiktok"].includes(v.plataforma))).toBe(true);
     expect(filtrarVideos(todos, { idioma: "pt" }).map((v) => v.id)).toEqual(["yt-3tnBwiZ41vg"]);
     expect(filtrarVideos(todos, { texto: "pivot" }).length).toBeGreaterThanOrEqual(3);
     expect(filtrarVideos(todos, { texto: "PÍVOT" })).toEqual(filtrarVideos(todos, { texto: "pivot" }));
@@ -79,9 +80,28 @@ describe("videoteca (lote 107)", () => {
     expect(orden.slice(0, 10).filter((v) => clasificacionDe(v)!.bloque === "fisico").length).toBeLessThan(5);
   });
 
-  it("lote 107: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
-    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-10").map((v) => v.id)).toEqual([]);
+  it("lote 109: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
+    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-11").map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
+  });
+
+  it("lote 109: el buscador encuentra por plataforma y los filtros de bloque, nivel y modalidad suman el total", () => {
+    const todos = videosIntegrados();
+    const tiktok = filtrarVideos(todos, { texto: "tiktok" });
+    expect(tiktok.length).toBeGreaterThanOrEqual(5);
+    expect(tiktok.every((v) => v.plataforma === "tiktok")).toBe(true);
+    expect(filtrarVideos(todos, { texto: "the fa" }).filter((v) => v.plataforma === "the-fa").length).toBeGreaterThanOrEqual(8);
+    const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    expect(suma(BLOQUES_VIDEO.map((b) => filtrarVideos(todos, { bloque: b.id }).length))).toBe(todos.length);
+    expect(suma((["iniciacion", "intermedio", "avanzado"] as const).map((n) => filtrarVideos(todos, { nivel: n }).length))).toBe(todos.length);
+    expect(suma((["insercion", "enlace"] as const).map((m) => filtrarVideos(todos, { modalidad: m }).length))).toBe(todos.length);
+  });
+
+  it("lote 109: la lección «Pasa a la pierna que toca», que no tenía vídeo, ya lo tiene, y se mantiene el máximo por lección", () => {
+    expect(videosDeLeccion(leccionPorId("pase-a-la-pierna")!).length).toBeGreaterThan(0);
+    // «Gestionar el final» es de reglamento: sigue sin vídeo (ningún recurso nuevo se cuela por un ejercicio compartido).
+    expect(videosDeLeccion(leccionPorId("gestionar-el-final")!)).toEqual([]);
+    for (const l of LECCIONES) expect(videosDeLeccion(l).length, l.id).toBeLessThanOrEqual(4);
   });
 });

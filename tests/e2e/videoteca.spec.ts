@@ -5,10 +5,12 @@ import { expect, test } from "@playwright/test";
  * Lote 107: videoteca y vídeos en las lecciones. YouTube y FIFA se interceptan: ninguna petición sale a internet.
  */
 const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
+/** Lote 109: también TikTok, The FA y Vimeo (donde The FA aloja sus vídeos). */
+const EXTERNAS = /youtube|ytimg|googlevideo|fifatrainingcentre|tiktok|thefa\.com|vimeo/;
 
 test("la videoteca filtra por bloque, nivel y texto, enlaza lecciones y ejercicios y no contacta con YouTube hasta pedirlo", async ({ page, context }) => {
   const externas: string[] = [];
-  await context.route(/youtube|ytimg|googlevideo|fifatrainingcentre/, (r) => {
+  await context.route(EXTERNAS, (r) => {
     externas.push(r.request().url());
     return r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>simulado</title>" });
   });
@@ -48,7 +50,7 @@ test("la videoteca filtra por bloque, nivel y texto, enlaza lecciones y ejercici
 });
 
 test("sin conexión la videoteca se puede leer, avisa y no ofrece reproducir", async ({ page, context }) => {
-  await context.route(/youtube|ytimg|googlevideo|fifatrainingcentre/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
+  await context.route(EXTERNAS, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
   await page.goto("/biblioteca/videos");
   await expect(page.locator("[data-videoteca] [data-video]").first()).toBeVisible();
   await context.setOffline(true);
@@ -60,7 +62,7 @@ test("sin conexión la videoteca se puede leer, avisa y no ofrece reproducir", a
 
 test("la lección muestra los vídeos de su jugada y sus ejercicios, y la que no tiene no muestra la sección", async ({ page, context }) => {
   const externas: string[] = [];
-  await context.route(/youtube|ytimg|googlevideo|fifatrainingcentre/, (r) => {
+  await context.route(EXTERNAS, (r) => {
     externas.push(r.request().url());
     return r.fulfill({ status: 200, contentType: "text/html", body: "simulado" });
   });
@@ -79,4 +81,50 @@ test("la lección muestra los vídeos de su jugada y sus ejercicios, y la que no
   await page.goto("/lecciones/gestionar-el-final");
   await expect(page.getByRole("heading", { name: "Compruébalo" })).toBeVisible();
   await expect(page.locator("[data-videos-leccion]")).toHaveCount(0);
+});
+
+test("lote 109: las tarjetas de TikTok y The FA dicen su plataforma, solo enlazan y abren la publicación en otra pestaña", async ({ page, context }, info) => {
+  const externas: string[] = [];
+  await context.route(EXTERNAS, (r) => {
+    externas.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>simulado</title>" });
+  });
+  await page.goto("/biblioteca/videos");
+  const lista = page.locator("[data-videoteca]");
+  const buscar = page.getByRole("searchbox", { name: "Buscar vídeos" });
+
+  await buscar.fill("tiktok");
+  const tt = lista.locator('[data-video="tt-7485542729821326610"]');
+  await expect(tt).toBeVisible();
+  await expect(tt).toContainText("André Caro (@andrecarofutsal) · enlace a TikTok");
+  await expect(tt.locator("[data-puede-caducar]")).toContainText("puede dejar de estar disponible");
+  await expect(tt.getByRole("button", { name: "Ver el vídeo" })).toHaveCount(0);
+  const enlace = tt.getByRole("link", { name: /Ver en TikTok/ });
+  await expect(enlace).toHaveAttribute("href", "https://www.tiktok.com/@andrecarofutsal/video/7485542729821326610");
+  await expect(enlace).toHaveAttribute("target", "_blank");
+  await expect(enlace).toHaveAttribute("rel", "noopener noreferrer");
+  // Nada se pide a TikTok hasta que la persona pulsa el enlace, y entonces se abre en otra pestaña.
+  expect(externas).toEqual([]);
+  const [nueva] = await Promise.all([context.waitForEvent("page"), enlace.click()]);
+  await expect(nueva).toHaveURL(/tiktok\.com\/@andrecarofutsal\/video\/7485542729821326610/);
+  await nueva.close();
+  await expect(page).toHaveURL(/\/biblioteca\/videos$/);
+
+  await buscar.fill("the fa portero");
+  const fa = lista.locator('[data-video="fa-futsal-goalkeeping-fundamentals"]');
+  await expect(fa).toBeVisible();
+  await expect(fa).toContainText("The FA · enlace a su web");
+  await expect(fa.getByRole("link", { name: /Ver en The FA/ })).toHaveAttribute("href", "https://www.thefa.com/bootroom/resources/coaching/futsal-goalkeeping-fundamentals");
+  await expect(page.locator("iframe")).toHaveCount(0);
+
+  const r = await new AxeBuilder({ page }).include("[data-videoteca]").withTags(WCAG).analyze();
+  expect(r.violations).toEqual([]);
+  const desborde = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(await desborde()).toBeLessThanOrEqual(0);
+  if (info.project.name === "movil") {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await buscar.fill("");
+    await expect(lista.locator("[data-video]")).toHaveCount(10);
+    expect(await desborde()).toBeLessThanOrEqual(0);
+  }
 });

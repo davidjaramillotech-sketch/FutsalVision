@@ -168,3 +168,74 @@ Todos son de YouTube, insertables y con conexión. Están en español salvo uno 
   - El aviso sin conexión prometía «la demostración de la ficha» o «la animación de la lección», y algunas fichas y lecciones no la tienen. Ahora dice «La explicación de la ficha/lección sí».
   - Texto de ayuda del buscador más corto: se cortaba a 390 px.
   - Videoteca tiene en Academia su propio icono (reproducir), en lugar del de la biblioteca.
+
+## 10. Lote 109: otras plataformas (2026-12-11)
+
+### Verificación
+
+- **Todo el manifiesto anterior se volvió a comprobar el 2026-12-11:** los 54 vídeos de YouTube respondieron oEmbed 200, `playableInEmbed: true` y estado OK (con la misma duración); las 12 páginas de FIFA, 200. Ninguno roto.
+- **Cómo se comprueba cada plataforma** (sin descargar nada):
+  - **YouTube:** oEmbed y página pública, como en el lote 107.
+  - **The FA (The Boot Room):** la página responde 200 y contiene los vídeos. Están en Vimeo con la inserción limitada a la web de la federación: el oEmbed de Vimeo devuelve `domain_status_code: 403`. Por eso solo se enlazan.
+  - **TikTok:** la página pública de la publicación (`statusCode` 0, no privada, autor, fecha y duración). **El oEmbed de TikTok no sirve:** responde 200 incluso con un id inventado.
+  - **Instagram y Facebook:** su oEmbed exige una clave de Meta y las páginas piden sesión. Solo se pudo leer el texto público de tres vídeos de Facebook; ninguno pasó el filtro (ver descartados).
+- «Qué mirar» sale de la descripción del autor o de la página oficial. Las imágenes no las ha revisado nadie del proyecto: todos son «tema».
+
+### Qué se puede hacer con cada tipo
+
+| Tipo | Plataformas | Qué hace la app |
+|---|---|---|
+| 1. Insertable | YouTube | Reproductor sin cookies, solo al pulsar «Ver el vídeo» |
+| 2. Solo en su plataforma | FIFA Training Centre, The FA | Tarjeta con «Ver en FIFA Training Centre / The FA» |
+| 3. Enlace que puede caducar | TikTok | Tarjeta con «Ver en TikTok» y el aviso de que la publicación puede desaparecer o pedir sesión. TikTok sí permite insertar, pero su reproductor carga código de TikTok y no tiene modo sin cookies: la app solo enlaza |
+| 4. Con licencia de descarga | Ninguna encontrada | Sigue sin haber vídeos `local` |
+
+### 21 recursos nuevos
+
+| Plataforma | Recursos |
+|---|---|
+| YouTube (4) | Dos ejercicios de porteros con su ficha escrita (Jose Antonio Valle, publicados también en el blog de Fútbol Emotion) · Movimientos básicos y rodado de suela, nivel 1, de US Youth Futsal con Keith Tozer (canal Senda) |
+| The FA (8) | Fundamentos del portero, calentamiento técnico y activación del portero (Tony Elliott) · ¿Presionar o cubrir? (Mike Skubala, seleccionador inglés) · Defender en inferioridad 1 contra 2 (Luis de Barros) · Posesión y contraataque (Julie Callaghan) · Pase, recepción y combinaciones (Pete Sturgess) · Crear y aprovechar espacios (Ian Bateman) |
+| TikTok (5) | Tiro de puntera y tres ejercicios; movimiento «Dicesar», del 2-2 al 3-1 (André Caro) · Dos 2 contra 2 simultáneos (HassFutsal) · Reacción y achique en cruz (cristian.mieles12) · Controlar con la suela (Neide Oliveira) |
+| FIFA Training Centre (4) | Preparación física: activación de agilidad y velocidad, pases con varios balones, resistencia anaeróbica con un juego de posesión y la entrevista a Gary Phillips |
+
+### Descartados y por qué
+
+| Candidato | Motivo |
+|---|---|
+| Futsal Training YT, «Salida de presión 2-2» y «3-1» (TikTok, 45 s) | Sin explicación: solo el título |
+| André Caro: pase fantasma, segundo palo, step-overs, tiro (TikTok, 5–59 s) | Fragmentos sin explicación o promocionales; otro anuncia rodilleras |
+| DT Gabriel Villalba, «Movimientos en futsal» (TikTok) | La publicación no dice qué enseña |
+| El blog de mangel, porteros (TikTok) | Montaje sobre vídeo de otro (*green screen*): derechos dudosos |
+| Publicación de pases y paredes (TikTok) | Publicada por una cuenta distinta de la que la firma: posible copia |
+| e5tiven: defensa individual y defensa en Y (TikTok) | Repiten temas ya cubiertos por vídeos más completos |
+| Sergi_futsal: vendajes y reglas del portero (TikTok) | No es entrenamiento ni encaja con ningún ejercicio |
+| Inttactic, La pizarra de toque, Sergio Salaberry, Nic.fut (TikTok) | Fútbol 11 o 7, no fútbol sala |
+| Joey Sports Futsal, «3-1 rotation» (Vimeo, 30 s) | Sin explicación |
+| Otros de Vimeo (Futsal Terra, «What the Futsal», FIFA *brand film*, partidos) | Resúmenes, promoción o anuncios, sin valor didáctico |
+| «Curso de lecciones tácticas» (Facebook) | Promociona un curso de pago |
+| «Micro análisis: giro» (Facebook) | Imágenes de partido de origen no aclarado |
+| Diario Olé, «Entrenamiento de un arquero de futsal» (Facebook) | Vídeo ajeno sin autor ni explicación |
+| The FA, «Mastering the ball» (3 sesiones) | La página no tiene vídeo |
+| The FA, «individual and combination play» | No es de fútbol sala |
+| J. A. Valle, «Sesión nº 1» (YouTube) | Sin descripción |
+| US Youth Futsal, niveles 2 y 3 | Progresiones del mismo ejercicio: se enlaza el nivel 1 y el texto remite al canal |
+| Instagram (Reels) | El buscador no las indexa y la plataforma exige sesión: ningún candidato verificable |
+| Clubes (ElPozo, Inter, Barça) y RFEF | Solo resúmenes de partidos y noticias, sin ejercicios explicados en abierto |
+| Football Australia | Sus vídeos de sesiones son de fútbol, no de fútbol sala |
+
+### Integración
+
+- **Un solo manifiesto** (`videos.ts`): nuevas plataformas `the-fa` y `tiktok`, `NOMBRE_PLATAFORMA` y el campo `puedeCaducar`. La videoteca, las fichas, las lecciones y las jugadas los toman de ahí.
+- **Tarjeta:** dice la plataforma («enlace a TikTok», «The FA · enlace a su web»), el enlace es «Ver en TikTok/The FA» y las publicaciones de TikTok avisan de que pueden desaparecer. No se pide nada a TikTok ni a The FA hasta que la persona pulsa el enlace.
+- **Videoteca:** el filtro «Dónde se ve» dice ahora «En su plataforma (enlace)» y el buscador encuentra también por plataforma («tiktok», «the fa»).
+- **Relaciones revisadas:** la sesión de pase de The FA no se une a `jue-4v4-condicionado`, porque la llevaría a «Gestionar el final», una lección de reglamento. La sesión de porteros de The FA no se une a `por-apertura-x`: la página no menciona la apertura en X.
+- **Sin conexión:** nada nuevo se guarda; la tarjeta avisa igual que antes.
+
+### Totales
+
+- 87 recursos: 58 insertables de YouTube y 29 enlaces (16 de FIFA, 8 de The FA y 5 de TikTok).
+- Por bloque: técnica 20, ataque 23, defensa 14, porteros 16 y físico 14.
+- Por nivel: iniciación 33, intermedio 38 y avanzado 16.
+- Ejercicios con vídeo: 99 de 184 (53,8 %); antes, 79. Lecciones con vídeo: 39 de 40 (gana «Pasa a la pierna que toca»; «Gestionar el final» sigue sin vídeo).
+- Auditoría audiovisual: clase 1, de 22 a 21 (`por-segundo-balon` sale del guion de grabación porque ya tiene vídeo relacionado); clase 2, de 45 a 35.

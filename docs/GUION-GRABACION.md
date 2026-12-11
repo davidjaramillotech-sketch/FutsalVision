@@ -2,7 +2,7 @@
 
 Generado con `src/domain/guion-grabacion.ts` a partir de las fichas. Para regenerarlo: `REGENERAR_INFORME=1 npx vitest run tests/unit/guion-grabacion.test.ts`.
 
-Son los 22 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
+Son los 21 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
 
 **Formato propuesto:** clips de 20 a 45 s, en horizontal y vertical, con buena luz y el cuerpo entero en el plano; MP4 (H.264 y AAC) de menos de 8 MB, con subtítulos `.vtt`. Se validan con `check_media.py`.
 
@@ -408,25 +408,6 @@ Son los 22 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 **Más fácil:** Apertura corta y lenta, sin balón.
 
 **Más difícil:** El compañero golpea con el pie, a media fuerza.
-
-**Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
-
-## 22. Parar y volver a colocarte (`por-segundo-balon`)
-
-**Tomas**
-
-- Desde detrás de la portería y en alto: la posición del portero respecto al balón y a los dos postes.
-- Frontal desde el balón: si el portero llega quieto y equilibrado al momento del tiro.
-
-**Errores que mostrar («así no», sin riesgo)**
-
-- Quedarte en el suelo después de la primera parada.
-- Levantarte de espaldas al segundo atacante.
-- Lanzarte al segundo balón sin estar equilibrado.
-
-**Más fácil:** El segundo atacante espera a que estés colocado.
-
-**Más difícil:** El segundo tiro llega antes.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 

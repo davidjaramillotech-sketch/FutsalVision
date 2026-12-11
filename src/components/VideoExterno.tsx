@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Boton } from "@/components/ui";
 import type { GuiaVideo } from "@/domain/guia-video";
-import { NOMBRE_IDIOMA, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
+import { NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
 
 /**
@@ -93,15 +93,23 @@ export function TarjetaVideo({
 }) {
   const src = urlInsercion(v);
   const visible = abierto && src && enLinea;
+  const plataforma = NOMBRE_PLATAFORMA[v.plataforma];
+  // Lote 109: la tarjeta dice siempre en qué plataforma se abre (si el canal no lo dice ya).
+  const donde = v.plataforma === "youtube" ? "YouTube" : v.canal === plataforma ? "enlace a su web" : `enlace a ${plataforma}`;
   return (
     <li className="rounded-(--radius-panel) border-2 border-borde bg-linea p-4" data-video={v.id}>
       <p className="font-semibold">{v.titulo}</p>
       <p className="text-sm text-grada-suave">
-        {[v.canal, v.plataforma === "youtube" ? "YouTube" : "enlace a su web", v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", NOMBRE_IDIOMA[v.idioma]]
+        {[v.canal, donde, v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", NOMBRE_IDIOMA[v.idioma]]
           .filter(Boolean)
           .join(" · ")}
       </p>
       {v.tituloOriginal !== v.titulo ? <p className="text-sm text-grada-suave">Título original: «{v.tituloOriginal}»</p> : null}
+      {v.puedeCaducar ? (
+        <p className="text-sm text-grada-suave" data-puede-caducar>
+          Publicación de {plataforma}: puede dejar de estar disponible si su autor la borra, y {plataforma} puede pedir iniciar sesión.
+        </p>
+      ) : null}
       <p className="mt-2 max-w-prose">
         <span className="font-semibold">Qué mirar:</span> {v.queVer}
       </p>
@@ -130,7 +138,7 @@ export function TarjetaVideo({
           </Boton>
         ) : null}
         <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-enlace underline underline-offset-4">
-          {v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${v.canal}`}
+          {v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${plataforma}`}
           <span className="sr-only"> (se abre en otra pestaña)</span>
         </a>
       </div>

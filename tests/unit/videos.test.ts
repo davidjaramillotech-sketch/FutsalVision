@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EJERCICIOS } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
-import { VIDEOS, duracionLegible, urlInsercion, videosDeEjercicio } from "@/domain/videos";
+import { NOMBRE_PLATAFORMA, VIDEOS, duracionLegible, urlInsercion, videosDeEjercicio } from "@/domain/videos";
 
 const IDS = new Set(EJERCICIOS.map((e) => e.id));
 
@@ -81,6 +81,46 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
       expect(v.url, v.id).toMatch(/^https:\/\/www\.fifatrainingcentre\.com\/en\/practice\/futsal\/.+\.php$/);
       expect(v.restricciones.join(" "), v.id).toMatch(/Solo enlace/);
       if (v.fuente) expect(FUENTES[v.fuente], v.id).toBeDefined();
+    }
+  });
+
+  it("lote 109: los de The FA solo enlazan la página oficial de la federación, nunca se insertan", () => {
+    const fa = VIDEOS.filter((v) => v.plataforma === "the-fa");
+    expect(fa.length).toBeGreaterThanOrEqual(8);
+    for (const v of fa) {
+      expect(v.modalidad, v.id).toBe("enlace");
+      expect(urlInsercion(v), v.id).toBeNull();
+      expect(v.url, v.id).toMatch(/^https:\/\/www\.thefa\.com\/bootroom\/resources\/coaching\/[a-z0-9-]+$/);
+      expect(v.id, v.id).toBe(`fa-${v.url.split("/").at(-1)}`);
+      expect(v.restricciones.join(" "), v.id).toMatch(/Solo enlace/);
+      expect(v.autor, v.id).toMatch(/^The FA \(sesión de .+\)$/);
+    }
+  });
+
+  it("lote 109: los de TikTok solo se enlazan, avisan de que pueden desaparecer y no se cargan hasta abrirlos fuera", () => {
+    const tt = VIDEOS.filter((v) => v.plataforma === "tiktok");
+    expect(tt.length).toBeGreaterThanOrEqual(5);
+    for (const v of tt) {
+      expect(v.modalidad, v.id).toBe("enlace");
+      expect(urlInsercion(v), v.id).toBeNull();
+      expect(v.puedeCaducar, v.id).toBe(true);
+      expect(v.idPlataforma, v.id).toMatch(/^\d{19}$/);
+      expect(v.id).toBe(`tt-${v.idPlataforma}`);
+      expect(v.url, v.id).toMatch(new RegExp(`^https://www\\.tiktok\\.com/@[\\w.]+/video/${v.idPlataforma}$`));
+      expect(v.urlCanal, v.id).toBe(v.url.replace(/\/video\/\d+$/, ""));
+      expect(v.duracionSegundos, v.id).toBeGreaterThan(0);
+      expect(v.restricciones.join(" "), v.id).toMatch(/puede dejar de estar disponible/);
+    }
+    // Solo las publicaciones de redes sociales se marcan como enlaces que pueden caducar.
+    expect(VIDEOS.filter((v) => v.puedeCaducar && v.plataforma !== "tiktok")).toEqual([]);
+  });
+
+  it("lote 109: ninguna dirección repetida, toda plataforma tiene nombre visible y ningún vídeo externo se presenta como disponible sin conexión", () => {
+    expect(new Set(VIDEOS.map((v) => v.url)).size).toBe(VIDEOS.length);
+    for (const v of VIDEOS) {
+      expect(NOMBRE_PLATAFORMA[v.plataforma], v.id).toBeTruthy();
+      if (v.plataforma !== "propia") expect(v.modalidad, v.id).not.toBe("local");
+      expect(v.restricciones.join(" "), v.id).toMatch(/conexión|reproductor oficial/);
     }
   });
 });

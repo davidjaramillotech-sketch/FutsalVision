@@ -115,7 +115,7 @@ export function VistaVideoteca() {
                 [
                   ["", "Cualquiera"],
                   ["insercion", "Aquí, en la app"],
-                  ["enlace", "En la web del autor"],
+                  ["enlace", "En su plataforma (enlace)"],
                 ] as [ModalidadVideo | "", string][]
               ).map(([id, nombre]) => (
                 <label key={id || "todos"} className="relative">

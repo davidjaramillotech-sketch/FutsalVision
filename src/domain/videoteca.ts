@@ -5,7 +5,7 @@
  */
 import { coincideTexto } from "./busqueda";
 import { LECCIONES, type Leccion } from "./lecciones";
-import { VIDEOS, type ModalidadVideo, type RecursoVideo } from "./videos";
+import { NOMBRE_PLATAFORMA, VIDEOS, type ModalidadVideo, type RecursoVideo } from "./videos";
 
 export type BloqueVideo = "tecnica" | "ataque" | "defensa" | "portero" | "fisico";
 export type NivelVideo = "iniciacion" | "intermedio" | "avanzado";
@@ -45,6 +45,11 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-qrL4luxCsdA": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-jARlTstYBfs": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-f8Hlsn29LUY": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-eVGw3O8Vm5o": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-7MiEKmKN8EQ": { bloque: "tecnica", nivel: "iniciacion" },
+  "fa-futsal-passing-receiving-and-combination-play": { bloque: "tecnica", nivel: "iniciacion" },
+  "tt-7508770452303531269": { bloque: "tecnica", nivel: "iniciacion" },
+  "tt-7485542729821326610": { bloque: "tecnica", nivel: "intermedio" },
   // Táctica ofensiva
   "yt-IakY8aoNjWc": { bloque: "ataque", nivel: "intermedio" },
   "yt-CTpRbKZD2Fc": { bloque: "ataque", nivel: "iniciacion" },
@@ -65,6 +70,10 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-aLcjjjcsOUk": { bloque: "ataque", nivel: "avanzado" },
   "yt-DKWMASQzgkM": { bloque: "ataque", nivel: "intermedio" },
   "yt-9v55Hj7ZGow": { bloque: "ataque", nivel: "intermedio" },
+  "fa-futsal-possession-and-counter-attacking": { bloque: "ataque", nivel: "intermedio" },
+  "fa-linking-futsal-and-football": { bloque: "ataque", nivel: "intermedio" },
+  "tt-7675298917654727956": { bloque: "ataque", nivel: "intermedio" },
+  "tt-7625447754629909767": { bloque: "ataque", nivel: "intermedio" },
   // Táctica defensiva
   "yt-g4DSicux4jA": { bloque: "defensa", nivel: "intermedio" },
   "yt-7A6gm2_IQxQ": { bloque: "defensa", nivel: "intermedio" },
@@ -78,6 +87,8 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-mmGUQazSNkU": { bloque: "defensa", nivel: "avanzado" },
   "yt-1g4MOpuOOBc": { bloque: "defensa", nivel: "iniciacion" },
   "yt-6qCnGP7pHAI": { bloque: "defensa", nivel: "iniciacion" },
+  "fa-futsal-defensive-techniques": { bloque: "defensa", nivel: "iniciacion" },
+  "fa-futsal-press-or-cover": { bloque: "defensa", nivel: "avanzado" },
   // Porteros
   "ftc-goalkeeper-techniques": { bloque: "portero", nivel: "iniciacion" },
   "yt-4fHDFZrqnn4": { bloque: "portero", nivel: "intermedio" },
@@ -89,8 +100,18 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "ftc-defending-the-edge-of-the-penalty-area": { bloque: "portero", nivel: "avanzado" },
   "ftc-defending-from-the-goal-line": { bloque: "portero", nivel: "avanzado" },
   "ftc-defending-mid-range-shots": { bloque: "portero", nivel: "avanzado" },
+  "yt-1LPbR9REAKA": { bloque: "portero", nivel: "iniciacion" },
+  "yt-tIqEmuQ0MfY": { bloque: "portero", nivel: "intermedio" },
+  "fa-futsal-goalkeeper-activation": { bloque: "portero", nivel: "iniciacion" },
+  "fa-futsal-goalkeeper-technical-warm-up": { bloque: "portero", nivel: "iniciacion" },
+  "fa-futsal-goalkeeping-fundamentals": { bloque: "portero", nivel: "intermedio" },
+  "tt-7390727302008573190": { bloque: "portero", nivel: "intermedio" },
   // Preparación física
   "yt-OtsdH11G5gw": { bloque: "fisico", nivel: "intermedio" },
+  "ftc-agility-speed-activation": { bloque: "fisico", nivel: "iniciacion" },
+  "ftc-mulitball-passing": { bloque: "fisico", nivel: "intermedio" },
+  "ftc-anaerobic-training-using-a-possession-game": { bloque: "fisico", nivel: "intermedio" },
+  "ftc-gary-phillips-on-fitness": { bloque: "fisico", nivel: "avanzado" },
 };
 
 /** Los vídeos del programa «11+» de FIFA: prevención, siempre de iniciación (es un calentamiento para todos). */
@@ -134,7 +155,7 @@ export interface FiltroVideos {
   texto?: string;
   bloque?: BloqueVideo | "";
   nivel?: NivelVideo | "";
-  /** `insercion`: se ve dentro de la app; `enlace`: se abre en la web del autor. */
+  /** `insercion`: se ve dentro de la app; `enlace`: se abre en su plataforma (FIFA, The FA, TikTok). */
   modalidad?: ModalidadVideo | "";
   idioma?: RecursoVideo["idioma"] | "";
 }
@@ -147,7 +168,8 @@ export function filtrarVideos(lista: readonly RecursoVideo[], f: FiltroVideos): 
     if (f.modalidad && v.modalidad !== f.modalidad) return false;
     if (f.idioma && v.idioma !== f.idioma) return false;
     const texto = f.texto?.trim();
-    return !texto || coincideTexto([v.titulo, v.tituloOriginal, v.canal, v.queVer].join(" "), texto);
+    // Lote 109: también por plataforma («tiktok», «the fa»).
+    return !texto || coincideTexto([v.titulo, v.tituloOriginal, v.canal, v.queVer, NOMBRE_PLATAFORMA[v.plataforma]].join(" "), texto);
   });
 }
 
