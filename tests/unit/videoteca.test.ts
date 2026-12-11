@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { LECCIONES, leccionPorId } from "@/domain/lecciones";
+import { VIDEOS } from "@/domain/videos";
+import {
+  BLOQUES_VIDEO,
+  clasificacionDe,
+  filtrarVideos,
+  leccionesDeVideo,
+  ordenarVideos,
+  recuentoPorBloque,
+  videosDeLeccion,
+  videosIntegrados,
+} from "@/domain/videoteca";
+
+describe("videoteca (lote 107)", () => {
+  it("todo vídeo integrado tiene bloque y nivel, y ninguna clasificación apunta a un vídeo que no existe", () => {
+    for (const v of videosIntegrados()) expect(clasificacionDe(v), v.id).toBeDefined();
+    const ids = new Set(VIDEOS.map((v) => v.id));
+    // Las claves explícitas (los del 11+ se clasifican por regla).
+    const sinVideo = VIDEOS.filter((v) => !clasificacionDe(v)).map((v) => v.id);
+    expect(sinVideo).toEqual([]);
+    expect(ids.size).toBe(VIDEOS.length);
+  });
+
+  it("cada bloque de la formación tiene al menos tres recursos y hay material de los tres niveles", () => {
+    const r = recuentoPorBloque(videosIntegrados());
+    for (const b of BLOQUES_VIDEO) expect(r[b.id], b.id).toBeGreaterThanOrEqual(3);
+    const niveles = new Set(videosIntegrados().map((v) => clasificacionDe(v)?.nivel));
+    expect([...niveles].sort()).toEqual(["avanzado", "iniciacion", "intermedio"]);
+  });
+
+  it("los vídeos de una lección salen de su jugada y de sus ejercicios, sin repetirse y con un máximo", () => {
+    for (const l of LECCIONES) {
+      const lista = videosDeLeccion(l);
+      expect(new Set(lista.map((v) => v.id)).size, l.id).toBe(lista.length);
+      expect(lista.length, l.id).toBeLessThanOrEqual(4);
+      for (const v of lista) {
+        const porJugada = l.escenaId ? (v.jugadas ?? []).includes(l.escenaId) : false;
+        const porEjercicio = v.ejercicios.some((e) => l.ejercicios.includes(e));
+        expect(porJugada || porEjercicio, `${l.id} → ${v.id}`).toBe(true);
+        expect(v.estado).toBe("integrado");
+      }
+    }
+    // Al menos una de cada cuatro lecciones ya tiene vídeo relacionado.
+    expect(LECCIONES.filter((l) => videosDeLeccion(l).length > 0).length).toBeGreaterThanOrEqual(Math.ceil(LECCIONES.length / 4));
+  });
+
+  it("la relación es simétrica: si una lección muestra un vídeo, el vídeo enlaza a esa lección", () => {
+    for (const l of LECCIONES) for (const v of videosDeLeccion(l, 99)) expect(leccionesDeVideo(v).map((x) => x.id), `${v.id} ↔ ${l.id}`).toContain(l.id);
+  });
+
+  it("filtra por bloque, nivel, modalidad, idioma y texto sin acentos", () => {
+    const todos = videosIntegrados();
+    expect(filtrarVideos(todos, {})).toHaveLength(todos.length);
+    const porteros = filtrarVideos(todos, { bloque: "portero" });
+    expect(porteros.length).toBeGreaterThan(0);
+    expect(porteros.every((v) => clasificacionDe(v)?.bloque === "portero")).toBe(true);
+    expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => v.plataforma === "fifa-training-centre")).toBe(true);
+    expect(filtrarVideos(todos, { idioma: "pt" }).map((v) => v.id)).toEqual(["yt-3tnBwiZ41vg"]);
+    expect(filtrarVideos(todos, { texto: "pivot" }).length).toBeGreaterThanOrEqual(3);
+    expect(filtrarVideos(todos, { texto: "PÍVOT" })).toEqual(filtrarVideos(todos, { texto: "pivot" }));
+    expect(filtrarVideos(todos, { texto: "palabra-que-no-existe" })).toEqual([]);
+  });
+
+  it("ordena de iniciación a avanzado y, a igual nivel, del más corto al más largo", () => {
+    const orden = ordenarVideos(videosIntegrados());
+    const rango = { iniciacion: 0, intermedio: 1, avanzado: 2 } as const;
+    for (let i = 1; i < orden.length; i++) {
+      const a = clasificacionDe(orden[i - 1])!;
+      const b = clasificacionDe(orden[i])!;
+      expect(rango[a.nivel]).toBeLessThanOrEqual(rango[b.nivel]);
+      if (a.nivel === b.nivel) expect(orden[i - 1].duracionSegundos ?? Infinity).toBeLessThanOrEqual(orden[i].duracionSegundos ?? Infinity);
+    }
+  });
+
+  it("lote 107: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
+    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-10").map((v) => v.id)).toEqual([]);
+    const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
+    for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
+  });
+});

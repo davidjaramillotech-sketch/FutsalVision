@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Boton } from "@/components/ui";
 import type { GuiaVideo } from "@/domain/guia-video";
 import { NOMBRE_IDIOMA, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
@@ -11,7 +11,18 @@ import { useEnLinea } from "@/lib/conexion";
  * vídeo» no se pide nada a YouTube (ni la miniatura): así abrir la ficha no avisa a terceros. Necesita conexión y no
  * se guarda para verlo sin ella. Solo se carga un reproductor a la vez por ficha.
  */
-export function VideosExternos({ videos, tituloEjercicio, guia }: { videos: RecursoVideo[]; tituloEjercicio: string; guia?: GuiaVideo }) {
+export function VideosExternos({
+  videos,
+  tituloEjercicio,
+  guia,
+  donde = "ficha",
+}: {
+  videos: RecursoVideo[];
+  tituloEjercicio: string;
+  guia?: GuiaVideo;
+  /** Lote 107: también se usa en las lecciones, y el texto lo dice. */
+  donde?: "ficha" | "lección";
+}) {
   const [abierto, setAbierto] = useState<string | null>(null);
   const enLinea = useEnLinea();
   return (
@@ -19,60 +30,15 @@ export function VideosExternos({ videos, tituloEjercicio, guia }: { videos: Recu
       <p className="max-w-prose text-sm text-grada-suave">
         {videos.length === 1 ? "Un vídeo de otro autor que trata" : `${videos.length} vídeos de otros autores que tratan`} este tema. No son la
         demostración de «{tituloEjercicio}» ni los ha revisado un entrenador de Futsal Vision: úsalos para ver el gesto real y sigue la
-        explicación de la ficha. Necesitan conexión y no se guardan en el dispositivo.
+        explicación de la {donde}. Necesitan conexión y no se guardan en el dispositivo.
       </p>
       <ul className="space-y-4">
-        {videos.map((v) => {
-          const src = urlInsercion(v);
-          const visible = abierto === v.id && src && enLinea;
-          return (
-            <li key={v.id} className="rounded-(--radius-panel) border-2 border-borde bg-linea p-4" data-video={v.id}>
-              <p className="font-semibold">{v.titulo}</p>
-              <p className="text-sm text-grada-suave">
-                {[v.canal, v.plataforma === "youtube" ? "YouTube" : "enlace a su web", v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", NOMBRE_IDIOMA[v.idioma]]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {v.tituloOriginal !== v.titulo ? <p className="text-sm text-grada-suave">Título original: «{v.tituloOriginal}»</p> : null}
-              <p className="mt-2 max-w-prose">
-                <span className="font-semibold">Qué mirar:</span> {v.queVer}
-              </p>
-              {visible ? (
-                <div className="mt-3 aspect-video w-full overflow-hidden rounded-(--radius-panel) bg-noche">
-                  <iframe
-                    src={src}
-                    title={`Vídeo de YouTube: ${v.titulo}`}
-                    className="size-full"
-                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    loading="lazy"
-                  />
-                </div>
-              ) : null}
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {visible ? (
-                  <Boton variante="secundario" onClick={() => setAbierto(null)}>
-                    Cerrar el vídeo
-                  </Boton>
-                ) : src ? (
-                  <Boton variante="secundario" onClick={() => setAbierto(v.id)} disabled={!enLinea}>
-                    Ver el vídeo
-                  </Boton>
-                ) : null}
-                <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-enlace underline underline-offset-4">
-                  {v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${v.canal}`}
-                  <span className="sr-only"> (se abre en otra pestaña)</span>
-                </a>
-              </div>
-              {!enLinea ? (
-                <p className="mt-2 text-sm font-semibold" role="status">
-                  Sin conexión: {v.modalidad === "enlace" ? "esta página" : "este vídeo"} no está disponible. La explicación y la demostración de la ficha sí.
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
+        {videos.map((v) => (
+          <TarjetaVideo key={v.id} video={v} abierto={abierto === v.id} onAbrir={() => setAbierto(v.id)} onCerrar={() => setAbierto(null)}
+            enLinea={enLinea}
+            sinConexion={`La explicación ${donde === "ficha" ? "y la demostración de la ficha" : "y la animación de la lección"} sí.`}
+          />
+        ))}
       </ul>
       {guia && (guia.errores.length || guia.comprobar || guia.progresar) ? (
         <div className="max-w-prose rounded-(--radius-panel) border-l-4 border-pista bg-linea px-4 py-3" data-guia-video>
@@ -100,5 +66,79 @@ export function VideosExternos({ videos, tituloEjercicio, guia }: { videos: Recu
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Una tarjeta de vídeo (lote 107: compartida entre la ficha, la lección y la videoteca). El reproductor solo se carga
+ * cuando `abierto` y hay conexión; `extra` añade lo propio de cada pantalla (en la videoteca, nivel y relaciones).
+ */
+export function TarjetaVideo({
+  video: v,
+  abierto,
+  onAbrir,
+  onCerrar,
+  enLinea,
+  extra,
+  sinConexion = "La explicación y la demostración de la ficha sí.",
+}: {
+  video: RecursoVideo;
+  abierto: boolean;
+  onAbrir: () => void;
+  onCerrar: () => void;
+  enLinea: boolean;
+  extra?: ReactNode;
+  /** Qué sigue funcionando sin red en la pantalla donde está la tarjeta. */
+  sinConexion?: string;
+}) {
+  const src = urlInsercion(v);
+  const visible = abierto && src && enLinea;
+  return (
+    <li className="rounded-(--radius-panel) border-2 border-borde bg-linea p-4" data-video={v.id}>
+      <p className="font-semibold">{v.titulo}</p>
+      <p className="text-sm text-grada-suave">
+        {[v.canal, v.plataforma === "youtube" ? "YouTube" : "enlace a su web", v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", NOMBRE_IDIOMA[v.idioma]]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+      {v.tituloOriginal !== v.titulo ? <p className="text-sm text-grada-suave">Título original: «{v.tituloOriginal}»</p> : null}
+      <p className="mt-2 max-w-prose">
+        <span className="font-semibold">Qué mirar:</span> {v.queVer}
+      </p>
+      {extra}
+      {visible ? (
+        <div className="mt-3 aspect-video w-full overflow-hidden rounded-(--radius-panel) bg-noche">
+          <iframe
+            src={src}
+            title={`Vídeo de YouTube: ${v.titulo}`}
+            className="size-full"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            loading="lazy"
+          />
+        </div>
+      ) : null}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {visible ? (
+          <Boton variante="secundario" onClick={onCerrar}>
+            Cerrar el vídeo
+          </Boton>
+        ) : src ? (
+          <Boton variante="secundario" onClick={onAbrir} disabled={!enLinea}>
+            Ver el vídeo
+          </Boton>
+        ) : null}
+        <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-enlace underline underline-offset-4">
+          {v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${v.canal}`}
+          <span className="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+      </div>
+      {!enLinea ? (
+        <p className="mt-2 text-sm font-semibold" role="status">
+          Sin conexión: {v.modalidad === "enlace" ? "esta página" : "este vídeo"} no está disponible. {sinConexion}
+        </p>
+      ) : null}
+    </li>
   );
 }

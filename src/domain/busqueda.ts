@@ -19,8 +19,16 @@ const formas = (palabra: string) => {
 
 /** Cada palabra de la consulta tiene que aparecer en la ficha, en cualquier orden. */
 export function coincideBusqueda(e: Ejercicio, consulta: string): boolean {
+  return coincideEnTextoNormalizado(textoBuscable(e), consulta);
+}
+
+/** La misma regla para cualquier texto (lote 107: la videoteca busca en título, canal y «Qué mirar»). */
+export function coincideTexto(texto: string, consulta: string): boolean {
+  return coincideEnTextoNormalizado(normalizar(texto), consulta);
+}
+
+function coincideEnTextoNormalizado(texto: string, consulta: string): boolean {
   const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
   if (palabras.length === 0) return true;
-  const texto = textoBuscable(e);
   return palabras.every((p) => formas(p).some((f) => texto.includes(f)));
 }

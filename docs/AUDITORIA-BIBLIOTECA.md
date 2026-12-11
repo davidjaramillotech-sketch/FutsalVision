@@ -24,3 +24,25 @@ Estado de partida: `main` en `47da9bf`; solo `AGENTS.md` y `.agents/`, ajenos y 
 ## Conservado sin cambios
 
 Catálogo, ids, categorías, temas, competencias (37), rutas, recomendaciones de la sesión y el motor de reglas de carga.
+
+## Lote 107 (2026-12-10): recuento real y cambios
+
+Recontado desde el código, no desde informes anteriores:
+
+- **184 ejercicios.**
+- **40 lecciones:**
+  - por tema: ataque 10, defensa 9, movimiento 6, portero 5, técnica 4, reglas 3, transición 2 y pase 1;
+  - por nivel: principiante 9, intermedio 15, avanzado 13 y experto 3.
+- **66 recursos audiovisuales** (36 antes de este lote).
+
+| Hallazgo | Qué se hizo |
+|---|---|
+| Las lecciones no mostraban ningún vídeo, aunque sus ejercicios sí los tenían | Sección «Míralo en vídeo» derivada de la jugada y los ejercicios (38 de 40 lecciones) |
+| No había forma de descubrir los vídeos salvo con el filtro «Con vídeo» de los ejercicios | Videoteca con bloque, nivel, modalidad y buscador, enlazada a lecciones y ejercicios |
+| La lección «Portero-jugador» no enlazaba ni su jugada ni su ejercicio | Enlazados |
+| Táctica ofensiva sin vídeos de 4-0, bloqueos, portero-jugador ni estrategia; defensa sin 2-1-1, defensa del pívot ni 1 contra 1 | 30 vídeos verificados (ver `VIDEOS.md` §9) |
+| Contenido avanzado escaso | 14 recursos de nivel avanzado, entre ellos tres charlas largas de entrenadores (Zego, Gargelli y Bernat) |
+| Duplicados | No se ha encontrado ningún vídeo repetido. Varios vídeos tratan el mismo tema (por ejemplo, cuatro sobre el 4-0), pero cada uno aporta algo distinto: conceptos, tareas, cómo trabajarlo y la charla de su creador |
+
+- **Sin cambios:** catálogo, ids, categorías, persistencia y `lib/almacen.ts`.
+- **Cambio mínimo en `Leccion.tsx`:** solo dos líneas, un import y `<VideosDeLeccion />`, lejos de `Pregunta`, que es la única parte que cambian las ramas de Codex. La fusión simulada con `git merge-tree` lo confirma (ver `AUDITORIA-RAMAS.md`).

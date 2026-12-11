@@ -598,3 +598,20 @@ Cada punto que suma o resta es una **señal** con texto y **fuente**, para disti
   - Lote 92, en `asistente.ts`: la llamada a `respuestaAmpliada` (de `asistente-ampliado.ts`) al principio de `responder`, tras la seguridad; las expresiones de «jugador más», «recuperar el balón» y «perdemos la posesión»; `\bsesion` en `RE.sesion` y en `responder`; la excepción de «recuperar el balón» en `RE.carga`; `RE.despues` con «después de un partido»; «mejoro» en `RE.ejercicios`; y `GENERICAS_LECCION` al elegir la lección de «Antes, entiéndelo».
   - La lógica de los casos vive en `casos-tacticos.ts` (`equiposMencionados`, `casosDeEquipo`, `resumenDeCaso`) y la de las defensas en `defensas.ts`: la integración solo tiene que conservar estas llamadas.
 
+
+## Videoteca y vídeos en las lecciones (lote 107)
+
+- **Datos:** un solo manifiesto, `domain/videos.ts`. `domain/videoteca.ts` no copia recursos:
+  - clasifica cada vídeo por bloque y nivel (`CLASIFICACION`; los vídeos del 11+ se clasifican por regla);
+  - deriva sus relaciones: `videosDeLeccion` (jugada y ejercicios de la lección) y `leccionesDeVideo` (la inversa, simétrica);
+  - filtra (`filtrarVideos`, con el `coincideTexto` de `busqueda.ts`) y ordena (`ordenarVideos`).
+  - `tests/unit/videoteca.test.ts` exige que todo vídeo integrado tenga clasificación y que la relación sea simétrica.
+- **UI:**
+  - `components/VideoExterno.tsx → TarjetaVideo` es la tarjeta común de la ficha, la lección y la videoteca. Recibe `extra` (relaciones) y `sinConexion` (qué sigue funcionando sin red en cada pantalla).
+  - `VideosExternos` tiene la prop `donde` («ficha» o «lección»).
+  - `/biblioteca/videos` es una página estática (`vistas/Videoteca.tsx`) que tiene prioridad sobre `biblioteca/[id]`; ningún ejercicio se llama `videos`.
+  - Los filtros viven solo en memoria y se pagina de 10 en 10.
+- **Enganche en `vistas/Leccion.tsx`** (que cambian las ramas de Codex sin integrar): solo `import { VideosDeLeccion }` y `<VideosDeLeccion leccion={leccion} />` tras «Velo en la pista».
+  - Las ramas solo cambian `Pregunta`; la fusión simulada con `git merge-tree` no da conflicto (ver `AUDITORIA-RAMAS.md`).
+  - Al integrar, conservar esas dos líneas.
+- **Offline:** la página se precarga como las demás. Los vídeos nunca: el service worker solo guarda peticiones GET del mismo origen.

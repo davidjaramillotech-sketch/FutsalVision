@@ -88,3 +88,64 @@ Cada registro incluye: id, ejercicios, título en español, título original, au
 - **Criterio de la auditoría corregido:** un vídeo complementario no rebaja a «pendiente de mejorar» un ejercicio que ya se entiende con su animación.
 - **Total del manifiesto:** 36 recursos (24 insertables de YouTube y 12 enlaces a FIFA) en 45 ejercicios y 2 jugadas.
 
+
+## 9. Lote 107: videoteca, 30 vídeos nuevos y vídeos en las lecciones (2026-12-10)
+
+### Verificación
+
+- **Todo el manifiesto se volvió a comprobar el 2026-12-10.** Los 24 vídeos de YouTube que ya había respondieron oEmbed 200, `playableInEmbed: true` y estado OK. Las 12 páginas de FIFA respondieron 200. No había ningún enlace roto.
+- **Cómo se verifica cada vídeo nuevo**, con un script que no descarga nada:
+  - oEmbed: que existe, el canal y que la inserción está permitida;
+  - la página pública: que se puede insertar, su estado, su duración, la fecha de publicación y la descripción.
+- **«Qué mirar» se ha escrito a partir del título y de la descripción del autor** (capítulos incluidos). Las imágenes no las ha revisado nadie del proyecto. Todos tienen correspondencia «tema»: tratan la idea, no son la demostración del ejercicio.
+
+### 30 vídeos integrados
+
+Todos son de YouTube, insertables y con conexión. Están en español salvo uno en inglés.
+
+| Bloque | Vídeos (canal) |
+|---|---|
+| Táctica ofensiva | Sistema 4-0: conceptos; Sistema 4-0: tres tareas; El 3-1 y el pívot; Fases del ataque; Bloqueo: tipos y gestos; Dos ejercicios de bloqueo; Jugar con pívot: tres tareas; Ataque 5 contra 4 con portero-jugador; Tercer hombre; Segundo palo: tres ejercicios (La casa del entrenador) · Sistemas 4-0 y 3-1; Saque de banda «aparición en banda» (Futsal Training) · Dualidades: paralela, pared, diagonal y pívot (Damian Castells) · El 4-0 explicado por Zego; Toma de decisiones, ponencia de Lluís Bernat (Carlos Cabezas Futsal) · El pívot protege el balón de espaldas, en inglés (James Moore) |
+| Táctica defensiva | Cómo defender el 4-0; Defensa 2-1-1 (en Y); Transiciones y repliegues; Dos tareas de 1 contra 1; Siete pautas para defender el 1 contra 1 (La casa del entrenador) · Defensa individual: pros y contras (Jorge Palos) · La defensa del pívot, charla de Sergio Gargelli (Carlos Cabezas Futsal) |
+| Técnica individual | Control orientado: recibir y percibir; Dos tareas de control orientado; Dominar el 1 contra 1; Dos ejercicios de conducción (La casa del entrenador) · Técnica analítica de conducción (Futsal Training) · Proteger el balón con el cuerpo (Futsalife Tv) |
+| Porteros | Fundamentos: la cruz (Análisis Portero Futsal) |
+
+### Descartados y por qué
+
+| Candidato | Motivo |
+|---|---|
+| «Cómo entrenar la defensa en zona» (Acadef Fútbol) | No consta que sea fútbol sala; podría ser fútbol 11 |
+| «Selección Española: perfil, control orientado y pase» (Toplidercoach) | No consta que sea fútbol sala y la descripción promociona una aplicación |
+| «Aprende a conducir pisando hacia atrás» (Fútbol 3M) | Canal de fútbol 11 |
+| «Great futsal technique pivot: shielding» (Sergio Gargelli) | Recopilación de jugadas de partidos de terceros: derechos dudosos |
+| Jugada de banda de 6 s (Jose Antonio Valle) | Sin explicación |
+| «Sergio Mullor: la finalización en el fútbol sala» | El vídeo ya no existe (oEmbed 404) |
+| Otros sobre 4-0, 5 contra 4, pívot o defensa individual | Repetían un tema ya cubierto por un vídeo mejor documentado |
+
+### Integración (sin duplicar datos)
+
+- **Vídeos en las lecciones** (`videoteca.ts → videosDeLeccion`): salen de la jugada y de los ejercicios de cada lección, sin otra lista que mantener. Se muestran hasta 3 en la sección «Míralo en vídeo».
+  - Ahora tienen vídeo 38 de las 40 lecciones. Antes no lo mostraba ninguna, porque la lección no tenía esa sección.
+  - Quedan sin vídeo «Pasa a la pierna que toca» y «Gestionar el final», que es de reglamento.
+- **Videoteca** (`/biblioteca/videos`):
+  - Reúne todos los recursos, del más sencillo al más avanzado y, a igual nivel, del más corto al más largo.
+  - Filtros: bloque (técnica, ataque, defensa, porteros y físico), nivel (iniciación, intermedio y avanzado), dónde se ve (en la app o en la web del autor) y buscador sin acentos.
+  - Cada tarjeta enlaza hasta 2 lecciones y 3 ejercicios relacionados.
+  - Se pagina de 10 en 10, para que el móvil no cargue 66 tarjetas de golpe.
+  - Se accede desde la biblioteca y desde Academia.
+- **Corrección de contenido:** la lección «Portero-jugador» no llevaba a su jugada ni a su ejercicio, aunque los dos existían. Ahora tiene `escenaId: "portero-jugador-5v4"` y `jue-portero-jugador`.
+- **Tarjeta compartida** (`TarjetaVideo`): la ficha, la lección y la videoteca usan la misma, y el aviso sin conexión dice qué sigue funcionando en cada pantalla.
+
+### Offline
+
+- La pantalla de la videoteca se precarga con el resto de la app y funciona sin red: se puede buscar y leer qué enseña cada vídeo, y avisa de que no se puede ver.
+- Los vídeos no se guardan nunca en el dispositivo y el service worker no los toca. No hay vídeos propios ni con licencia de descarga: la sección de vídeos propios de arriba sigue siendo una propuesta.
+
+### Totales
+
+- 66 recursos: 54 insertables de YouTube y 12 enlaces a FIFA.
+- Por bloque: técnica 15, ataque 19, defensa 12, porteros 10 y físico 10.
+- Por nivel: iniciación 24, intermedio 28 y avanzado 14.
+- Ejercicios con vídeo: 79 de 184 (42,9 %); antes, 45 (24,5 %).
+- Auditoría audiovisual: clase 1, de 23 a 22; clase 2, de 53 a 45.
+  - La clase 1 apenas baja porque son gestos corporales (caídas del portero, Copenhague, movilidad) para los que no se ha encontrado una fuente fiable de fútbol sala.

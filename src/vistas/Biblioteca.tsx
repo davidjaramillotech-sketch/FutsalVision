@@ -43,7 +43,7 @@ type FiltroModalidad = Modalidad | "";
 
 const POR_PAGINA = 12;
 
-const CHIP =
+export const CHIP =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-borde-control bg-linea px-4 peer-checked:border-seleccion peer-checked:bg-seleccion peer-checked:font-semibold peer-checked:text-sobre-seleccion peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco";
 
 /**
@@ -106,6 +106,11 @@ function Listado({ habituales, personal }: { habituales: Participantes; personal
 
   return (
     <Pagina titulo="Biblioteca de ejercicios" ancho="amplio" entrada="Busca, elige un fundamento y di con quién entrenas.">
+      <p className="mb-4">
+        <Link href="/biblioteca/videos" className="font-semibold text-enlace underline underline-offset-4">
+          Videoteca: todos los vídeos por bloque y nivel
+        </Link>
+      </p>
       <label className="flex min-h-13 items-center gap-3 rounded-full border-2 border-trazo/80 bg-barra px-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-foco">
         <IconoBuscar className="shrink-0 text-grada-suave" />
         <span className="sr-only">Buscar</span>

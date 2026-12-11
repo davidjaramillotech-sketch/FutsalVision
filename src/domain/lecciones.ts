@@ -1277,7 +1277,9 @@ export const LECCIONES: readonly Leccion[] = [
       "Tirar sin que nadie quede preparado para replegar.",
       "Usarlo sin haberlo entrenado.",
     ],
-    ejercicios: ["jue-4v3-superioridad", "por-pies-pared"],
+    // Lote 107: la lección no llevaba a su propia jugada ni a su ejercicio, que ya existían.
+    escenaId: "portero-jugador-5v4",
+    ejercicios: ["jue-portero-jugador", "jue-4v3-superioridad", "por-pies-pared"],
     pregunta: {
       enunciado: "¿Cuál es el mayor riesgo del portero-jugador?",
       opciones: [

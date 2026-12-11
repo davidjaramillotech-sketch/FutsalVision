@@ -2,7 +2,7 @@
 
 Generado con `src/domain/guion-grabacion.ts` a partir de las fichas. Para regenerarlo: `REGENERAR_INFORME=1 npx vitest run tests/unit/guion-grabacion.test.ts`.
 
-Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
+Son los 22 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
 
 **Formato propuesto:** clips de 20 a 45 s, en horizontal y vertical, con buena luz y el cuerpo entero en el plano; MP4 (H.264 y AAC) de menos de 8 MB, con subtítulos `.vtt`. Se validan con `check_media.py`.
 
@@ -293,28 +293,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 16. La cruz: tapar el tiro cercano (`por-cruz`)
-
-**Tomas**
-
-- Frontal, a la altura del lanzador: lo que ve quien tira (manos, cuerpo grande, hueco que queda).
-- Lateral, a ras de suelo: cómo se apoya y cae de lado sin golpear el codo ni la rodilla.
-- La misma acción a velocidad normal y repetida despacio.
-
-**Errores que mostrar («así no», sin riesgo)**
-
-- Bajar antes del golpeo: el atacante lo ve y cambia de lado.
-- Girar la cara o el tronco.
-- Dejar hueco entre las piernas.
-- Echar el tronco muy adelante o atrás.
-
-**Más fácil:** Lanzamiento con la mano, avisando el lado.
-
-**Más difícil:** El compañero elige el lado sin avisar y hace una finta antes.
-
-**Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
-
-## 17. Del primer palo al segundo en el pase cruzado (`por-segundo-palo-pase`)
+## 16. Del primer palo al segundo en el pase cruzado (`por-segundo-palo-pase`)
 
 **Tomas**
 
@@ -333,7 +312,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 18. Calentamiento neuromuscular de 10 minutos (`fis-calentamiento-neuromuscular`)
+## 17. Calentamiento neuromuscular de 10 minutos (`fis-calentamiento-neuromuscular`)
 
 **Tomas**
 
@@ -353,7 +332,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 19. Resistir la rotación con banda elástica (`fis-estabilidad-antirrotacion-banda`)
+## 18. Resistir la rotación con banda elástica (`fis-estabilidad-antirrotacion-banda`)
 
 **Tomas**
 
@@ -373,7 +352,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 20. Aductores en plancha lateral (Copenhague corto) (`fis-prevencion-aductores`)
+## 19. Aductores en plancha lateral (Copenhague corto) (`fis-prevencion-aductores`)
 
 **Tomas**
 
@@ -392,7 +371,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 21. Saltos y aterrizajes (`fue-saltos`)
+## 20. Saltos y aterrizajes (`fue-saltos`)
 
 **Tomas**
 
@@ -411,7 +390,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 22. Apertura en X: llegar abajo con la pierna (`por-apertura-x`)
+## 21. Apertura en X: llegar abajo con la pierna (`por-apertura-x`)
 
 **Tomas**
 
@@ -432,7 +411,7 @@ Son los 23 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 23. Parar y volver a colocarte (`por-segundo-balon`)
+## 22. Parar y volver a colocarte (`por-segundo-balon`)
 
 **Tomas**
 

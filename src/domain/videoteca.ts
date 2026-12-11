@@ -1,0 +1,173 @@
+/**
+ * Videoteca (lote 107): el mismo manifiesto de `videos.ts`, ordenado para descubrirlo desde la biblioteca y desde las
+ * lecciones. No añade recursos ni copia datos: clasifica cada vídeo por bloque y nivel y deriva sus relaciones con
+ * lecciones y ejercicios a partir de las que ya existen (los ejercicios y las jugadas que acompaña cada vídeo).
+ */
+import { coincideTexto } from "./busqueda";
+import { LECCIONES, type Leccion } from "./lecciones";
+import { VIDEOS, type ModalidadVideo, type RecursoVideo } from "./videos";
+
+export type BloqueVideo = "tecnica" | "ataque" | "defensa" | "portero" | "fisico";
+export type NivelVideo = "iniciacion" | "intermedio" | "avanzado";
+
+export const BLOQUES_VIDEO: readonly { id: BloqueVideo; nombre: string }[] = [
+  { id: "tecnica", nombre: "Técnica individual" },
+  { id: "ataque", nombre: "Táctica ofensiva" },
+  { id: "defensa", nombre: "Táctica defensiva" },
+  { id: "portero", nombre: "Porteros" },
+  { id: "fisico", nombre: "Preparación física" },
+];
+
+export const NOMBRE_NIVEL_VIDEO: Record<NivelVideo, string> = {
+  iniciacion: "Iniciación",
+  intermedio: "Intermedio",
+  avanzado: "Avanzado",
+};
+
+/**
+ * Bloque y nivel de cada vídeo. «Avanzado» reúne la formación para quien ya domina lo básico: sistemas completos,
+ * charlas largas de entrenadores y análisis. Lo vigila `tests/unit/videoteca.test.ts`: ningún vídeo sin clasificar.
+ */
+const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> = {
+  // Técnica individual
+  "yt-8X5j57YHPSw": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-I2AZq3zbs5U": { bloque: "tecnica", nivel: "intermedio" },
+  "yt-h88qrSc-M-Y": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-PuG-Ffhc-yM": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-QpLZ2VbBN0o": { bloque: "tecnica", nivel: "iniciacion" },
+  "ftc-control-under-pressure": { bloque: "tecnica", nivel: "iniciacion" },
+  "ftc-dribbling-to-beat-an-opponent": { bloque: "tecnica", nivel: "intermedio" },
+  "ftc-passing-to-progress-play": { bloque: "tecnica", nivel: "intermedio" },
+  "ftc-shooting-in-tight-spaces": { bloque: "tecnica", nivel: "intermedio" },
+  "yt-WlywDwvx6QI": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-Fuddt_xH-7w": { bloque: "tecnica", nivel: "intermedio" },
+  "yt-n2_mRDOcILQ": { bloque: "tecnica", nivel: "intermedio" },
+  "yt-sHHFagXQVsI": { bloque: "ataque", nivel: "intermedio" },
+  "yt-aLcjjjcsOUk": { bloque: "ataque", nivel: "avanzado" },
+  "yt-1g4MOpuOOBc": { bloque: "defensa", nivel: "iniciacion" },
+  "yt-6qCnGP7pHAI": { bloque: "defensa", nivel: "iniciacion" },
+  "yt-qrL4luxCsdA": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-jARlTstYBfs": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-f8Hlsn29LUY": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-DKWMASQzgkM": { bloque: "ataque", nivel: "intermedio" },
+  "yt-9v55Hj7ZGow": { bloque: "ataque", nivel: "intermedio" },
+  // Táctica ofensiva
+  "yt-IakY8aoNjWc": { bloque: "ataque", nivel: "intermedio" },
+  "yt-CTpRbKZD2Fc": { bloque: "ataque", nivel: "iniciacion" },
+  "yt-rqh5a1g360s": { bloque: "ataque", nivel: "iniciacion" },
+  "yt-2CHvC-SobAI": { bloque: "ataque", nivel: "intermedio" },
+  "yt-Fm0g_NhTl_8": { bloque: "ataque", nivel: "intermedio" },
+  "yt-dkMhF1h_2so": { bloque: "ataque", nivel: "intermedio" },
+  "yt-cAuaptIpn5U": { bloque: "ataque", nivel: "intermedio" },
+  "yt-4_DEqdkRyBU": { bloque: "ataque", nivel: "intermedio" },
+  "yt-_lMLsPmJK8I": { bloque: "ataque", nivel: "avanzado" },
+  "yt-wUsc-6OzD_s": { bloque: "ataque", nivel: "avanzado" },
+  "yt-ol6fL3E1ePY": { bloque: "ataque", nivel: "avanzado" },
+  "yt-4TJWi3H28-E": { bloque: "ataque", nivel: "avanzado" },
+  "yt-GFUKYkf0qOs": { bloque: "ataque", nivel: "avanzado" },
+  "ftc-3-1-system-role-of-the-pivot": { bloque: "ataque", nivel: "intermedio" },
+  "ftc-1-3-system-space-and-verticality": { bloque: "ataque", nivel: "avanzado" },
+  // Táctica defensiva
+  "yt-g4DSicux4jA": { bloque: "defensa", nivel: "intermedio" },
+  "yt-7A6gm2_IQxQ": { bloque: "defensa", nivel: "intermedio" },
+  "yt-iknsNTGAy7g": { bloque: "defensa", nivel: "iniciacion" },
+  "yt-IpYqshZO7pU": { bloque: "defensa", nivel: "intermedio" },
+  "yt-QX-BD29oo0U": { bloque: "defensa", nivel: "intermedio" },
+  "yt-5t2aouhu5LI": { bloque: "defensa", nivel: "intermedio" },
+  "yt-ImgBM-YKtVQ": { bloque: "defensa", nivel: "avanzado" },
+  "yt-G6nv_P2iEFI": { bloque: "defensa", nivel: "avanzado" },
+  "yt-uNHRTGGDuu0": { bloque: "defensa", nivel: "avanzado" },
+  "yt-mmGUQazSNkU": { bloque: "defensa", nivel: "avanzado" },
+  // Porteros
+  "ftc-goalkeeper-techniques": { bloque: "portero", nivel: "iniciacion" },
+  "yt-4fHDFZrqnn4": { bloque: "portero", nivel: "intermedio" },
+  "yt-3tnBwiZ41vg": { bloque: "portero", nivel: "intermedio" },
+  "yt-go_AoQ8eADk": { bloque: "portero", nivel: "intermedio" },
+  "yt-45AQkdPB6n4": { bloque: "portero", nivel: "intermedio" },
+  "ftc-saving-frontal-shots": { bloque: "portero", nivel: "intermedio" },
+  "ftc-blocking-and-continuing-play": { bloque: "portero", nivel: "intermedio" },
+  "ftc-defending-the-edge-of-the-penalty-area": { bloque: "portero", nivel: "avanzado" },
+  "ftc-defending-from-the-goal-line": { bloque: "portero", nivel: "avanzado" },
+  "ftc-defending-mid-range-shots": { bloque: "portero", nivel: "avanzado" },
+  // Preparación física
+  "yt-OtsdH11G5gw": { bloque: "fisico", nivel: "intermedio" },
+};
+
+/** Los vídeos del programa «11+» de FIFA: prevención, siempre de iniciación (es un calentamiento para todos). */
+function esOnceMas(v: RecursoVideo): boolean {
+  return v.canal === "FIFA" && v.tituloOriginal.startsWith('The "11+" Warm-up');
+}
+
+export function clasificacionDe(v: RecursoVideo): { bloque: BloqueVideo; nivel: NivelVideo } | undefined {
+  if (esOnceMas(v)) return { bloque: "fisico", nivel: "iniciacion" };
+  return CLASIFICACION[v.id];
+}
+
+/** Los vídeos que se pueden mostrar: los integrados. */
+export function videosIntegrados(): RecursoVideo[] {
+  return VIDEOS.filter((v) => v.estado === "integrado");
+}
+
+function sinRepetir(lista: RecursoVideo[]): RecursoVideo[] {
+  const vistos = new Set<string>();
+  return lista.filter((v) => (vistos.has(v.id) ? false : (vistos.add(v.id), true)));
+}
+
+/**
+ * Vídeos de una lección: primero los de su jugada (si tiene `escenaId`), después los de sus ejercicios, sin repetir.
+ * Así una lección enseña los mismos vídeos que el usuario verá al practicarla, sin otra lista que mantener.
+ */
+export function videosDeLeccion(l: Pick<Leccion, "escenaId" | "ejercicios">, max = 4): RecursoVideo[] {
+  const integrados = videosIntegrados();
+  const deJugada = l.escenaId ? integrados.filter((v) => (v.jugadas ?? []).includes(l.escenaId!)) : [];
+  const deEjercicios = l.ejercicios.flatMap((id) => integrados.filter((v) => v.ejercicios.includes(id)));
+  return sinRepetir([...deJugada, ...deEjercicios]).slice(0, max);
+}
+
+/** Lecciones que estudian lo mismo que el vídeo: comparten un ejercicio o su jugada. */
+export function leccionesDeVideo(v: RecursoVideo): Leccion[] {
+  const jugadas = new Set(v.jugadas ?? []);
+  return LECCIONES.filter((l) => (l.escenaId && jugadas.has(l.escenaId)) || l.ejercicios.some((e) => v.ejercicios.includes(e)));
+}
+
+export interface FiltroVideos {
+  texto?: string;
+  bloque?: BloqueVideo | "";
+  nivel?: NivelVideo | "";
+  /** `insercion`: se ve dentro de la app; `enlace`: se abre en la web del autor. */
+  modalidad?: ModalidadVideo | "";
+  idioma?: RecursoVideo["idioma"] | "";
+}
+
+export function filtrarVideos(lista: readonly RecursoVideo[], f: FiltroVideos): RecursoVideo[] {
+  return lista.filter((v) => {
+    const c = clasificacionDe(v);
+    if (f.bloque && c?.bloque !== f.bloque) return false;
+    if (f.nivel && c?.nivel !== f.nivel) return false;
+    if (f.modalidad && v.modalidad !== f.modalidad) return false;
+    if (f.idioma && v.idioma !== f.idioma) return false;
+    const texto = f.texto?.trim();
+    return !texto || coincideTexto([v.titulo, v.tituloOriginal, v.canal, v.queVer].join(" "), texto);
+  });
+}
+
+const ORDEN_NIVEL: Record<NivelVideo, number> = { iniciacion: 0, intermedio: 1, avanzado: 2 };
+
+/** Del más sencillo al más avanzado y, a igual nivel, los más cortos primero (más fáciles de ver en el móvil). */
+export function ordenarVideos(lista: readonly RecursoVideo[]): RecursoVideo[] {
+  return [...lista].sort((a, b) => {
+    const na = ORDEN_NIVEL[clasificacionDe(a)?.nivel ?? "avanzado"];
+    const nb = ORDEN_NIVEL[clasificacionDe(b)?.nivel ?? "avanzado"];
+    return na - nb || (a.duracionSegundos ?? Infinity) - (b.duracionSegundos ?? Infinity);
+  });
+}
+
+/** Recuento por bloque, para los chips del filtro. */
+export function recuentoPorBloque(lista: readonly RecursoVideo[]): Record<BloqueVideo, number> {
+  const r = Object.fromEntries(BLOQUES_VIDEO.map((b) => [b.id, 0])) as Record<BloqueVideo, number>;
+  for (const v of lista) {
+    const c = clasificacionDe(v);
+    if (c) r[c.bloque]++;
+  }
+  return r;
+}

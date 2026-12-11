@@ -13,6 +13,7 @@ import {
 } from "@/domain/fundamentos";
 import { SESIONES_MENTE } from "@/domain/mente";
 import { TEMAS } from "@/domain/taxonomia";
+import { videosIntegrados } from "@/domain/videoteca";
 import { enlaceTema } from "@/vistas/Areas";
 
 /**
@@ -36,6 +37,7 @@ export function VistaAcademia() {
     { href: "/conceptos", titulo: "Conceptos", texto: `${CONCEPTOS.length} conceptos: reglas, posiciones y táctica`, Icono: IconoConceptos },
     { href: "/cancha", titulo: "Cancha y táctica", texto: `${ESCENAS.length} jugadas animadas sobre la cancha`, Icono: IconoCancha },
     { href: "/biblioteca", titulo: "Biblioteca", texto: `Los ${EJERCICIOS.length} ejercicios, con filtros`, Icono: IconoBiblioteca },
+    { href: "/biblioteca/videos", titulo: "Videoteca", texto: `${videosIntegrados().length} vídeos por bloque y nivel, unidos a lecciones y ejercicios`, Icono: IconoBiblioteca },
     { href: "/mente", titulo: "Mente y Flow", texto: `${SESIONES_MENTE.length} prácticas guiadas y podcasts con guion`, Icono: IconoMente },
     { href: "/calentamiento", titulo: "Calentamiento", texto: "Rutinas de 5 a 20 minutos antes de entrenar o jugar", Icono: IconoCalentamiento },
     { href: "/recuperacion", titulo: "Recuperación", texto: "Rutinas de 5 a 20 minutos y movilidad por zonas", Icono: IconoRecuperacion },
