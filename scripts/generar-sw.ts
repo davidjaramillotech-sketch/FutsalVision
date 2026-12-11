@@ -26,7 +26,8 @@ export function activosDeBuild(archivosDeStatic: string[]): string[] {
   return archivosDeStatic
     .map((f) => f.replaceAll("\\", "/"))
     .filter((f) => !f.endsWith(".map"))
-    .map((f) => `/_next/static/${f}`);
+    // Los nombres de archivo (p. ej. [id]) deben coincidir con la URL que pide el navegador.
+    .map((f) => `/_next/static/${f.split("/").map(encodeURIComponent).join("/")}`);
 }
 
 export function construirSw(plantilla: string, datos: { id: string; rutas: string[]; assets: string[] }): string {

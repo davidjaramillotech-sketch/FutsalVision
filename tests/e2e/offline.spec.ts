@@ -196,11 +196,11 @@ test("sin conexión no hay errores de página ni recursos esenciales perdidos", 
  * comprobación, y escribir en public/sw.js afectaría a las demás pruebas que corren a la vez. Al ser otro
  * origen (otro puerto), tiene sus propios service worker y cachés.
  */
-async function proxyConVersionNueva(idNuevo: string) {
+async function proxyConVersionNueva(baseURL: string, idNuevo: string) {
   let nueva = false;
   const servidor = createServer(async (req, res) => {
     try {
-      const respuesta = await fetch(`http://localhost:3100${req.url}`, { headers: { accept: String(req.headers.accept ?? "*/*") } });
+      const respuesta = await fetch(new URL(req.url ?? "/", baseURL), { headers: { accept: String(req.headers.accept ?? "*/*") } });
       let cuerpo = Buffer.from(await respuesta.arrayBuffer());
       if (nueva && req.url === "/sw.js") cuerpo = Buffer.from(cuerpo.toString("utf8").replace(/fv-[A-Za-z0-9_-]+"/, `fv-${idNuevo}"`));
       const cabeceras: Record<string, string> = {};
@@ -216,10 +216,11 @@ async function proxyConVersionNueva(idNuevo: string) {
   return { origen: `http://localhost:${port}`, publicar: () => { nueva = true; }, cerrar: () => new Promise<void>((ok) => servidor.close(() => ok())) };
 }
 
-test("una versión nueva se instala en segundo plano, avisa y solo se activa al pulsar Actualizar (sin perder la sesión en curso)", async ({ page }) => {
+test("una versión nueva se instala en segundo plano, avisa y solo se activa al pulsar Actualizar (sin perder la sesión en curso)", async ({ page, baseURL }) => {
   test.setTimeout(90_000);
+  if (!baseURL) throw new Error("La prueba requiere la dirección base de Playwright.");
   const id = readFileSync(".next/BUILD_ID", "utf8").trim();
-  const proxy = await proxyConVersionNueva("nueva");
+  const proxy = await proxyConVersionNueva(baseURL, "nueva");
   try {
     await sembrar(page);
     await page.goto(`${proxy.origen}/entrenar`);
