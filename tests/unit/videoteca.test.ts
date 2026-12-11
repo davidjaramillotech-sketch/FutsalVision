@@ -62,15 +62,21 @@ describe("videoteca (lote 107)", () => {
     expect(filtrarVideos(todos, { texto: "palabra-que-no-existe" })).toEqual([]);
   });
 
-  it("ordena de iniciación a avanzado y, a igual nivel, del más corto al más largo", () => {
+  it("ordena de iniciación a avanzado; a igual nivel, por bloque y, dentro del bloque, del más corto al más largo", () => {
     const orden = ordenarVideos(videosIntegrados());
     const rango = { iniciacion: 0, intermedio: 1, avanzado: 2 } as const;
+    const bloque = Object.fromEntries(BLOQUES_VIDEO.map((b, i) => [b.id, i]));
     for (let i = 1; i < orden.length; i++) {
       const a = clasificacionDe(orden[i - 1])!;
       const b = clasificacionDe(orden[i])!;
       expect(rango[a.nivel]).toBeLessThanOrEqual(rango[b.nivel]);
-      if (a.nivel === b.nivel) expect(orden[i - 1].duracionSegundos ?? Infinity).toBeLessThanOrEqual(orden[i].duracionSegundos ?? Infinity);
+      if (a.nivel !== b.nivel) continue;
+      expect(bloque[a.bloque]).toBeLessThanOrEqual(bloque[b.bloque]);
+      if (a.bloque === b.bloque) expect(orden[i - 1].duracionSegundos ?? Infinity).toBeLessThanOrEqual(orden[i].duracionSegundos ?? Infinity);
     }
+    // La primera página (10 tarjetas) no son solo las partes del calentamiento «11+»: empieza por la técnica.
+    expect(clasificacionDe(orden[0])!.bloque).toBe("tecnica");
+    expect(orden.slice(0, 10).filter((v) => clasificacionDe(v)!.bloque === "fisico").length).toBeLessThan(5);
   });
 
   it("lote 107: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {

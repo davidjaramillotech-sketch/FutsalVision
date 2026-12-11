@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EtiquetaGrupo, IconoFundamento, TarjetaEjercicio, TarjetaFundamento } from "@/components/Deporte";
-import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoCalentamiento, IconoRecuperacion, IconoRutas } from "@/components/Iconos";
+import { IconoBiblioteca, IconoCancha, IconoConceptos, IconoLecciones, IconoMente, IconoCalentamiento, IconoPlay, IconoRecuperacion, IconoRutas } from "@/components/Iconos";
 import { MapaCompetencias } from "@/components/MapaCompetencias";
 import { EnlaceBoton, EstadoVacio, Pagina, Seccion } from "@/components/ui";
 import { CONCEPTOS } from "@/domain/conceptos";
@@ -37,7 +37,7 @@ export function VistaAcademia() {
     { href: "/conceptos", titulo: "Conceptos", texto: `${CONCEPTOS.length} conceptos: reglas, posiciones y táctica`, Icono: IconoConceptos },
     { href: "/cancha", titulo: "Cancha y táctica", texto: `${ESCENAS.length} jugadas animadas sobre la cancha`, Icono: IconoCancha },
     { href: "/biblioteca", titulo: "Biblioteca", texto: `Los ${EJERCICIOS.length} ejercicios, con filtros`, Icono: IconoBiblioteca },
-    { href: "/biblioteca/videos", titulo: "Videoteca", texto: `${videosIntegrados().length} vídeos por bloque y nivel, unidos a lecciones y ejercicios`, Icono: IconoBiblioteca },
+    { href: "/biblioteca/videos", titulo: "Videoteca", texto: `${videosIntegrados().length} vídeos por bloque y nivel, unidos a lecciones y ejercicios`, Icono: IconoPlay },
     { href: "/mente", titulo: "Mente y Flow", texto: `${SESIONES_MENTE.length} prácticas guiadas y podcasts con guion`, Icono: IconoMente },
     { href: "/calentamiento", titulo: "Calentamiento", texto: "Rutinas de 5 a 20 minutos antes de entrenar o jugar", Icono: IconoCalentamiento },
     { href: "/recuperacion", titulo: "Recuperación", texto: "Rutinas de 5 a 20 minutos y movilidad por zonas", Icono: IconoRecuperacion },

@@ -86,7 +86,7 @@ Cada registro incluye: id, ejercicios, título en español, título original, au
 - **Descartada:** «4-0 system: creating space in behind» (S32): la página no tiene ningún módulo de vídeo detectable.
 - **Reutilización:** el registro admite `jugadas` además de `ejercicios`. La sesión del 3-1 aparece en las jugadas «Pívot: proteger, girar y tirar» y «3-1: circular, pívot y llegada» de la cancha, con la misma tarjeta y los mismos datos de procedencia (`videosDeJugada`).
 - **Criterio de la auditoría corregido:** un vídeo complementario no rebaja a «pendiente de mejorar» un ejercicio que ya se entiende con su animación.
-- **Total del manifiesto:** 36 recursos (24 insertables de YouTube y 12 enlaces a FIFA) en 45 ejercicios y 2 jugadas.
+- **Total del manifiesto al cerrar el lote 99:** 36 recursos (24 insertables de YouTube y 12 enlaces a FIFA) en 45 ejercicios y 2 jugadas. El total actual está en el §9.
 
 
 ## 9. Lote 107: videoteca, 30 vídeos nuevos y vídeos en las lecciones (2026-12-10)
@@ -128,7 +128,7 @@ Todos son de YouTube, insertables y con conexión. Están en español salvo uno 
   - Ahora tienen vídeo 38 de las 40 lecciones. Antes no lo mostraba ninguna, porque la lección no tenía esa sección.
   - Quedan sin vídeo «Pasa a la pierna que toca» y «Gestionar el final», que es de reglamento.
 - **Videoteca** (`/biblioteca/videos`):
-  - Reúne todos los recursos, del más sencillo al más avanzado y, a igual nivel, del más corto al más largo.
+  - Reúne todos los recursos, del más sencillo al más avanzado; a igual nivel, por bloque (técnica, ataque, defensa, porteros y físico) y, dentro del bloque, del más corto al más largo. La revisión visual del cierre mostró que, ordenando solo por duración, 9 de las 10 primeras tarjetas eran partes del calentamiento «11+» en inglés.
   - Filtros: bloque (técnica, ataque, defensa, porteros y físico), nivel (iniciación, intermedio y avanzado), dónde se ve (en la app o en la web del autor) y buscador sin acentos.
   - Cada tarjeta enlaza hasta 2 lecciones y 3 ejercicios relacionados.
   - Se pagina de 10 en 10, para que el móvil no cargue 66 tarjetas de golpe.
@@ -148,4 +148,23 @@ Todos son de YouTube, insertables y con conexión. Están en español salvo uno 
 - Por nivel: iniciación 24, intermedio 28 y avanzado 14.
 - Ejercicios con vídeo: 79 de 184 (42,9 %); antes, 45 (24,5 %).
 - Auditoría audiovisual: clase 1, de 23 a 22; clase 2, de 53 a 45.
+  - Son los valores que genera `auditoria-audiovisual.ts`; las tres tablas de `AUDITORIA-AUDIOVISUAL.md` (resumen, cobertura por categoría y los 184 ejercicios) suman lo mismo. La clase 2 cuenta los ejercicios a los que falta el vídeo muy recomendable (45). Otros 20 que también lo necesitan ya tienen un vídeo relacionado y están en la clase 4: en total, 65 ejercicios necesitan ese vídeo.
   - La clase 1 apenas baja porque son gestos corporales (caídas del portero, Copenhague, movilidad) para los que no se ha encontrado una fuente fiable de fútbol sala.
+
+### Cierre técnico (2026-12-11)
+
+- **Recuentos comprobados contra el código:**
+  - 66 recursos integrados (54 insertables y 12 enlaces), con ids y URL únicos;
+  - por bloque: 15, 19, 12, 10 y 10; por nivel: 24, 28 y 14;
+  - 79 de 184 ejercicios y 38 de 40 lecciones con vídeo;
+  - clase 1: 22; clase 2: 45.
+- **Relaciones:**
+  - todos los vídeos de una lección salen de su jugada o de sus ejercicios, y la relación es simétrica;
+  - ningún enlace apunta a un ejercicio o una jugada que no exista;
+  - los filtros de bloque, nivel y modalidad suman siempre 66.
+- **Revisión visual real** (navegador, 390 y 1280 px, build de producción): videoteca, lección con varios vídeos, lección «Portero-jugador», biblioteca y Academia, con red y sin ella. Cambios:
+  - Orden de la videoteca: ahora también por bloque (ver arriba).
+  - Una tarjeta sola usaba el plural («No son… úsalos… Necesitan»). Ahora usa el singular, en la ficha y en la lección.
+  - El aviso sin conexión prometía «la demostración de la ficha» o «la animación de la lección», y algunas fichas y lecciones no la tienen. Ahora dice «La explicación de la ficha/lección sí».
+  - Texto de ayuda del buscador más corto: se cortaba a 390 px.
+  - Videoteca tiene en Academia su propio icono (reproducir), en lugar del de la biblioteca.

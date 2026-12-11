@@ -42,15 +42,9 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-WlywDwvx6QI": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-Fuddt_xH-7w": { bloque: "tecnica", nivel: "intermedio" },
   "yt-n2_mRDOcILQ": { bloque: "tecnica", nivel: "intermedio" },
-  "yt-sHHFagXQVsI": { bloque: "ataque", nivel: "intermedio" },
-  "yt-aLcjjjcsOUk": { bloque: "ataque", nivel: "avanzado" },
-  "yt-1g4MOpuOOBc": { bloque: "defensa", nivel: "iniciacion" },
-  "yt-6qCnGP7pHAI": { bloque: "defensa", nivel: "iniciacion" },
   "yt-qrL4luxCsdA": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-jARlTstYBfs": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-f8Hlsn29LUY": { bloque: "tecnica", nivel: "iniciacion" },
-  "yt-DKWMASQzgkM": { bloque: "ataque", nivel: "intermedio" },
-  "yt-9v55Hj7ZGow": { bloque: "ataque", nivel: "intermedio" },
   // Táctica ofensiva
   "yt-IakY8aoNjWc": { bloque: "ataque", nivel: "intermedio" },
   "yt-CTpRbKZD2Fc": { bloque: "ataque", nivel: "iniciacion" },
@@ -67,6 +61,10 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-GFUKYkf0qOs": { bloque: "ataque", nivel: "avanzado" },
   "ftc-3-1-system-role-of-the-pivot": { bloque: "ataque", nivel: "intermedio" },
   "ftc-1-3-system-space-and-verticality": { bloque: "ataque", nivel: "avanzado" },
+  "yt-sHHFagXQVsI": { bloque: "ataque", nivel: "intermedio" },
+  "yt-aLcjjjcsOUk": { bloque: "ataque", nivel: "avanzado" },
+  "yt-DKWMASQzgkM": { bloque: "ataque", nivel: "intermedio" },
+  "yt-9v55Hj7ZGow": { bloque: "ataque", nivel: "intermedio" },
   // Táctica defensiva
   "yt-g4DSicux4jA": { bloque: "defensa", nivel: "intermedio" },
   "yt-7A6gm2_IQxQ": { bloque: "defensa", nivel: "intermedio" },
@@ -78,6 +76,8 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-G6nv_P2iEFI": { bloque: "defensa", nivel: "avanzado" },
   "yt-uNHRTGGDuu0": { bloque: "defensa", nivel: "avanzado" },
   "yt-mmGUQazSNkU": { bloque: "defensa", nivel: "avanzado" },
+  "yt-1g4MOpuOOBc": { bloque: "defensa", nivel: "iniciacion" },
+  "yt-6qCnGP7pHAI": { bloque: "defensa", nivel: "iniciacion" },
   // Porteros
   "ftc-goalkeeper-techniques": { bloque: "portero", nivel: "iniciacion" },
   "yt-4fHDFZrqnn4": { bloque: "portero", nivel: "intermedio" },
@@ -153,12 +153,22 @@ export function filtrarVideos(lista: readonly RecursoVideo[], f: FiltroVideos): 
 
 const ORDEN_NIVEL: Record<NivelVideo, number> = { iniciacion: 0, intermedio: 1, avanzado: 2 };
 
-/** Del más sencillo al más avanzado y, a igual nivel, los más cortos primero (más fáciles de ver en el móvil). */
+const ORDEN_BLOQUE = Object.fromEntries(BLOQUES_VIDEO.map((b, i) => [b.id, i])) as Record<BloqueVideo, number>;
+
+/**
+ * Del más sencillo al más avanzado; a igual nivel, por bloque (técnica, ataque, defensa, porteros y físico) y, dentro
+ * del bloque, los más cortos primero (más fáciles de ver en el móvil). El bloque evita que la primera página sean solo
+ * las nueve partes del calentamiento «11+», que son las más cortas.
+ */
 export function ordenarVideos(lista: readonly RecursoVideo[]): RecursoVideo[] {
   return [...lista].sort((a, b) => {
-    const na = ORDEN_NIVEL[clasificacionDe(a)?.nivel ?? "avanzado"];
-    const nb = ORDEN_NIVEL[clasificacionDe(b)?.nivel ?? "avanzado"];
-    return na - nb || (a.duracionSegundos ?? Infinity) - (b.duracionSegundos ?? Infinity);
+    const ca = clasificacionDe(a);
+    const cb = clasificacionDe(b);
+    return (
+      ORDEN_NIVEL[ca?.nivel ?? "avanzado"] - ORDEN_NIVEL[cb?.nivel ?? "avanzado"] ||
+      ORDEN_BLOQUE[ca?.bloque ?? "fisico"] - ORDEN_BLOQUE[cb?.bloque ?? "fisico"] ||
+      (a.duracionSegundos ?? Infinity) - (b.duracionSegundos ?? Infinity)
+    );
   });
 }
 

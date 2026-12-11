@@ -28,15 +28,15 @@ export function VideosExternos({
   return (
     <div className="space-y-4" data-videos-externos>
       <p className="max-w-prose text-sm text-grada-suave">
-        {videos.length === 1 ? "Un vídeo de otro autor que trata" : `${videos.length} vídeos de otros autores que tratan`} este tema. No son la
-        demostración de «{tituloEjercicio}» ni los ha revisado un entrenador de Futsal Vision: úsalos para ver el gesto real y sigue la
-        explicación de la {donde}. Necesitan conexión y no se guardan en el dispositivo.
+        {videos.length === 1
+          ? `Un vídeo de otro autor que trata este tema. No es la demostración de «${tituloEjercicio}» ni lo ha revisado un entrenador de Futsal Vision: úsalo para ver el gesto real y sigue la explicación de la ${donde}. Necesita conexión y no se guarda en el dispositivo.`
+          : `${videos.length} vídeos de otros autores que tratan este tema. No son la demostración de «${tituloEjercicio}» ni los ha revisado un entrenador de Futsal Vision: úsalos para ver el gesto real y sigue la explicación de la ${donde}. Necesitan conexión y no se guardan en el dispositivo.`}
       </p>
       <ul className="space-y-4">
         {videos.map((v) => (
           <TarjetaVideo key={v.id} video={v} abierto={abierto === v.id} onAbrir={() => setAbierto(v.id)} onCerrar={() => setAbierto(null)}
             enLinea={enLinea}
-            sinConexion={`La explicación ${donde === "ficha" ? "y la demostración de la ficha" : "y la animación de la lección"} sí.`}
+            sinConexion={`La explicación de la ${donde} sí.`}
           />
         ))}
       </ul>
@@ -80,7 +80,7 @@ export function TarjetaVideo({
   onCerrar,
   enLinea,
   extra,
-  sinConexion = "La explicación y la demostración de la ficha sí.",
+  sinConexion = "La explicación de la ficha sí.",
 }: {
   video: RecursoVideo;
   abierto: boolean;

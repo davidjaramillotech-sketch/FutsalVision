@@ -77,7 +77,7 @@ export function VistaVideoteca() {
           type="search"
           value={texto}
           onChange={(e) => cambiar(setTexto)(e.target.value)}
-          placeholder="Busca: pívot, bloqueo, la cruz, repliegue…"
+          placeholder="Busca: pívot, bloqueo, la cruz…"
         />
       </label>
 
