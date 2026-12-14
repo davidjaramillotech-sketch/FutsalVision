@@ -18,6 +18,7 @@ const datos = {
 };
 const sembrar = (page: Page) => page.addInitScript(([c, v]) => { if (!localStorage.getItem(c)) localStorage.setItem(c, v); }, [CLAVE, JSON.stringify(datos)] as const);
 const ultima = (page: Page) => page.locator("[data-respuesta]").last();
+const PREGUNTAS = /\/api\/entrenador\/flujo$/;
 /** Lote 89: el entrenador propio es el de por defecto; estas pruebas eligen Gemini (simulado) en el selector. */
 const elegirGemini = (page: Page) => page.getByRole("radio", { name: /^Gemini/ }).check();
 const preguntar = async (page: Page, texto: string) => {
@@ -28,7 +29,8 @@ const preguntar = async (page: Page, texto: string) => {
 
 test("conversación de varios turnos con el servicio: dice que es simulado, enlaza contenido real y no envía el perfil", async ({ page }) => {
   const cuerpos: string[] = [];
-  page.on("request", (r) => { if (r.url().endsWith("/api/entrenador") && r.method() === "POST") cuerpos.push(r.postData() ?? ""); });
+  // Lote 116: las preguntas van a `/api/entrenador/flujo` (respuesta progresiva); el estado, a `/api/entrenador`.
+  page.on("request", (r) => { if (PREGUNTAS.test(r.url()) && r.method() === "POST" && !/"tipo":"estado"/.test(r.postData() ?? "")) cuerpos.push(r.postData() ?? ""); });
   await sembrar(page);
   await page.goto("/entrenador");
   await expect(page.locator("[data-modo]")).toHaveAttribute("data-modo", "conectado");
@@ -75,15 +77,15 @@ test("si el servicio limita, falla o no hay conexión, responde el entrenador of
   await page.goto("/entrenador");
   await expect(page.locator("[data-modo]")).toHaveAttribute("data-modo", "conectado");
   await elegirGemini(page);
-  await page.route("**/api/entrenador", (r) =>
+  await page.route(PREGUNTAS, (r) =>
     r.fulfill({ status: 429, json: { estado: "error", codigo: "limite", mensaje: "Demasiadas preguntas seguidas: espera un momento." } }),
   );
   await preguntar(page, "¿Qué es una cobertura?");
   await expect(page.getByText("Demasiadas preguntas seguidas: espera un momento. Te responde el Entrenador Futsal Vision:")).toBeVisible();
   await expect(ultima(page)).not.toHaveAttribute("data-respuesta", "generativo");
 
-  await page.unroute("**/api/entrenador");
-  await page.route("**/api/entrenador", (r) => r.abort());
+  await page.unroute(PREGUNTAS);
+  await page.route(PREGUNTAS, (r) => r.abort());
   await preguntar(page, "¿Qué es temporizar?");
   await expect(page.getByText(/no ha respondido a tiempo\. Te responde el Entrenador Futsal Vision:/)).toBeVisible();
 

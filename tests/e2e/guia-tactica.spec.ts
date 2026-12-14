@@ -39,3 +39,10 @@ test("la guía táctica busca, filtra, despliega y lleva a la cancha, a «Decide
   await expect(page).toHaveURL(/situacion=decide-regatear-ultimo/);
   await expect(page.getByText(/eres el último jugador de campo/)).toBeVisible();
 });
+
+test("un enlace con ancla a la guía (como las citas de Gemini) abre esa ficha", async ({ page }) => {
+  await page.goto("/conceptos#guia-dm-cambio-marca");
+  const ficha = page.locator("#guia-dm-cambio-marca");
+  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha).toBeInViewport();
+});

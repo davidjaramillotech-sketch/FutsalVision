@@ -94,6 +94,10 @@ No se da un porcentaje global: mezclaría cosas que no se pueden sumar (código 
 5. **Cancha:** la defensa del córner (`escenas-ampliacion.ts`, `fichas-tacticas.ts`).
 6. **Progreso:** evolución por competencias a lo largo del tiempo con los datos que ya existen (`competencias.ts`, `Estadisticas.tsx`), sin inventar.
 7. **Mente y Flow:** última fase, con autorización de ElevenLabs y licencia de música.
+8. **Gemini (lote 116):** medir con la clave real (`node scripts/medir-gemini.mjs --confirmo`, con autorización) antes de:
+   - decidir si `FV_IA_MODELO_RAPIDO=gemini-3.5-flash-lite` mejora las preguntas breves sin perder calidad;
+   - ajustar el plazo de 45 s y el tamaño del contexto con cifras reales;
+   - comparar 30 preguntas reales con respuesta progresiva frente a la ruta clásica.
 
 ## 7. Dependencias
 
@@ -101,10 +105,12 @@ No se da un porcentaje global: mezclaría cosas que no se pueden sumar (código 
 - Guardado asíncrono y Web Locks → decisión sobre la rama C (`codex/recuperacion-verificada`).
 - Vídeos «exacta» y vídeos propios → revisión de un entrenador y autorizaciones de quien aparece.
 - Audio de Mente y Flow → cuenta y coste de ElevenLabs, licencia musical.
+- Cifras reales de latencia y tokens de Gemini → autorización para gastar cuota con `scripts/medir-gemini.mjs`.
 
 ## 8. Riesgos
 
 - **Vídeos externos que desaparecen:** se vuelven a comprobar todos antes de cada publicación (lote 110: 0 rotos de 87). TikTok es el más inestable.
 - **Calidad no revisada:** «Qué mirar» sale de la descripción del autor, no de ver el vídeo.
 - **Conflictos con ramas pendientes:** este lote no toca `asistente.ts`, `Entrenar.tsx` ni el almacén; sí `videos.ts`, `videoteca.ts`, `asistente-ampliado.ts`, `ejercicios.ts` y la página de la videoteca, que las ramas C y D no modifican.
+- **Streaming de Gemini sin medir en real:** todo lo del lote 116 (II) está probado con el proveedor simulado y con `fetch` falso; no hay ninguna cifra de latencia real. Si la ruta nueva falla en producción, el cliente vuelve solo a `/api/entrenador`.
 - **Memoria del equipo (~6 GB):** builds y E2E de uno en uno; no lanzar suites en paralelo.

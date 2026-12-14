@@ -138,7 +138,8 @@ test("con Gemini en el nivel gratuito avisa de que Google puede usar las pregunt
 test("selector de entrenador: el propio nunca pregunta a Gemini, la elección se recuerda y cambiar no borra la conversación (Gemini SIMULADO)", async ({ page }) => {
   // Servicio SIMULADO con page.route: no hay ninguna petición real a Gemini.
   const preguntas: { turnos: { rol: string; texto: string }[] }[] = [];
-  await page.route("**/api/entrenador", (r) => {
+  // Lote 116: las preguntas van a `/api/entrenador/flujo`; una respuesta JSON normal también vale.
+  await page.route(/\/api\/entrenador(\/flujo)?$/, (r) => {
     const cuerpo = JSON.parse(r.request().postData() ?? "{}");
     if (cuerpo.tipo === "estado") return r.fulfill({ json: { disponible: true, simulado: false, modelo: "gemini-3.8-flash", usaLosDatos: true } });
     preguntas.push(cuerpo);

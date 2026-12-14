@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconoBuscar } from "@/components/Iconos";
 import { Boton, EstadoVacio, Evidencia } from "@/components/ui";
 import { CASOS_TACTICOS } from "@/domain/casos-tacticos";
@@ -70,6 +70,21 @@ export function GuiaTactica() {
     limpiar();
     alternar(id, true);
   };
+  // Lote 116: un enlace `/conceptos#guia-<id>` (por ejemplo, una cita del entrenador con Gemini) abre esa ficha.
+  useEffect(() => {
+    const abrirDesdeAncla = () => {
+      const id = decodeURIComponent(window.location.hash.replace(/^#guia-/, ""));
+      if (!window.location.hash.startsWith("#guia-") || !GUIA_TACTICA.some((e) => e.id === id)) return;
+      setTexto("");
+      setBloque("");
+      setNivel("");
+      setAbiertas((a) => new Set(a).add(id));
+      requestAnimationFrame(() => document.getElementById(`guia-${id}`)?.scrollIntoView());
+    };
+    abrirDesdeAncla();
+    window.addEventListener("hashchange", abrirDesdeAncla);
+    return () => window.removeEventListener("hashchange", abrirDesdeAncla);
+  }, []);
 
   return (
     <div data-guia-tactica>

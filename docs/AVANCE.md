@@ -1462,3 +1462,36 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `guia-tactica.spec.ts`: E2E en móvil y escritorio, con axe y sin desbordamiento.
   - 3305 unitarias en verde; build.
 - **Revisión visual** a 390 y 1280 px. Ningún tema lo ha revisado todavía un entrenador titulado.
+
+## Lote 116 (II): Gemini con respuesta progresiva, métricas y contexto ajustado
+
+Sin llamadas reales a Gemini: todo se ha probado con el proveedor simulado del servidor y con `fetch` falso. La IA propia (`asistente*.ts`, selector, modelo local) y la ruta `/api/entrenador` no cambian.
+
+- **Archivos nuevos** (los compartidos con la rama D apenas se tocan):
+  - `src/domain/entrenador-flujo.ts`:
+    - lector SSE y `proveedorGeminiFlujo` (`streamGenerateContent?alt=sse`, sin las partes de razonamiento, con `usageMetadata`);
+    - un único reintento con espera ante 500/503, nunca ante 429;
+    - clasificación breve/desarrollo con instrucciones adaptadas;
+    - referencias al hilo, historial compacto y la guía táctica como documento citable;
+    - caché acotada de preguntas sueltas que no gasta cuota;
+    - métricas por petición: preparación, primer texto, total, tokens, reintentos y caracteres enviados.
+  - `src/servidor/entrenador-flujo.ts` y `src/servidor/entrada.ts`: proveedor del entorno y comprobaciones de entrada.
+    - Variable opcional `FV_IA_MODELO_RAPIDO`, desactivada por defecto.
+  - `src/app/api/entrenador/flujo/route.ts`: NDJSON con eventos `texto`, `fin` y `error`.
+    - Los errores previos al modelo devuelven 400, 429 o 503.
+    - Cerrar la conexión cancela la petición al modelo.
+    - Las métricas van al registro del servidor, sin texto ni clave.
+  - `src/lib/entrenador-flujo.ts`: cliente que pinta el texto mientras llega y mide en el navegador.
+    - Si la ruta nueva no existe, usa la clásica.
+  - `scripts/medir-gemini.mjs`: medición real reproducible. No se ha ejecutado: pide `--confirmo` y la clave en el entorno.
+- **Cambios mínimos:**
+  - `EntrenadorIA.tsx`: burbuja con el texto parcial, botón «Detener respuesta», cancelación al salir y tiempos de la respuesta.
+  - `GuiaTactica.tsx`: abre la ficha de `#guia-<id>`.
+  - `guia-tactica.ts`: mejor búsqueda para preguntas de «cómo defiendo…».
+  - E2E: `entrenador.spec.ts` (patrón de ruta) y `entrenador-generativo.spec.ts`.
+- **Pruebas:**
+  - Unitarias: `entrenador-flujo.test.ts` (17), con 3322 unitarias en verde.
+  - E2E `entrenador-flujo.spec.ts` (3, simulado) en móvil y escritorio.
+  - Siguen pasando `entrenador-generativo` (4), `entrenador` (8), `guia-tactica` (2) y `offline` (13). Build correcto.
+- **Revisión visual** a 390 y 1280 px durante y después de la respuesta.
+  - Los tiempos que muestra el simulado (0,1 s y 0,8 s) no son latencia real de Gemini.

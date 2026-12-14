@@ -15,6 +15,7 @@ import {
   type EstadoGenerativo,
 } from "@/domain/eleccion-entrenador";
 import { useApp } from "@/lib/almacen";
+import { consultarConFlujo, type MetricasCliente } from "@/lib/entrenador-flujo";
 import { guardarEleccionEntrenador, useEleccionEntrenador } from "@/lib/eleccion-entrenador";
 
 /**
@@ -48,6 +49,9 @@ interface RespuestaServicioOk {
   modelo?: string;
   simulado?: boolean;
   truncado?: boolean;
+  /** Lote 116: tiempos medidos y si la persona la detuvo (texto parcial). */
+  metricas?: MetricasCliente;
+  detenida?: boolean;
 }
 
 interface Turno {
@@ -88,11 +92,17 @@ export function VistaEntrenadorIA() {
   const [proveedor, setProveedor] = useState<ProveedorGenerativo | null>(null);
   const [servicio, setServicio] = useState<EstadoServicio>({ tipo: "comprobando" });
   const [esperando, setEsperando] = useState(false);
+  /** Lote 116: pregunta en curso y texto que va llegando de Gemini; control para detenerla. */
+  const [enCurso, setEnCurso] = useState<{ pregunta: string; texto: string } | null>(null);
+  const control = useRef<AbortController | null>(null);
   /** Compartir posición y nivel con el servicio generativo: solo en esta visita y solo si se marca. */
   const [compartir, setCompartir] = useState(false);
   const eleccion = useEleccionEntrenador();
   const campo = useRef<HTMLTextAreaElement>(null);
   const id = useId();
+
+  // Al salir de la pantalla, la petición en curso se cancela (no se sigue gastando cuota).
+  useEffect(() => () => control.current?.abort(), []);
 
   useEffect(() => {
     let vivo = true;
@@ -143,19 +153,24 @@ export function VistaEntrenadorIA() {
     }));
     const perfil = compartir && app.datos.perfil ? { posicion: app.datos.perfil.posicion, nivel: app.datos.perfil.nivel } : undefined;
     setEsperando(true);
+    // Lote 116: respuesta progresiva (`/api/entrenador/flujo`), con cancelación y plazo; si no hay ruta nueva, la clásica.
+    const c = new AbortController();
+    control.current = c;
+    let porTiempo = false;
+    const plazo = setTimeout(() => ((porTiempo = true), c.abort()), ESPERA_MS);
+    setEnCurso({ pregunta: limpia, texto: "" });
     try {
-      const r = await fetch(API, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turnos: historialParaServicio(hilo, limpia), perfil }),
-        signal: AbortSignal.timeout(ESPERA_MS),
-      });
-      const j = (await r.json().catch(() => null)) as (RespuestaServicioOk | { estado: "error"; mensaje?: string }) | null;
-      if (j?.estado === "ok") anadir({ pregunta: limpia, servicio: j });
-      else anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: j?.mensaje ?? "Gemini no está disponible ahora." });
-    } catch {
-      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: navigator.onLine ? "Gemini no ha respondido a tiempo." : "Te has quedado sin conexión." });
+      const j = await consultarConFlujo(
+        { turnos: historialParaServicio(hilo, limpia), perfil },
+        { senal: c.signal, alTexto: (acumulado) => setEnCurso({ pregunta: limpia, texto: acumulado }) },
+      );
+      if (j.estado === "ok") anadir({ pregunta: limpia, servicio: porTiempo && j.detenida ? { ...j, truncado: true, detenida: false } : j });
+      else if (!j.cancelada || porTiempo)
+        anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: porTiempo ? "Gemini no ha respondido a tiempo." : j.mensaje });
     } finally {
+      clearTimeout(plazo);
+      control.current = null;
+      setEnCurso(null);
       setEsperando(false);
     }
   };
@@ -199,7 +214,7 @@ export function VistaEntrenadorIA() {
         <h2 id={`${id}-conversacion`} className="sr-only">
           Conversación
         </h2>
-        {turnos.length === 0 ? (
+        {turnos.length === 0 && !enCurso ? (
           <div>
             <p className="font-semibold">Prueba con una de estas preguntas</p>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -236,6 +251,7 @@ export function VistaEntrenadorIA() {
             ))}
           </ol>
         )}
+        {enCurso ? <RespuestaEnCurso pregunta={enCurso.pregunta} texto={enCurso.texto} /> : null}
       </section>
 
       <form onSubmit={enviar} className="mt-6 space-y-2">
@@ -258,7 +274,7 @@ export function VistaEntrenadorIA() {
           placeholder="Por ejemplo: ¿qué puedo entrenar solo durante 30 minutos?"
           className="control w-full"
         />
-        {esperando ? (
+        {esperando && !enCurso ? (
           <p role="status" className="font-semibold">
             El entrenador está escribiendo…
           </p>
@@ -267,6 +283,11 @@ export function VistaEntrenadorIA() {
           <Boton type="submit" variante="accion" disabled={!texto.trim() || esperando}>
             Preguntar
           </Boton>
+          {esperando && enCurso ? (
+            <Boton variante="secundario" onClick={() => control.current?.abort()}>
+              Detener respuesta
+            </Boton>
+          ) : null}
           {turnos.length ? (
             <Boton variante="secundario" onClick={() => setTurnos([])}>
               Nueva conversación
@@ -437,6 +458,7 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
       </p>
       <p className="mt-2 whitespace-pre-line">{r.texto}</p>
       {r.truncado ? <p className="mt-2 text-sm text-grada-suave">La respuesta se ha cortado por su longitud: pregunta por la parte que te falte.</p> : null}
+      {r.detenida ? <p className="mt-2 text-sm text-grada-suave">Has detenido la respuesta: el texto está incompleto y sin enlaces comprobados.</p> : null}
       {r.enlaces.length ? (
         <div className="mt-3">
           <p className="text-sm font-semibold text-grada-suave">En la app</p>
@@ -472,6 +494,7 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
           {r.simulado ? "Texto simulado para probar el servicio: no lo ha escrito un modelo." : "Redactado por un modelo de lenguaje: puede equivocarse."} Los enlaces son de la app y están comprobados.
         </p>
       ) : null}
+      {r.metricas ? <TiemposRespuesta m={r.metricas} /> : null}
     </div>
   );
 }
@@ -558,5 +581,41 @@ function RespuestaEntrenador({ pregunta, respuesta: r, ultima, proveedor }: { pr
         </details>
       ) : null}
     </div>
+  );
+}
+
+const segundos = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
+
+/** Lote 116: la respuesta de Gemini mientras llega. Texto en bruto (las citas se comprueban al terminar). */
+function RespuestaEnCurso({ pregunta, texto }: { pregunta: string; texto: string }) {
+  return (
+    <div className="mt-6" data-respuesta-en-curso aria-busy="true">
+      <p className="ml-auto w-fit max-w-prose rounded-(--radius-panel) bg-pista-clara px-4 py-2 font-semibold">
+        <span className="sr-only">Tu pregunta: </span>
+        {pregunta}
+      </p>
+      <div className="mt-3 max-w-prose rounded-(--radius-panel) border-2 border-borde bg-linea p-4">
+        <p role="status" className="text-sm font-semibold text-grada-suave">{texto ? "Gemini está escribiendo…" : "Esperando a Gemini…"}</p>
+        {texto ? <p className="mt-2 whitespace-pre-line">{texto}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Lote 116: tiempos reales de esta respuesta (medidos en tu navegador) y, si los hay, los tokens que contó el servicio. */
+function TiemposRespuesta({ m }: { m: MetricasCliente }) {
+  const s = m.servidor;
+  const partes = [
+    m.msPrimerTexto !== null ? `primer texto en ${segundos(m.msPrimerTexto)}` : null,
+    `completa en ${segundos(m.msTotal)}`,
+    s?.desdeCache ? "respuesta reutilizada (no gasta cuota)" : null,
+    s && !s.desdeCache && s.tokens ? `${s.tokens} tokens` : null,
+    s?.reintentos ? "con un reintento" : null,
+  ].filter(Boolean);
+  return (
+    <p className="mt-2 text-sm text-grada-suave" data-tiempos>
+      {m.streaming ? "" : "Sin respuesta progresiva: "}
+      {partes.join(" · ")}.
+    </p>
   );
 }

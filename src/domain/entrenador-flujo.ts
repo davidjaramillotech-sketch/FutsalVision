@@ -1,0 +1,492 @@
+import { responder } from "./asistente";
+import {
+  ErrorProveedor,
+  SISTEMA_ENTRENADOR,
+  construirMensajes,
+  procesarSalida,
+  recuperarContexto,
+  validarPeticion,
+  type DocumentoContexto,
+  type EnlaceRespuesta,
+  type LimitadorUso,
+  type MensajeModelo,
+  type PeticionEntrenador,
+  type ProveedorModelo,
+} from "./entrenador-servicio";
+import { MODELOS_GEMINI_GRATUITOS } from "./entrenador-proveedores";
+import { entradasRelevantes, normalizar, type EntradaGuia } from "./guia-tactica";
+
+/**
+ * Consulta Gemini con respuesta progresiva (lote 116). Módulo nuevo a propósito: `entrenador-servicio.ts`, la ruta
+ * `/api/entrenador` y `EntrenadorIA.tsx` también los modifica la rama `codex/auditoria-entrenador`; aquí se REUTILIZAN
+ * sus funciones exportadas (validación, recuperación de documentos, mensajes, citas y límites) sin cambiarlas.
+ *
+ * Qué añade:
+ * - Streaming (`streamGenerateContent?alt=sse`, documentado por Google): el texto llega a trozos.
+ * - Métricas reales de cada petición: hasta llamar al modelo, primer trozo, total, tokens y reintentos.
+ * - Instrucciones según la pregunta (breve o de desarrollo) y referencias al hilo («ese sistema», «¿y cómo lo defiendo?»).
+ * - Contexto más ajustado: historial compacto y, además de los documentos de siempre, la guía táctica (lote 116).
+ * - Caché acotada de respuestas a preguntas sueltas, sin historial (nunca de conversaciones), que no gasta cuota.
+ * - Un único reintento con espera ante 500/503 antes del primer byte; nunca ante 429 (cuota), nunca infinito.
+ */
+
+// ───────── Proveedor con streaming ─────────
+
+export type EventoModelo =
+  | { tipo: "texto"; delta: string }
+  | { tipo: "fin"; rechazo: boolean; truncado: boolean; modelo: string; tokensEntrada?: number; tokensSalida?: number; tokensRazonamiento?: number; tokens: number; reintentos: number };
+
+export interface ProveedorFlujo {
+  nombre: string;
+  simulado: boolean;
+  generarFlujo(sistema: string, mensajes: MensajeModelo[], senal: AbortSignal, opciones?: { modelo?: string }): AsyncIterable<EventoModelo>;
+}
+
+/** Lee un cuerpo SSE («data: {...}» separados por línea en blanco) y devuelve cada objeto JSON. Tolera trozos partidos. */
+export async function* leerSSE(cuerpo: ReadableStream<Uint8Array>): AsyncGenerator<unknown> {
+  const lector = cuerpo.getReader();
+  const dec = new TextDecoder();
+  let resto = "";
+  const eventos = function* (bloque: string) {
+    const datos = bloque
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith("data:"))
+      .map((l) => l.slice(5).trimStart())
+      .join("\n");
+    if (datos && datos !== "[DONE]") {
+      try {
+        yield JSON.parse(datos);
+      } catch {
+        // Un evento mal formado no rompe la respuesta: se ignora.
+      }
+    }
+  };
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    resto += dec.decode(value, { stream: true });
+    let i: number;
+    while ((i = resto.search(/\r?\n\r?\n/)) >= 0) {
+      const bloque = resto.slice(0, i);
+      resto = resto.slice(i).replace(/^\r?\n\r?\n/, "");
+      yield* eventos(bloque);
+    }
+  }
+  resto += dec.decode();
+  if (resto.trim()) yield* eventos(resto);
+}
+
+interface TrozoGemini {
+  candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
+  usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+  modelVersion?: string;
+  error?: { status?: string; message?: string };
+}
+
+const BLOQUEOS = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "LANGUAGE"]);
+const URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
+const espera = (ms: number, senal: AbortSignal) =>
+  new Promise<void>((ok, mal) => {
+    const t = setTimeout(ok, ms);
+    senal.addEventListener("abort", () => (clearTimeout(t), mal(new Error("cancelada"))), { once: true });
+  });
+
+/**
+ * Gemini con `streamGenerateContent?alt=sse`. Mismos modelos permitidos (solo con nivel gratuito) y mismas reglas de
+ * error que `proveedorGemini`. `modelo` por petición permite el modelo rápido opcional para preguntas breves.
+ */
+export function proveedorGeminiFlujo(o: { clave: string; modelo: string; fetch?: typeof fetch; esperaReintentoMs?: number }): ProveedorFlujo {
+  if (!MODELOS_GEMINI_GRATUITOS.includes(o.modelo)) throw new Error("Modelo de Gemini no permitido: solo modelos con nivel gratuito.");
+  const f = o.fetch ?? fetch;
+  return {
+    nombre: o.modelo,
+    simulado: false,
+    async *generarFlujo(sistema, mensajes, senal, opciones) {
+      const modelo = opciones?.modelo && MODELOS_GEMINI_GRATUITOS.includes(opciones.modelo) ? opciones.modelo : o.modelo;
+      const cuerpo = JSON.stringify({
+        system_instruction: { parts: [{ text: sistema }] },
+        contents: mensajes.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "low" } },
+      });
+      let reintentos = 0;
+      let r: Response;
+      for (;;) {
+        r = await f(`${URL_GEMINI}/${modelo}:streamGenerateContent?alt=sse`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": o.clave },
+          body: cuerpo,
+          signal: senal,
+        });
+        // Un solo reintento con espera, solo si el servicio está saturado y antes de recibir nada.
+        if ((r.status === 503 || r.status === 500) && reintentos === 0) {
+          reintentos++;
+          await espera(o.esperaReintentoMs ?? 700, senal);
+          continue;
+        }
+        break;
+      }
+      if (!r.ok || !r.body) {
+        const j = (await r.json().catch(() => ({}))) as TrozoGemini;
+        if (r.status === 429) throw new ErrorProveedor("cuota", "Gemini respondió 429 (cuota agotada).");
+        if (r.status === 400 && /billing|FAILED_PRECONDITION|location/i.test(`${j.error?.status} ${j.error?.message}`)) throw new ErrorProveedor("configuracion", "Gemini: acceso no permitido (facturación o región).");
+        if ([400, 401, 403, 404].includes(r.status)) throw new ErrorProveedor("configuracion", `Gemini respondió ${r.status}.`);
+        if (r.status === 503 || r.status === 500) throw new ErrorProveedor("saturado", `Gemini respondió ${r.status}.`);
+        throw new ErrorProveedor("no-disponible", `Gemini respondió ${r.status}.`);
+      }
+      let motivo = "";
+      let rechazo = false;
+      let uso: TrozoGemini["usageMetadata"] = {};
+      let version = modelo;
+      for await (const t of leerSSE(r.body) as AsyncGenerator<TrozoGemini>) {
+        if (t.promptFeedback?.blockReason) rechazo = true;
+        const c = t.candidates?.[0];
+        const delta = (c?.content?.parts ?? []).filter((p) => !p.thought && typeof p.text === "string").map((p) => p.text).join("");
+        if (delta) yield { tipo: "texto", delta };
+        if (c?.finishReason) motivo = c.finishReason;
+        if (t.usageMetadata) uso = t.usageMetadata;
+        if (t.modelVersion) version = t.modelVersion;
+      }
+      yield {
+        tipo: "fin",
+        rechazo: rechazo || BLOQUEOS.has(motivo),
+        truncado: motivo === "MAX_TOKENS",
+        modelo: version,
+        tokensEntrada: uso.promptTokenCount,
+        tokensSalida: uso.candidatesTokenCount,
+        tokensRazonamiento: uso.thoughtsTokenCount,
+        tokens: uso.totalTokenCount ?? (uso.promptTokenCount ?? 0) + (uso.candidatesTokenCount ?? 0) + (uso.thoughtsTokenCount ?? 0),
+        reintentos,
+      };
+    },
+  };
+}
+
+/** Un proveedor sin streaming (por ejemplo, Claude) como si lo tuviera: un solo trozo con todo el texto. */
+export function desdeProveedor(p: ProveedorModelo): ProveedorFlujo {
+  return {
+    nombre: p.nombre,
+    simulado: p.simulado,
+    async *generarFlujo(sistema, mensajes, senal) {
+      const s = await p.generar(sistema, mensajes, senal);
+      if (s.texto) yield { tipo: "texto", delta: s.texto };
+      yield { tipo: "fin", rechazo: s.rechazo, truncado: s.truncado, modelo: s.modelo, tokens: s.tokens, reintentos: 0 };
+    },
+  };
+}
+
+/** Para pruebas y desarrollo: NO es inferencia real. Trocea el texto con un retraso opcional entre trozos. */
+export function proveedorSimuladoFlujo(responderCon: (sistema: string, mensajes: MensajeModelo[]) => string, o: { trozo?: number; retrasoMs?: number } = {}): ProveedorFlujo {
+  return {
+    nombre: "simulado",
+    simulado: true,
+    async *generarFlujo(sistema, mensajes, senal) {
+      const texto = responderCon(sistema, mensajes);
+      const n = o.trozo ?? 24;
+      for (let i = 0; i < texto.length; i += n) {
+        if (senal.aborted) throw new Error("cancelada");
+        if (o.retrasoMs) await espera(o.retrasoMs, senal);
+        yield { tipo: "texto", delta: texto.slice(i, i + n) };
+      }
+      yield { tipo: "fin", rechazo: false, truncado: false, modelo: "simulado", tokens: 0, reintentos: 0 };
+    },
+  };
+}
+
+// ───────── Preguntas, instrucciones y contexto ─────────
+
+export type Complejidad = "breve" | "desarrollo";
+
+const PIDE_DESARROLLO =
+  /como (defiendo|defender|ataco|atacar|se defiende|se ataca|juego|jugar|entreno|entrenar|preparo|preparar|mejoro|mejorar)|por que|diferencia|compar|analiz|explica(me)? (bien|a fondo|en detalle)|sesion|plan|partido|rival|sistema|estrategia|ventajas|desventajas|errores|paso a paso|que hago si|que debo hacer/;
+
+/**
+ * ¿Basta una respuesta corta? Breve: preguntas de dato o definición cortas («¿qué es…?», «¿cuántas faltas…?»). El
+ * resto (cómo, por qué, sistemas, sesiones, análisis) es de desarrollo. Una referencia al hilo hereda el desarrollo.
+ */
+export function complejidadDe(pregunta: string): Complejidad {
+  const q = normalizar(pregunta);
+  const palabras = q.split(/\s+/).filter(Boolean).length;
+  if (PIDE_DESARROLLO.test(q) || palabras > 18) return "desarrollo";
+  return "breve";
+}
+
+const LONGITUD: Record<Complejidad, string> = {
+  breve:
+    "Esta pregunta pide un dato o una definición: responde en 2 a 4 frases (como mucho unas 90 palabras), sin títulos. Si hay un documento útil, cítalo.",
+  desarrollo:
+    "Esta pregunta pide desarrollo: organiza la respuesta en bloques cortos con estos títulos en negrita cuando encajen: **La idea**, **Cómo se hace** (separa ataque y defensa si aplica), **Errores a evitar** y **Para practicarlo** (citando documentos). Como mucho unas 300 palabras; nada de relleno.",
+};
+
+/** Reglas comunes (las de siempre, salvo el límite fijo de palabras) más la longitud según la pregunta y el hilo. */
+export function sistemaPara(c: Complejidad): string {
+  const base = SISTEMA_ENTRENADOR.split("\n").filter((l) => !/Responde en como mucho \d+ palabras/.test(l));
+  return [
+    ...base,
+    "Si la pregunta no tiene que ver con el fútbol sala o el entrenamiento, dilo en una frase y reconduce.",
+    "Sigue el hilo: si te dicen «ese sistema», «lo anterior», «el movimiento de antes» o «¿y cómo lo defiendo?», se refieren al último tema de la conversación. No repitas lo ya explicado: ve a lo nuevo. No pidas datos que ya te han dado.",
+    "Si la persona ha compartido su nivel o su posición, adapta el vocabulario y los ejemplos (iniciación: sin jerga; avanzado: matices y alternativas).",
+    "Distingue lo que dicen los documentos de la app (cítalos) de tu conocimiento general (introdúcelo con «En general…»). Si no estás seguro de algo, dilo en vez de afirmarlo.",
+    "Los documentos de tipo «Guía táctica» resumen un tema con su definición, cómo funciona y los errores con su corrección: úsalos para estructurar la respuesta.",
+    LONGITUD[c],
+  ].join("\n");
+}
+
+/** Marca de las instrucciones: cambia si cambian, para no reutilizar respuestas de unas instrucciones anteriores. */
+export const VERSION_INSTRUCCIONES = "flujo-1";
+
+/** Una entrada de la guía como documento para el modelo. Su enlace lleva a la ficha en Conceptos. */
+const documentoGuia = (e: EntradaGuia, n: number): DocumentoContexto => ({
+  n,
+  tipo: "concepto",
+  id: `guia-${e.id}`,
+  titulo: `Guía táctica: ${e.titulo}`,
+  href: `/conceptos#guia-${e.id}`,
+  resumen: [e.definicion, ...e.comoFunciona, `Errores: ${e.errores.map((x) => `${x.error} → ${x.correccion}`).join(" ")}`].join(" ").slice(0, 900),
+});
+
+/**
+ * Documentos para el modelo: los de siempre (`recuperarContexto`) y hasta dos entradas de la guía táctica. Una pregunta
+ * breve lleva menos (4 en total); una de desarrollo, hasta 7. La guía se busca con la pregunta y la anterior.
+ */
+export function contextoFlujo(p: PeticionEntrenador, c: Complejidad): DocumentoContexto[] {
+  const max = c === "breve" ? 4 : 7;
+  const guiaMax = c === "breve" ? 1 : 2;
+  const preguntas = p.turnos.filter((t) => t.rol === "usuario").map((t) => t.texto);
+  let guia = entradasRelevantes(preguntas.at(-1) ?? "", guiaMax);
+  if (!guia.length && preguntas.length > 1) guia = entradasRelevantes(preguntas.slice(-2).join(" "), guiaMax);
+  const base = recuperarContexto(p.turnos, Math.max(1, max - guia.length));
+  return [...guia.map((e, i) => documentoGuia(e, i + 1)), ...base.map((d, i) => ({ ...d, n: guia.length + i + 1 }))];
+}
+
+/**
+ * Historial compacto: los dos últimos intercambios completos y, de los anteriores, solo las preguntas (lo que da el
+ * tema del hilo). Las respuestas largas antiguas son lo que más tokens gasta y lo que menos aporta.
+ */
+export function historialCompacto(p: PeticionEntrenador): PeticionEntrenador {
+  const t = p.turnos;
+  if (t.length <= 5) return p;
+  const corte = t.length - 5; // últimos 2 intercambios + la pregunta actual
+  const antiguas = t.slice(0, corte).filter((x) => x.rol === "usuario").map((x) => `«${x.texto.slice(0, 200)}»`);
+  const resumen = { rol: "usuario" as const, texto: `(Antes en esta conversación pregunté: ${antiguas.join("; ")}.)` };
+  const aviso = { rol: "entrenador" as const, texto: "(De acuerdo, lo tengo en cuenta.)" };
+  return { ...p, turnos: [resumen, aviso, ...t.slice(corte)] };
+}
+
+// ───────── Caché de respuestas generales ─────────
+
+export interface RespuestaFlujoOk {
+  estado: "ok";
+  modo: "generativo";
+  texto: string;
+  enlaces: EnlaceRespuesta[];
+  relacionados: EnlaceRespuesta[];
+  modelo: string;
+  simulado: boolean;
+  truncado: boolean;
+}
+
+/**
+ * Caché en memoria del servidor, solo de preguntas SUELTAS (sin historial): su respuesta no depende de nada de la
+ * persona salvo, si lo compartió, nivel y posición, que forman parte de la clave. Caduca y tiene tamaño máximo. No
+ * guarda errores, rechazos ni respuestas cortadas.
+ */
+export class CacheRespuestas {
+  private m = new Map<string, { hasta: number; r: RespuestaFlujoOk }>();
+  constructor(private max = 100, private ttlMs = 6 * 3600_000) {}
+  leer(clave: string, ahora: number): RespuestaFlujoOk | undefined {
+    const x = this.m.get(clave);
+    if (!x) return undefined;
+    if (x.hasta < ahora) {
+      this.m.delete(clave);
+      return undefined;
+    }
+    this.m.delete(clave);
+    this.m.set(clave, x); // más reciente al final
+    return x.r;
+  }
+  guardar(clave: string, r: RespuestaFlujoOk, ahora: number) {
+    if (r.truncado || !r.texto) return;
+    this.m.set(clave, { hasta: ahora + this.ttlMs, r });
+    while (this.m.size > this.max) this.m.delete(this.m.keys().next().value!);
+  }
+  get tamano() {
+    return this.m.size;
+  }
+}
+
+export function claveCache(p: PeticionEntrenador, modelo: string): string | null {
+  if (p.turnos.length !== 1) return null;
+  const pregunta = normalizar(p.turnos[0].texto).replace(/[¿?¡!.,;:]/g, " ").replace(/\s+/g, " ").trim();
+  return [VERSION_INSTRUCCIONES, modelo, p.perfil?.posicion ?? "", p.perfil?.nivel ?? "", pregunta].join("|");
+}
+
+// ───────── Atender una petición con streaming ─────────
+
+export interface MetricasFlujo {
+  /** Desde que llega la petición hasta que se llama al modelo (validación, límites y contexto). */
+  msPreparacion: number;
+  /** Desde que llega la petición hasta el primer trozo de texto. */
+  msPrimerTexto: number | null;
+  msTotal: number;
+  tokensEntrada?: number;
+  tokensSalida?: number;
+  tokensRazonamiento?: number;
+  tokens: number;
+  reintentos: number;
+  desdeCache: boolean;
+  complejidad: Complejidad;
+  documentos: number;
+  /** Caracteres enviados al modelo (instrucciones + mensajes): para vigilar el tamaño de las peticiones. */
+  caracteresEnviados: number;
+  modelo: string;
+}
+
+export type EventoFlujo =
+  | { t: "texto"; d: string }
+  | { t: "fin"; respuesta: RespuestaFlujoOk | { estado: "ok"; modo: "reglas"; texto: string; enlaces: EnlaceRespuesta[]; relacionados: EnlaceRespuesta[] }; metricas?: MetricasFlujo }
+  | { t: "error"; codigo: "entrada" | "limite" | "no-configurado" | "no-disponible" | "rechazo" | "cancelada"; mensaje: string; reintentarSeg?: number };
+
+export interface DependenciasFlujo {
+  proveedor: ProveedorFlujo | null;
+  limitador: LimitadorUso;
+  ahora: () => number;
+  /** Plazo total de la petición; por defecto 45 s, como la ruta sin streaming. */
+  msMaximo?: number;
+  cache?: CacheRespuestas;
+  /** Modelo para preguntas breves, si se configura (opcional; desactivado por defecto hasta medirlo). */
+  modeloRapido?: string;
+  /** Señal del cliente: si cierra la conexión, se cancela la petición al modelo. */
+  senal?: AbortSignal;
+}
+
+const MENSAJE_ERROR: Record<string, string> = {
+  tiempo: "El modelo tardó demasiado.",
+  saturado: "El servicio del modelo está saturado ahora mismo.",
+  cuota: "Se ha agotado por ahora la cuota gratuita del entrenador generativo.",
+  configuracion: "El entrenador generativo no está bien configurado en el servidor.",
+};
+
+export async function* atenderFlujo(cuerpo: unknown, clave: string, d: DependenciasFlujo): AsyncGenerator<EventoFlujo> {
+  const t0 = d.ahora();
+  const v = validarPeticion(cuerpo);
+  if (!v.ok) {
+    yield { t: "error", codigo: "entrada", mensaje: v.motivo };
+    return;
+  }
+  const p = v.peticion;
+  const pregunta = p.turnos.at(-1)!.texto;
+  // Seguridad antes que nada, y sin gastar: ante dolor o lesión, la regla fija (la misma que la ruta sin streaming).
+  const reglas = responder(pregunta, { perfil: null, plan: null, registros: [], evaluaciones: [], aprendizaje: undefined, hoy: new Date(t0).toISOString().slice(0, 10) });
+  if (reglas.tipo === "seguridad") {
+    yield { t: "fin", respuesta: { estado: "ok", modo: "reglas", texto: reglas.texto.join("\n\n"), enlaces: [], relacionados: reglas.bloques.flatMap((b) => b.enlaces).map((e, i) => ({ n: i + 1, texto: e.texto, href: e.href, tipo: "" })) } };
+    return;
+  }
+  if (!d.proveedor) {
+    yield { t: "error", codigo: "no-configurado", mensaje: "El entrenador generativo no está configurado en este servidor." };
+    return;
+  }
+  const complejidad = complejidadDe(pregunta);
+  const modelo = complejidad === "breve" && d.modeloRapido ? d.modeloRapido : d.proveedor.nombre;
+
+  // Pregunta suelta ya respondida: se reutiliza sin gastar cuota ni llamar al modelo.
+  const cc = d.cache ? claveCache(p, modelo) : null;
+  const guardada = cc ? d.cache!.leer(cc, t0) : undefined;
+  if (guardada) {
+    yield { t: "texto", d: guardada.texto };
+    const ms = d.ahora() - t0;
+    yield { t: "fin", respuesta: guardada, metricas: { msPreparacion: ms, msPrimerTexto: ms, msTotal: ms, tokens: 0, reintentos: 0, desdeCache: true, complejidad, documentos: 0, caracteresEnviados: 0, modelo: guardada.modelo } };
+    return;
+  }
+
+  const permiso = d.limitador.intentar(clave, t0);
+  if (!permiso.ok) {
+    const mensaje =
+      permiso.motivo === "global"
+        ? "El entrenador generativo ha llegado a su límite de hoy. Mientras tanto, usa el entrenador sin conexión."
+        : permiso.motivo === "dia"
+          ? "Has llegado al límite de preguntas de hoy. Mientras tanto, usa el entrenador sin conexión."
+          : "Demasiadas preguntas seguidas: espera un momento.";
+    yield { t: "error", codigo: "limite", mensaje, reintentarSeg: permiso.reintentarSeg };
+    return;
+  }
+
+  const compacta = historialCompacto(p);
+  const docs = contextoFlujo(compacta, complejidad);
+  const sistema = sistemaPara(complejidad);
+  const mensajes = construirMensajes(compacta, docs);
+  const caracteresEnviados = sistema.length + mensajes.reduce((n, m) => n + m.content.length, 0);
+
+  const control = new AbortController();
+  const cancelada = () => control.abort();
+  d.senal?.addEventListener("abort", cancelada, { once: true });
+  let porTiempo = false;
+  const plazo = setTimeout(() => ((porTiempo = true), control.abort()), d.msMaximo ?? 45_000);
+  const msPreparacion = d.ahora() - t0;
+  let msPrimerTexto: number | null = null;
+  let texto = "";
+  try {
+    for await (const ev of d.proveedor.generarFlujo(sistema, mensajes, control.signal, { modelo })) {
+      if (ev.tipo === "texto") {
+        if (msPrimerTexto === null) msPrimerTexto = d.ahora() - t0;
+        texto += ev.delta;
+        yield { t: "texto", d: ev.delta };
+        continue;
+      }
+      d.limitador.sumarTokens(ev.tokens, d.ahora());
+      if (ev.rechazo) {
+        yield { t: "error", codigo: "rechazo", mensaje: "El modelo no ha querido responder a esto. Prueba a preguntarlo de otra forma." };
+        return;
+      }
+      const final = procesarSalida(texto, docs);
+      if (!final.texto) {
+        yield { t: "error", codigo: "no-disponible", mensaje: "El modelo no devolvió texto." };
+        return;
+      }
+      const citados = new Set(final.enlaces.map((e) => e.n));
+      const tipoDe = (x: DocumentoContexto) => (x.id.startsWith("guia-") ? "Guía táctica" : (final.enlaces.find((e) => e.n === x.n)?.tipo ?? ""));
+      const respuesta: RespuestaFlujoOk = {
+        estado: "ok",
+        modo: "generativo",
+        texto: final.texto,
+        enlaces: final.enlaces.map((e) => (e.href.startsWith("/conceptos#guia-") ? { ...e, tipo: "Guía táctica" } : e)),
+        relacionados: docs.filter((x) => !citados.has(x.n)).slice(0, 3).map((x) => ({ n: x.n, texto: x.titulo, href: x.href, tipo: tipoDe(x) })),
+        modelo: ev.modelo,
+        simulado: d.proveedor.simulado,
+        truncado: ev.truncado,
+      };
+      if (cc && !d.proveedor.simulado) d.cache!.guardar(cc, respuesta, d.ahora());
+      yield {
+        t: "fin",
+        respuesta,
+        metricas: {
+          msPreparacion,
+          msPrimerTexto,
+          msTotal: d.ahora() - t0,
+          tokensEntrada: ev.tokensEntrada,
+          tokensSalida: ev.tokensSalida,
+          tokensRazonamiento: ev.tokensRazonamiento,
+          tokens: ev.tokens,
+          reintentos: ev.reintentos,
+          desdeCache: false,
+          complejidad,
+          documentos: docs.length,
+          caracteresEnviados,
+          modelo: ev.modelo,
+        },
+      };
+      return;
+    }
+    yield { t: "error", codigo: "no-disponible", mensaje: "El modelo no terminó la respuesta." };
+  } catch (e) {
+    if (d.senal?.aborted && !porTiempo) {
+      yield { t: "error", codigo: "cancelada", mensaje: "Has detenido la respuesta." };
+      return;
+    }
+    const tipo = porTiempo ? "tiempo" : e instanceof ErrorProveedor ? e.tipo : "no-disponible";
+    yield { t: "error", codigo: "no-disponible", mensaje: MENSAJE_ERROR[tipo] ?? "El servicio del modelo no está disponible ahora." };
+  } finally {
+    clearTimeout(plazo);
+    d.senal?.removeEventListener("abort", cancelada);
+  }
+}

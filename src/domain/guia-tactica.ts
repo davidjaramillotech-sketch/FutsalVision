@@ -105,13 +105,20 @@ export function filtrarGuia(lista: readonly EntradaGuia[], f: FiltroGuia): Entra
  * el texto; ignora palabras vacías. Devuelve como mucho `max`, y ninguna si nada encaja.
  */
 const VACIAS = new Set("que como cual cuando donde para por con sin una uno unos unas los las del el la de en es y o a al se mi tu su lo le me te hay hace hacer quiero puedo debo".split(" "));
+/** Raíces irregulares frecuentes en las preguntas («defiendo» y «defender», «salgo» y «salida»). */
+const raiz = (w: string) => w.replace(/^defien/, "defen").replace(/^defiend/, "defend").replace(/^salg/, "sali").replace(/^juego$/, "jueg").replace(/^juega/, "jueg");
+const DEFENSIVA = /\b(defien|defend|defensa|frenar|parar)/;
 export function entradasRelevantes(pregunta: string, max = 2): EntradaGuia[] {
-  const palabras = normalizar(pregunta).split(/[^a-z0-9-]+/).filter((p) => p.length > 2 && !VACIAS.has(p));
+  const q = normalizar(pregunta);
+  const palabras = q.split(/[^a-z0-9-]+/).filter((p) => p.length > 2 && !VACIAS.has(p)).map(raiz);
   if (!palabras.length) return [];
+  const defensiva = DEFENSIVA.test(q);
   const puntos = GUIA_TACTICA.map((e) => {
     const titulo = normalizar(e.titulo);
     const texto = textoGuia(e);
-    const p = palabras.reduce((s, w) => s + (titulo.includes(w) ? 3 : 0) + (texto.includes(w) ? 1 : 0), 0);
+    let p = palabras.reduce((s, w) => s + (titulo.includes(w) ? 3 : 0) + (texto.includes(w) ? 1 : 0), 0);
+    // Una pregunta de cómo defender algo prefiere los mecanismos defensivos sobre su versión en ataque.
+    if (defensiva && p >= 4 && (e.bloque === "defensa" || /defen/.test(titulo))) p += 3;
     return { e, p };
   }).filter((x) => x.p >= 4);
   return puntos.sort((a, b) => b.p - a.p).slice(0, max).map((x) => x.e);
