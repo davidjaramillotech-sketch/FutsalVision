@@ -57,7 +57,9 @@ describe("videoteca (lote 107)", () => {
     expect(porteros.every((v) => clasificacionDe(v)?.bloque === "portero")).toBe(true);
     // Lote 109: los enlaces son de FIFA, The FA y TikTok; ninguno de YouTube.
     expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => ["fifa-training-centre", "the-fa", "tiktok"].includes(v.plataforma))).toBe(true);
-    expect(filtrarVideos(todos, { idioma: "pt" }).map((v) => v.id)).toEqual(["yt-3tnBwiZ41vg"]);
+    // Lote 113: cuatro vídeos más en portugués (BR FUTSAL, Falcão y Filó).
+    expect(filtrarVideos(todos, { idioma: "pt" }).map((v) => v.id).sort()).toEqual(["yt-3tnBwiZ41vg", "yt-C3ElUhNr0DU", "yt-SLfGgFWt1yY", "yt-W5vTzDNARx4", "yt-pyEp2yCQJg0"].sort());
+    expect(filtrarVideos(todos, { idioma: "pt" }).every((v) => v.idioma === "pt")).toBe(true);
     expect(filtrarVideos(todos, { texto: "pivot" }).length).toBeGreaterThanOrEqual(3);
     expect(filtrarVideos(todos, { texto: "PÍVOT" })).toEqual(filtrarVideos(todos, { texto: "pivot" }));
     expect(filtrarVideos(todos, { texto: "palabra-que-no-existe" })).toEqual([]);
@@ -80,9 +82,9 @@ describe("videoteca (lote 107)", () => {
     expect(orden.slice(0, 10).filter((v) => clasificacionDe(v)!.bloque === "fisico").length).toBeLessThan(5);
   });
 
-  // Lote 110: el manifiesto entero (87 anteriores y 45 nuevos) se volvió a comprobar el 2026-12-13.
+  // Lote 110: el manifiesto entero (87 anteriores y 45 nuevos) se volvió a comprobar el 2026-12-13; lote 113: los 140, el 2026-12-14.
   it("lote 109/110: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
-    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-13").map((v) => v.id)).toEqual([]);
+    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-14").map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
   });

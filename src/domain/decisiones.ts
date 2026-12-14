@@ -6,6 +6,7 @@ import { SITUACIONES_TRANSICION } from "./decisiones-transicion";
 import { SITUACIONES_POSICIONAL } from "./decisiones-posicional";
 import { CONTEXTO_1V2_PEGADO, SITUACIONES_CONTEXTO } from "./decisiones-contexto";
 import { SITUACIONES_PORTERO } from "./decisiones-portero";
+import { SITUACIONES_TECNICA } from "./decisiones-tecnica";
 import { posicionesEn, type Escena, type Fotograma, type Paso } from "./escenas";
 
 /**
@@ -443,4 +444,4 @@ const SITUACIONES_BASE: readonly Situacion[] = [
   },
 ];
 
-export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA, ...SITUACIONES_TRANSICION, ...SITUACIONES_POSICIONAL, ...SITUACIONES_CONTEXTO, ...SITUACIONES_ACADEMIA, ...SITUACIONES_PORTERO];
+export const SITUACIONES: readonly Situacion[] = [...SITUACIONES_BASE, ...SITUACIONES_SISTEMAS, ...SITUACIONES_DEFENSA, ...SITUACIONES_TRANSICION, ...SITUACIONES_POSICIONAL, ...SITUACIONES_CONTEXTO, ...SITUACIONES_ACADEMIA, ...SITUACIONES_PORTERO, ...SITUACIONES_TECNICA];

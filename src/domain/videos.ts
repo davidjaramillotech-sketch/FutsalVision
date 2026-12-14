@@ -80,11 +80,12 @@ export interface RecursoVideo {
 }
 
 /**
- * Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). Lote 110: los 87
+ * Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). Lote 113: los 140
+ * recursos (111 de YouTube y 29 enlaces) se volvieron a comprobar el 2026-12-14, todos disponibles. Lote 110: los 87
  * recursos anteriores se volvieron a comprobar el 2026-12-13 (todos disponibles, con la misma duración). Lote 109: los 66
  * recursos anteriores se volvieron a comprobar el 2026-12-11 (todos disponibles) junto con los nuevos.
  */
-const HOY = "2026-12-13";
+const HOY = "2026-12-14";
 const LICENCIA_YT = "Licencia estándar de YouTube (todos los derechos reservados por su autor)";
 const PERMISO_YT =
   "Las Condiciones de Servicio de YouTube permiten mostrar el vídeo con su reproductor insertado cuando el autor no lo ha desactivado; el servicio oEmbed de YouTube respondió 200 (inserción permitida) en la fecha de verificación.";
@@ -1621,6 +1622,104 @@ VIDEOS.push(
       queVer: "Según su descripción: un circuito de fuerza en siete partes con jugadores juveniles; el autor no recomienda fuerza específica antes de la categoría cadete.",
     }),
   ].map(lote110),
+);
+
+/**
+ * Lote 113 (2026-12-14): segunda ronda para los huecos que quedaban (exterior, control aéreo, pies del portero, falta y
+ * córner ensayados, repliegue y activación tras pérdida), con búsquedas en portugués. Misma comprobación que el lote
+ * 110: oEmbed 200 y página pública (inserción, estado, duración, fecha y descripción); «Qué mirar» sale de la
+ * descripción del autor y nadie del proyecto ha visto las imágenes.
+ */
+const lote113 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: HOY });
+const BR_FUTSAL = canal("BR FUTSAL", "https://www.youtube.com/@BRFUTSAL");
+const FALCAO = canal("Falcão 12TV Oficial", "https://www.youtube.com/@Falcao12TVoficial");
+const FILO = canal("Filó Futsal", "https://www.youtube.com/@FiloFutsal");
+const DAMON = canal("Damon Shaw", "https://www.youtube.com/@DamonShaw");
+
+VIDEOS.push(
+  ...[
+    youtube("SLfGgFWt1yY", {
+      tituloOriginal: "Como jogar Futsal? Aprenda o chute de Trivela  #18",
+      ...BR_FUTSAL,
+      titulo: "Cómo tirar de trivela (con el exterior) en fútbol sala",
+      ejercicios: ["tiro-exterior-diagonal", "pas-exterior-pared"],
+      idioma: "pt",
+      duracionSegundos: 331,
+      correspondencia: "tema",
+      queVer: "Según su descripción: consejos para tirar de trivela, golpeando con el exterior del pie. Sirve también para entender el pase con el exterior.",
+    }),
+    youtube("W5vTzDNARx4", {
+      tituloOriginal: "Como Jogar Futsal? APRENDA QUANDO USAR CADA TIPO DE DOMÍNIO | #48",
+      ...BR_FUTSAL,
+      titulo: "Cuatro controles para el balón alto y cuándo usar cada uno",
+      ejercicios: ["hab-control-aereo-pared", "hab-control-aereo-dos-puertas"],
+      idioma: "pt",
+      duracionSegundos: 412,
+      correspondencia: "tema",
+      queVer: "Según su descripción: cuatro controles para el balón que llega alto y el mejor momento para usar cada uno.",
+    }),
+    youtube("C3ElUhNr0DU", {
+      tituloOriginal: "Domínio Perfeito com Falcão!",
+      ...FALCAO,
+      titulo: "El control con el pecho, explicado por Falcão",
+      ejercicios: ["tiro-control-pecho-y-tiro"],
+      idioma: "pt",
+      duracionSegundos: 367,
+      correspondencia: "tema",
+      queVer: "Según su descripción: Falcão enseña en su canal oficial el control con el pecho, una de sus técnicas más difíciles.",
+    }),
+    youtube("pyEp2yCQJg0", {
+      tituloOriginal: "Como treinar o domínio de bola com a sola do pé para goleiros #futsal",
+      ...FILO,
+      titulo: "Portero: entrenar solo el control con la suela",
+      ejercicios: ["por-pies-pared"],
+      idioma: "pt",
+      duracionSegundos: 60,
+      correspondencia: "tema",
+      queVer: "Según su descripción: cómo puede entrenar solo un portero de futsal el control del balón con la suela.",
+    }),
+    youtube("j9IO9f2WJMc", {
+      tituloOriginal: "FUTSAL FREE KICK SET PIECE #1 - JOGADA ENSAIADA DE FALTA | TUTORIAL",
+      ...CARO_YT,
+      titulo: "Una falta ensayada, explicada paso a paso",
+      ejercicios: ["bp-falta-amago-suela"],
+      jugadas: ["falta-amago-suela"],
+      idioma: "en",
+      duracionSegundos: 156,
+      correspondencia: "tema",
+      queVer: "Según el título: el tutorial de una jugada ensayada de falta, la primera de una serie de cuatro del mismo autor. No consta que sea la del amago y el toque de suela.",
+    }),
+    youtube("oKvZv9dH3fE", {
+      tituloOriginal: "JOGADA ENSAIADA DE ESCANTEIO DE FUTSAL | FUTSAL CORNER SET PIECE #1",
+      ...CARO_YT,
+      titulo: "Un córner ensayado de fútbol sala",
+      ejercicios: ["jue-corner-pantalla"],
+      idioma: "en",
+      duracionSegundos: 145,
+      correspondencia: "tema",
+      queVer: "Según el título: una jugada ensayada de saque de esquina, la primera de una serie de nueve. No consta que use pantalla.",
+    }),
+    youtube("B7-ihHYBZ3I", {
+      tituloOriginal: "Defending a 3v2 counter attack in futsal.",
+      ...DAMON,
+      titulo: "Defender un 3 contra 2: replegar, escalonarse y no lanzarse",
+      ejercicios: ["def-repliegue-senal"],
+      idioma: "en",
+      duracionSegundos: 30,
+      correspondencia: "tema",
+      queVer: "Según las claves de su descripción: replegar, escalonarse, cerrar la línea de pase para quedar 2 contra 2, el portero hace de tercero y no lanzarse.",
+    }),
+    youtube("VjrfF2NEjxw", {
+      tituloOriginal: "Activación Tras Pérdida en Futsal: 3 tareas clave para defender mejor",
+      ...CASA,
+      titulo: "Activación tras pérdida: tres tareas para defender mejor",
+      ejercicios: ["jue-presion-tras-perdida"],
+      idioma: "es",
+      duracionSegundos: 299,
+      correspondencia: "tema",
+      queVer: "Según su descripción: tres tareas para cambiar del ataque a la defensa al instante, presionar tras perder y juntar al equipo.",
+    }),
+  ].map(lote113),
 );
 
 /** Vídeos de una jugada de la cancha: solo los integrados. */

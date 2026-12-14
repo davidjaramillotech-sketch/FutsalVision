@@ -155,6 +155,15 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-VNdqiNQyG8Q": { bloque: "fisico", nivel: "iniciacion" },
   "yt-4YdMfn-OiT8": { bloque: "fisico", nivel: "intermedio" },
   "yt-CUDKXcI5X1o": { bloque: "fisico", nivel: "intermedio" },
+  // Lote 113
+  "yt-SLfGgFWt1yY": { bloque: "tecnica", nivel: "intermedio" },
+  "yt-W5vTzDNARx4": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-C3ElUhNr0DU": { bloque: "tecnica", nivel: "avanzado" },
+  "yt-pyEp2yCQJg0": { bloque: "portero", nivel: "iniciacion" },
+  "yt-j9IO9f2WJMc": { bloque: "ataque", nivel: "intermedio" },
+  "yt-oKvZv9dH3fE": { bloque: "ataque", nivel: "intermedio" },
+  "yt-B7-ihHYBZ3I": { bloque: "defensa", nivel: "intermedio" },
+  "yt-VjrfF2NEjxw": { bloque: "defensa", nivel: "intermedio" },
 };
 
 /** Los vídeos del programa «11+» de FIFA: prevención, siempre de iniciación (es un calentamiento para todos). */

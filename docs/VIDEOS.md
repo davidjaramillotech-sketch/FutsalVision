@@ -297,3 +297,37 @@ Todos son de YouTube, insertables y con conexión. Están en español salvo uno 
 ### Pendientes de vídeo (sin candidato fiable)
 
 Pase y tiro con el exterior, pase largo de cambio de orientación, volea, tres alturas, control con el pecho y tiro, pierna menos hábil (solo había fútbol 11), escalera de coordinación, skipping, espejo, test en T, gato-camello, tobillo, hombros, trote regenerativo, antirrotación con banda, bicho muerto, juego con los pies del portero, segundo palo defensivo, interceptar con la sombra y al tercer hombre, vaciar el centro y el córner con pantalla. Para estos, la propuesta sigue siendo grabación propia (`GUION-GRABACION.md`).
+
+## 12. Lote 113: segunda ronda para los huecos (2026-12-14)
+
+- **Búsqueda con otras estrategias:** portugués (futsal brasileño), italiano, federaciones y FIFA, con el buscador web.
+  - El italiano (calcio a 5, FIGC) solo dio PDF y fichas, ningún vídeo.
+  - Las fichas de FIFA Futsal Fitness (Gary Phillips) no tienen vídeo insertado: no se integran como vídeo.
+- **Todo el manifiesto se volvió a comprobar el 2026-12-14**, todo disponible y con la misma duración: 111 vídeos de YouTube, 16 páginas de FIFA, 8 de The FA y 5 publicaciones de TikTok.
+- **16 candidatos comprobados y 8 integrados**, todos de YouTube e insertables:
+  - Trivela y cuatro controles de balón alto (BR FUTSAL, en portugués).
+  - El control con el pecho de Falcão, en su canal oficial.
+  - El control con la suela del portero (Filó Futsal).
+  - Una falta y un córner ensayados (André Caro).
+  - Defender un 3 contra 2 (Damon Shaw).
+  - Activación tras pérdida (La casa del entrenador).
+- **Descartados:**
+
+  | Candidato | Motivo |
+  |---|---|
+  | «Planeta de Goleiro» | Portero de fútbol 11 (habla del lateral) |
+  | Gargelli, falta (título «Best Futsal Goals») | Posible recopilación de goles |
+  | James Moore, córner | Imágenes de partido de origen no aclarado |
+  | Profive, 1x3; André Caro, tres remates | Clips de 12–19 s |
+  | André Caro, 3-1 | Encaje débil |
+  | Filó, circuito de porteros | Repetía el canal y el tema |
+  | Vídeos de físico | Sin autor con autoridad comprobable |
+
+- **Totales:**
+  - 140 recursos: 111 insertables y 29 enlaces.
+  - Por bloque: técnica 38, ataque 34, defensa 21, porteros 23 y físico 24.
+  - Ejercicios con vídeo: 153 de 186; jugadas: 28 de 33.
+- **Siguen sin vídeo fiable:**
+  - Técnica y finalización: pase largo, volea, tres alturas, pierna menos hábil, enganche y tiro.
+  - Defensa: segundo palo defensivo y salida del portero al rebote.
+  - Físico: escalera, skipping, espejo, test en T, bicho muerto, Pallof, movilidad de columna, tobillo, hombros, trote y recuperación con balón.

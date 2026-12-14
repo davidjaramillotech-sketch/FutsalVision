@@ -67,6 +67,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   // ── Técnica ──
   c({
     id: "tec-pase", nombre: "Pase", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-pase-pierna"],
     observable: "El pase llega a la pierna que toca, tenso y a ras de suelo, con las dos piernas y sin mirar el balón al golpear.",
     lecciones: ["pase-a-la-pierna"],
     temas: ["hab-pase", "pas-corto", "pas-largo", "pas-interior", "pas-exterior", "pas-suela", "pas-primera", "pas-precision"],
@@ -80,6 +81,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "tec-recepcion", nombre: "Recepción orientada", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-control-orientado"],
     observable: "Recibe perfilado, mira antes de que llegue el balón y orienta el primer toque hacia el espacio libre.",
     lecciones: ["perfil-corporal", "control-orientado"],
     temas: ["hab-control-orientado", "hab-primer-toque", "hab-recepcion-perfilada"],
@@ -102,6 +104,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "tec-finalizacion", nombre: "Finalización", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-remate-angulo"],
     observable: "Mira al portero antes de rematar y elige superficie, altura y palo según su posición; remata de primeras cuando no hay tiempo.",
     lecciones: ["elegir-remate", "segundo-palo"],
     temas: [
@@ -337,6 +340,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "men-reglas", nombre: "Reglas que deciden partidos", bloque: "fisico-mental", tipo: "comprension",
+    situaciones: ["decide-cinco-faltas"],
     observable: "Saca en cuatro segundos, controla las faltas acumuladas y gestiona el reloj en el final del partido.",
     lecciones: ["saques-cuatro-segundos", "faltas-acumuladas", "gestionar-el-final"],
     temas: [],

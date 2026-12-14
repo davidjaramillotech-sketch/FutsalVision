@@ -6,7 +6,6 @@ import { VIDEOS } from "@/domain/videos";
 import { clasificacionDe, videosDeLeccion, videosIntegrados } from "@/domain/videoteca";
 
 /** Lote 110: 45 vídeos nuevos para ejercicios y jugadas que no tenían ninguno. */
-const NUEVOS = VIDEOS.filter((v) => v.verificado === "2026-12-13" && v.atribucion && v.id.startsWith("yt-")).slice(-45);
 const IDS_110 = [
   "siJcgZzQAoI", "TnopVf6skKA", "dKsjSQ3ICzs", "umsyKz_zAlk", "IIeZ_Kbf-vg", "UAqifUL3gKw", "zAfsPt4nPD4", "PYOMxVeVbSk",
   "9XvnbiSCRII", "gYufcG9Tbv4", "u5-HcEuaQIw", "kZETEl8f9A0", "_EvCoG4DQ-0", "sbTmK4Ju_2o", "81RwxAkBNBw", "XdaWbUyo-lU",
@@ -19,14 +18,15 @@ const IDS_110 = [
 describe("vídeos del lote 110", () => {
   const nuevos = IDS_110.map((id) => VIDEOS.find((v) => v.idPlataforma === id));
 
-  it("están todos, una sola vez, como vídeos de YouTube insertables y comprobados el 2026-12-13", () => {
-    expect(NUEVOS.length).toBe(45);
+  it("están todos, una sola vez, como vídeos de YouTube insertables y comprobados de nuevo el 2026-12-14 (lote 113)", () => {
+    expect(IDS_110).toHaveLength(45);
+    expect(nuevos.filter(Boolean)).toHaveLength(45);
     for (const [i, v] of nuevos.entries()) {
       expect(v, IDS_110[i]).toBeDefined();
       expect(VIDEOS.filter((x) => x.idPlataforma === IDS_110[i]).length, IDS_110[i]).toBe(1);
       expect(v!.modalidad).toBe("insercion");
       expect(v!.estado).toBe("integrado");
-      expect(v!.verificado).toBe("2026-12-13");
+      expect(v!.verificado).toBe("2026-12-14");
       expect(v!.duracionSegundos, v!.id).toBeGreaterThan(0);
       expect(v!.correspondencia, v!.id).toBe("tema");
       expect(v!.queVer.length, v!.id).toBeGreaterThan(30);
@@ -53,7 +53,7 @@ describe("vídeos del lote 110", () => {
     for (const id of ["ougbplWKXYM", "GFS-DzHk_nQ", "Ot6EsGs1Wj8"]) expect(VIDEOS.find((v) => v.idPlataforma === id)!.queVer, id).toMatch(/no (es|de) .*futsal|No es específico de futsal|no de futsal/i);
   });
 
-  it("la videoteca los muestra: 132 recursos en total", () => {
-    expect(videosIntegrados().length).toBe(132);
+  it("la videoteca los muestra: 140 recursos en total (8 más del lote 113)", () => {
+    expect(videosIntegrados().length).toBe(140);
   });
 });

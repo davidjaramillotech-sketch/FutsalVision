@@ -60,3 +60,14 @@ test("el ejercicio nuevo de protección tiene su demostración y está en su lec
   await page.goto("/lecciones/pivot-proteger-girar");
   await expect(page.getByRole("link", { name: /Proteger de espaldas ante un defensor/ }).first()).toBeVisible();
 });
+
+test("lote 113: «Decide tú» de reglas — con cinco faltas, la falta regala un tiro sin barrera", async ({ page }) => {
+  await page.goto("/cancha?situacion=decide-cinco-faltas");
+  await expect(page.getByText(/Tu equipo lleva cinco faltas en este tiempo/)).toBeVisible();
+  await page.getByText("Cortarlo con una falta", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Hay una opción mejor" })).toContainText("sexta falta acumulada");
+  await page.getByText("Acompañarle sin entrar, cerrando el centro", { exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Buena decisión" })).toContainText("Sin falta, sin tiro libre");
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  await sinDesbordar(page);
+});

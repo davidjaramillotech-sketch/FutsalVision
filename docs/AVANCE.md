@@ -1389,3 +1389,22 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `sesion-duracion` (3 unitarias) y `progreso.spec` (2 E2E en móvil y escritorio).
   - 3250 unitarias en verde; build.
   - E2E solo en móvil: `app` 9/9, `sesion-persistente` 16/16 y `recorrido` 4/4.
+
+## Lote 113: decidir con la técnica y las reglas, y segunda ronda de vídeos — cerrado (2026-12-14)
+
+- **«Decide tú» de técnica y reglas** (`decisiones-tecnica.ts`), para competencias que no tenían ninguna situación:
+  - Pase al pívot: ¿a qué pie?
+  - Control con el defensor llegando por dentro.
+  - Ángulo cerrado con un compañero solo en el segundo palo.
+  - Cinco faltas y un contraataque.
+- Cada situación nace de un error de su lección. Las pruebas comprueban que se ve en la escena; por ejemplo, la falta lleva el balón al segundo punto penal (10 m), como dice el concepto «Faltas acumuladas».
+- Situaciones interactivas en total: 32. Siguen sin ninguna: control, regate, protección, juego con los pies del portero, los bloques físicos, lectura del juego y preparación mental.
+- **Vídeos** (`VIDEOS.md` §12):
+  - 8 más, de una segunda ronda de búsqueda en portugués y en federaciones.
+  - El manifiesto entero se volvió a comprobar el 2026-12-14.
+  - 140 recursos; ejercicios con vídeo: 153 de 186.
+- **Pruebas:**
+  - `decisiones-tecnica` (5 unitarias); `formacion.spec` 6/6 en móvil y escritorio.
+  - 3285 unitarias en verde; build.
+  - E2E solo en móvil: `centro-tactico` 24/24, `videoteca` 7/7 y `videos` 4/4.
+  - Ajustes de pruebas justificados por los datos nuevos: total de la videoteca (140), vídeos en portugués y fecha de comprobación.
