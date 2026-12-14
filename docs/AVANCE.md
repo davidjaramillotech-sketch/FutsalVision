@@ -1436,3 +1436,29 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 3298 unitarias en verde; TypeScript y ESLint sin errores; build.
   - E2E en móvil: `aprendizaje` 4/4, `offline` 13/13, `responsive` 7/7 y `lecciones` 5/5.
   - E2E en escritorio: `areas` 6/6.
+
+## Lote 116 (I): Entrenador convencional — guía táctica en Conceptos — cerrado (2026-12-14)
+
+- **Qué es cada cosa:** el usuario decidió que el «Entrenador convencional» es el contenido táctico de la app y la «IA propia», el chat «Entrenador Futsal Vision».
+  - `asistente.ts`, `asistente-ampliado.ts`, `conceptos.ts` y el selector no cambian.
+- **Guía táctica** (`guia-tactica.ts` y sus datos en `guia-posiciones.ts`, `guia-juego.ts` y `guia-especificos.ts`): 46 temas con la misma estructura.
+  - Estructura de cada tema: nivel, definición, para qué, cómo funciona, cuándo, ejemplo, y errores con su corrección.
+  - En las posiciones, además, qué cambia en el 3-1, el 4-0 y el 2-2, y el perfil que encaja.
+  - **Bloques:**
+    - posiciones (portero, cierre, ala derecha e izquierda, pívot y portero-jugador) y sistemas;
+    - ataque (12 temas) y mecanismos defensivos (7);
+    - transiciones (4) y balón parado (5);
+    - porteros (4), lectura del juego (3) y físico y técnica (3).
+  - Cada tema enlaza solo lo que existe: jugadas, «Decide tú», lecciones, ejercicios, casos reales y conceptos.
+  - No repite lo que ya estaba completo: las fichas de los sistemas (en la Cancha) y las 8 organizaciones defensivas (en Conceptos) se resumen y se enlazan.
+- **Aislada del chat propio:** no entra en el índice del Entrenador Futsal Vision, así que sus respuestas no cambian (una prueba lo vigila). La usará la consulta Gemini.
+- **Interfaz:** sección «Guía táctica» al principio de Conceptos, con buscador sin acentos, filtros por bloque y nivel, fichas plegables, enlaces a temas relacionados (que quitan los filtros y despliegan el tema) y estado vacío.
+- **Coherencia comprobada por pruebas:**
+  - el 1-2-1 es la disposición en rombo del 3-1 y el 3-2, una disposición del portero-jugador;
+  - el castigo empieza en la sexta falta, no en la quinta;
+  - el 2-2 no se presenta como universal.
+- **Pruebas:**
+  - `guia-tactica.test.ts` (7): ids, enlaces, contenido mínimo, coherencia, filtros y aislamiento de la IA propia.
+  - `guia-tactica.spec.ts`: E2E en móvil y escritorio, con axe y sin desbordamiento.
+  - 3305 unitarias en verde; build.
+- **Revisión visual** a 390 y 1280 px. Ningún tema lo ha revisado todavía un entrenador titulado.

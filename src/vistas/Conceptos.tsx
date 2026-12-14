@@ -8,11 +8,13 @@ import { CONCEPTOS, NOMBRE_TIPO, type TipoConcepto } from "@/domain/conceptos";
 import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
 import { casosDeJugada } from "@/domain/casos-tacticos";
 import { FichaDefensa } from "@/components/FichaDefensa";
+import { GuiaTactica } from "@/components/GuiaTactica";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import { leccionPorId } from "@/domain/lecciones";
 import { FUENTES } from "@/domain/fuentes";
 import { fundamentosDeConcepto, infoFundamento } from "@/domain/fundamentos";
+import { GUIA_TACTICA } from "@/domain/guia-tactica";
 
 const LECTURA = {
   completa: "Documento leído completo.",
@@ -34,6 +36,11 @@ export function VistaConceptos() {
       </p>
       <nav aria-label="Tipos de concepto" className="mb-6">
         <ul className="flex flex-wrap gap-2">
+          <li>
+            <a href="#guia" className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-trazo">
+              Guía táctica <span className="cifra text-enlace">{GUIA_TACTICA.length}</span>
+            </a>
+          </li>
           {TIPOS.map((tipo) => (
             <li key={tipo}>
               <a href={`#tipo-${tipo}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde-control bg-linea px-4 font-semibold hover:border-trazo">
@@ -48,6 +55,14 @@ export function VistaConceptos() {
           </li>
         </ul>
       </nav>
+      <Seccion titulo="Guía táctica" ancla="guia">
+        <p className="mb-4 max-w-prose text-grada-suave">
+          Posiciones, sistemas, ataque, defensa, transiciones, balón parado, porteros, lectura del juego y preparación: cada tema con su objetivo, cómo funciona,
+          un ejemplo, los errores y cómo corregirlos, y enlaces para verlo en la cancha, decidirlo y practicarlo. Práctica de campo sin revisión de un entrenador titulado.
+        </p>
+        <GuiaTactica />
+      </Seccion>
+
       {TIPOS.map((tipo) => (
         <Seccion key={tipo} titulo={NOMBRE_TIPO[tipo]} ancla={`tipo-${tipo}`}>
           <div className="grid gap-4 sm:grid-cols-2">

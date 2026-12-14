@@ -1,0 +1,41 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/** Lote 116: la guía táctica en Conceptos — buscar, filtrar, desplegar y seguir los enlaces a lo que existe. */
+test("la guía táctica busca, filtra, despliega y lleva a la cancha, a «Decide tú» y a la biblioteca", async ({ page }) => {
+  await page.goto("/conceptos#guia");
+  const guia = page.locator("[data-guia-tactica]");
+  await expect(page.getByRole("heading", { level: 2, name: "Guía táctica" })).toBeVisible();
+
+  await guia.getByRole("searchbox", { name: "Buscar en la guía táctica" }).fill("pantalla");
+  const ficha = guia.locator('[data-guia="dm-cambio-marca"]');
+  await expect(ficha).toBeVisible();
+  await ficha.getByText("Ver a fondo").click();
+  await expect(ficha.getByText("Errores y cómo corregirlos")).toBeVisible();
+  await expect(ficha.getByRole("link", { name: "Defender un saque de banda: cambio de marca en la pantalla" })).toHaveAttribute("href", "/cancha?jugada=defender-banda-pantalla");
+  await expect(ficha.getByRole("link", { name: "Cambio de marca en los cruces" })).toHaveAttribute("href", "/biblioteca/def-cambio-marca");
+
+  // Un tema relacionado quita los filtros y se despliega.
+  await ficha.getByRole("link", { name: "Bloqueos y pantallas en ataque" }).click();
+  await expect(guia.getByRole("searchbox", { name: "Buscar en la guía táctica" })).toHaveValue("");
+  await expect(guia.locator('[data-guia="at-bloqueos"]').getByText("Ocultar")).toBeVisible();
+
+  // Filtros por bloque y nivel; sin resultados, estado vacío con salida.
+  await guia.locator("label").filter({ hasText: /^Porteros/ }).click();
+  for (const t of await guia.locator("[data-guia]").allTextContents()) expect(t).toMatch(/^Porteros/);
+  await guia.getByRole("searchbox", { name: "Buscar en la guía táctica" }).fill("zzzz");
+  await expect(guia.getByText("Ningún tema con esos filtros")).toBeVisible();
+  await guia.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(guia.locator("[data-guia]").first()).toBeVisible();
+
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+
+  // Un enlace lleva a una situación de «Decide tú» que existe.
+  await guia.getByRole("searchbox", { name: "Buscar en la guía táctica" }).fill("cierre");
+  const cierre = guia.locator('[data-guia="pos-cierre"]');
+  await cierre.getByText("Ver a fondo").click();
+  await cierre.getByRole("link", { name: "Eres el último y te presionan: ¿regatear o pasar?" }).click();
+  await expect(page).toHaveURL(/situacion=decide-regatear-ultimo/);
+  await expect(page.getByText(/eres el último jugador de campo/)).toBeVisible();
+});
