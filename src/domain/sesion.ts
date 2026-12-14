@@ -394,6 +394,13 @@ export function construirSesion(o: OpcionesSesion): SesionResuelta {
           : " Si quieres entrenar más, completa con otra área."),
     );
   }
+  // Lote 111: la sesión no se rellena subiendo series ni intensidad; si el tope de ejercicios la deja bastante más corta
+  // de lo pedido, se dice en vez de callarlo.
+  if (!conArea && !excedida && principales.length >= tope() && minutos < presupuesto * 0.8) {
+    avisos.push(
+      `La sesión dura unos ${minutos} minutos de los ${Math.round(presupuesto)} previstos: con ${principales.length} ejercicios ya hay variedad suficiente y no subimos series ni intensidad para rellenar. Si te sobra tiempo, repite a ritmo cómodo el ejercicio que más te cueste o añade otra área.`,
+    );
+  }
   if (excedida) {
     avisos.push(`Con tan poco tiempo, el ejercicio principal más corto ocupa más de lo previsto: la sesión dura unos ${minutos} minutos.`);
   }

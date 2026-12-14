@@ -1374,3 +1374,18 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - E2E (un worker), en móvil y escritorio: `formacion` (nuevo) 5/5, `centro-tactico` 24/24 y `lecciones` 5/5.
   - E2E solo en móvil: `aprendizaje` 4/4, `demostraciones` 11/11 y `guia` 6/6.
 - **Revisión visual** a 390 px: lección con correcciones, concepto, situación de portero y ficha nueva.
+
+## Lote 112: progreso que incluye lo aprendido y sesiones honestas con el tiempo — cerrado (2026-12-14)
+
+- **Progreso y estadísticas:** nueva sección «Lo que has aprendido».
+  - Muestra las lecciones respondidas, las que están al día, los aciertos y lo que toca repasar o practicar, con un enlace a «por dónde seguir» del mapa de competencias.
+  - `resumirAprendizaje` existía y estaba probado, pero no se mostraba en ninguna pantalla.
+  - Con menos de cinco respuestas no se da porcentaje, y se explica por qué.
+  - Quien solo ha estudiado lecciones ya no ve «Todavía no hay datos».
+- **Sesiones** (`sesion.ts`): si el tope de ejercicios deja la sesión por debajo del 80 % del tiempo pedido, se avisa con los minutos reales (p. ej., 29 de 45). Antes se callaba.
+  - No se rellena subiendo series ni intensidad.
+  - Auditoría de muestras (solo, portero, 4+1, sin material, con molestias y en recuperación): activación al principio, vuelta a la calma al final, velocidad con el cuerpo fresco y avisos de molestias correctos. No se encontraron otros fallos.
+- **Pruebas:**
+  - `sesion-duracion` (3 unitarias) y `progreso.spec` (2 E2E en móvil y escritorio).
+  - 3250 unitarias en verde; build.
+  - E2E solo en móvil: `app` 9/9, `sesion-persistente` 16/16 y `recorrido` 4/4.

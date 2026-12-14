@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Cargando, Dato, EnlaceBoton, EstadoVacio, Pagina, Panel, Seccion } from "@/components/ui";
+import { NOMBRE_ESTADO_LECCION, resumirAprendizaje, type EstadoLeccion, type ResumenAprendizaje } from "@/domain/aprendizaje";
 import { NOMBRE_CATEGORIA } from "@/domain/ejercicios";
 import { resumir } from "@/domain/estadisticas";
 import { fechaCorta } from "@/domain/fechas";
@@ -41,7 +43,9 @@ export function VistaEstadisticas() {
   const { registros, plan, evaluaciones } = app.datos;
   const r = resumir(registros, plan, app.hoy);
 
-  if (r.sesiones === 0 && evaluaciones.length === 0) {
+  // Lote 111: también lo aprendido en las lecciones (antes esta función no se mostraba en ninguna pantalla).
+  const aprendizaje = resumirAprendizaje(app.datos.aprendizaje, registros, app.hoy);
+  if (r.sesiones === 0 && evaluaciones.length === 0 && aprendizaje.estudiadas === 0) {
     return (
       <Pagina titulo="Progreso y estadísticas">
         <EstadoVacio titulo="Todavía no hay datos" accion={<EnlaceBoton href="/entrenar" variante="accion">Registrar mi primera sesión</EnlaceBoton>}>
@@ -92,6 +96,10 @@ export function VistaEstadisticas() {
       <Seccion titulo="Evaluaciones">
         <Tendencias evaluaciones={evaluaciones} />
       </Seccion>
+
+      <Seccion titulo="Lo que has aprendido">
+        <Aprendizaje resumen={aprendizaje} />
+      </Seccion>
     </Pagina>
   );
 }
@@ -138,5 +146,50 @@ function Tendencias({ evaluaciones }: { evaluaciones: Evaluacion[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/** Por orden de urgencia: lo fallado, lo que toca repasar y lo estudiado sin practicar. */
+const PENDIENTES: EstadoLeccion[] = ["repasar", "toca-repaso", "por-practicar"];
+
+function Aprendizaje({ resumen }: { resumen: ResumenAprendizaje }) {
+  if (resumen.estudiadas === 0) {
+    return (
+      <EstadoVacio titulo="Aún no has respondido ninguna lección" accion={<EnlaceBoton href="/lecciones" variante="secundario">Ir a las lecciones</EnlaceBoton>}>
+        Cada lección termina con una pregunta. Tus respuestas dicen qué repasar y cuándo.
+      </EstadoVacio>
+    );
+  }
+  // Con pocas respuestas, un porcentaje engaña: se da el recuento y se dice por qué no hay porcentaje.
+  const porcentaje = resumen.intentos >= 5 ? Math.round((100 * resumen.aciertos) / resumen.intentos) : null;
+  const pendientes = PENDIENTES.filter((e) => resumen.porEstado[e] > 0);
+  return (
+    <Panel>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4" data-aprendizaje>
+        <Dato valor={resumen.estudiadas} etiqueta={`de ${resumen.total} lecciones respondidas`} />
+        <Dato valor={resumen.porEstado["al-dia"]} etiqueta={resumen.porEstado["al-dia"] === 1 ? "lección al día" : "lecciones al día"} />
+      </dl>
+      <p className="mt-5 max-w-prose">
+        {resumen.aciertos} de {resumen.intentos} respuestas correctas
+        {porcentaje === null ? ". Con menos de cinco respuestas, un porcentaje todavía no dice mucho." : ` (${porcentaje} %).`}
+      </p>
+      {pendientes.length ? (
+        <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5" data-aprendizaje-pendiente>
+          {pendientes.map((e) => (
+            <li key={e}>
+              {NOMBRE_ESTADO_LECCION[e]}: <strong>{resumen.porEstado[e]}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        <Link href="/lecciones" className="font-semibold text-enlace underline underline-offset-4">
+          Ver las lecciones
+        </Link>
+        <Link href="/academia#por-donde-seguir" className="font-semibold text-enlace underline underline-offset-4">
+          Tus competencias y por dónde seguir
+        </Link>
+      </p>
+    </Panel>
   );
 }
