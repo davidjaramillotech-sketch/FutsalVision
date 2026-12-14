@@ -57,41 +57,50 @@ export function VistaEstadisticas() {
 
   return (
     <Pagina titulo="Progreso y estadísticas" entrada="Todo sale de lo que has registrado en este dispositivo.">
-      <Panel>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
-          <Dato valor={r.sesiones} etiqueta={r.sesiones === 1 ? "sesión" : "sesiones"} />
-          <Dato valor={r.minutos} etiqueta="minutos entrenados" />
-          <Dato valor={r.rpeMedio === null ? "Sin dato" : numero(r.rpeMedio)} etiqueta="esfuerzo medio sobre 10" />
-          <Dato valor={r.rachaSemanas} etiqueta={r.rachaSemanas === 1 ? "semana seguida" : "semanas seguidas"} />
-        </dl>
-        {r.plan && r.plan.previstas > 0 ? (
-          <p className="mt-5 max-w-prose">
-            De las {r.plan.previstas} sesiones de tu plan que ya han llegado, has registrado <strong>{r.plan.hechas}</strong>.
-          </p>
-        ) : null}
-      </Panel>
-
-      <Seccion titulo="Sesiones por semana">
-        <Panel>
-          <Barras
-            unidad={["sesión", "sesiones"]}
-            filas={r.porSemana.map((s) => ({ etiqueta: `Sem. del ${fechaCorta(s.lunes)}`, valor: s.sesiones }))}
-          />
-        </Panel>
-      </Seccion>
-
-      <Seccion titulo="Series por habilidad">
-        {r.seriesPorCategoria.length === 0 ? (
-          <p className="max-w-prose text-grada-suave">Marca series como hechas durante tus sesiones para ver en qué trabajas más.</p>
-        ) : (
+      {/* Lote 112: sin sesiones (solo lecciones o evaluaciones), un estado vacío en lugar de una pared de ceros. */}
+      {r.sesiones === 0 ? (
+        <EstadoVacio titulo="Aún no has registrado sesiones" accion={<EnlaceBoton href="/entrenar" variante="accion">Registrar mi primera sesión</EnlaceBoton>}>
+          Cuando registres sesiones verás aquí los minutos, el esfuerzo, tu racha y en qué habilidades trabajas más.
+        </EstadoVacio>
+      ) : (
+        <>
           <Panel>
-            <Barras
-              unidad={["serie", "series"]}
-              filas={r.seriesPorCategoria.map((c) => ({ etiqueta: NOMBRE_CATEGORIA[c.categoria], valor: c.series }))}
-            />
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+              <Dato valor={r.sesiones} etiqueta={r.sesiones === 1 ? "sesión" : "sesiones"} />
+              <Dato valor={r.minutos} etiqueta="minutos entrenados" />
+              <Dato valor={r.rpeMedio === null ? "Sin dato" : numero(r.rpeMedio)} etiqueta="esfuerzo medio sobre 10" />
+              <Dato valor={r.rachaSemanas} etiqueta={r.rachaSemanas === 1 ? "semana seguida" : "semanas seguidas"} />
+            </dl>
+            {r.plan && r.plan.previstas > 0 ? (
+              <p className="mt-5 max-w-prose">
+                De las {r.plan.previstas} sesiones de tu plan que ya han llegado, has registrado <strong>{r.plan.hechas}</strong>.
+              </p>
+            ) : null}
           </Panel>
-        )}
-      </Seccion>
+
+          <Seccion titulo="Sesiones por semana">
+            <Panel>
+              <Barras
+                unidad={["sesión", "sesiones"]}
+                filas={r.porSemana.map((s) => ({ etiqueta: `Sem. del ${fechaCorta(s.lunes)}`, valor: s.sesiones }))}
+              />
+            </Panel>
+          </Seccion>
+
+          <Seccion titulo="Series por habilidad">
+            {r.seriesPorCategoria.length === 0 ? (
+              <p className="max-w-prose text-grada-suave">Marca series como hechas durante tus sesiones para ver en qué trabajas más.</p>
+            ) : (
+              <Panel>
+                <Barras
+                  unidad={["serie", "series"]}
+                  filas={r.seriesPorCategoria.map((c) => ({ etiqueta: NOMBRE_CATEGORIA[c.categoria], valor: c.series }))}
+                />
+              </Panel>
+            )}
+          </Seccion>
+        </>
+      )}
 
       <Seccion titulo="Evaluaciones">
         <Tendencias evaluaciones={evaluaciones} />

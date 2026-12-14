@@ -1408,3 +1408,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - 3285 unitarias en verde; build.
   - E2E solo en móvil: `centro-tactico` 24/24, `videoteca` 7/7 y `videos` 4/4.
   - Ajustes de pruebas justificados por los datos nuevos: total de la videoteca (140), vídeos en portugués y fecha de comprobación.
+
+## Lote 114: regate y protección también se deciden, y revisión de experiencia — cerrado (2026-12-14)
+
+- **«Decide tú» de regate:** «Eres el último y te presionan: ¿regatear o pasar?». Nace del error de la lección «Regatear siendo el último jugador de campo».
+- La protección del balón se evalúa con la situación «Pívot de espaldas», que ya enseñaba proteger antes de girar: se enlaza, no se duplica. Todas las competencias técnicas, salvo el control, tienen ya situación interactiva.
+- **Revisión de experiencia** a 390 y 1280 px, con datos sembrados, de Inicio, Entrenar, Biblioteca, Academia, Calendario, Recuperación, Progreso y Más: sin desbordamiento ni errores de consola. Problemas reales corregidos:
+  - **Progreso:** quien solo había estudiado lecciones veía una pared de ceros (8 semanas con «0 sesiones»). Lo introdujo el lote 112. Ahora aparece un estado vacío con su acción, y se mantienen las evaluaciones y «Lo que has aprendido».
+  - **Academia:** la tarjeta «Defensa» decía «Pocos ejercicios todavía» con 44 ejercicios. Era una etiqueta fija de la fase 0 del rediseño y se ha retirado.
+- **Pruebas:**
+  - 3295 unitarias en verde; build.
+  - E2E: `progreso` 2/2 en móvil y escritorio; `areas` 6/6 y `formacion` 6/6 en móvil; `centro-tactico` 24/24 en escritorio.

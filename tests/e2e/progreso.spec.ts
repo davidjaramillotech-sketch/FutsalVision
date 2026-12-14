@@ -23,6 +23,9 @@ test("con lecciones respondidas y sin sesiones, el progreso muestra lo aprendido
   ]);
   await page.goto("/estadisticas");
   await expect(page.getByText("Todavía no hay datos")).toHaveCount(0);
+  // Sin sesiones, un estado vacío con su acción en lugar de una pared de ceros.
+  await expect(page.getByText("Aún no has registrado sesiones")).toBeVisible();
+  await expect(page.getByText("Sesiones por semana")).toHaveCount(0);
   const seccion = page.locator("[data-aprendizaje]");
   await expect(seccion).toContainText("2");
   await expect(seccion).toContainText("de 40 lecciones respondidas");

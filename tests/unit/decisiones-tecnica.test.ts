@@ -62,4 +62,16 @@ describe("«Decide tú» de técnica y reglas (lote 113)", () => {
     expect(CONCEPTOS.find((c) => c.id === "faltas-acumuladas")!.detalle).toMatch(/marca de 10 metros/);
     expect(fin("decide-cinco-faltas", "acompanar").balon[0]).toBeLessThan(10);
   });
+
+  it("regate siendo el último: el pase llega al ala libre; regateando, el rival roba y tira a tu portería", () => {
+    expect(LECCIONES.find((l) => l.id === "cuando-regatear")!.errores).toContain("Regatear siendo el último jugador de campo.");
+    expect(COMPETENCIAS.find((c) => c.id === "tec-regate")!.situaciones).toContain("decide-regatear-ultimo");
+    const pase = en("decide-regatear-ultimo", "pase-ala", 2.6);
+    expect(dist(pase.balon, pase.a)).toBeLessThan(1);
+    expect(fin("decide-regatear-ultimo", "regatear").balon[0]).toBeLessThanOrEqual(-20);
+    const corte = en("decide-regatear-ultimo", "pase-pivot", 2);
+    expect(dist(corte.balon, corte.d2)).toBeLessThan(dist(corte.balon, corte.p));
+    // Protección: la situación del pívot de espaldas cuenta también para «Protección del balón».
+    expect(COMPETENCIAS.find((c) => c.id === "tec-proteccion")!.situaciones).toContain("decide-pivot");
+  });
 });

@@ -344,7 +344,7 @@ export const SITUACIONES_TECNICA: readonly Situacion[] = [
           "Es la sexta falta acumulada: tiro libre directo sin barrera desde el segundo punto penal, a 10 metros. Has cambiado un contraataque lejano por un tiro a puerta sin nadie delante.",
         fotogramas: [
           ...ruta("t", [1.6, 4.6, -1.8], [1.9, 4.8, -3.3]),
-          ...ruta("a", [1.6, 3.6, -2], [1.9, 5, -0.6], [2.6, 9.4, -0.3]),
+          ...ruta("a", [1.6, 3.6, -2], [1.8, 3.9, -0.8], [2.6, 9.4, -0.3]),
           ...ruta("balon", [1.6, 4, -2], [1.9, 4, -2], [2.6, 10, 0], [3, 10, 0], [3.4, 20, 0.9]),
         ],
         pasos: [
@@ -371,6 +371,97 @@ export const SITUACIONES_TECNICA: readonly Situacion[] = [
           { t: 2.6, texto: "…y queda solo hacia tu portería." },
         ],
         duracion: 3.6,
+      },
+    ],
+  },
+  {
+    id: "decide-regatear-ultimo",
+    titulo: "Eres el último y te presionan: ¿regatear o pasar?",
+    fase: "ataque",
+    pregunta:
+      "Tienes el balón de cierre en tu campo: eres el último jugador de campo. Un rival sale a presionarte y tu ala está libre en la banda. ¿Qué haces?",
+    cambiaria:
+      "Si estuvieras en campo rival con un compañero cubriendo detrás y espacio a la espalda del defensor, el regate sí sería una buena opción. Si el ala estuviera marcada, juega con tu portero o protege con la suela.",
+    base: {
+      id: "decide-regatear-ultimo",
+      titulo: "Último jugador presionado: ¿qué haces?",
+      descripcion: "El cierre tiene el balón en su campo, sin nadie detrás salvo el portero; un rival sale a presionarle y el ala está libre.",
+      cancha: CANCHA,
+      requisito: { campo: 5, porteros: 1 },
+      entidades: [
+        { ...atacante("t", "C", "Tú, cierre con balón", "cierre", [-9, 0]), nombre: "Tú, cierre con balón" },
+        atacante("a", "A", "Tu ala, libre", "ala", [-4, -7]),
+        atacante("p", "P", "Tu pívot, marcado", "pivot", [6.5, 1.6]),
+        defensor("d1", "1", "Rival que te presiona", [-4, 1], "pivot"),
+        defensor("d2", "2", "Defensor de tu pívot", [5.4, 2.6], "cierre"),
+        { ...porteroDe([-19, 0], "A"), nombre: "Tu portero" },
+        pelota([-8.5, 0]),
+      ],
+      fotogramas: [
+        ...ruta("t", [1.2, -8, 0]),
+        ...ruta("balon", [1.2, -7.5, 0]),
+        ...ruta("d1", [1.2, -6.4, 1.4]),
+        ...ruta("a", [1.2, -3.3, -7]),
+      ],
+      pasos: [
+        { t: 0, texto: "Tienes el balón de cierre, en tu campo: detrás de ti solo está tu portero." },
+        { t: 0.7, texto: "Un rival sale a presionarte y tu ala está libre en la banda. Decide." },
+      ],
+      duracion: 1.25,
+      fuentes: ["S3"],
+      nivelEvidencia: "P",
+    },
+    opciones: [
+      {
+        id: "pase-ala",
+        texto: "Pasar al ala, que está libre",
+        correcta: true,
+        consecuencia:
+          "El pase supera a quien te presionaba y tu ala recibe libre en la banda, ya en ventaja. Siendo el último, la pérdida es un gol en contra: el pase seguro al compañero libre era la decisión.",
+        fotogramas: [
+          ...ruta("balon", [1.8, -3.5, -6.6], [2.6, 0.4, -7.5]),
+          ...ruta("a", [2.6, 0, -7.5]),
+        ],
+        pasos: [
+          { t: 1.25, texto: "Pasas al ala libre…" },
+          { t: 1.8, texto: "…el pase supera a quien te presionaba…" },
+          { t: 2.6, texto: "…y tu ala avanza con ventaja." },
+        ],
+        duracion: 3.2,
+      },
+      {
+        id: "regatear",
+        texto: "Regatear al que te presiona",
+        correcta: false,
+        consecuencia:
+          "El regate sale mal y el rival te roba: detrás de ti solo queda tu portero y el rival tira solo. Regatear siendo el último jugador de campo arriesga un gol a cambio de muy poco.",
+        fotogramas: [
+          ...ruta("t", [1.6, -6.9, -1.5]),
+          ...ruta("d1", [1.6, -6.4, -0.4], [2, -7.4, -0.3]),
+          ...ruta("balon", [1.6, -6.2, -0.6], [2, -7.8, -0.4], [2.6, -20, -1]),
+        ],
+        pasos: [
+          { t: 1.25, texto: "Intentas regatearle…" },
+          { t: 1.6, texto: "…te roba el balón…" },
+          { t: 2, texto: "…y tira con solo tu portero delante." },
+        ],
+        duracion: 3.2,
+      },
+      {
+        id: "pase-pivot",
+        texto: "Pase largo al pívot marcado",
+        correcta: false,
+        consecuencia: "Tu pívot está marcado y su defensor está por delante: corta el pase y tu equipo queda descolocado. Antes de un pase largo, mira si el receptor está libre.",
+        fotogramas: [
+          ...ruta("balon", [2, 5, 1.4], [2.8, 2, 4]),
+          ...ruta("d2", [2, 5, 1.4], [2.8, 2.4, 3.6]),
+        ],
+        pasos: [
+          { t: 1.25, texto: "Pasas largo al pívot…" },
+          { t: 2, texto: "…su defensor, que estaba por delante, lo corta…" },
+          { t: 2.8, texto: "…y sale con el balón." },
+        ],
+        duracion: 3.4,
       },
     ],
   },

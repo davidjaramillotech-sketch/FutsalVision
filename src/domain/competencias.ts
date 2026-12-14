@@ -89,6 +89,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "tec-regate", nombre: "Regate y conducción", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-regatear-ultimo"],
     observable: "Conduce con la cabeza levantada y regatea cuando tiene espacio detrás del defensor, con cambio de ritmo al salir.",
     lecciones: ["cuando-regatear"],
     temas: ["hab-regate", "hab-fintas", "hab-cambio-ritmo", "hab-conduccion", "hab-giros"],
@@ -97,6 +98,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "tec-proteccion", nombre: "Protección del balón", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-pivot"],
     observable: "Interpone el cuerpo entre el rival y el balón, siente al defensor con el brazo sin agarrar y no pierde el balón de espaldas.",
     lecciones: ["pivot-proteger-girar"],
     temas: ["hab-proteccion", "hab-bajo-presion"],

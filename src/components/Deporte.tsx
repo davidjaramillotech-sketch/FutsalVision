@@ -83,7 +83,6 @@ export function TarjetaFundamento({
               <span className="cifra text-base text-grada">{posibles}</span> posibles hoy · {total} en total
             </>
           )}
-          {id === "defensa" ? <span className="mt-1 block font-semibold text-aviso">Pocos ejercicios todavía</span> : null}
         </span>
       </span>
     </Link>
