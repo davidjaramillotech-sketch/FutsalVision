@@ -135,7 +135,8 @@ describe("entrenador offline: conectado con la app", () => {
     // Lote 87: un sistema ya tiene en su ficha cómo defenderlo (lote 69), así que se dice; el aviso queda para las jugadas
     // de ataque que no son un sistema.
     expect(responder("¿Cómo puedo defender un ataque 3-1?", ctx()).texto[0]).toMatch(/^Para defenderlo: /);
-    expect(responder("¿Cómo defiendo un saque de banda con pantalla?", ctx()).texto[0]).toMatch(/no tiene todavía una jugada de cómo defender/);
+    // Lote 115: ya hay jugada de cómo defender el saque de banda con pantalla («defender-banda-pantalla», lote 111).
+    expect(enlaces(responder("¿Cómo defiendo un saque de banda con pantalla?", ctx())).map((e) => e.href)).toContain("/cancha?jugada=defender-banda-pantalla");
   });
 
   it("explica y compara con el contenido del catálogo", () => {

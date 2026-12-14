@@ -1419,3 +1419,14 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Pruebas:**
   - 3295 unitarias en verde; build.
   - E2E: `progreso` 2/2 en móvil y escritorio; `areas` 6/6 y `formacion` 6/6 en móvil; `centro-tactico` 24/24 en escritorio.
+
+## Lote 115: el entrenador encuentra cada tema concreto — cerrado (2026-12-14)
+
+- **Antes:**
+  - «¿Cómo protejo el balón?» respondía con el concepto «El balón».
+  - «¿A qué pie paso al pívot?» llevaba a una lección de portero.
+  - «¿Cómo controlo un balón alto?» empezaba por la defensa individual.
+  - «¿Cómo se defiende un saque de banda?» decía que no había jugada (la hay desde el lote 111).
+- **Ahora** (`asistente-ampliado.ts`, tabla `TEMAS`): cada tema junta el observable de su competencia, su lección, sus ejercicios, su «Decide tú» y, si la hay, su jugada o su concepto. Solo usa ids que existen.
+- `asistente.test.ts`: la expectativa que fijaba la falta de jugada para defender la pantalla en el saque de banda pasa a exigir esa jugada.
+- **Pruebas:** 2 unitarias nuevas en `entrenador-lote111`, entre ellas una que comprueba que no se roban preguntas que ya tenían respuesta; 3297 unitarias en verde.

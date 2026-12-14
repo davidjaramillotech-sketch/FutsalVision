@@ -393,6 +393,79 @@ function pararUnTiro(q: string): Respuesta | null {
   });
 }
 
+/**
+ * Lote 115: temas concretos que el buscador general confundía («¿cómo protejo el balón?» daba el concepto «El balón»).
+ * Cada uno junta lo que ya existe: el observable de su competencia, la lección, los ejercicios, la situación de
+ * «Decide tú» y, si la hay, la jugada. Solo ids que existen (lo vigilan las pruebas).
+ */
+const TEMAS: readonly {
+  re: RegExp;
+  competencia: string;
+  lecciones: string[];
+  ejercicios: string[];
+  situaciones: string[];
+  jugadas?: string[];
+  concepto?: string;
+}[] = [
+  {
+    re: /\bdefend\w* (?:un |una |el |la |los |las )?(saque de banda|saques de banda|pantallas?|bloqueos?)\b|\bdefiend\w* (?:un |una |el |la )?(saque de banda|pantalla|bloqueo)\b|\bcomo se defiende (?:un |una |el |la )?(saque de banda|pantalla|bloqueo)\b/,
+    competencia: "ata-balon-parado",
+    lecciones: ["corner-ensayado", "marcaje-al-hombre"],
+    ejercicios: ["def-cambio-marca", "jue-banda-pantalla"],
+    situaciones: [],
+    jugadas: ["defender-banda-pantalla"],
+    concepto: "bloqueo-pantalla",
+  },
+  {
+    re: /\b(protej\w*|proteger|proteccion)\b.*\bbalon\b|\bproteger(lo)?\b$|aguantar (el balon )?de espaldas/,
+    competencia: "tec-proteccion",
+    lecciones: ["pivot-proteger-girar", "la-suela"],
+    ejercicios: ["hab-proteccion-cono", "hab-proteccion-espaldas-puertas"],
+    situaciones: ["decide-pivot"],
+  },
+  {
+    re: /\b(a que|que) pie\b.*\b(pas|pase)|\bpase a la pierna\b|\bpasar al pivot\b|\bpaso al pivot\b/,
+    competencia: "tec-pase",
+    lecciones: ["pase-a-la-pierna", "jugar-con-pivot"],
+    ejercicios: ["pas-interior-diana", "pas-primera-pared"],
+    situaciones: ["decide-pase-pierna"],
+  },
+  {
+    re: /\b(control\w*|dominar|parar)\b.*\b(balon(es)? (alto|altos|aereo|aereos|por alto)|del aire|por alto|aereo)\b/,
+    competencia: "tec-control",
+    lecciones: ["control-orientado"],
+    ejercicios: ["hab-control-aereo-pared", "hab-control-aereo-dos-puertas", "tiro-control-pecho-y-tiro"],
+    situaciones: [],
+  },
+];
+
+function temaConcreto(q: string): Respuesta | null {
+  const t = TEMAS.find((x) => x.re.test(q));
+  if (!t) return null;
+  const comp = COMPETENCIAS.find((c) => c.id === t.competencia);
+  const lecciones = t.lecciones.flatMap((id) => LECCIONES.filter((l) => l.id === id));
+  const ejercicios = t.ejercicios.flatMap((id) => EJERCICIOS.filter((e) => e.id === id));
+  const situaciones = t.situaciones.flatMap((id) => SITUACIONES.filter((s) => s.id === id));
+  const jugadas = (t.jugadas ?? []).filter((id) => escenaPorId(id));
+  const concepto = t.concepto ? CONCEPTOS.find((c) => c.id === t.concepto) : undefined;
+  const leccion = lecciones[0];
+  return base({
+    tipo: "explicacion",
+    texto: [
+      ...(concepto ? [`${concepto.titulo}: ${concepto.resumen}`] : []),
+      ...(leccion ? [`${leccion.titulo}: ${leccion.objetivo}`] : []),
+      ...(comp ? [`Cómo saber si lo haces bien: ${comp.observable}`] : []),
+    ],
+    bloques: [
+      ...(jugadas.length ? [{ titulo: "Verlo en la cancha", enlaces: jugadas.map((id) => jugada(id)) }] : []),
+      ...(situaciones.length ? [{ titulo: "Decidir tú", enlaces: situaciones.map((x) => ({ texto: x.titulo, href: enlaceSituacion(x.id), detalle: "Decide tú" })) }] : []),
+      ...(lecciones.length ? [{ titulo: "Para aprenderlo", enlaces: lecciones.map((l) => ({ texto: l.titulo, href: `/lecciones/${l.id}`, detalle: "Lección" })) }] : []),
+      ...(ejercicios.length ? [{ titulo: "Para practicarlo", enlaces: ejercicios.map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: "Ejercicio" })) }] : []),
+      ...(concepto ? [{ titulo: "Para entenderlo", enlaces: [{ texto: concepto.titulo, href: `/conceptos#${concepto.id}`, detalle: "Concepto" }] }] : []),
+    ],
+  });
+}
+
 /** Primera respuesta especializada que encaje, o `null` para seguir con el motor general. `q` ya va normalizada. */
 export function respuestaAmpliada(q: string): Respuesta | null {
   return (
@@ -404,6 +477,7 @@ export function respuestaAmpliada(q: string): Respuesta | null {
     comoJuegaPosicion(q) ??
     empezarDesdeCero(q) ??
     pararUnTiro(q) ??
+    temaConcreto(q) ??
     rombo(q) ??
     recomendarSistema(q) ??
     cuandoPivot(q) ??

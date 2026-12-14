@@ -42,3 +42,27 @@ describe("entrenador propio (lote 111)", () => {
     for (const q of ["¿qué es un bloqueo?", "¿qué es una pantalla?"]) expect(hrefs(q), q).toContain("/conceptos#bloqueo-pantalla");
   });
 });
+
+describe("entrenador propio: temas concretos (lote 115)", () => {
+  it("cada pregunta lleva a su lección, ejercicios y situación, no a un concepto que solo comparte una palabra", () => {
+    const casos: [string, string, string][] = [
+      ["¿cómo protejo el balón?", "/lecciones/pivot-proteger-girar", "/biblioteca/hab-proteccion-espaldas-puertas"],
+      ["¿a qué pie paso al pívot?", "/lecciones/pase-a-la-pierna", "/cancha?situacion=decide-pase-pierna"],
+      ["¿cómo controlo un balón alto?", "/biblioteca/hab-control-aereo-pared", "/biblioteca/tiro-control-pecho-y-tiro"],
+      ["¿cómo se defiende un saque de banda?", "/cancha?jugada=defender-banda-pantalla", "/conceptos#bloqueo-pantalla"],
+      ["¿cómo defender una pantalla?", "/cancha?jugada=defender-banda-pantalla", "/biblioteca/def-cambio-marca"],
+    ];
+    for (const [q, a, b] of casos) {
+      expect(hrefs(q), q).toContain(a);
+      expect(hrefs(q), q).toContain(b);
+    }
+    expect(r("¿cómo protejo el balón?").texto.join(" ")).not.toMatch(/^El balón: Más pequeño/);
+    expect(r("¿cómo se defiende un saque de banda?").texto.join(" ")).not.toMatch(/no tiene todavía una jugada/);
+  });
+
+  it("no captura preguntas que ya tenían su respuesta", () => {
+    expect(r("ejercicios de protección").tipo).toBe("ejercicios");
+    expect(r("¿qué es una pantalla?").texto.join(" ")).toMatch(/Bloqueo o pantalla/);
+    expect(r("¿qué hace el portero en el portero-jugador?").texto.join(" ")).toMatch(/quinto jugador de campo/);
+  });
+});
