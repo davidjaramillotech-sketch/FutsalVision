@@ -74,4 +74,10 @@ describe("«Decide tú» de técnica y reglas (lote 113)", () => {
     // Protección: la situación del pívot de espaldas cuenta también para «Protección del balón».
     expect(COMPETENCIAS.find((c) => c.id === "tec-proteccion")!.situaciones).toContain("decide-pivot");
   });
+
+  it("lote 115: el control y la lectura del juego se evalúan con situaciones que ya los trabajan", () => {
+    expect(COMPETENCIAS.find((c) => c.id === "tec-control")!.situaciones).toEqual(["decide-control-orientado"]);
+    expect(COMPETENCIAS.find((c) => c.id === "men-decisiones")!.situaciones).toEqual(["decide-control-orientado", "decide-regatear-ultimo"]);
+    expect(LECCIONES.find((l) => l.id === "leer-el-juego")!.objetivo).toMatch(/compañero libre/);
+  });
 });

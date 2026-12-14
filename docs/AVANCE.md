@@ -1430,3 +1430,9 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - **Ahora** (`asistente-ampliado.ts`, tabla `TEMAS`): cada tema junta el observable de su competencia, su lección, sus ejercicios, su «Decide tú» y, si la hay, su jugada o su concepto. Solo usa ids que existen.
 - `asistente.test.ts`: la expectativa que fijaba la falta de jugada para defender la pantalla en el saque de banda pasa a exigir esa jugada.
 - **Pruebas:** 2 unitarias nuevas en `entrenador-lote111`, entre ellas una que comprueba que no se roban preguntas que ya tenían respuesta; 3297 unitarias en verde.
+- **Cierre del lote 115:** «Control y dominio del balón» se evalúa con la situación de control orientado, y «Lectura del juego y decisiones» con esa misma y con «Eres el último y te presionan». Son enlaces a situaciones que ya trabajan ese contenido, no situaciones nuevas.
+- `PLAN-MEJORAS-PENDIENTES.md` actualizado con el estado real tras los lotes 110–115 y con criterios explícitos de terminación por módulo: implementado, validado, contenido completo y revisión externa. Ningún módulo tiene todavía revisión de un entrenador titulado.
+- **Validación final:**
+  - 3298 unitarias en verde; TypeScript y ESLint sin errores; build.
+  - E2E en móvil: `aprendizaje` 4/4, `offline` 13/13, `responsive` 7/7 y `lecciones` 5/5.
+  - E2E en escritorio: `areas` 6/6.

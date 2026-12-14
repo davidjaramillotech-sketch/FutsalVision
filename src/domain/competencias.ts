@@ -74,6 +74,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "tec-control", nombre: "Control y dominio del balón", bloque: "tecnica", tipo: "destreza",
+    situaciones: ["decide-control-orientado"],
     observable: "El balón queda pegado al primer contacto, por el suelo o por el aire, con la suela o con cualquier superficie y con las dos piernas.",
     lecciones: ["la-suela"],
     temas: ["hab-control-suelo", "hab-control-aereo", "hab-suela", "hab-coordinacion-balon", "hab-tecnica", "hab-pierna-menos-habil"],
@@ -336,6 +337,7 @@ export const COMPETENCIAS: readonly Competencia[] = [
   }),
   c({
     id: "men-decisiones", nombre: "Lectura del juego y decisiones", bloque: "fisico-mental", tipo: "comprension",
+    situaciones: ["decide-control-orientado", "decide-regatear-ultimo"],
     observable: "Antes de recibir ya ha mirado al rival cercano, al compañero libre y al espacio, y decide sin dudar.",
     lecciones: ["leer-el-juego", "gestionar-el-final"],
     temas: ["tac-juego-reducido"],
