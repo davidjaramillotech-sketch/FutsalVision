@@ -42,7 +42,8 @@ test("la ficha muestra vídeos externos sin contactar con YouTube hasta que se p
 });
 
 test("una ficha sin vídeos sigue mostrando el estado vacío de siempre", async ({ page }) => {
-  await page.goto("/biblioteca/rec-cadera-90-90");
+  // Lote 110: la cadera 90/90 ya tiene vídeo; la movilidad de columna sigue sin él.
+  await page.goto("/biblioteca/rec-movilidad-columna");
   await expect(page.locator("[data-videos-externos]")).toHaveCount(0);
   await expect(page.getByText("Este ejercicio todavía no tiene vídeo")).toBeVisible();
 });

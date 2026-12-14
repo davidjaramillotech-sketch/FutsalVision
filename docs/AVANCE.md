@@ -1322,3 +1322,25 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
 - E2E en `offline.spec.ts`: con el service worker controlando la página, la caché HTTP vaciada y sin red, la ficha muestra las comparaciones, se marca un favorito, el listado enseña «Vistos hace poco» y el filtro de favoritos funciona.
 - **Regresión:** E2E `offline` 13/13 en móvil y escritorio; `responsive` 7/7, `areas` 6/6 y `recorridos` 4/4 en móvil.
 
+
+## Lote 110: huecos de la biblioteca, 45 vídeos nuevos, fichas completas y entrenador — cerrado (2026-12-13)
+
+- **Auditoría** (`docs/PLAN-MEJORAS-PENDIENTES.md`): estado real, carencias, prioridades, dependencias y riesgos, con cifras de los datos de la app.
+- **Vídeos** (`docs/VIDEOS.md` §11):
+  - 101 candidatos de tres investigaciones comprobados uno a uno, sin descargar nada (oEmbed y página pública: inserción, duración, fecha y descripción); 45 integrados y el resto descartado con su motivo.
+  - Todo el manifiesto anterior se volvió a comprobar: 0 rotos de 87.
+  - Ejercicios con vídeo: de 99 a 143 de 184; jugadas, de 20 a 27 de 31; movilidad, de 0 a 5 de 11. Imprescindibles de la auditoría audiovisual: de 21 a 9.
+  - «Gestionar el final» sigue sin vídeo, a propósito: los vídeos de defensa zonal se unen a «Bloque medio por franjas» y no a «Defensa en rombo», que la llevaría a esa lección de reglamento.
+- **Fichas:** los 30 ejercicios originales tenían vacíos el espacio, la alternativa individual, la variante grupal y las etiquetas. Se completan solo con lo que dice cada ficha; si necesitan compañeros, lo dicen y proponen otro ejercicio que existe. Ahora las 184 fichas los tienen.
+- **Videoteca:** `?q=` abre la videoteca ya buscando, también sin conexión (`useSearchParams` con `Suspense`, como la cancha).
+- **Entrenador propio** (`asistente-ampliado.ts`, sin tocar `asistente.ts`, que reescribe la rama D):
+  - Ahora responde a 9 preguntas que antes no encontraba: vídeos de un tema, doble penalti (la sexta falta, no la quinta), defender el 5 contra 4, rondo, Copenhague, apertura en X, pierna mala y entrenar en casa.
+  - Siguen pendientes los fallos que están en `asistente.ts` (ver el plan, §5).
+- **Pruebas:**
+  - Unitarias: `fichas-completas`, `videos-lote110` y `entrenador-lote110`. Los ejemplos de `auditoria-audiovisual`, `guion-grabacion`, `videoteca` y `asistente-ampliado` que ya tienen vídeo se sustituyen por otros que siguen sin él, con la misma regla.
+  - TypeScript y ESLint sin errores; 3176 unitarias en verde; build.
+  - E2E (un worker), en móvil y escritorio: `videoteca` 7/7, `videos` 4/4, `entrenador` 8/8, `favoritos` 3/3 y `offline` 13/13.
+  - E2E solo en móvil: `lecciones` 5/5, `responsive` 7/7 y `areas` 6/6.
+  - `entrenador-generativo`: 4 omitidas por diseño.
+- **Revisión visual** a 390 y 1280 px (videoteca con búsqueda, ficha completada y respuesta del entrenador): sin desbordamiento.
+- **No se tocó:** Mente y Flow, `AGENTS.md`, `.agents/`, ramas ni worktrees. No hubo push ni despliegue.

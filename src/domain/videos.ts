@@ -80,10 +80,11 @@ export interface RecursoVideo {
 }
 
 /**
- * Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). Lote 109: los 66
+ * Última comprobación de todo el manifiesto (oEmbed, inserción permitida y páginas de FIFA con 200). Lote 110: los 87
+ * recursos anteriores se volvieron a comprobar el 2026-12-13 (todos disponibles, con la misma duración). Lote 109: los 66
  * recursos anteriores se volvieron a comprobar el 2026-12-11 (todos disponibles) junto con los nuevos.
  */
-const HOY = "2026-12-11";
+const HOY = "2026-12-13";
 const LICENCIA_YT = "Licencia estándar de YouTube (todos los derechos reservados por su autor)";
 const PERMISO_YT =
   "Las Condiciones de Servicio de YouTube permiten mostrar el vídeo con su reproductor insertado cuando el autor no lo ha desactivado; el servicio oEmbed de YouTube respondió 200 (inserción permitida) en la fecha de verificación.";
@@ -522,7 +523,7 @@ VIDEOS.push(
  * revisado nadie del proyecto. Descartados en esta búsqueda: «Cómo entrenar la defensa en zona» (Acadef Fútbol: no
  * consta que sea fútbol sala), una jugada de 6 s sin explicación y dos vídeos que repetían un tema ya cubierto.
  */
-const DIA_107 = HOY; // Comprobados el 2026-12-10 y de nuevo, con todo el manifiesto, el 2026-12-11 (lote 109).
+const DIA_107 = HOY; // Comprobados el 2026-12-10 y de nuevo, con todo el manifiesto, el 2026-12-11 (lote 109) y el 2026-12-13 (lote 110).
 const CABEZAS = { autor: "Carlos Cabezas Futsal", canal: "Carlos Cabezas Futsal", urlCanal: "https://www.youtube.com/@CarlosCabezasfutsal" } as const;
 const lote107 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: DIA_107 });
 
@@ -1117,6 +1118,509 @@ VIDEOS.push(
     ejercicios: ["fis-resistencia-intermitente-15", "res-sprints-repetidos-balon"],
     queVer: "Entrevista con el experto técnico de FIFA: unos 30 sprints y 80–100 aceleraciones y frenadas por partido, y consejos para diseñar las sesiones.",
   }),
+);
+
+/**
+ * Lote 110 (2026-12-13): vídeos para los ejercicios y jugadas que aún no tenían ninguno (pase, finalización, rondos,
+ * defensa zonal, presión, inferioridad, 2-2 y saques de banda). Cada uno se comprobó ese día sin descargar nada: oEmbed
+ * 200 (existe y su autor permite insertarlo) y página pública (`playableInEmbed`, estado OK, duración, fecha y
+ * descripción). «Qué mirar» sale de la descripción del autor; las imágenes no las ha revisado nadie del proyecto.
+ */
+const DIA_110 = HOY;
+const lote110 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: DIA_110 });
+const canal = (autor: string, urlCanal: string) => ({ autor, canal: autor, urlCanal }) as const;
+const USYF_CANAL = canal("US Youth Futsal", "https://www.youtube.com/@usyouthfutsal");
+const HEART_SOLE = canal("Heart & Sole Futsal Academy", "https://www.youtube.com/@heartandsolefutsal");
+const UNCOMO = canal("DeportesUncomo", "https://www.youtube.com/@DeportesUncomo");
+const CASTELLS = canal("Damian Castells", "https://www.youtube.com/@damiancastells7030");
+const FUTSALIFE = canal("Futsalife Tv", "https://www.youtube.com/@futsalifetv");
+const CARO_YT = canal("André Caro Futsal", "https://www.youtube.com/@andrecarofutsal");
+const LA_VIDA = canal("La Vida Fútbol", "https://www.youtube.com/@LaVidaFutbol");
+const FUTSAL_TODAY = canal("FUTSAL TODAY", "https://www.youtube.com/@FUTSALTODAY");
+const MOORE = canal("James Moore", "https://www.youtube.com/@JamesMooreFutsal");
+const CABEZAS_110 = { autor: "Carlos Cabezas Futsal", canal: "Carlos Cabezas Futsal", urlCanal: "https://www.youtube.com/@CarlosCabezasfutsal" } as const;
+const APF = canal("Análisis Portero Futsal", "https://www.youtube.com/@analisisporterofutsal3375");
+const FA_LEARNING = canal("England Football Learning", "https://www.youtube.com/@EnglandFootballLearning");
+const RAFA = canal("Entrenamiento Porteros Rafa Fernandez", "https://www.youtube.com/@entrenamientoporterosrafa");
+const NZF = canal("NZF Performance and Prevention", "https://www.youtube.com/@nzfpandp");
+const ASPETAR = canal("Aspetar سبيتار", "https://www.youtube.com/@Aspetar");
+const SACRISTAN = canal("Marcos Sacristán | Fisioterapia a tu alcance", "https://www.youtube.com/@Fisioterapiaatualcance");
+const DR_JACOB = canal("Dr. Jacob", "https://www.youtube.com/@drjacob");
+const MAS_Q_FISIO = canal("Más Q Fisio", "https://www.youtube.com/@M%C3%A1sQFisio");
+
+VIDEOS.push(
+  ...[
+    // --- Técnica: rondos, giros, pase ---
+    youtube("siJcgZzQAoI", {
+      tituloOriginal: "Rondos en Futsal: Uso Correcto, Momentos del Entrenamiento y 4 Tareas de Entrenamiento",
+      ...CASA,
+      titulo: "Rondos: para qué sirven, cuándo usarlos y cuatro tareas",
+      ejercicios: ["tec-rondo"],
+      idioma: "es",
+      duracionSegundos: 489,
+      correspondencia: "tema",
+      queVer: "Según su descripción: cuándo usar un rondo (calentamiento, transferencia del trabajo físico al balón, primera parte de una tarea) y cuatro tareas, evitando rondos sin propósito.",
+    }),
+    youtube("TnopVf6skKA", {
+      tituloOriginal: "Entrenamiento de FÚTBOL SALA EJERCICIOS con RONDOS",
+      ...CABEZAS_110,
+      titulo: "Dos ejercicios que parten de un rondo: 3 contra 1 con relevo y 7 contra 4",
+      ejercicios: ["tec-rondo"],
+      idioma: "es",
+      duracionSegundos: 481,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un 3 contra 1 en dos zonas con relevo y competición por equipos, y un 7 contra 4 que se transforma en 4 contra 2.",
+    }),
+    youtube("dKsjSQ3ICzs", {
+      tituloOriginal: "Ejercicio de fútbol sala. Rondos 4 contra 2 y 5 contra 2",
+      ...VALLE,
+      titulo: "Rondos 4 contra 2 y 5 contra 2: conservar y recuperar",
+      ejercicios: ["jue-presion-tras-perdida"],
+      idioma: "es",
+      duracionSegundos: 66,
+      correspondencia: "tema",
+      queVer: "Según la ficha que publica el autor: en 10 × 10 m, conservar y recuperar el balón, ocupar espacios, pasar y desmarcarse; al completar una secuencia de pases se cambia de cuadro.",
+    }),
+    youtube("umsyKz_zAlk", {
+      tituloOriginal: "Futsal Training Drill: Receiving Turning and Facing Level 1 (Beginner)",
+      ...USYF_CANAL,
+      titulo: "Recibir, girar y encarar, nivel 1 (US Youth Futsal)",
+      ejercicios: ["hab-giros-espalda"],
+      idioma: "en",
+      duracionSegundos: 73,
+      correspondencia: "tema",
+      queVer: "Keith Tozer, entonces seleccionador de futsal de EE. UU., dirige la versión más sencilla de recibir, girarse y quedar de cara; los niveles 2 y 3 siguen en el mismo canal.",
+    }),
+    youtube("IIeZ_Kbf-vg", {
+      tituloOriginal: "3 Ejercicios para Entrenar con Pívot en Fútbol Sala: Recepción, Movimientos y Finalización",
+      ...CASA,
+      titulo: "Tres ejercicios con pívot: recepción, movimientos y finalización",
+      ejercicios: ["hab-giros-espalda"],
+      idioma: "es",
+      duracionSegundos: 252,
+      correspondencia: "tema",
+      queVer: "Según su descripción: recepción del pívot en una tarea analítica, recepción para finalizar en 2 contra 2 y situaciones de 4 contra 3.",
+    }),
+    youtube("UAqifUL3gKw", {
+      tituloOriginal: "Control orientado: clave en el Fútbol Sala | Conceptos y tareas de entrenamiento",
+      ...CASA,
+      titulo: "Control orientado y lateralidad: por qué usar las dos piernas",
+      ejercicios: ["hab-pierna-menos-habil"],
+      idioma: "es",
+      duracionSegundos: 486,
+      correspondencia: "tema",
+      queVer: "Según su descripción: superficies de contacto (planta e interior), por qué la lateralidad —el manejo con ambas piernas— da ventaja y cuatro tareas prácticas.",
+    }),
+    youtube("zAfsPt4nPD4", {
+      tituloOriginal: "Futsal Fundamentals:  Sole Trap and Push Pass",
+      ...HEART_SOLE,
+      titulo: "Parar con la suela y devolver empujando con la suela",
+      ejercicios: ["pas-suela-companero"],
+      idioma: "en",
+      duracionSegundos: 39,
+      correspondencia: "tema",
+      queVer: "Según su descripción: en pareja, se controla el pase con la suela (puntera arriba, el pie en cuña) y se devuelve empujando con la suela.",
+    }),
+    youtube("PYOMxVeVbSk", {
+      tituloOriginal: "Ejercicios de pases al primer toque en Fútbol Sala | First-touch passing drills",
+      ...FT,
+      titulo: "Ejercicios de pase al primer toque",
+      ejercicios: ["pas-primera-pared", "pas-rombo-primera"],
+      idioma: "es",
+      duracionSegundos: 159,
+      correspondencia: "tema",
+      queVer: "Una serie de ejercicios para mejorar el pase al primer toque, según la descripción del canal.",
+    }),
+    youtube("9XvnbiSCRII", {
+      tituloOriginal: "Dualidades Futbol Sala - La pared | Wall pass training drills",
+      ...FT,
+      titulo: "Dualidades: ejercicios clásicos de pared",
+      ejercicios: ["hab-paredes-movimiento"],
+      idioma: "es",
+      duracionSegundos: 218,
+      correspondencia: "tema",
+      queVer: "Ejercicios clásicos para entrenar la pared entre dos jugadores, según la descripción del canal.",
+    }),
+    youtube("gYufcG9Tbv4", {
+      tituloOriginal: "Cómo hacer un pase de fútbol sala",
+      ...UNCOMO,
+      titulo: "Cómo hacer un pase en fútbol sala: el interior a 5 metros",
+      ejercicios: ["pas-interior-diana"],
+      idioma: "es",
+      duracionSegundos: 96,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un entrenador de fútbol sala y sus jugadores muestran el pase con el interior del pie desde unos 5 m.",
+    }),
+    youtube("u5-HcEuaQIw", {
+      tituloOriginal: "CÓMO HACER FINTAS en fútbol sala 🙀(APRENDE de un PRO!!!)",
+      ...FUTSALIFE,
+      titulo: "Cómo hacer fintas, paso a paso",
+      ejercicios: ["hab-fintas-cono"],
+      idioma: "es",
+      duracionSegundos: 230,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un jugador de la selección valenciana sub-19 explica paso a paso su finta para superar al rival.",
+    }),
+
+    // --- Finalización ---
+    youtube("kZETEl8f9A0", {
+      tituloOriginal: "Entrenamiento de fútbol sala: 3 tareas para la mejora de la finalización.",
+      ...CASTELLS,
+      titulo: "Tres tareas de finalización: pared y 1 contra portero, segundo palo y sobreposición",
+      ejercicios: ["fin-pared-tiro", "fin-1v-portero"],
+      jugadas: ["pared-tiro"],
+      idioma: "es",
+      duracionSegundos: 125,
+      correspondencia: "tema",
+      queVer: "Según su descripción: en 10 × 20 m, pared y 1 contra 1 ante el portero; doble escalera con pase al segundo palo a la primera; y sobreposición central con defensa.",
+    }),
+    youtube("_EvCoG4DQ-0", {
+      tituloOriginal: "Futsal Entrenamiento: 1 contra 1 + 4 Comodines para Entrenar Fintas y Finalización",
+      ...CASA,
+      titulo: "1 contra 1 con cuatro comodines: fintar para recibir y finalizar",
+      ejercicios: ["des-apoyo-o-ruptura"],
+      idioma: "es",
+      duracionSegundos: 91,
+      correspondencia: "tema",
+      queVer: "Según su descripción: en 20 × 20 m, el atacante finta para engañar a su defensor, recibe de los comodines de las esquinas y finaliza en 1 contra 1.",
+    }),
+    youtube("sbTmK4Ju_2o", {
+      tituloOriginal: "FUTSAL/ EJERCICIO FINALIZACIÓN Y FINTAS. FÚTBOL SALA",
+      ...CABEZAS_110,
+      titulo: "Las cuatro esquinas: finalizar a un toque con un defensor encima",
+      ejercicios: ["tiro-espacio-reducido"],
+      idioma: "es",
+      duracionSegundos: 65,
+      correspondencia: "tema",
+      queVer: "Según su descripción: en 20 × 20 m, cuatro pasadores en las esquinas y uno contra uno en el centro; el atacante solo puede finalizar a un toque.",
+    }),
+    youtube("81RwxAkBNBw", {
+      tituloOriginal: "Important Futsal Skill to know! | 100x #FUTSAL SHOOTING DRILLS | #31",
+      ...CARO_YT,
+      titulo: "Atacar el balón rodándolo con la suela antes del tiro",
+      ejercicios: ["tiro-control-suela"],
+      idioma: "en",
+      duracionSegundos: 49,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un ejercicio de tiro que usa el rodado de suela para atacar el balón, de la serie «100x Futsal Shooting Drills».",
+    }),
+    youtube("XdaWbUyo-lU", {
+      tituloOriginal: "Cut & Shoot Like a Pro: Easy Futsal Shooting Drill! | 100x #FUTSAL SHOOTING DRILLS | #26",
+      ...CARO_YT,
+      titulo: "Recortar y tirar: un ejercicio sencillo de finalización",
+      ejercicios: ["tiro-tras-regate"],
+      idioma: "en",
+      duracionSegundos: 74,
+      correspondencia: "tema",
+      queVer: "Según el título y la serie: recortar hacia dentro y tirar enseguida.",
+    }),
+    youtube("oXeFSkwqcfk", {
+      tituloOriginal: "Technical and Shooting Training Circuit for Futsal | 100x #FUTSAL SHOOTING DRILLS | #29",
+      ...CARO_YT,
+      titulo: "Circuito técnico con tiro, también como calentamiento",
+      ejercicios: ["fin-tiro-conduccion"],
+      idioma: "en",
+      duracionSegundos: 88,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un circuito técnico que termina en tiro, pensado sobre todo para niños y útil como calentamiento en otras edades.",
+    }),
+    youtube("9I91nnjDqrU", {
+      tituloOriginal: "Cómo chutar la pelota en fútbol sala",
+      ...UNCOMO,
+      titulo: "Cómo chutar a portería en fútbol sala (lo básico)",
+      ejercicios: ["tiro-interior-colocado", "tiro-empeine-potencia"],
+      idioma: "es",
+      duracionSegundos: 187,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un entrenador de fútbol sala enseña cómo se debe disparar a portería, el gesto básico para marcar.",
+    }),
+
+    // --- Táctica defensiva ---
+    youtube("WWDAUXx9H5g", {
+      tituloOriginal: "Defensa en Zona en Fútbol-Sala: Explicación, Aplicación y Cómo Atacarla",
+      ...CASA,
+      titulo: "Defensa en zona: principios, estructuras y cómo atacarla",
+      ejercicios: ["def-bloque-medio-franjas"],
+      idioma: "es",
+      duracionSegundos: 412,
+      correspondencia: "tema",
+      queVer: "Según su descripción: principios de la defensa en zona, tipos de estructura y movimientos, ventajas e inconvenientes, cómo atacarla y dos tareas.",
+    }),
+    youtube("_wnjuNRjfTM", {
+      tituloOriginal: "Zonal Defending in 1-2-1 Formation  | Futsal Tactics",
+      ...LA_VIDA,
+      titulo: "Defensa zonal en 1-2-1: mantener la forma y cuándo pasar a individual",
+      ejercicios: ["def-bloque-medio-franjas", "def-presion-bloque-bajo-pase-banda"],
+      idioma: "en",
+      duracionSegundos: 516,
+      correspondencia: "tema",
+      queVer: "Según su descripción: defender en zona con el dibujo 1-2-1, la importancia de mantener la forma y cuándo cambiar de zona a individual.",
+    }),
+    youtube("hvihHzJUaKI", {
+      tituloOriginal: "Out Play the High Press in Futsal",
+      ...LA_VIDA,
+      titulo: "Presión alta con uno, dos o tres jugadores, y cómo superarla",
+      ejercicios: ["def-presion-salida"],
+      jugadas: ["presion-alta"],
+      idioma: "en",
+      duracionSegundos: 859,
+      correspondencia: "tema",
+      queVer: "Según su descripción: tres formas de presionar arriba (con uno, dos o tres jugadores) y cómo salir de cada una; sirve para saber qué deja libre tu presión.",
+    }),
+    youtube("YJXzl130S28", {
+      tituloOriginal: "FUTSAL/ EJERCICIO PRESIÓN DEFENSIVA / INFERIORIDAD 3X4",
+      ...CABEZAS_110,
+      titulo: "Presión defensiva en inferioridad, 3 contra 4",
+      ejercicios: ["def-presion-cruce-conduciendo", "def-inferioridad-2v3-repliegue"],
+      idioma: "es",
+      duracionSegundos: 248,
+      correspondencia: "tema",
+      queVer: "Según su descripción: presión defensiva, dominio del espacio, orientaciones y repliegues; con otras pautas, la inferioridad de 3 contra 4.",
+    }),
+    youtube("mGwzgcbmzFk", {
+      tituloOriginal: "HOW TO DEFEND 2V1 WITH A GOALKEEPER AS A SECOND DEFENDER",
+      ...FUTSAL_TODAY,
+      titulo: "Defender un 2 contra 1 con el portero como segundo defensor",
+      ejercicios: [],
+      jugadas: ["inferioridad-temporizar"],
+      idioma: "en",
+      duracionSegundos: 295,
+      correspondencia: "tema",
+      queVer: "Según su descripción: cómo y por qué dejar que el portero haga de segundo defensor cuando defiendes en inferioridad.",
+    }),
+
+    // --- Táctica ofensiva ---
+    youtube("WT1xKC8I9lk", {
+      tituloOriginal: "Futsal 2v1 Defending & Attacking",
+      ...MOORE,
+      titulo: "El 2 contra 1: tres ejercicios para atacarlo y para defenderlo",
+      ejercicios: ["jue-2v1-repliegue-dos-porterias"],
+      jugadas: ["dos-contra-uno"],
+      idioma: "en",
+      duracionSegundos: 216,
+      correspondencia: "tema",
+      queVer: "Según su descripción: tres ejercicios del 2 contra 1, en contraataque o defendiendo en inferioridad, con las claves para atacar y para defender al final.",
+    }),
+    youtube("SX4bvVi_DzA", {
+      tituloOriginal: "Futsal 1v1 Training Exercises",
+      ...MOORE,
+      titulo: "Tres ejercicios de 1 contra 1 para el ala en la banda",
+      ejercicios: ["des-aislar-ala"],
+      jugadas: ["aislar-ala"],
+      idioma: "en",
+      duracionSegundos: 143,
+      correspondencia: "tema",
+      queVer: "Según su descripción: tres ejercicios de 1 contra 1 en ataque, centrados en el ala que encara en la banda, con las claves al final.",
+    }),
+    youtube("JmLqqiLcUZ8", {
+      tituloOriginal: "FUTSAL 2,2 ROTATION DEFENSIVE & ATTACKING SHAPE",
+      ...FUTSAL_TODAY,
+      titulo: "La rotación del 2-2, atacando y defendiendo",
+      ejercicios: ["rot-22-sin-oposicion"],
+      jugadas: ["sistema-22"],
+      idioma: "en",
+      duracionSegundos: 171,
+      correspondencia: "tema",
+      queVer: "Según su descripción: jugadores entrenando la rotación del 2-2 a los dos lados del balón, en ataque y en defensa.",
+    }),
+    youtube("po5MWI5vpts", {
+      tituloOriginal: "SALIDAS DE PRESIÓN en Fútbol Sala | ¿Cómo entrenar para salir de presión?",
+      ...CASA,
+      titulo: "Cómo entrenar la salida de presión, paso a paso",
+      ejercicios: ["jue-pivot-salida-por-zonas"],
+      idioma: "es",
+      duracionSegundos: 543,
+      correspondencia: "tema",
+      queVer: "Según su descripción: el posicionamiento inicial, la orientación corporal para recibir y progresar, los movimientos que liberan líneas de pase y tres tareas.",
+    }),
+
+    // --- Balón parado ---
+    youtube("D1CeyfvT7QQ", {
+      tituloOriginal: "5 ABP (Estrategias) de Saque de Banda Media en Fútbol Sala",
+      ...CASA,
+      titulo: "Cinco jugadas de saque de banda en la zona media",
+      ejercicios: ["bp-banda-cuatro-segundos"],
+      jugadas: ["banda-pantalla"],
+      idioma: "es",
+      duracionSegundos: 229,
+      correspondencia: "tema",
+      queVer: "Según su descripción: las bandas medias son las acciones a balón parado más repetidas; cinco movimientos para buscar la finalización, con variantes.",
+    }),
+    youtube("222MKZX4mA4", {
+      tituloOriginal: "Futsal Kick-In Routine 2",
+      ...MOORE,
+      titulo: "Una jugada de saque de banda en campo rival que acaba en tiro",
+      ejercicios: ["bp-banda-cuatro-segundos"],
+      idioma: "en",
+      duracionSegundos: 92,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un saque de banda en campo rival para llegar al tiro, con una alternativa si no hay espacio para el primero.",
+    }),
+
+    // --- Porteros ---
+    youtube("vdFfYVp5bhc", {
+      tituloOriginal: "Fundamentos del portero: Split / Paso de valla (Edu Filipe Sousa)",
+      ...APF,
+      titulo: "El split o paso de valla, analizado en un portero que lo usa mucho",
+      ejercicios: ["por-apertura-x"],
+      idioma: "es",
+      duracionSegundos: 988,
+      correspondencia: "tema",
+      queVer: "Según su descripción: análisis del split (paso de valla) a partir de las paradas de Edu Filipe Sousa, un portero con mucha experiencia en esta técnica.",
+    }),
+    youtube("X1Hd2nyEzF4", {
+      tituloOriginal: "Part 1 - Tony Elliott: Futsal Goalkeeper Techniques | FA Learning Coaching Session",
+      ...FA_LEARNING,
+      titulo: "Técnicas del portero, parte 1: la parada en bloqueo (The FA)",
+      ejercicios: ["por-apertura-x"],
+      idioma: "en",
+      duracionSegundos: 604,
+      correspondencia: "tema",
+      queVer: "Según su descripción: Tony Elliott, responsable de la formación de porteros de futsal de la FA, trabaja la parada en bloqueo con dos porteros de la selección inglesa.",
+    }),
+    youtube("_IWT-pWSDdQ", {
+      tituloOriginal: "Part 2 - Tony Elliott: Futsal Goalkeeper Techniques | FA Learning Coaching Session",
+      ...FA_LEARNING,
+      titulo: "Técnicas del portero, parte 2: la parada hacia delante con la pierna (The FA)",
+      ejercicios: ["por-balon-suelto-llegar-antes"],
+      idioma: "en",
+      duracionSegundos: 435,
+      correspondencia: "tema",
+      queVer: "Según su descripción: la segunda técnica de la sesión de Tony Elliott, la parada saliendo hacia delante con la pierna («forward kick through save»), con porteros de la selección inglesa.",
+    }),
+    youtube("ue1GHuv826s", {
+      tituloOriginal: "COMO ENTRENAR ESPECÍFICO DE PORTERO. CRUZ/CAÍDA BAJA/DESPEJE/PIERNAS",
+      ...CABEZAS_110,
+      titulo: "Específico de portero: caída baja, despeje, cruz y piernas",
+      ejercicios: ["por-caidas"],
+      idioma: "es",
+      duracionSegundos: 89,
+      correspondencia: "tema",
+      queVer: "Según su descripción: ejercicios de portero de fútbol sala dirigidos por Javi Gómez, entrenador del Mora FS femenino, con caídas bajas, despejes, la cruz y trabajo de piernas.",
+    }),
+    youtube("h-Zdk8hBKVM", {
+      tituloOriginal: "Ejercicio porteros 1vs1 o disparo  (pases con pie). Futsal goalkeepers",
+      ...RAFA,
+      titulo: "Portero: el atacante elige entre tirar o controlar adelantado para el 1 contra 1",
+      ejercicios: ["por-balon-suelto-llegar-antes"],
+      idioma: "es",
+      duracionSegundos: 176,
+      correspondencia: "tema",
+      queVer: "Según su descripción: los de fuera se pasan con el interior y, cuando quieren, tiran o controlan adelantado para el 1 contra 1; si el portero bloca, saca por bajo hacia la otra portería.",
+    }),
+    youtube("rD8B1XnK-fI", {
+      tituloOriginal: "Colocación: Desplazamiento (Ejercicio) Fundamentos portero futsal",
+      ...APF,
+      titulo: "Colocación del portero: ejercicios de desplazamiento lateral",
+      ejercicios: ["por-segundo-palo-pase"],
+      idioma: "es",
+      duracionSegundos: 358,
+      correspondencia: "tema",
+      queVer: "Según su descripción: ejercicios para practicar el desplazamiento lateral del portero, de la serie de fundamentos de colocación.",
+    }),
+
+    // --- Preparación física y prevención ---
+    youtube("ZuddTLknWXY", {
+      tituloOriginal: "Futsal FastSTART Warm Up",
+      ...NZF,
+      titulo: "FastSTART: calentamiento neuromuscular para futsal (New Zealand Football)",
+      ejercicios: ["fis-calentamiento-neuromuscular", "mov-activacion"],
+      idioma: "en",
+      duracionSegundos: 539,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un calentamiento neuromuscular de la federación neozelandesa diseñado para futsal; recorre los ejercicios para preparar el cuerpo antes de entrenar o jugar.",
+    }),
+    youtube("rPugh9vf9Hg", {
+      tituloOriginal: "The \"11+\" Warm-up: Part 2",
+      ...FIFA,
+      titulo: `${ONCE_MAS}, parte 2 (carrera abriendo la cadera)`,
+      ejercicios: ["fis-movilidad-cadera-tobillo"],
+      idioma: "en",
+      duracionSegundos: 92,
+      correspondencia: "tema",
+      queVer: "Carrera suave levantando la rodilla y abriendo la cadera hacia fuera, de la parte de carrera del «11+».",
+    }),
+    youtube("-qLxW9S1CoM", {
+      tituloOriginal: "The \"11+\" Warm-up: Part 6",
+      ...FIFA,
+      titulo: `${ONCE_MAS}, parte 6 (adelante y atrás rápido)`,
+      ejercicios: ["vel-frenada-controlada"],
+      idioma: "en",
+      duracionSegundos: 128,
+      correspondencia: "tema",
+      queVer: "Esprintar hacia delante, frenar y volver de espaldas, de la parte de carrera del «11+».",
+    }),
+    youtube("q_4OC5tUCro", {
+      tituloOriginal: "The \"11+\" Warm-up: Part 10b",
+      ...FIFA,
+      titulo: `${ONCE_MAS}, parte 10b (a una pierna lanzando el balón)`,
+      ejercicios: ["fis-equilibrio-devolver-pases"],
+      idioma: "en",
+      duracionSegundos: 138,
+      correspondencia: "tema",
+      queVer: "Equilibrio sobre una pierna mientras se lanza y recibe el balón con el compañero, la misma idea que devolver pases a la pata coja.",
+    }),
+    youtube("ougbplWKXYM", {
+      tituloOriginal: "The Copenhagen Adductor Exercise",
+      ...ASPETAR,
+      titulo: "El ejercicio de aductores de Copenhague (Aspetar)",
+      ejercicios: ["fis-prevencion-aductores"],
+      idioma: "en",
+      duracionSegundos: 196,
+      correspondencia: "tema",
+      queVer: "Según su descripción: el ejercicio de Copenhague dentro del programa de prevención de lesiones de Aspetar (hospital de medicina deportiva de Catar) para clubes de fútbol. No es específico de futsal.",
+    }),
+    youtube("GFS-DzHk_nQ", {
+      tituloOriginal: "El mejor ejercicio para prevenir el dolor de aductores o pubalgia en el futbol",
+      ...SACRISTAN,
+      titulo: "Aductores: un ejercicio sencillo para prevenir el dolor de ingle (fisioterapeuta)",
+      ejercicios: ["fis-prevencion-aductores"],
+      idioma: "es",
+      duracionSegundos: 264,
+      correspondencia: "tema",
+      queVer: "Un fisioterapeuta explica un ejercicio de aductores para prevenir el dolor de ingle en futbolistas. Es de fútbol, no de futsal: mira el gesto y usa la dosis de la ficha.",
+    }),
+    youtube("Ot6EsGs1Wj8", {
+      tituloOriginal: "Hip Mobility - The 90/90 Transition - Guided by Dr. Jacob, DPT",
+      ...DR_JACOB,
+      titulo: "Movilidad de cadera: la transición 90/90 guiada",
+      ejercicios: ["rec-cadera-90-90"],
+      idioma: "en",
+      duracionSegundos: 113,
+      correspondencia: "tema",
+      queVer: "Según su descripción: cómo hacer la transición 90/90 de cadera, guiada por un fisioterapeuta. Es un vídeo general de movilidad, no de futsal.",
+    }),
+    youtube("VNdqiNQyG8Q", {
+      tituloOriginal: "Estiramientos para fútbol o fútbol sala",
+      ...MAS_Q_FISIO,
+      titulo: "Estiramientos para fútbol y fútbol sala (clínica de fisioterapia)",
+      ejercicios: ["fis-elongacion-final", "mov-vuelta-calma"],
+      idioma: "es",
+      duracionSegundos: 255,
+      correspondencia: "tema",
+      queVer: "Según su descripción: una clínica de fisioterapia de León propone ejercicios y estiramientos de espalda y piernas para quienes juegan a fútbol o fútbol sala.",
+    }),
+    youtube("4YdMfn-OiT8", {
+      tituloOriginal: "Ejercicio de Fútbol Sala: Dos contra dos con repliegue",
+      ...VALLE,
+      titulo: "2 contra 2 con repliegue",
+      ejercicios: ["res-2v2"],
+      idioma: "es",
+      duracionSegundos: 43,
+      correspondencia: "tema",
+      queVer: "Según la ficha que publica el autor: un 2 contra 2 para empezar a manejar el contraataque y el repliegue defensivo, en una pista de 28 × 20 m o similar.",
+    }),
+    youtube("CUDKXcI5X1o", {
+      tituloOriginal: "Entrenamiento fuerza en el fútbol sala | Futsal strength circuit",
+      ...FT,
+      titulo: "Circuito de fuerza para fútbol sala",
+      ejercicios: ["fue-basico"],
+      idioma: "es",
+      duracionSegundos: 264,
+      correspondencia: "tema",
+      queVer: "Según su descripción: un circuito de fuerza en siete partes con jugadores juveniles; el autor no recomienda fuerza específica antes de la categoría cadete.",
+    }),
+  ].map(lote110),
 );
 
 /** Vídeos de una jugada de la cancha: solo los integrados. */

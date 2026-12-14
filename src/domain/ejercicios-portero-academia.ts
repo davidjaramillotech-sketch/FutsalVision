@@ -67,6 +67,7 @@ export const PORTERO_ACADEMIA: Ejercicio[] = [
     temas: ["por-1v1", "por-blocaje"],
     etiquetas: ["portero solo", "pared", "salida", "rebote", "decidir cuándo salir"],
     espacio: "Una pared lisa y 8 metros libres delante, con una línea de conos a medio camino entre la pared y el portero",
+    alternativaIndividual: "Se hace solo tal cual: la pared hace de lanzador.",
     varianteGrupal: "Con un compañero, él lanza contra la pared y el portero reacciona; así el portero no sabe cómo saldrá el rebote.",
     posiciones: ["portero"],
     nivel: "iniciacion",

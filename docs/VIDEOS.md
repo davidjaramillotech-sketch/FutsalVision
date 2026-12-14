@@ -1,6 +1,6 @@
-# Biblioteca audiovisual (lotes 90–91)
+# Biblioteca audiovisual (lotes 90–110)
 
-Estado verificado el 2026-12-09. El manifiesto vive en `src/domain/videos.ts` y lo vigila `tests/unit/videos.test.ts`.
+Estado verificado el 2026-12-09; el manifiesto completo se volvió a comprobar el 2026-12-13 (§11). El manifiesto vive en `src/domain/videos.ts` y lo vigila `tests/unit/videos.test.ts`.
 
 ## 1. Auditoría de la biblioteca
 
@@ -239,3 +239,61 @@ Todos son de YouTube, insertables y con conexión. Están en español salvo uno 
 - Por nivel: iniciación 33, intermedio 38 y avanzado 16.
 - Ejercicios con vídeo: 99 de 184 (53,8 %); antes, 79. Lecciones con vídeo: 39 de 40 (gana «Pasa a la pierna que toca»; «Gestionar el final» sigue sin vídeo).
 - Auditoría audiovisual: clase 1, de 22 a 21 (`por-segundo-balon` sale del guion de grabación porque ya tiene vídeo relacionado); clase 2, de 45 a 35.
+
+## 11. Lote 110: huecos de la biblioteca, 45 vídeos nuevos (2026-12-13)
+
+### Cómo se buscó y se comprobó
+
+- **Búsqueda:** tres investigaciones en paralelo (técnica y finalización; porteros y físico; táctica, balón parado y otras plataformas) con el buscador web y la lectura de páginas públicas, sin servicios de pago. Se buscaba vídeo solo para lo que no tenía ninguno: 85 ejercicios y 11 jugadas.
+- **Comprobación de cada candidato** (script local, sin descargar nada): oEmbed de YouTube (existe, canal, inserción permitida) y página pública (`playableInEmbed`, estado OK, duración, fecha de publicación y descripción completa del autor). Los buscadores solo daban título y fragmento; la duración y la descripción salen de esta comprobación.
+- **Todo el manifiesto anterior se volvió a comprobar el 2026-12-13:** los 58 vídeos de YouTube (OK, insertables y con la misma duración), las 16 páginas de FIFA y las 8 de The FA (200) y las 5 publicaciones de TikTok (públicas, misma duración). Ninguno roto.
+- **«Qué mirar» sale de la descripción del autor** («Según su descripción…»). Las imágenes no las ha revisado nadie del proyecto: todos son «tema».
+
+### 101 candidatos comprobados, 45 integrados
+
+| Bloque | Integrados (canal) |
+|---|---|
+| Técnica (15) | Rondos: para qué y cuatro tareas; Control orientado y lateralidad; Tres ejercicios con pívot (La casa del entrenador) · Rondos 3c1 y 7c4 (Carlos Cabezas) · Recibir, girar y encarar, nivel 1 (US Youth Futsal) · Parar y pasar con la suela (Heart & Sole Futsal Academy) · Pase al primer toque; Dualidades: la pared (Futsal Training) · Cómo hacer un pase; Cómo chutar (DeportesUncomo, con un entrenador de fútbol sala) · Cómo hacer fintas (Futsalife Tv) · Recortar y tirar; Circuito técnico con tiro; Rodar con la suela y tirar (André Caro) · Las cuatro esquinas (Carlos Cabezas) |
+| Ataque (9) | Rondos 4c2 y 5c2 (J. A. Valle) · Tres tareas de finalización (Damian Castells) · 1c1 con cuatro comodines; Salida de presión paso a paso; Cinco jugadas de banda media (La casa del entrenador) · El 2c1 y el 1c1 del ala; Una jugada de saque de banda (James Moore) · Rotación del 2-2 (FUTSAL TODAY) |
+| Defensa (5) | Defensa en zona (La casa del entrenador) · Zonal en 1-2-1; Presión alta con 1, 2 o 3 (La Vida Fútbol) · Presión en inferioridad 3c4 (Carlos Cabezas) · Defender el 2c1 con el portero (FUTSAL TODAY) |
+| Porteros (6) | Split o paso de valla; Desplazamiento lateral (Análisis Portero Futsal) · Técnicas del portero, partes 1 y 2, Tony Elliott (canal oficial de la FA, insertable) · Caída baja, despeje y cruz (Carlos Cabezas, con Javi Gómez) · 1c1 o tiro (Entrenamiento Porteros Rafa Fernández) |
+| Físico (10) | FastSTART, calentamiento neuromuscular para futsal (New Zealand Football) · «11+» partes 2, 6 y 10b (FIFA) · Copenhague (Aspetar) · Aductores (fisioterapeuta, en español) · Cadera 90/90 (fisioterapeuta) · Estiramientos para fútbol sala (clínica de fisioterapia) · 2c2 con repliegue (J. A. Valle) · Circuito de fuerza (Futsal Training) |
+
+- 25 en español y 20 en inglés. Tres no son de futsal y lo dicen en «Qué mirar» (Copenhague de Aspetar, aductores y 90/90): se aceptaron porque el gesto es el mismo y la fuente es sanitaria.
+- **Encajes directos:** la parte 10b del «11+» (a una pierna lanzando el balón) es la idea de «Devuelve pases a la pata coja»; el vídeo de Heart & Sole es casi «Pase con la suela al compañero que llega».
+- **Posible solapamiento:** las partes 1 y 2 de Tony Elliott pueden ser los mismos vídeos que ya enlazaba la página de The FA «goalkeeping fundamentals». Se integran porque estos sí se ven dentro de la app; conviene comprobarlo viéndolos.
+
+### Descartados y por qué
+
+| Candidatos | Motivo |
+|---|---|
+| J. A. Valle: jugadas de banda y córner (6–9 s), 1c portero (20 s), «cobertura y recolocación» (10 s) · Coaching fútbol, fintas (10 s) · Futbs Moderno, 1c1 con hándicap · Profive, rondo 3x1 (18 s) · Xavier Costa y Damon Shaw, transiciones (38–41 s) | Clips sin explicación en el vídeo o demasiado cortos |
+| «Como controlar el balón por alto» (Desafío futsal M) · Appito, tiro de puntera de Rodrigo · BR FUTSAL, caída lateral | Canal amateur con enlaces de afiliado, o canal promocional de una aplicación o de calzado; hay alternativa mejor |
+| James Moore, «Screen» · Seven Futsal, 20 jugadas de banda · Futsal Coaching Videos, «Set plays» (37 min) | Imágenes de partidos de origen no aclarado o recopilaciones |
+| André Caro, rotación 2-2 «Dicesar» (YouTube) | El mismo autor y movimiento ya están enlazados en TikTok |
+| artyomfutsal, 2-2 contra la presión | La descripción es sobre todo venta de libros y cursos |
+| Jorge Braz (clínic, 88 min), Fede Vidal (federación de Łódź), Giustozzi (AFA, 2 h) | Charlas valiosas pero sin forma de comprobar qué parte trata cada tema; quedan para revisión manual |
+| Fútbol 11 o genéricos (Fútbol Emotion, FIFA programa de porteros, Courtois, Ter Stegen, SIKANA, Cooper Coaching, rondos de fútbol, trivela) | No son de fútbol sala |
+| Otros del mismo tema (Joserra Laguna, La casa del entrenador «finalización», Futsal Training «salida X», recopilaciones de tiro, segundo vídeo de split, otros «11+») | Repetían un tema ya cubierto en este lote |
+| David Haynes (porteros), kilian belmonte, «Dr.» sin acreditar, T-test | Autor no identificable |
+| TikTok (@chivita.futsal, @hassfutsal), Instagram y Facebook | No se pudieron verificar sin sesión; el oEmbed de TikTok no sirve (ver lote 109) |
+
+### Integración
+
+- Mismo manifiesto (`videos.ts`) y misma tarjeta: aparecen en la ficha, la jugada, la lección y la videoteca.
+- **Relaciones revisadas para no colarse en lecciones ajenas:** la defensa zonal va a «Bloque medio por franjas» y no a «Defensa en rombo», porque esta está en «Gestionar el final», una lección de reglamento que debe seguir sin vídeo.
+- **Videoteca:** `?q=` abre la videoteca ya buscando (la usa el entrenador). También sin conexión: el service worker guarda la página sin la consulta.
+- **Entrenador propio:** responde «¿qué vídeos hay de…?» con los vídeos y dónde verlos, avisando de que son de otros autores y necesitan conexión.
+
+### Totales
+
+- 132 recursos: 103 insertables de YouTube y 29 enlaces (16 FIFA, 8 The FA y 5 TikTok).
+- Por bloque: técnica 35, ataque 32, defensa 19, porteros 22 y físico 24. Por nivel: iniciación 52, intermedio 61 y avanzado 19.
+- **Ejercicios con vídeo: 143 de 184 (77,7 %); antes, 99.** Por categoría: regate 10/10, resistencia 4/4, técnica 20/25, portero 20/23, táctica 54/64, fuerza 10/13, velocidad 4/5, finalización 15/23, movilidad 5/11 (antes 0) y agilidad 1/6.
+- Jugadas con vídeo: 27 de 31 (antes 20). Siguen sin vídeo: «Zigzag y tiro», «Del 4-0 al 3-1: se queda de pívot», «Pérdida con portero-jugador» y «Del contraataque al ataque posicional».
+- Lecciones con vídeo: 39 de 40. «Gestionar el final» sigue sin vídeo: no se encontró ninguno fiable de una federación, árbitros o entrenador sobre tiempo muerto y faltas acumuladas.
+- Auditoría audiovisual: clase 1 (imprescindible), de 21 a 9; clase 2, de 35 a 18.
+
+### Pendientes de vídeo (sin candidato fiable)
+
+Pase y tiro con el exterior, pase largo de cambio de orientación, volea, tres alturas, control con el pecho y tiro, pierna menos hábil (solo había fútbol 11), escalera de coordinación, skipping, espejo, test en T, gato-camello, tobillo, hombros, trote regenerativo, antirrotación con banda, bicho muerto, juego con los pies del portero, segundo palo defensivo, interceptar con la sombra y al tercer hombre, vaciar el centro y el córner con pantalla. Para estos, la propuesta sigue siendo grabación propia (`GUION-GRABACION.md`).

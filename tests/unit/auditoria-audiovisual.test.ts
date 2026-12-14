@@ -28,9 +28,14 @@ describe("auditoría audiovisual (lote 97)", () => {
   });
 
   it("criterios: fuerza y movilidad sin vídeo, imprescindible; técnica del portero corporal, imprescindible; táctica con animación, suficiente", () => {
-    expect(de("rec-cadera-90-90").clase).toBe(1);
-    expect(de("por-caidas").clase).toBe(1);
-    expect(de("fis-prevencion-aductores").clase).toBe(1);
+    expect(de("rec-movilidad-columna").clase).toBe(1);
+    expect(de("fis-estabilidad-antirrotacion-banda").clase).toBe(1);
+    // Lote 110: las caídas del portero, la cadera 90/90 y el Copenhague ya tienen vídeo relacionado y dejan de ser
+    // imprescindibles (siguen sin demostración propia).
+    for (const id of ["por-caidas", "rec-cadera-90-90", "fis-prevencion-aductores"]) {
+      expect(videosDeEjercicio(id).length, id).toBeGreaterThan(0);
+      expect(de(id).clase, id).not.toBe(1);
+    }
     const tactica = A.filter((a) => a.categoria === "tactica" && a.recursos.animacionCancha && !a.recursos.videosRelacionados);
     expect(tactica.length).toBeGreaterThan(0);
     for (const a of tactica) expect(a.clase, a.id).toBe(3);

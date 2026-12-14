@@ -919,9 +919,200 @@ const BASE: Ejercicio[] = [
   },
 ];
 
+type Complemento = Required<Pick<Ejercicio, "espacio" | "alternativaIndividual" | "varianteGrupal" | "etiquetas">>;
+
+/**
+ * Lote 110: los 30 ejercicios originales eran los únicos sin espacio, alternativa individual, variante grupal ni
+ * etiquetas (la ampliación los trae desde la Fase 2). Se completan aquí, sin tocar el resto de cada ficha, y solo con
+ * lo que la propia ficha ya dice: medidas de su explicación, su adaptación de participantes y su progresión. Si
+ * necesita compañeros, lo dice («No se puede hacer solo») y propone otro trabajo de la biblioteca, como la ampliación.
+ */
+const COMPLEMENTO_BASE: Readonly<Record<string, Complemento>> = {
+  "mov-activacion": {
+    espacio: "Media pista o un espacio de unos 15 m para trotar y desplazarse.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Todo el grupo a la vez, siguiendo a quien marca el ritmo; el portero también.",
+    etiquetas: ["calentamiento", "activación", "movilidad articular", "sin material"],
+  },
+  "mov-vuelta-calma": {
+    espacio: "Cualquier espacio donde caminar y tumbarse o sentarse.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "En círculo, todos a la vez; uno marca los cambios de estiramiento.",
+    etiquetas: ["vuelta a la calma", "estiramientos", "respiración", "final de sesión"],
+  },
+  "tec-pared-pases": {
+    espacio: "Una pared lisa y 4–5 m libres delante.",
+    alternativaIndividual: "Se hace solo tal cual: la pared es el compañero.",
+    varianteGrupal: "En parejas, en lugar de la pared, o varios jugadores en fila: pasa, controla y deja el sitio al siguiente.",
+    etiquetas: ["pase raso", "interior", "control con la suela", "pared", "ambas piernas"],
+  },
+  "tec-toques": {
+    espacio: "2 × 2 m.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "En pareja o en círculo, pasándose el balón sin que caiga.",
+    etiquetas: ["toques", "malabares", "sensibilidad", "suela"],
+  },
+  "tec-control-orientado": {
+    espacio: "Un pasillo de unos 8 × 4 m con un cono a cada lado del receptor.",
+    alternativaIndividual: "Contra una pared, a 4–5 m, controlando hacia un cono a cada lado (como en «Pases contra la pared»).",
+    varianteGrupal: "Con más gente, rotad en fila tras cada pase.",
+    etiquetas: ["control orientado", "primer toque", "perfil", "recepción"],
+  },
+  "tec-rondo": {
+    espacio: "Un cuadrado de 6 × 6 m.",
+    alternativaIndividual: "No se puede hacer solo: necesita 4 personas. Otro trabajo: «Pase de primera contra la pared».",
+    varianteGrupal: "Con 5 o más, haced un 4 contra 1 o dos rondos.",
+    etiquetas: ["rondo", "posesión", "dos toques", "presión"],
+  },
+  "reg-zigzag": {
+    espacio: "Un pasillo de unos 10 m (6 conos separados 1,5 m).",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Salid por turnos o en relevos, con una fila de conos por grupo.",
+    etiquetas: ["conducción", "zigzag", "conos", "interior y exterior"],
+  },
+  "reg-suela": {
+    espacio: "2 × 2 m.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Todos a la vez, cada uno con su balón; uno propone el gesto y los demás lo copian.",
+    etiquetas: ["suela", "pisada", "giro de suela", "arrastre"],
+  },
+  "reg-1v1": {
+    espacio: "Un cuadrado de 8 × 8 m.",
+    alternativaIndividual: "No se puede hacer solo: necesita un defensor. Otro trabajo: «Fintas ante un cono y salida» o «Conducción en zigzag» con cambio de ritmo.",
+    varianteGrupal: "Formad parejas en varios cuadrados o rotad al ganador.",
+    etiquetas: ["uno contra uno", "regate", "cambio de ritmo", "duelo"],
+  },
+  "agi-t": {
+    espacio: "Una T de 5 m de largo y 5 m de ancho (2,5 m a cada lado).",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Con compañero, competid en dos T paralelas.",
+    etiquetas: ["test en T", "desplazamiento lateral", "frenada", "cambio de dirección"],
+  },
+  "agi-espejo": {
+    espacio: "Dos pasillos de 4 m, uno frente al otro.",
+    alternativaIndividual: "No se puede hacer solo: necesita a alguien a quien imitar. Otro trabajo: «Desplazamientos en T».",
+    varianteGrupal: "Por parejas a la vez; el portero puede participar como uno más.",
+    etiquetas: ["espejo", "reacción", "desplazamiento lateral", "pareja"],
+  },
+  "vel-aceleraciones": {
+    espacio: "Un pasillo de 10 m, con espacio para frenar después.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Con compañero, salid a la vez en calles paralelas.",
+    etiquetas: ["aceleración", "salida", "sprint corto", "5 y 10 metros"],
+  },
+  "vel-reaccion": {
+    espacio: "Unos 5 m libres entre los dos.",
+    alternativaIndividual: "No se puede hacer solo: alguien tiene que soltar el balón. Otro trabajo: «Aceleraciones cortas».",
+    varianteGrupal: "Por parejas; el portero puede hacer de lanzador o participar.",
+    etiquetas: ["reacción", "señal", "salida", "pareja"],
+  },
+  "res-intermitente": {
+    espacio: "Una calle de 15 m de ida y vuelta.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Cada uno en su calle, con el mismo reloj para todos.",
+    etiquetas: ["intermitente", "conducción", "15 segundos", "resistencia con balón"],
+  },
+  "res-2v2": {
+    espacio: "Un campo de 15 × 10 m con dos porterías pequeñas.",
+    alternativaIndividual: "No se puede hacer solo: es un juego de 4. Otro trabajo: «Intermitente con balón».",
+    varianteGrupal: "Con 6, entra un tercer equipo y rota quien recibe gol.",
+    etiquetas: ["juego reducido", "2 contra 2", "resistencia específica", "porterías pequeñas"],
+  },
+  "fue-basico": {
+    espacio: "Un trozo de suelo de 2 × 1 m.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "En pareja: uno hace la serie mientras el otro mira las rodillas y la espalda; luego cambian.",
+    etiquetas: ["sentadilla", "zancada", "plancha", "sin material"],
+  },
+  "fue-saltos": {
+    espacio: "2 × 2 m de suelo regular.",
+    alternativaIndividual: "Se hace solo tal cual; grábate de frente para ver si las rodillas se juntan al aterrizar.",
+    varianteGrupal: "En pareja: uno salta y el otro mira el aterrizaje; luego cambian.",
+    etiquetas: ["salto", "aterrizaje", "pliometría", "rodilla"],
+  },
+  "fin-tiro-conduccion": {
+    espacio: "Media pista con portería: unos 17 m hasta ella.",
+    alternativaIndividual: "Se hace solo tal cual, sin portero.",
+    varianteGrupal: "Salid por turnos alternando lado; con portero, el ejercicio pasa a ser con oposición.",
+    etiquetas: ["tiro", "conducción", "esquinas", "precisión"],
+  },
+  "fin-1v-portero": {
+    espacio: "Media pista con portería.",
+    alternativaIndividual: "No se puede hacer solo: necesita portero. Otro trabajo: «Tiro tras conducción».",
+    varianteGrupal: "Con más jugadores, salid por turnos.",
+    etiquetas: ["uno contra portero", "definición", "picada", "decisión"],
+  },
+  "fin-pared-tiro": {
+    espacio: "La frontal del área y la portería.",
+    alternativaIndividual: "No se puede hacer solo: necesita un pívot y un portero. Otro trabajo: «Pase de primera contra la pared».",
+    varianteGrupal: "Con un tercer jugador de campo, añade un defensor pasivo.",
+    etiquetas: ["pared", "tiro de primera", "pívot", "devolución"],
+  },
+  "tac-pared": {
+    espacio: "Unos 10 × 6 m.",
+    alternativaIndividual: "No se puede hacer solo: la pared es entre dos. Otro trabajo: «Pases contra la pared», arrancando después de cada pase.",
+    varianteGrupal: "Con un tercero, sustituye el cono por un defensor.",
+    etiquetas: ["pared", "uno-dos", "desmarque", "pasar y moverse"],
+  },
+  "tac-paralela-diagonal": {
+    espacio: "Media pista con portería.",
+    alternativaIndividual: "No se puede hacer solo: necesita tres jugadores y un portero. Solo, repasa la jugada en «Cancha y táctica».",
+    varianteGrupal: "Con un cuarto jugador de campo, añade un defensor.",
+    etiquetas: ["paralela", "diagonal", "desmarque", "cierre y alas"],
+  },
+  "tac-rotacion-40": {
+    espacio: "Medio campo, a lo ancho.",
+    alternativaIndividual: "No se puede hacer solo: es una rotación de cuatro. Solo, repasa la rotación en «Cancha y táctica».",
+    varianteGrupal: "Si hay portero, puede iniciar la jugada con el pie.",
+    etiquetas: ["4-0", "rotación", "ocupar el hueco", "sistema"],
+  },
+  "tac-cobertura": {
+    espacio: "Medio campo.",
+    alternativaIndividual: "No se puede hacer solo: es un 2 contra 2. Otro trabajo: «Desplazamientos en T» y repasa la cobertura en «Cancha y táctica».",
+    varianteGrupal: "Con porteros, los atacantes pueden finalizar.",
+    etiquetas: ["cobertura", "ayuda", "defensa en pareja", "2 contra 2"],
+  },
+  "tac-1v1-porteros": {
+    espacio: "Unos 20 × 15 m con una portería en cada fondo.",
+    alternativaIndividual: "No se puede hacer solo: necesita un rival y dos porteros. Otro trabajo: «Tiro tras conducción».",
+    varianteGrupal: "Con más jugadores de campo, entrad por turnos tras cada acción.",
+    etiquetas: ["transición", "uno contra uno", "porteros", "ataque y defensa"],
+  },
+  "por-desplazamientos": {
+    espacio: "Una portería, o dos objetos separados 3 m.",
+    alternativaIndividual: "Se hace solo tal cual.",
+    varianteGrupal: "Con dos porteros, uno señala el lado y el otro reacciona; luego cambian.",
+    etiquetas: ["posición base", "desplazamiento lateral", "ángulo", "postes"],
+  },
+  "por-pies-pared": {
+    espacio: "Una pared y 5 m libres delante.",
+    alternativaIndividual: "Se hace solo tal cual: la pared es el compañero.",
+    varianteGrupal: "Con un compañero, sustituye la pared por sus pases.",
+    etiquetas: ["juego con los pies", "portero", "cuatro segundos", "pase raso"],
+  },
+  "por-caidas": {
+    espacio: "2 × 2 m de superficie blanda o una colchoneta.",
+    alternativaIndividual: "Se hace solo tal cual, dejando el balón al lado.",
+    varianteGrupal: "Con un compañero, que te ruede el balón suave a cada lado.",
+    etiquetas: ["caída lateral", "portero", "desde rodillas", "protecciones"],
+  },
+  "por-blocaje": {
+    espacio: "Una portería o 6 m libres.",
+    alternativaIndividual: "No se puede hacer solo: necesita lanzador. Otro trabajo: «Caídas laterales desde rodillas» o «Juego con los pies contra la pared».",
+    varianteGrupal: "Con dos porteros, se lanzan el uno al otro.",
+    etiquetas: ["blocaje", "manos", "balón raso", "media altura"],
+  },
+  "por-salida-1v1": {
+    espacio: "Media pista con portería: el atacante sale desde 15 m.",
+    alternativaIndividual: "No se puede hacer solo: necesita un atacante. Otro trabajo: «Posición base y desplazamientos».",
+    varianteGrupal: "Con dos porteros, alternad portería tras cada acción.",
+    etiquetas: ["salida", "uno contra uno", "reducir el ángulo", "portero"],
+  },
+};
+
 /** Biblioteca completa: la inicial más la ampliación de la Fase 2 (`ejercicios-ampliacion.ts`). */
 export const EJERCICIOS: Ejercicio[] = [
-  ...BASE,
+  ...BASE.map((e) => ({ ...e, ...COMPLEMENTO_BASE[e.id] })),
   ...AMPLIACION,
   ...PASE_DEFENSA,
   ...RECUPERACION,

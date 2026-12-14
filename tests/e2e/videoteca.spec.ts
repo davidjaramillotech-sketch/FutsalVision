@@ -128,3 +128,57 @@ test("lote 109: las tarjetas de TikTok y The FA dicen su plataforma, solo enlaza
     expect(await desborde()).toBeLessThanOrEqual(0);
   }
 });
+
+test("lote 110: el entrenador lleva a la videoteca ya buscando y la búsqueda de la dirección se puede cambiar", async ({ page, context }) => {
+  const externas: string[] = [];
+  await context.route(EXTERNAS, (r) => {
+    externas.push(r.request().url());
+    return r.fulfill({ status: 200, contentType: "text/html", body: "simulado" });
+  });
+  await page.goto("/entrenador");
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("dame un vídeo de tiro");
+  await campo.press("Enter");
+  const respuesta = page.locator("[data-respuesta]").last();
+  await expect(respuesta).toContainText("otros autores");
+  // Navegación interna de Next: la búsqueda llega aunque la dirección aún no haya cambiado al dibujar.
+  await respuesta.getByRole("link", { name: "Abrir la videoteca" }).click();
+  await expect(page).toHaveURL(/\/biblioteca\/videos\?q=tiro$/);
+  const buscador = page.getByRole("searchbox", { name: "Buscar vídeos" });
+  await expect(buscador).toHaveValue("tiro");
+  const tarjetas = page.locator("[data-videoteca] [data-video]");
+  await expect(tarjetas.first()).toBeVisible();
+  for (const t of (await tarjetas.allTextContents()).slice(0, 10)) expect(t.toLowerCase()).toMatch(/tir|chut|shoot|disparo/);
+  // Se puede cambiar la búsqueda que vino en la dirección.
+  await buscador.fill("rondo");
+  await expect(page.locator('[data-video="yt-siJcgZzQAoI"]')).toBeVisible();
+  expect(externas).toEqual([]);
+});
+
+test("lote 110: una dirección con búsqueda abre la videoteca filtrada", async ({ page, context }) => {
+  await context.route(EXTERNAS, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
+  await page.goto("/biblioteca/videos?q=copenhague");
+  await expect(page.getByRole("searchbox", { name: "Buscar vídeos" })).toHaveValue("copenhague");
+  await expect(page.locator('[data-video="yt-ougbplWKXYM"]')).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /vídeos?$/ })).toHaveText(/^[1-3] vídeos?$/);
+  // Sin conexión, con el service worker: offline.spec.ts.
+});
+
+test("lote 110: sin conexión, con el service worker, la videoteca abre con la búsqueda de la dirección", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await context.route(EXTERNAS, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "simulado" }));
+  await page.goto("/");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 20_000 }).toBe(true);
+  // Sin la caché HTTP, solo la del service worker puede salvar la página (mismo método que offline.spec.ts).
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.clearBrowserCache");
+  await cdp.detach();
+  await context.setOffline(true);
+  await page.goto("/biblioteca/videos?q=split");
+  await expect(page.getByRole("heading", { level: 1, name: "Videoteca" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Buscar vídeos" })).toHaveValue("split");
+  await expect(page.locator('[data-video="yt-vdFfYVp5bhc"]')).toBeVisible();
+  await expect(page.locator("[data-videoteca-sin-red]")).toBeVisible();
+  await context.setOffline(false);
+});

@@ -159,7 +159,8 @@ describe("tipo de recurso en las recomendaciones (lote 104)", () => {
     expect(recursosVisuales(e("por-blocaje"), [{ modalidad: "enlace" }])).toBe("enlace a vídeo en otra web, esquema o ilustración propios");
     expect(recursosVisuales(e("rec-cadera-90-90"), [])).toBe("sin ayuda visual");
     const caidas = r("Ejercicios de portero para las caídas").bloques[0].enlaces.find((x) => x.href === "/biblioteca/por-caidas");
-    expect(caidas?.detalle).toMatch(/sin ayuda visual · con «así sí, así no»/);
+    // Lote 110: las caídas tienen ya un vídeo relacionado (antes, «sin ayuda visual»).
+    expect(caidas?.detalle).toMatch(/vídeo de otro autor · con «así sí, así no»/);
   });
 });
 

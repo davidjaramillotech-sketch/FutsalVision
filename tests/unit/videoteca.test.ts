@@ -80,8 +80,9 @@ describe("videoteca (lote 107)", () => {
     expect(orden.slice(0, 10).filter((v) => clasificacionDe(v)!.bloque === "fisico").length).toBeLessThan(5);
   });
 
-  it("lote 109: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
-    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-11").map((v) => v.id)).toEqual([]);
+  // Lote 110: el manifiesto entero (87 anteriores y 45 nuevos) se volvió a comprobar el 2026-12-13.
+  it("lote 109/110: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
+    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-13").map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
   });

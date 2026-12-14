@@ -8,11 +8,20 @@
  */
 
 import type { Respuesta } from "./asistente";
+import { CASOS_TACTICOS } from "./casos-tacticos";
 import { COMPETENCIAS } from "./competencias";
+import { CONCEPTOS } from "./conceptos";
+import { SITUACIONES } from "./decisiones";
+import { FICHAS_DEFENSIVAS, enlaceDefensa } from "./defensas";
+import { EJERCICIOS } from "./ejercicios";
 import { escenaPorId } from "./escenas";
+import { minimoPersonas } from "./fundamentos";
+import { LECCIONES } from "./lecciones";
 import type { Ejercicio } from "./types";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
 import { enlaceSituacion } from "./recorrido-competencia";
+import { NOMBRE_PLATAFORMA, type RecursoVideo } from "./videos";
+import { filtrarVideos, ordenarVideos, videosIntegrados, type BloqueVideo } from "./videoteca";
 
 const LIMITE_REGLAS = "Respondo con el contenido de la app y reglas fijas: no soy un modelo de lenguaje y no invento datos.";
 
@@ -164,9 +173,161 @@ function atacarEnSuperioridad(q: string): Respuesta | null {
   });
 }
 
+// ───────── Lote 110: preguntas que el motor general dejaba sin respuesta aunque la app tenía el contenido ─────────
+
+const AVISO_VIDEOS =
+  "Son vídeos de otros autores: tratan el tema, no son la demostración validada del ejercicio, y nadie de Futsal Vision ha revisado sus imágenes. Se ven con conexión.";
+
+/** Bloque de la videoteca que nombra la pregunta («vídeos de porteros»), si nombra alguno. */
+function bloqueDe(q: string): BloqueVideo | undefined {
+  if (/\b(porter|arquer|guardamet)/.test(q)) return "portero";
+  if (/\b(defens|defend|defien)/.test(q)) return "defensa";
+  if (/\b(preparacion fisica|fisic|calentamiento|prevencion)/.test(q)) return "fisico";
+  if (/\b(ataque|ofensiv|atacar)\b/.test(q)) return "ataque";
+  if (/\btecnica\b/.test(q)) return "tecnica";
+  return undefined;
+}
+
+const VACIAS = new Set(
+  ("que hay de del la las el los un una unos unas algun alguno alguna tienes tiene teneis hay dame dime pon ponme ensename muestrame " +
+    "quiero ver video videos sobre para con como se puedo mas mejor mejores buen bueno buenos me y o en app aplicacion futsal futbol sala " +
+    "porteros portero porteria arquero arqueros defensa defensiva defender ataque ofensiva tecnica fisico fisica preparacion calentamiento prevencion")
+    .split(" "),
+);
+
+const destinoDe = (v: RecursoVideo) =>
+  v.ejercicios[0] ? `/biblioteca/${v.ejercicios[0]}` : v.jugadas?.[0] ? `/cancha?jugada=${v.jugadas[0]}` : "/biblioteca/videos";
+
+/** «¿Qué vídeos hay de porteros?», «dame un vídeo de tiro»: el entrenador no conocía la videoteca. */
+function videos(q: string): Respuesta | null {
+  if (!/\bvideos?\b/.test(q)) return null;
+  const bloque = bloqueDe(q);
+  const palabras = q.replace(/[¿?¡!.,;:]/g, " ").split(/\s+/).filter((p) => p.length > 2 && !VACIAS.has(p));
+  const todos = ordenarVideos(videosIntegrados());
+  let lista = filtrarVideos(todos, { bloque: bloque ?? "", texto: palabras.join(" ") });
+  // Si ninguno tiene todas las palabras, los que tengan alguna (por ejemplo, «vídeo de tiro con el empeine»).
+  if (!lista.length && palabras.length > 1) lista = todos.filter((v) => palabras.some((p) => filtrarVideos([v], { bloque: bloque ?? "", texto: p }).length));
+  const consulta = palabras.join(" ");
+  const enVideoteca = { texto: "Abrir la videoteca", href: consulta ? `/biblioteca/videos?q=${encodeURIComponent(consulta)}` : "/biblioteca/videos", detalle: "Todos los vídeos, con filtros" };
+  if (!lista.length)
+    return base({
+      tipo: "sin-resultados",
+      texto: [`No tengo vídeos sobre «${consulta || "eso"}». En la videoteca puedes buscar con otras palabras o filtrar por bloque y nivel; muchas fichas tienen además animaciones y esquemas propios.`],
+      bloques: [{ titulo: "Te puede servir", enlaces: [{ texto: "Abrir la videoteca", href: "/biblioteca/videos", detalle: "Todos los vídeos" }] }],
+    });
+  return base({
+    tipo: "explicacion",
+    texto: [
+      `Tengo ${lista.length === 1 ? "1 vídeo" : `${lista.length} vídeos`} sobre eso. Cada enlace lleva a la ficha o la jugada donde se ve, con qué mirar y cómo practicarlo.`,
+      AVISO_VIDEOS,
+    ],
+    bloques: [
+      {
+        titulo: "Vídeos",
+        enlaces: lista.slice(0, 5).map((v) => ({
+          texto: v.titulo,
+          href: destinoDe(v),
+          detalle: v.modalidad === "insercion" ? `${NOMBRE_PLATAFORMA[v.plataforma]} · se ve en la app` : `Abre ${NOMBRE_PLATAFORMA[v.plataforma]}`,
+        })),
+      },
+      { titulo: "Ver todos", enlaces: [enVideoteca] },
+    ],
+    limites: [LIMITE_REGLAS, "Los vídeos externos no están disponibles sin conexión."],
+  });
+}
+
+/** «¿Cuántas faltas para doble penalti?»: el concepto existía, pero el buscador no lo encontraba. */
+function faltasAcumuladas(q: string): Respuesta | null {
+  if (!/doble penalti|faltas? acumulad|(quinta|sexta) falta|cuantas faltas|tiro libre sin barrera|segundo punto penal/.test(q)) return null;
+  const c = CONCEPTOS.find((x) => x.id === "faltas-acumuladas");
+  const l = LECCIONES.find((x) => x.id === "gestionar-el-final");
+  if (!c) return null;
+  return base({
+    tipo: "explicacion",
+    texto: [
+      `${c.titulo}: ${c.resumen}`,
+      c.detalle,
+      ...(/quinta/.test(q) ? ["Ojo: no es la quinta. Las cinco primeras faltas acumuladas no tienen ese castigo; empieza en la sexta."] : []),
+    ],
+    bloques: [
+      { titulo: "Para entenderlo", enlaces: [{ texto: c.titulo, href: `/conceptos#${c.id}`, detalle: "Regla" }] },
+      ...(l ? [{ titulo: "Aplicarlo en el partido", enlaces: [{ texto: l.titulo, href: `/lecciones/${l.id}`, detalle: "Lección" }] }] : []),
+    ],
+    limites: [LIMITE_REGLAS, "Resumen de las Reglas de Juego de Futsal; ante una duda en un partido, manda el reglamento vigente de tu competición."],
+  });
+}
+
+/**
+ * «¿Cómo defender el 5 contra 4?»: el motor reconoce «portero-jugador» (ficha defensiva y casos por equipo), pero no
+ * esta forma de decirlo, y contestaba que no había nada. Solo para esa formulación; el texto es el de la ficha.
+ */
+function defenderCincoContraCuatro(q: string): Respuesta | null {
+  if (!/defien|defend|defensa|frenar|parar/.test(q) || /portero[ -]?jugador/.test(q)) return null;
+  if (!/\b5 ?(contra|v|x|c|vs) ?4\b|cinco contra cuatro|4 contra 5|cuatro contra cinco/.test(q)) return null;
+  const ficha = FICHAS_DEFENSIVAS.find((f) => f.id === "portero-jugador");
+  if (!ficha) return null;
+  const situacion = SITUACIONES.find((s) => s.id === "decide-portero-jugador-rival");
+  const caso = CASOS_TACTICOS.find((c) => c.id === "palma-2023-defensa-1-3-portero-jugador");
+  return base({
+    tipo: "explicacion",
+    texto: [`${ficha.nombre}: ${ficha.resumen}`, ficha.organizacion],
+    bloques: [
+      { titulo: "La defensa, explicada", enlaces: [{ texto: ficha.nombre, href: enlaceDefensa(ficha.id), detalle: "Organización defensiva" }] },
+      ...(situacion ? [{ titulo: "Decidir tú", enlaces: [{ texto: situacion.titulo, href: enlaceSituacion(situacion.id), detalle: "Decide tú" }] }] : []),
+      ...(caso ? [{ titulo: "Caso real", enlaces: [{ texto: caso.titulo, href: `/cancha?caso=${caso.id}`, detalle: caso.equipo }] }] : []),
+      { titulo: "Verlo en la cancha", enlaces: [jugada("portero-jugador-5v4", "Portero-jugador: 5 contra 4")] },
+    ],
+  });
+}
+
+/**
+ * Nombres de ejercicios que el buscador general no reconocía («rondo», «copenhague», «pierna mala», «en casa»). Solo
+ * enlaza fichas que existen; no filtra por el perfil, y lo dice.
+ */
+const NOMBRES: readonly { re: RegExp; idea: string; elige: (e: Ejercicio) => boolean }[] = [
+  { re: /\brondos?\b/, idea: "rondos", elige: (e) => /rondo/i.test(e.titulo) || (e.etiquetas ?? []).includes("rondo") },
+  { re: /copenhag/, idea: "el Copenhague (aductores)", elige: (e) => e.id === "fis-prevencion-aductores" },
+  { re: /apertura en x|\bsplit\b|paso de valla/, idea: "la apertura en X del portero", elige: (e) => e.id === "por-apertura-x" },
+  {
+    re: /pierna (mala|debil|no dominante|torpe|menos habil)|(perfil|pie) (malo|debil|no dominante)|ambas piernas|las dos piernas/,
+    idea: "la pierna menos hábil",
+    elige: (e) => e.temas.includes("hab-pierna-menos-habil") || /pierna menos h[aá]bil/i.test(e.titulo),
+  },
+  {
+    re: /\ben (casa|mi casa|el salon|la habitacion)\b|sin pista/,
+    idea: "entrenar en casa, solo y con poco material",
+    elige: (e) => minimoPersonas(e) <= 1 && e.categoria !== "movilidad" && e.material.every((m) => m === "balon" || m === "pared") && e.intensidad !== "alta",
+  },
+];
+
+function ejerciciosPorNombre(q: string): Respuesta | null {
+  const n = NOMBRES.find((x) => x.re.test(q));
+  if (!n) return null;
+  const lista = EJERCICIOS.filter(n.elige).slice(0, 5);
+  if (!lista.length) return null;
+  return base({
+    tipo: "ejercicios",
+    texto: [`${lista.length === 1 ? "Este ejercicio trabaja" : `Estos ${lista.length} ejercicios trabajan`} ${n.idea}.`, ...guiaDeEjercicios(lista)],
+    bloques: [{ titulo: "Ejercicios", enlaces: lista.map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: "Ejercicio" })) }],
+    limites: [LIMITE_REGLAS, "No los he filtrado por tu perfil: si me dices con cuántas personas entrenas (p. ej. «solo» o «somos cuatro»), elijo mejor."],
+  });
+}
+
 /** Primera respuesta especializada que encaje, o `null` para seguir con el motor general. `q` ya va normalizada. */
 export function respuestaAmpliada(q: string): Respuesta | null {
-  return resultados(q) ?? saludo(q) ?? rombo(q) ?? recomendarSistema(q) ?? cuandoPivot(q) ?? porteroTrasRecuperar(q) ?? atacarEnSuperioridad(q);
+  return (
+    resultados(q) ??
+    saludo(q) ??
+    videos(q) ??
+    faltasAcumuladas(q) ??
+    defenderCincoContraCuatro(q) ??
+    rombo(q) ??
+    recomendarSistema(q) ??
+    cuandoPivot(q) ??
+    porteroTrasRecuperar(q) ??
+    atacarEnSuperioridad(q) ??
+    ejerciciosPorNombre(q)
+  );
 }
 
 /**

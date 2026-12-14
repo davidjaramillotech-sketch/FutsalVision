@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { IconoBuscar } from "@/components/Iconos";
 import { TarjetaVideo } from "@/components/VideoExterno";
@@ -31,7 +32,10 @@ const POR_PAGINA = 10;
  */
 export function VistaVideoteca() {
   const todos = ordenarVideos(videosIntegrados());
-  const [texto, setTexto] = useState("");
+  // Lote 110: `?q=` abre la videoteca ya buscando (el entrenador enlaza así «vídeos de porteros»). Con
+  // `useSearchParams`, como la cancha: en una navegación interna la dirección aún no ha cambiado al dibujar.
+  const parametros = useSearchParams();
+  const [texto, setTexto] = useState(() => (parametros.get("q") ?? "").slice(0, 80));
   const [bloque, setBloque] = useState<BloqueVideo | "">("");
   const [nivel, setNivel] = useState<NivelVideo | "">("");
   const [modalidad, setModalidad] = useState<ModalidadVideo | "">("");

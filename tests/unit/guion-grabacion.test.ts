@@ -28,7 +28,8 @@ describe("guion de grabación (lote 102)", () => {
     const g = G.find((x) => x.ejercicioId === "fis-core-bicho-muerto")!;
     expect(g.tomas.join(" ")).toMatch(/lumbar/);
     expect(g.tomas.join(" ")).not.toMatch(/rodilla/);
-    expect(G.find((x) => x.ejercicioId === "fis-prevencion-aductores")!.tomas.join(" ")).toMatch(/lumbar/);
+    // Lote 110: el Copenhague ya tiene vídeo y sale del guion; la antirrotación sigue en él.
+    expect(G.find((x) => x.ejercicioId === "fis-estabilidad-antirrotacion-banda")!.tomas.join(" ")).toMatch(/lumbar/);
     expect(G.find((x) => x.ejercicioId === "fue-saltos")!.tomas.join(" ")).toMatch(/rodilla/);
   });
 
