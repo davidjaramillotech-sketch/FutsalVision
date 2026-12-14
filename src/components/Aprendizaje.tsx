@@ -14,6 +14,7 @@ export function FichaAprendizaje({
   children,
   demostracion,
   relacionados = [],
+  aprender = [],
   pie,
   ancha = false,
 }: {
@@ -24,6 +25,8 @@ export function FichaAprendizaje({
   children?: ReactNode;
   demostracion?: ReactNode;
   relacionados?: { href: string; texto: string }[];
+  /** Lote 111: lecciones donde se aprende (se muestran antes de «Para practicarlo»). */
+  aprender?: { href: string; texto: string }[];
   pie?: ReactNode;
   /** Ocupa toda la fila (por ejemplo, si lleva una jugada sobre la cancha). */
   ancha?: boolean;
@@ -45,22 +48,27 @@ export function FichaAprendizaje({
       <p className="max-w-prose text-lg font-semibold">{resumen}</p>
       {children ? <div className="max-w-prose text-grada-suave">{children}</div> : null}
       {demostracion}
-      {relacionados.length > 0 ? (
-        <div>
-          <p className="mb-1.5 text-sm font-semibold text-grada-suave">Para practicarlo</p>
-          <ul className="flex flex-wrap gap-2">
-            {relacionados.map((r) => (
-              <li key={r.href}>
-                <Link href={r.href} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-borde-control px-4 font-semibold hover:border-trazo">
-                  {r.texto}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {aprender.length > 0 ? <Enlaces titulo="Para aprenderlo" enlaces={aprender} /> : null}
+      {relacionados.length > 0 ? <Enlaces titulo="Para practicarlo" enlaces={relacionados} /> : null}
       {pie ? <div className="mt-auto border-t border-borde pt-3">{pie}</div> : null}
       </div>
     </article>
+  );
+}
+
+function Enlaces({ titulo, enlaces }: { titulo: string; enlaces: { href: string; texto: string }[] }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-semibold text-grada-suave">{titulo}</p>
+      <ul className="flex flex-wrap gap-2">
+        {enlaces.map((r) => (
+          <li key={r.href}>
+            <Link href={r.href} className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-borde-control px-4 font-semibold hover:border-trazo">
+              {r.texto}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

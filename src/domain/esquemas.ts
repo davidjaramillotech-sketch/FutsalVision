@@ -18,6 +18,7 @@ import { ESQUEMAS_ACADEMIA } from "./esquemas-academia";
 import { ESQUEMAS_ATAQUE_PROGRESION } from "./esquemas-ataque-progresion";
 import { ESQUEMAS_DOS_BALONES } from "./esquemas-dos-balones";
 import { ESQUEMAS_REGATE_DUELOS } from "./esquemas-regate-duelos";
+import { ESQUEMAS_PROTECCION } from "./esquemas-proteccion";
 
 /**
  * Esquemas de ejercicio (vista desde arriba de la zona real) para los ejercicios que no son una jugada
@@ -542,6 +543,7 @@ export const ESQUEMAS: Esquema[] = [
   ...ESQUEMAS_ACADEMIA,
   ...ESQUEMAS_ATAQUE_PROGRESION,
   ...ESQUEMAS_DOS_BALONES,
+  ...ESQUEMAS_PROTECCION,
 ];
 
 const POR_ID = new Map(ESQUEMAS.map((e) => [e.id, e]));

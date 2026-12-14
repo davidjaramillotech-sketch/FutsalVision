@@ -806,7 +806,7 @@ VIDEOS.push(
       canal: "Futsalife Tv",
       urlCanal: "https://www.youtube.com/@futsalifetv",
       titulo: "Cómo proteger el balón usando el cuerpo",
-      ejercicios: ["hab-proteccion-suela", "hab-proteccion-cono"],
+      ejercicios: ["hab-proteccion-suela", "hab-proteccion-cono", "hab-proteccion-espaldas-puertas"],
       idioma: "es",
       duracionSegundos: 276,
       correspondencia: "tema",

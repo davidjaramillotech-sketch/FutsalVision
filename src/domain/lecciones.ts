@@ -1057,7 +1057,7 @@ export const LECCIONES: readonly Leccion[] = [
       "Recibir con el cuerpo de frente al pase, sin ver la portería ni al compañero que llega.",
       "Que nadie cubra atrás cuando el pívot gira.",
     ],
-    ejercicios: ["jue-pivot-apoyo", "hab-giros-espalda", "hab-proteccion-cono"],
+    ejercicios: ["jue-pivot-apoyo", "hab-giros-espalda", "hab-proteccion-cono", "hab-proteccion-espaldas-puertas"],
     pregunta: {
       enunciado: "Recibes de espaldas con el defensor pegado y tu cierre llega desde atrás. ¿Qué haces primero?",
       opciones: [

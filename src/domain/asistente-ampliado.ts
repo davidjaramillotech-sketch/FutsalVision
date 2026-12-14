@@ -17,6 +17,7 @@ import { EJERCICIOS } from "./ejercicios";
 import { escenaPorId } from "./escenas";
 import { minimoPersonas } from "./fundamentos";
 import { LECCIONES } from "./lecciones";
+import { RUTAS_APRENDIZAJE } from "./rutas";
 import type { Ejercicio } from "./types";
 import { FICHAS_TACTICAS } from "./fichas-tacticas";
 import { enlaceSituacion } from "./recorrido-competencia";
@@ -313,6 +314,85 @@ function ejerciciosPorNombre(q: string): Respuesta | null {
   });
 }
 
+// ───────── Lote 111 ─────────
+
+const NOMBRE_POS: Record<string, { pos: "portero" | "cierre" | "ala" | "pivot"; con: string }> = {
+  cierre: { pos: "cierre", con: "un cierre" },
+  ala: { pos: "ala", con: "un ala" },
+  alas: { pos: "ala", con: "un ala" },
+  pivot: { pos: "pivot", con: "un pívot" },
+  portero: { pos: "portero", con: "un portero" },
+  arquero: { pos: "portero", con: "un portero" },
+};
+
+/**
+ * «¿Cómo juega el cierre?», «¿qué hace el pívot?»: el motor general solo reconocía «soy cierre» o «jugar de cierre».
+ * La respuesta sale del concepto «Portero, cierre, alas y pívot» y de la ruta de esa posición.
+ */
+function comoJuegaPosicion(q: string): Respuesta | null {
+  const m = q.match(/\b(?:como juegan?|que hacen?|que funcion(?:es)? tienen?|funciones? del?|papel del?|tareas? del?|que debe hacer) (?:el |la |los |las |un |una )?(cierre|alas?|pivot|portero|arquero)\b/);
+  // Solo la pregunta general: «¿qué hace el portero en el portero-jugador?» sigue en su respuesta específica.
+  if (!m || /portero[ -]?jugador/.test(q) || q.slice((m.index ?? 0) + m[0].length).replace(/[¿?¡!.,]/g, " ").trim().split(/\s+/).filter(Boolean).length > 2) return null;
+  const { pos, con } = NOMBRE_POS[m[1]];
+  const ruta = RUTAS_APRENDIZAJE.find((r) => r.posicion === pos);
+  const concepto = CONCEPTOS.find((c) => c.id === "posiciones");
+  const raiz = pos === "pivot" ? "pívot" : pos === "ala" ? "ala" : pos;
+  const frase = concepto?.detalle.split(/(?<=\.)\s+/).find((f) => f.toLowerCase().includes(raiz));
+  if (!ruta) return null;
+  const lecciones = ruta.lecciones.flatMap((id) => LECCIONES.filter((l) => l.id === id)).slice(0, 4);
+  return base({
+    tipo: "explicacion",
+    texto: [...(frase ? [frase] : []), `Lo que tiene que dominar ${con}: ${ruta.descripcion}`, "Los papeles se intercambian durante el juego: en un 4-0, por ejemplo, todos pasan por todos los puestos."],
+    bloques: [
+      { titulo: "Para aprenderlo", enlaces: lecciones.map((l) => ({ texto: l.titulo, href: `/lecciones/${l.id}`, detalle: "Lección" })) },
+      { titulo: "Ruta completa", enlaces: [{ texto: `Ruta: ${ruta.titulo} (${ruta.lecciones.length} lecciones)`, href: `/rutas#ruta-${ruta.id}`, detalle: "Ruta" }] },
+      { titulo: "Para entenderlo", enlaces: [{ texto: "Portero, cierre, alas y pívot", href: "/conceptos#posiciones", detalle: "Concepto" }] },
+    ],
+  });
+}
+
+/** «¿Qué lección hago primero?», «empiezo desde cero»: antes caía en una lección cualquiera (la de repliegue). */
+function empezarDesdeCero(q: string): Respuesta | null {
+  if (!/(que|cual|cuales) lecci\w* (hago|empiezo|va|veo|toca)s? (primero|al principio|para empezar)|empez\w* desde cero|desde cero|nunca he jugado|soy (un |una )?principiante|acabo de empezar/.test(q)) return null;
+  const ruta = RUTAS_APRENDIZAJE.find((r) => r.id === "desde-cero");
+  if (!ruta) return null;
+  const primeras = ruta.lecciones.flatMap((id) => LECCIONES.filter((l) => l.id === id)).slice(0, 3);
+  return base({
+    tipo: "explicacion",
+    texto: [
+      `Empieza por la ruta «${ruta.titulo}»: ${ruta.descripcion}`,
+      ...(primeras[0] ? [`La primera lección es «${primeras[0].titulo}» (${primeras[0].minutos} minutos): ${primeras[0].objetivo}`] : []),
+      "Si ya juegas y quieres saber por dónde seguir, haz la prueba inicial: te dice qué dominas y qué te conviene estudiar.",
+    ],
+    bloques: [
+      { titulo: "Para empezar", enlaces: primeras.map((l) => ({ texto: l.titulo, href: `/lecciones/${l.id}`, detalle: "Lección" })) },
+      { titulo: "Tu recorrido", enlaces: [{ texto: `Ruta: ${ruta.titulo}`, href: `/rutas#ruta-${ruta.id}`, detalle: "Ruta" }, { texto: "Prueba inicial", href: "/prueba-inicial", detalle: "Saber tu punto de partida" }] },
+    ],
+  });
+}
+
+/** «¿Cómo paro un tiro desde muy cerca?»: sin la palabra «portero», el motor general no encontraba las figuras. */
+function pararUnTiro(q: string): Respuesta | null {
+  if (!/\b(parar|paro|atajar|atajo|detener|tapar|parada)\b.*\b(tiros?|remates?|disparos?|chuts?)\b/.test(q)) return null;
+  const c = CONCEPTOS.find((x) => x.id === "figuras-portero");
+  if (!c) return null;
+  const cerca = /cerca|bocajarro|de primeras/.test(q);
+  const sit = (id: string) => SITUACIONES.find((x) => x.id === id);
+  const situaciones = (cerca ? ["decide-portero-cruz", "decide-portero-rechace"] : ["decide-portero-rechace", "decide-portero-cruz", "decide-portero-segundo-palo"])
+    .map(sit)
+    .filter((x) => x !== undefined);
+  const ejercicios = (cerca ? ["por-cruz", "por-apertura-x"] : ["por-blocaje", "por-desvio-banda", "por-cruz"]).flatMap((id) => EJERCICIOS.filter((e) => e.id === id));
+  return base({
+    tipo: "explicacion",
+    texto: [`${c.titulo}: ${c.resumen}`, c.detalle],
+    bloques: [
+      { titulo: "Decidir tú", enlaces: situaciones.map((s) => ({ texto: s.titulo, href: enlaceSituacion(s.id), detalle: "Decide tú" })) },
+      { titulo: "Para practicarlo", enlaces: ejercicios.map((e) => ({ texto: e.titulo, href: `/biblioteca/${e.id}`, detalle: "Ejercicio" })) },
+      { titulo: "Para entenderlo", enlaces: [{ texto: c.titulo, href: `/conceptos#${c.id}`, detalle: "Concepto" }] },
+    ],
+  });
+}
+
 /** Primera respuesta especializada que encaje, o `null` para seguir con el motor general. `q` ya va normalizada. */
 export function respuestaAmpliada(q: string): Respuesta | null {
   return (
@@ -321,6 +401,9 @@ export function respuestaAmpliada(q: string): Respuesta | null {
     videos(q) ??
     faltasAcumuladas(q) ??
     defenderCincoContraCuatro(q) ??
+    comoJuegaPosicion(q) ??
+    empezarDesdeCero(q) ??
+    pararUnTiro(q) ??
     rombo(q) ??
     recomendarSistema(q) ??
     cuandoPivot(q) ??

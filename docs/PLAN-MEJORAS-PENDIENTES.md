@@ -22,9 +22,9 @@ de estimaciones. Lo hecho en el lote está en `AVANCE.md` y `VIDEOS.md` §11.
 
 ## 2. Carencias de contenido
 
-1. **Competencia que no encaja en «Cómo saber si lo haces bien».** Sale del primer tema de la ficha; en el «Rondo 3 contra 1» (tema «bajo presión») dice «interpone el cuerpo entre el rival y el balón», que es de proteger, no de un rondo. Revisar la relación tema → competencia en `guia-video.ts` / `competencias.ts` con un entrenador.
+1. **(Resuelto en el lote 111: el rondo pasa a tener el pase como tema principal y la protección gana un ejercicio intermedio propio.)** **Competencia que no encaja en «Cómo saber si lo haces bien».** Sale del primer tema de la ficha; en el «Rondo 3 contra 1» (tema «bajo presión») dice «interpone el cuerpo entre el rival y el balón», que es de proteger, no de un rondo. Revisar la relación tema → competencia en `guia-video.ts` / `competencias.ts` con un entrenador.
 2. **Lección «Gestionar el final»:** reglamento sin vídeo. Propuesta: animación propia en la cancha (reloj parado, quinta y sexta falta) o grabación propia; fuentes escritas en el informe del lote: Reglas de Juego de Futsal 2026-27 (FIFA) y criterios del CTA de la RFEF 2026-27.
-3. **Conceptos que podrían faltar** (sin duplicar los 20 actuales): permuta (hoy se responde con «Cobertura»), pantalla frente a bloqueo (James Moore distingue ambos; la app solo tiene «bloqueo»), amplitud y profundidad como concepto (existe como lección).
+3. **Conceptos:** lote 111 añade «Bloqueo o pantalla» y «Las figuras del portero», y enlaza 20 de los 22 conceptos con sus lecciones y ejercicios. La permuta ya estaba explicada dentro de «Cobertura»: no era un hueco.
 4. **Charlas de entrenadores reconocidos** (Jorge Braz, Fede Vidal, Diego Giustozzi): localizadas y verificadas como existentes, pero sin forma de comprobar qué parte trata cada tema. Requieren que una persona las vea para citarlas en casos o lecciones.
 
 ## 3. Carencias audiovisuales
@@ -54,7 +54,8 @@ de estimaciones. Lo hecho en el lote está en `AVANCE.md` y `VIDEOS.md` §11.
 - «Tengo 3 jugadores y un portero» recomienda activación y vuelta a la calma y una «idea» de portero sin relación. La rama D cambia justo `participantesDeConsulta`.
 - «Jugada de falta directa» devuelve una rotación del 4-0: no hay jugada de falta.
 - «¿Cómo defiendo un bloqueo?» da tipos de defensa en general y no «Cambio de marca en los cruces», que existe.
-- «¿Qué es la permuta?» responde con «Cobertura»: aproximado, falta el concepto.
+- «¿Qué es la permuta?» responde con «Cobertura», que la explica (correcto; el resumen no la nombra).
+- Lote 111 resuelve desde `asistente-ampliado.ts`: posiciones («¿cómo juega el cierre?»), «¿qué lección hago primero?», «¿cómo paro un tiro?», bloqueo y pantalla. La falta directa tiene ya jugada en la cancha.
 
 ## 6. Prioridades
 
@@ -62,7 +63,7 @@ de estimaciones. Lo hecho en el lote está en `AVANCE.md` y `VIDEOS.md` §11.
 2. **Revisión humana de vídeos** para marcar alguno «exacta» y validar los 45 nuevos.
 3. **Grabación propia** de los 9 imprescindibles (`GUION-GRABACION.md`), con permisos.
 4. Corregir la relación tema → competencia (§2.1).
-5. Jugada de falta directa y concepto de permuta en la cancha y los conceptos.
+5. ~~Jugada de falta directa~~ (lote 111). Pendiente: una jugada de defensa del córner.
 6. Revisar Estadísticas y Perfil como herramienta de mejora (seguimiento por habilidades con los datos existentes, sin inventar).
 7. Mente y Flow: última fase, con autorización de ElevenLabs y licencia de música.
 

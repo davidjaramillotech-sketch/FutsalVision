@@ -8,6 +8,7 @@ import { Prerrequisitos } from "@/components/Prerrequisitos";
 import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { VideosDeLeccion } from "@/components/VideosDeLeccion";
+import { ErroresDeLeccion } from "@/components/ErroresDeLeccion";
 import { Boton, EnlaceBoton, EstadoVacio, Evidencia, Pagina, Panel, Seccion } from "@/components/ui";
 import { NOMBRE_ESTADO_LECCION, estadoDeLeccion, progresoDe, registrarRespuesta } from "@/domain/aprendizaje";
 import { demoPorId, tipoDeDemo } from "@/domain/catalogo-demos";
@@ -86,13 +87,7 @@ function Contenido({ leccion }: { leccion: Leccion }) {
 
       <VideosDeLeccion leccion={leccion} />
 
-      <Seccion titulo="Errores habituales">
-        <ul className="max-w-prose list-disc space-y-1 pl-5">
-          {leccion.errores.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      </Seccion>
+      <ErroresDeLeccion leccion={leccion} />
 
       <Seccion titulo="Compruébalo">
         <Pregunta leccion={leccion} />

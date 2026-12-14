@@ -513,11 +513,13 @@ Sin hacer:
 
 - Datos puros: nivel, tema, objetivo, explicación, ejemplo, demostración (jugada o demo existente), errores, ejercicios, pregunta y relacionadas. `opcionesEnOrden` rota las respuestas de forma determinista.
 - La pregunta no guarda nada: el progreso de lecciones queda pendiente porque exige ampliar la persistencia y las copias.
+- Lote 111: `lecciones-practica.ts` añade, por lección, una corrección por error (mismo orden que `errores`) y «En el partido». Son datos del código, no del usuario; los pinta `components/ErroresDeLeccion.tsx`, así `Leccion.tsx` solo cambia en una línea (la rama C toca otra parte del archivo).
 
 ## Centro táctico (`escenas*.ts`, `fichas-tacticas.ts`, `decisiones.ts`)
 
 - `FICHAS_TACTICAS` tiene exactamente una ficha por jugada (una prueba lo vigila).
 - Una situación «Decide tú» es una escena cortada en el momento de decidir; `escenaDeRama` le añade la consecuencia y ancla a quien se mueve en ese instante. `Reproductor` acepta `inicio`.
+- Lote 111: `decisiones-portero.ts` (tres situaciones de portero, enlazadas a sus competencias) y dos jugadas de balón parado en `escenas-ampliacion.ts`. Los conceptos (`conceptos.ts`) admiten `lecciones` y `ejercicios`; la tarjeta (`FichaAprendizaje`) los muestra en «Para aprenderlo» y «Para practicarlo».
 
 ## Motivos de la sesión (`motivos.ts`)
 

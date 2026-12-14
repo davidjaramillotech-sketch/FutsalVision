@@ -1,6 +1,6 @@
 # Auditoría audiovisual de la biblioteca
 
-Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 vídeos del manifiesto. Para regenerarla: `REGENERAR_INFORME=1 npx vitest run tests/unit/auditoria-audiovisual.test.ts`.
+Generada con `src/domain/auditoria-audiovisual.ts` sobre 186 ejercicios y 132 vídeos del manifiesto. Para regenerarla: `REGENERAR_INFORME=1 npx vitest run tests/unit/auditoria-audiovisual.test.ts`.
 
 **Qué es y qué no es:** cada ejercicio se clasificó con los mismos criterios sobre sus datos (categoría, temas, participantes y recursos). No es una revisión visual de cada vídeo hecha por una persona: por eso ningún ejercicio está en la clase 5.
 
@@ -10,8 +10,8 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 v�
 |---|---|
 | 1. Falta vídeo imprescindible | 9 |
 | 2. Falta vídeo muy recomendable | 18 |
-| 3. Animación o ilustración suficiente | 75 |
-| 4. Recurso pendiente de mejorar | 82 |
+| 3. Animación o ilustración suficiente | 76 |
+| 4. Recurso pendiente de mejorar | 83 |
 | 5. Demostración verificada e integrada | 0 |
 
 ## Cobertura por categoría
@@ -25,8 +25,8 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 v�
 | portero | 0 | 2 | 3 | 18 | 0 |
 | regate | 0 | 0 | 1 | 9 | 0 |
 | resistencia | 0 | 0 | 0 | 4 | 0 |
-| tactica | 0 | 0 | 59 | 5 | 0 |
-| tecnica | 0 | 5 | 7 | 13 | 0 |
+| tactica | 0 | 0 | 60 | 5 | 0 |
+| tecnica | 0 | 5 | 7 | 14 | 0 |
 | velocidad | 0 | 1 | 0 | 4 | 0 |
 
 ## Prioridad de trabajo (clases 1, 2 y 4; principiantes primero)
@@ -102,48 +102,49 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 v�
 | 67 | Control con finta: amaga a un lado y sal por el otro (`hab-control-con-finta`) | regate | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
 | 68 | Recibir de espaldas y girar (`hab-giros-espalda`) | tecnica | Intermedio | 4 | 1 esquema, 2 vídeo relacionado |
 | 69 | Paredes con la pared en movimiento (`hab-paredes-movimiento`) | tecnica | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 70 | Pase de primera contra la pared (`pas-primera-pared`) | tecnica | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 71 | 1 contra 1 en cuadrado (`reg-1v1`) | regate | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 72 | Pie a pie de lado y recorte hacia dentro (`reg-pie-a-pie`) | regate | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 73 | 1 contra portero (`fin-1v-portero`) | finalizacion | Intermedio | 4 | animación, 1 vídeo relacionado |
-| 74 | Remate potente con el empeine tras conducción (`fin-potencia-empeine`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 75 | Corre la banda, corta al centro y tira (`tiro-banda-corte-centro`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 76 | Tiro con empeine tras conducción (`tiro-empeine-potencia`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 77 | Finalizar con defensor encima (`tiro-espacio-reducido`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 78 | Pase atrás con la suela y tiro de primera (`tiro-pase-atras-suela`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 79 | Llegada al segundo palo (`tiro-segundo-palo`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 80 | Regate al cono y tiro rápido (`tiro-tras-regate`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 81 | Salir cuando el balón se separa del pie, achicar cuando va pegado (`por-balon-suelto-llegar-antes`) | portero | Intermedio | 4 | animación, 2 vídeo relacionado |
-| 82 | La cruz: tapar el tiro cercano (`por-cruz`) | portero | Intermedio | 4 | 1 ilustración, 2 vídeo relacionado |
-| 83 | Desviar hacia la banda (`por-desvio-banda`) | portero | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 84 | Salida en 1 contra 1 (`por-salida-1v1`) | portero | Intermedio | 4 | animación, 2 vídeo relacionado |
-| 85 | Del primer palo al segundo en el pase cruzado (`por-segundo-palo-pase`) | portero | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 86 | Calentamiento neuromuscular de 10 minutos (`fis-calentamiento-neuromuscular`) | fuerza | Intermedio | 4 | 4 ilustración, 1 vídeo relacionado |
-| 87 | Saltos laterales de patinador (`fis-pliometria-laterales`) | fuerza | Intermedio | 4 | 1 ilustración, 1 vídeo relacionado |
-| 88 | Salto horizontal y arrancada (`fis-potencia-saltos-horizontales`) | fuerza | Intermedio | 4 | 1 vídeo relacionado |
-| 89 | Aductores en plancha lateral (Copenhague corto) (`fis-prevencion-aductores`) | fuerza | Intermedio | 4 | 2 vídeo relacionado |
-| 90 | Isquiotibiales excéntricos (nórdico) (`fis-prevencion-nordico`) | fuerza | Intermedio | 4 | 1 ilustración, 1 vídeo relacionado |
-| 91 | Carrera intermitente 15 por 15 (`fis-resistencia-intermitente-15`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 92 | Juego reducido 2 contra 2 (`res-2v2`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 93 | Intermitente con balón (`res-intermitente`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 94 | Duelo de velocidad a un balón lanzado (`vel-duelo-balon-lanzado`) | velocidad | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 95 | Sprint y frenada controlada (`vel-frenada-controlada`) | velocidad | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
-| 96 | Bloque medio por franjas: defender solo las dos centrales (`def-bloque-medio-franjas`) | tactica | Intermedio | 4 | 2 vídeo relacionado |
-| 97 | Control de pecho, dos pasos y tiro (`tiro-control-pecho-y-tiro`) | finalizacion | Avanzado | 4 | 1 ilustración |
-| 98 | Apertura en X: llegar abajo con la pierna (`por-apertura-x`) | portero | Avanzado | 4 | 1 ilustración, 2 vídeo relacionado |
-| 99 | Borde del área: el atacante tiene 3 segundos y el portero solo sale a despejar (`por-borde-area-tres-segundos`) | portero | Avanzado | 4 | 1 vídeo relacionado |
-| 100 | Media distancia: salir cuando el atacante controla, quedarse si tira de primeras (`por-leer-primer-toque-media-distancia`) | portero | Avanzado | 4 | 1 vídeo relacionado |
-| 101 | Desde la línea de meta: balón al área o balón a la banda (`por-linea-meta-dos-opciones`) | portero | Avanzado | 4 | 1 vídeo relacionado |
-| 102 | El pasito adelante antes del tiro (`por-pasito-antes-del-tiro`) | portero | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
-| 103 | Parar y volver a colocarte (`por-segundo-balon`) | portero | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
-| 104 | Sentadilla a una pierna con el pie trasero apoyado (`fue-sentadilla-bulgara`) | fuerza | Avanzado | 4 | 1 vídeo relacionado |
-| 105 | Esfuerzos repetidos con balón: sprint corto y pausa incompleta (`res-sprints-repetidos-balon`) | resistencia | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
-| 106 | Bloque bajo: el pase a banda es la señal para presionar (`def-presion-bloque-bajo-pase-banda`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
-| 107 | Presionar en inferioridad: la línea de medio campo solo se cruza conduciendo (`def-presion-cruce-conduciendo`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
-| 108 | El pívot como salida por zonas: del portero a la portería rival (`jue-pivot-salida-por-zonas`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
-| 109 | Salida por mitades: tres pases y un bloqueo antes de buscar al pívot (`jue-salida-tres-pases-bloqueo`) | tactica | Avanzado | 4 | 2 vídeo relacionado |
+| 70 | Proteger de espaldas ante un defensor y salir por una puerta (`hab-proteccion-espaldas-puertas`) | tecnica | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 71 | Pase de primera contra la pared (`pas-primera-pared`) | tecnica | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 72 | 1 contra 1 en cuadrado (`reg-1v1`) | regate | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 73 | Pie a pie de lado y recorte hacia dentro (`reg-pie-a-pie`) | regate | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 74 | 1 contra portero (`fin-1v-portero`) | finalizacion | Intermedio | 4 | animación, 1 vídeo relacionado |
+| 75 | Remate potente con el empeine tras conducción (`fin-potencia-empeine`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 76 | Corre la banda, corta al centro y tira (`tiro-banda-corte-centro`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 77 | Tiro con empeine tras conducción (`tiro-empeine-potencia`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 78 | Finalizar con defensor encima (`tiro-espacio-reducido`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 79 | Pase atrás con la suela y tiro de primera (`tiro-pase-atras-suela`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 80 | Llegada al segundo palo (`tiro-segundo-palo`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 81 | Regate al cono y tiro rápido (`tiro-tras-regate`) | finalizacion | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 82 | Salir cuando el balón se separa del pie, achicar cuando va pegado (`por-balon-suelto-llegar-antes`) | portero | Intermedio | 4 | animación, 2 vídeo relacionado |
+| 83 | La cruz: tapar el tiro cercano (`por-cruz`) | portero | Intermedio | 4 | 1 ilustración, 2 vídeo relacionado |
+| 84 | Desviar hacia la banda (`por-desvio-banda`) | portero | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 85 | Salida en 1 contra 1 (`por-salida-1v1`) | portero | Intermedio | 4 | animación, 2 vídeo relacionado |
+| 86 | Del primer palo al segundo en el pase cruzado (`por-segundo-palo-pase`) | portero | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 87 | Calentamiento neuromuscular de 10 minutos (`fis-calentamiento-neuromuscular`) | fuerza | Intermedio | 4 | 4 ilustración, 1 vídeo relacionado |
+| 88 | Saltos laterales de patinador (`fis-pliometria-laterales`) | fuerza | Intermedio | 4 | 1 ilustración, 1 vídeo relacionado |
+| 89 | Salto horizontal y arrancada (`fis-potencia-saltos-horizontales`) | fuerza | Intermedio | 4 | 1 vídeo relacionado |
+| 90 | Aductores en plancha lateral (Copenhague corto) (`fis-prevencion-aductores`) | fuerza | Intermedio | 4 | 2 vídeo relacionado |
+| 91 | Isquiotibiales excéntricos (nórdico) (`fis-prevencion-nordico`) | fuerza | Intermedio | 4 | 1 ilustración, 1 vídeo relacionado |
+| 92 | Carrera intermitente 15 por 15 (`fis-resistencia-intermitente-15`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 93 | Juego reducido 2 contra 2 (`res-2v2`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 94 | Intermitente con balón (`res-intermitente`) | resistencia | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 95 | Duelo de velocidad a un balón lanzado (`vel-duelo-balon-lanzado`) | velocidad | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 96 | Sprint y frenada controlada (`vel-frenada-controlada`) | velocidad | Intermedio | 4 | 1 esquema, 1 vídeo relacionado |
+| 97 | Bloque medio por franjas: defender solo las dos centrales (`def-bloque-medio-franjas`) | tactica | Intermedio | 4 | 2 vídeo relacionado |
+| 98 | Control de pecho, dos pasos y tiro (`tiro-control-pecho-y-tiro`) | finalizacion | Avanzado | 4 | 1 ilustración |
+| 99 | Apertura en X: llegar abajo con la pierna (`por-apertura-x`) | portero | Avanzado | 4 | 1 ilustración, 2 vídeo relacionado |
+| 100 | Borde del área: el atacante tiene 3 segundos y el portero solo sale a despejar (`por-borde-area-tres-segundos`) | portero | Avanzado | 4 | 1 vídeo relacionado |
+| 101 | Media distancia: salir cuando el atacante controla, quedarse si tira de primeras (`por-leer-primer-toque-media-distancia`) | portero | Avanzado | 4 | 1 vídeo relacionado |
+| 102 | Desde la línea de meta: balón al área o balón a la banda (`por-linea-meta-dos-opciones`) | portero | Avanzado | 4 | 1 vídeo relacionado |
+| 103 | El pasito adelante antes del tiro (`por-pasito-antes-del-tiro`) | portero | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
+| 104 | Parar y volver a colocarte (`por-segundo-balon`) | portero | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
+| 105 | Sentadilla a una pierna con el pie trasero apoyado (`fue-sentadilla-bulgara`) | fuerza | Avanzado | 4 | 1 vídeo relacionado |
+| 106 | Esfuerzos repetidos con balón: sprint corto y pausa incompleta (`res-sprints-repetidos-balon`) | resistencia | Avanzado | 4 | 1 esquema, 1 vídeo relacionado |
+| 107 | Bloque bajo: el pase a banda es la señal para presionar (`def-presion-bloque-bajo-pase-banda`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
+| 108 | Presionar en inferioridad: la línea de medio campo solo se cruza conduciendo (`def-presion-cruce-conduciendo`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
+| 109 | El pívot como salida por zonas: del portero a la portería rival (`jue-pivot-salida-por-zonas`) | tactica | Avanzado | 4 | 1 vídeo relacionado |
+| 110 | Salida por mitades: tres pases y un bloqueo antes de buscar al pívot (`jue-salida-tres-pases-bloqueo`) | tactica | Avanzado | 4 | 2 vídeo relacionado |
 
-## Los 184 ejercicios
+## Los 186 ejercicios
 
 | Ejercicio | Clase | Necesidad | Recursos | Motivo | Demostraciones que convienen |
 |---|---|---|---|---|---|
@@ -239,6 +240,7 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 v�
 | Esfuerzos repetidos con balón: sprint corto y pausa incompleta (`res-sprints-repetidos-balon`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Calidad del movimiento (apoyos, frenada, postura) que se entiende mejor viéndolo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Saque de banda: arrastra, juega atrás y tira (`bp-banda-atras-tiro`) | 3 | suficiente | 1 esquema, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Saque de banda en cuatro segundos: saca al compañero libre (`bp-banda-cuatro-segundos`) | 3 | suficiente | 1 esquema, 2 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
+| Falta ensayada: amago y toque de suela al lado (`bp-falta-amago-suela`) | 3 | suficiente | animación | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | 1 contra 1 con apoyo en diagonal: cierra el centro (`def-1v1-apoyo-diagonal`) | 3 | suficiente | 1 esquema, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | 1 contra 1 defensivo hacia la portería (`def-1v1-porteria`) | 3 | suficiente | 1 esquema, 2 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | 2 contra 2 con cuatro porterías: la diagonal vale más (`def-2v2-porterias-diagonales`) | 3 | suficiente | 1 esquema, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
@@ -307,6 +309,7 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 184 ejercicios y 132 v�
 | Paredes con la pared en movimiento (`hab-paredes-movimiento`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Circuito solo con la pierna menos hábil (`hab-pierna-menos-habil`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Proteger el balón alrededor de un rival imaginario (`hab-proteccion-cono`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
+| Proteger de espaldas ante un defensor y salir por una puerta (`hab-proteccion-espaldas-puertas`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Rutina técnica en cuadrado (`hab-tecnica-cuadrado`) | 4 | muy-recomendable | 1 esquema, 1 vídeo relacionado | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene vídeos relacionados, pero nadie del proyecto ha revisado sus imágenes ni muestran exactamente este ejercicio. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Pase de exterior a la carrera del compañero (`pas-exterior-diagonal-carrera`) | 2 | muy-recomendable | 1 esquema | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene esquema o ilustración, pero no muestran la ejecución real del cuerpo. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |
 | Pase con el exterior en carrera contra la pared (`pas-exterior-pared`) | 2 | muy-recomendable | 1 esquema | Gesto técnico individual: la superficie de contacto y el apoyo se ven mejor en vídeo. Tiene esquema o ilustración, pero no muestran la ejecución real del cuerpo. | La ejecución completa; La progresión (más difícil); La regresión (más fácil) |

@@ -1344,3 +1344,33 @@ El 2026-11-29 el sistema detuvo por falta de memoria la tanda e2e del lote 3. El
   - `entrenador-generativo`: 4 omitidas por diseño.
 - **Revisión visual** a 390 y 1280 px (videoteca con búsqueda, ficha completada y respuesta del entrenador): sin desbordamiento.
 - **No se tocó:** Mente y Flow, `AGENTS.md`, `.agents/`, ramas ni worktrees. No hubo push ni despliegue.
+
+## Lote 111: formación — porteros que deciden, conceptos conectados, lecciones que corrigen y balón parado — cerrado (2026-12-14)
+
+- **«Decide tú» de portero** (`decisiones-portero.ts`): tres situaciones nuevas.
+  - Las tres: pase cruzado al segundo palo, tiro fuerte que no se puede atrapar (desviar a banda) y remate de primeras desde cerca (la cruz).
+  - Son las primeras de las competencias «Desplazamientos» y «Blocaje, caídas y figuras», que no tenían ninguna.
+  - Cada decisión sale de la ficha del ejercicio que la practica. Las pruebas comprueban que lo que enseña se ve en la escena (posiciones al decidir, el balón entra o no, el rechace cae en el centro o en la banda), además de la calidad física de todas las ramas.
+- **Conceptos:**
+  - «Bloqueo o pantalla» y «Las figuras del portero». La permuta no se añade: ya la explica «Cobertura».
+  - 20 de los 22 conceptos enlazan ya con sus lecciones («Para aprenderlo») y sus ejercicios («Para practicarlo»).
+- **Lecciones:** las 40 dicen cómo corregir cada uno de sus 121 errores y cuándo aparece en el partido, con la señal que hay que buscar (`lecciones-practica.ts`, `ErroresDeLeccion`). `Leccion.tsx` solo cambia en la sección de errores, lejos de la línea que modifica la rama C.
+- **Cancha:**
+  - «Falta ensayada: amago y toque de suela al lado» (con su ejercicio nuevo, `bp-falta-amago-suela`).
+  - «Defender un saque de banda: cambio de marca en la pantalla».
+  - Las dos con su ficha táctica (claves, errores y ejercicios).
+- **Biblioteca:**
+  - El «Rondo 3 contra 1» tenía como tema principal «bajo presión», lo que lo metía en la competencia de protección y le daba un «Cómo saber si lo haces bien» de proteger el balón. Ahora su tema principal es el pase.
+  - La protección se quedaba sin ejercicio intermedio. Se añade uno real, «Proteger de espaldas ante un defensor y salir por una puerta» (`ejercicios-proteccion.ts`), con su esquema y en la lección «Pívot: proteger, girar o descargar».
+  - Total: 186 ejercicios.
+- **Entrenador propio** (`asistente-ampliado.ts`; `asistente.ts` sigue sin tocar): ahora responde
+  - «¿cómo juega el cierre / qué hace el pívot?» (texto del concepto y ruta de la posición);
+  - «¿qué lección hago primero?» (ruta «Empiezo desde cero» y prueba inicial);
+  - «¿cómo paro un tiro (desde muy cerca)?» (figuras del portero y las situaciones nuevas);
+  - bloqueo y pantalla, con el concepto nuevo.
+- **Pruebas:**
+  - Unitarias nuevas: `decisiones-portero`, `conceptos-relaciones`, `lecciones-practica` y `entrenador-lote111`.
+  - Unitarias en total: 3242 en verde; TypeScript y ESLint sin errores; build.
+  - E2E (un worker), en móvil y escritorio: `formacion` (nuevo) 5/5, `centro-tactico` 24/24 y `lecciones` 5/5.
+  - E2E solo en móvil: `aprendizaje` 4/4, `demostraciones` 11/11 y `guia` 6/6.
+- **Revisión visual** a 390 px: lección con correcciones, concepto, situación de portero y ficha nueva.

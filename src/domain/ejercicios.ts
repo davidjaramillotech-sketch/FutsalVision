@@ -22,6 +22,7 @@ import { PORTERO_FIFA } from "./ejercicios-portero-fifa";
 import { PORTERO_ACADEMIA } from "./ejercicios-portero-academia";
 import { EJERCICIOS_ACADEMIA } from "./ejercicios-academia";
 import { REGATE_DUELOS } from "./ejercicios-regate-duelos";
+import { PROTECCION } from "./ejercicios-proteccion";
 
 /**
  * Primera biblioteca de ejercicios.
@@ -196,7 +197,8 @@ const BASE: Ejercicio[] = [
     id: "tec-rondo",
     titulo: "Rondo 3 contra 1",
     categoria: "tecnica",
-    temas: ["hab-bajo-presion", "hab-pase", "hab-primer-toque", "pas-corto"],
+    // Lote 111: el tema principal es el pase (antes «bajo presión», que lo llevaba a la competencia de protección).
+    temas: ["hab-pase", "hab-bajo-presion", "hab-primer-toque", "pas-corto"],
     posiciones: [],
     nivel: "intermedio",
     intensidad: "media",
@@ -1136,6 +1138,7 @@ export const EJERCICIOS: Ejercicio[] = [
   ...PORTERO_FIFA,
   ...PORTERO_ACADEMIA,
   ...EJERCICIOS_ACADEMIA,
+  ...PROTECCION,
 ];
 
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {

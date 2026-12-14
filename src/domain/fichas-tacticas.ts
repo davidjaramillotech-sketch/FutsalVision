@@ -534,6 +534,28 @@ export const FICHAS_TACTICAS: Readonly<Record<string, FichaTactica>> = {
     errores: ["Pantalla en movimiento que choca: es falta.", "Sacar sin mirar quién ha quedado libre."],
     ejercicios: ["jue-banda-pantalla"],
   },
+  "falta-amago-suela": {
+    tipo: "balon-parado",
+    objetivo: "Crear un tiro sin barrera delante en una falta frontal: amagar, tocar al lado y rematar por el hueco.",
+    claves: [
+      "La barrera, a 5 metros, tapa un lado y el portero el otro: mover el balón cambia lo que tapa cada uno.",
+      "Cuatro segundos para sacar: la jugada se ensaya antes y cada uno sabe su papel.",
+      "El tirador llega en carrera, sin adelantarse al toque.",
+    ],
+    errores: ["Amagar tanto que se agotan los cuatro segundos.", "Tocar el balón demasiado lejos: la barrera llega a taparlo.", "Nadie queda atrás: una pérdida es contraataque."],
+    ejercicios: ["bp-falta-amago-suela"],
+  },
+  "defender-banda-pantalla": {
+    tipo: "balon-parado",
+    objetivo: "Defender un saque de banda con pantalla sin dejar a nadie libre: avisar y cambiar de marca en el cruce.",
+    claves: [
+      "A 5 metros del saque y cada uno con su marca antes de que saquen.",
+      "Quien ve venir la pantalla avisa en voz alta («¡cambio!»).",
+      "Quien choca con la pantalla se queda con el que la hace; su compañero sale a por el tirador.",
+    ],
+    errores: ["Cambiar sin avisar: los dos van al mismo.", "Perseguir al tirador por detrás de la pantalla: siempre llegas tarde.", "Ponerse a menos de 5 metros del saque: el reglamento no lo permite."],
+    ejercicios: ["def-cambio-marca", "jue-banda-pantalla"],
+  },
   "portero-jugador-5v4": {
     tipo: "sistema",
     objetivo: "Aprovechar la superioridad de cinco contra cuatro sin perder el balón.",

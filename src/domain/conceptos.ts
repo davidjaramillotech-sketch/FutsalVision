@@ -9,6 +9,9 @@ export interface Concepto {
   resumen: string;
   detalle: string;
   escenaId?: string;
+  /** Lote 111: lecciones donde se aprende y ejercicios donde se practica (ids existentes; lo vigilan las pruebas). */
+  lecciones?: string[];
+  ejercicios?: string[];
   fuentes: string[];
   nivelEvidencia: NivelEvidencia;
 }
@@ -231,4 +234,56 @@ export const CONCEPTOS: Concepto[] = [
     fuentes: ["S24"],
     nivelEvidencia: "E",
   },
+  // ── Lote 111: conceptos que faltaban (la permuta no: ya la explica «Cobertura») ──
+  {
+    id: "bloqueo-pantalla",
+    tipo: "tactica",
+    titulo: "Bloqueo o pantalla",
+    resumen: "Un atacante se coloca quieto en el camino del defensor de un compañero para que este quede libre.",
+    detalle:
+      "Quien bloquea llega antes, se planta y no se mueve en el contacto: sin empujar ni agarrar. Moverse para chocar con el defensor es falta. El compañero sale pegado a la pantalla en el momento justo, por ejemplo al sacar de banda o de esquina. Es especialmente útil contra la defensa individual, porque obliga a los defensores a chocar, a pasarse las marcas o a dejar a alguien libre. Para defenderlo, los defensores se avisan y cambian de marca en el cruce.",
+    escenaId: "banda-pantalla",
+    lecciones: ["corner-ensayado", "marcaje-al-hombre"],
+    ejercicios: ["jue-banda-pantalla", "def-cambio-marca"],
+    fuentes: [],
+    nivelEvidencia: "P",
+  },
+  {
+    id: "figuras-portero",
+    tipo: "tecnica",
+    titulo: "Las figuras del portero",
+    resumen: "Cada tipo de tiro tiene su gesto: blocar, desviar, la cruz, la apertura en X y la caída lateral.",
+    detalle:
+      "Todo empieza en la posición base: rodillas flexionadas, peso adelante y manos por delante. Si puedes atrapar con seguridad, blocas con las manos detrás del balón. Si no, lo desvías hacia la banda, nunca al centro. Ante un tiro cercano, la cruz (tronco recto, una rodilla cerca del suelo, brazos abiertos y el hueco entre las piernas cerrado) hace el cuerpo grande. Ante un tiro raso junto al poste, la apertura en X o split desliza una pierna por el suelo. Para los balones a un lado, la caída lateral apoya muslo, cadera y costado, en ese orden. Elegir la figura es leer el tiro: distancia, altura y lado.",
+    lecciones: ["portero-blocar-desviar", "portero-uno-contra-uno"],
+    ejercicios: ["por-cruz", "por-apertura-x", "por-desvio-banda", "por-caidas"],
+    fuentes: ["S4"],
+    nivelEvidencia: "P",
+  },
 ];
+
+/**
+ * Lote 111: relaciones de los conceptos que ya existían con las lecciones y los ejercicios que los trabajan. Aparte,
+ * para no tocar cada registro; los ids los comprueba `conceptos-relaciones.test.ts`.
+ */
+const RELACIONES: Readonly<Record<string, Pick<Concepto, "lecciones" | "ejercicios">>> = {
+  tiempo: { lecciones: ["gestionar-el-final"] },
+  "cuatro-segundos": { lecciones: ["saques-cuatro-segundos", "portero-pies-y-reloj"], ejercicios: ["bp-banda-cuatro-segundos", "por-pies-pared"] },
+  "faltas-acumuladas": { lecciones: ["faltas-acumuladas", "gestionar-el-final"] },
+  balon: { lecciones: ["la-suela"] },
+  posiciones: { lecciones: ["sistemas-juego", "jugar-con-pivot"] },
+  sistemas: { lecciones: ["sistemas-juego"], ejercicios: ["tac-rotacion-40", "rot-22-sin-oposicion"] },
+  pared: { lecciones: ["la-pared"], ejercicios: ["tac-pared", "hab-paredes-movimiento"] },
+  "paralela-diagonal": { lecciones: ["paralela-y-diagonal"], ejercicios: ["tac-paralela-diagonal"] },
+  cobertura: { lecciones: ["presionar-y-cubrir"], ejercicios: ["tac-cobertura", "def-cambio-marca"] },
+  "portero-jugador": { lecciones: ["portero-jugador"], ejercicios: ["jue-portero-jugador"] },
+  suela: { lecciones: ["la-suela"], ejercicios: ["reg-suela", "pas-suela-companero"] },
+  "esfuerzo-intermitente": { ejercicios: ["res-intermitente", "res-sprints-repetidos-balon"] },
+  lesiones: { ejercicios: ["fis-calentamiento-neuromuscular", "fis-prevencion-aductores"] },
+  "sistema-variante-disposicion": { lecciones: ["sistemas-juego"] },
+  "individual-zonal-mixta": { lecciones: ["marcaje-al-hombre", "basculacion"], ejercicios: ["def-bloque-medio-franjas"] },
+  "alturas-defensa": { lecciones: ["presion-alta", "repliegue"], ejercicios: ["def-presion-salida", "def-presion-bloque-bajo-pase-banda"] },
+  "cambios-de-organizacion": { lecciones: ["primer-segundo", "leer-el-juego"] },
+  "superioridades-reglamento": { lecciones: ["superioridad", "defender-inferioridad"], ejercicios: ["jue-4v3-superioridad"] },
+};
+for (const c of CONCEPTOS) Object.assign(c, RELACIONES[c.id]);

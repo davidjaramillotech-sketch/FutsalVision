@@ -8,7 +8,9 @@ import { CONCEPTOS, NOMBRE_TIPO, type TipoConcepto } from "@/domain/conceptos";
 import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
 import { casosDeJugada } from "@/domain/casos-tacticos";
 import { FichaDefensa } from "@/components/FichaDefensa";
+import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
+import { leccionPorId } from "@/domain/lecciones";
 import { FUENTES } from "@/domain/fuentes";
 import { fundamentosDeConcepto, infoFundamento } from "@/domain/fundamentos";
 
@@ -51,7 +53,18 @@ export function VistaConceptos() {
           <div className="grid gap-4 sm:grid-cols-2">
             {CONCEPTOS.filter((c) => c.tipo === tipo).map((c) => {
               const escena = c.escenaId ? escenaPorId(c.escenaId) : undefined;
-              const relacionados = fundamentosDeConcepto(c.id).map((f) => ({ href: `/academia/${f}`, texto: infoFundamento(f).nombre }));
+              // Lote 111: además del fundamento de Academia, los ejercicios que lo practican y las lecciones que lo enseñan.
+              const relacionados = [
+                ...fundamentosDeConcepto(c.id).map((f) => ({ href: `/academia/${f}`, texto: infoFundamento(f).nombre })),
+                ...(c.ejercicios ?? []).flatMap((id) => {
+                  const e = ejercicioPorId(id);
+                  return e ? [{ href: `/biblioteca/${e.id}`, texto: e.titulo }] : [];
+                }),
+              ];
+              const aprender = (c.lecciones ?? []).flatMap((id) => {
+                const l = leccionPorId(id);
+                return l ? [{ href: `/lecciones/${l.id}`, texto: l.titulo }] : [];
+              });
               return (
                 <FichaAprendizaje
                   key={c.id}
@@ -61,6 +74,7 @@ export function VistaConceptos() {
                   resumen={c.resumen}
                   ancha={Boolean(escena)}
                   relacionados={relacionados}
+                  aprender={aprender}
                   demostracion={
                     escena ? (
                       <details>
