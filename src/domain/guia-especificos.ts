@@ -447,7 +447,7 @@ export const GUIA_ESPECIFICOS: EntradaGuia[] = [
     objetivo: "Pasar de jugar contra «un rival» a jugar contra este rival: atacar donde es débil y no darle lo que busca.",
     comoFunciona: [
       "Su ataque: ¿hay un jugador fijo arriba, de espaldas (3-1), cuatro que rotan sin referencia (4-0) o dos arriba (2-2)? Mira dónde está su jugador más adelantado cuando el balón lo tiene su cierre.",
-      "Su defensa: ¿os espera arriba, en media pista o cerca de su área? ¿Cada defensor sigue a su par (al hombre) o guarda una zona? Haz un desmarque largo: si tu defensor te sigue, defienden al hombre; si te entrega, en zona.",
+      "Su defensa: ¿os espera arriba, en media pista o cerca de su área? ¿Cada defensor sigue a su par (al hombre) o guarda una zona? Haz un desmarque largo: si tu defensor te sigue, defienden al hombre; si te entrega, en zona; si unos siguen y otros entregan, es una defensa mixta.",
       "Sus espacios: dónde recibís libres, quién llega tarde a las ayudas y qué jugador se queda siempre atrás.",
       "El ritmo: acelera cuando el rival está desordenado (tras un robo o un cambio de lado rápido); pausa y circula cuando está colocado o cuando tu equipo necesita ordenarse.",
     ],

@@ -1547,3 +1547,24 @@ Informe completo en `docs/LOTE-118-EVOLUCION-TACTICA.md`; evaluación regenerabl
   - 3351 unitarias.
   - E2E: `entrenador-flujo` 4/4, `entrenador-accesible` 1/1, `entrenador-generativo` 4/4, `entrenador` 8/8, `guia-tactica` 3/3, `offline` 13/13, `responsive` 7/7, `formacion` 6/6 y `centro-tactico` 24/24.
   - Build correcto.
+
+## Lote 119: perspectiva táctica, Gemini más preciso y aprendizaje sin conexión
+
+Informe completo en `docs/LOTE-119-INTELIGENCIA-TACTICA-OFFLINE.md`. Sin llamadas reales a Gemini.
+
+- **Búsqueda:** modelo de perspectiva (quién ataca y quién defiende), con números relativos a quien pregunta.
+  - En la batería ciega nueva (32 + 6, escrita antes de cambiar nada), la búsqueda acierta 25/32 (antes, 22) y el recorrido completo 31/38 (antes, 27).
+  - La búsqueda del lote 118 no mejoraba a la del 117 con preguntas nuevas: era sobreajuste.
+- **Gemini (`flujo-4`):**
+  - lado estimado en las instrucciones;
+  - estructura de decisión para las situaciones de juego;
+  - consulta de fichas por título (`ficha-por-titulo.ts`, adaptación del paso 2 de la rama D).
+  - Evaluación real preparada (`docs/EVALUACION-GEMINI-REAL.md`, `scripts/evaluar-gemini-real.mjs`), no ejecutada.
+- **Rama D:** el paso 1 (service worker) ya estaba en `main` desde `ab3680d`, lo que corrige el informe del lote 118.
+- **Sin conexión:** E2E nueva de guía, cancha, lección y videoteca sin red. La videoteca ya no crea un aviso accesible por cada vídeo. No hay vídeos locales en la app.
+- **Aprendizaje:** las 50 fichas enlazan sus vídeos relacionados, con «(necesita conexión)». Cuaderno para la revisión profesional (`docs/REVISION-PROFESIONAL-GUIA.md`).
+- **Pruebas:**
+  - 3364 unitarias.
+  - E2E de entrenador, Gemini simulado, guía, videoteca, sin conexión, responsive, cancha, formación, lecciones y demostraciones, todas en verde.
+  - E2E `app`: un fallo de memoria que pasa al aislarlo.
+  - Build correcto.

@@ -1,0 +1,239 @@
+{
+  "descripcion": "Batería ciega del lote 119 para evaluar respuestas REALES de Gemini con la rúbrica de docs/EVALUACION-GEMINI-REAL.md.",
+  "sueltas": [
+    {
+      "pregunta": "¿Cómo ataco una defensa en zona?",
+      "fichasEsperadas": [
+        "at-contra-zona"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo defiendo a un equipo que juega con pívot?",
+      "fichasEsperadas": [
+        "dm-pivot",
+        "dm-segun-sistema"
+      ]
+    },
+    {
+      "pregunta": "Me están presionando arriba, ¿qué hago?",
+      "fichasEsperadas": [
+        "at-contra-presion"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo salgo de una presión?",
+      "fichasEsperadas": [
+        "at-contra-presion"
+      ]
+    },
+    {
+      "pregunta": "Estamos ganando y quedan dos minutos",
+      "fichasEsperadas": [
+        "lec-ritmo-marcador",
+        "lec-plan-partido"
+      ]
+    },
+    {
+      "pregunta": "Vamos perdiendo y el rival está cerrado atrás",
+      "fichasEsperadas": [
+        "at-contra-zona",
+        "pos-portero-jugador",
+        "lec-ritmo-marcador"
+      ]
+    },
+    {
+      "pregunta": "¿Qué hago si el rival utiliza un 4-0?",
+      "fichasEsperadas": [
+        "dm-segun-sistema"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo neutralizo un 3-1?",
+      "fichasEsperadas": [
+        "dm-segun-sistema",
+        "dm-pivot"
+      ]
+    },
+    {
+      "pregunta": "¿Qué hago cuando el portero rival juega adelantado?",
+      "fichasEsperadas": [
+        "at-finalizacion"
+      ]
+    },
+    {
+      "pregunta": "Su cierre sube mucho al ataque, ¿cómo lo aprovecho?",
+      "fichasEsperadas": [
+        "tr-tras-recuperar",
+        "tr-contraataque",
+        "lec-leer-rival"
+      ]
+    },
+    {
+      "pregunta": "Nuestro pívot está siempre solo arriba y no le llega el balón",
+      "fichasEsperadas": [
+        "pos-pivot",
+        "sis-31",
+        "at-tercer-hombre"
+      ]
+    },
+    {
+      "pregunta": "El rival nos roba siempre en la banda",
+      "fichasEsperadas": [
+        "at-contra-presion",
+        "at-circulacion",
+        "dm-presion"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo robamos más balones en su campo?",
+      "fichasEsperadas": [
+        "dm-presion",
+        "dm-alturas"
+      ]
+    },
+    {
+      "pregunta": "Su ala nos gana siempre el uno contra uno",
+      "fichasEsperadas": [
+        "dm-coberturas-ayudas"
+      ]
+    },
+    {
+      "pregunta": "¿Qué hago si me quedo de último defensor contra dos?",
+      "fichasEsperadas": [
+        "dm-superioridad-inferioridad",
+        "lec-superioridad"
+      ]
+    },
+    {
+      "pregunta": "Tenemos un jugador expulsado, ¿cómo nos colocamos?",
+      "fichasEsperadas": [
+        "dm-superioridad-inferioridad"
+      ]
+    },
+    {
+      "pregunta": "Jugamos con cinco atacando, ¿cómo movemos el balón?",
+      "fichasEsperadas": [
+        "pos-portero-jugador"
+      ]
+    },
+    {
+      "pregunta": "El rival saca el portero-jugador, ¿cómo lo paramos?",
+      "fichasEsperadas": [
+        "dm-superioridad-inferioridad"
+      ]
+    },
+    {
+      "pregunta": "¿Cuándo conviene meter a un jugador de campo de portero?",
+      "fichasEsperadas": [
+        "pos-portero-jugador"
+      ]
+    },
+    {
+      "pregunta": "Acabamos de robar y somos tres contra dos",
+      "fichasEsperadas": [
+        "tr-contraataque",
+        "tr-tras-recuperar",
+        "lec-superioridad"
+      ]
+    },
+    {
+      "pregunta": "Perdemos el balón y nos pillan descolocados",
+      "fichasEsperadas": [
+        "tr-tras-perder",
+        "tr-evitar-contras"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo defiendo un saque de esquina?",
+      "fichasEsperadas": [
+        "abp-defender"
+      ]
+    },
+    {
+      "pregunta": "¿Qué jugada hacemos en un saque de banda cerca de su área?",
+      "fichasEsperadas": [
+        "abp-banda"
+      ]
+    },
+    {
+      "pregunta": "Llevamos cinco faltas y queda mucho",
+      "fichasEsperadas": [
+        "abp-sin-barrera",
+        "lec-ritmo-marcador"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo preparo el partido del sábado contra el líder?",
+      "fichasEsperadas": [
+        "lec-plan-partido",
+        "lec-leer-rival"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo sé si el rival defiende en zona?",
+      "fichasEsperadas": [
+        "lec-leer-rival"
+      ]
+    },
+    {
+      "pregunta": "Mi equipo se cansa mucho presionando",
+      "fichasEsperadas": [
+        "dm-alturas",
+        "dm-presion"
+      ]
+    },
+    {
+      "pregunta": "¿Qué sistema uso con jugadores muy rápidos pero sin pívot?",
+      "fichasEsperadas": [
+        "sis-40",
+        "sis-elegir"
+      ]
+    },
+    {
+      "pregunta": "¿Cómo pasamos de 2-2 a 3-1?",
+      "fichasEsperadas": [
+        "sis-22",
+        "sis-31"
+      ]
+    },
+    {
+      "pregunta": "El pívot rival nos gana de espaldas",
+      "fichasEsperadas": [
+        "dm-pivot"
+      ]
+    },
+    {
+      "pregunta": "¿Dónde se coloca el portero cuando el balón está en la banda?",
+      "fichasEsperadas": [
+        "pt-colocacion"
+      ]
+    },
+    {
+      "pregunta": "¿Qué hago con el balón si el defensor está muy encima?",
+      "fichasEsperadas": [
+        "pos-pivot",
+        "at-combinaciones",
+        "lec-mirar-antes",
+        "ft-tecnica"
+      ]
+    }
+  ],
+  "conversaciones": [
+    {
+      "nombre": "Rival en 3-1",
+      "turnos": [
+        "El rival juega en 3-1",
+        "¿Y cómo paro a su pívot?",
+        "¿Y si nos presionan cuando sacamos?"
+      ]
+    },
+    {
+      "nombre": "Final apretado",
+      "turnos": [
+        "Vamos perdiendo por uno y queda un minuto",
+        "¿Y si sacamos portero-jugador?",
+        "¿Y si nos roban?"
+      ]
+    }
+  ]
+}

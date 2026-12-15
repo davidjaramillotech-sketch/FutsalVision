@@ -60,3 +60,15 @@ test("la situación para pensar se abre con teclado, cuelga del título de su fi
   const r = await new AxeBuilder({ page }).include("#guia-sis-40").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations).toEqual([]);
 });
+
+test("desde la ficha se llega a un vídeo relacionado de la videoteca, avisando de que necesita conexión (lote 119)", async ({ page }) => {
+  await page.goto("/conceptos#guia-sis-40");
+  const ficha = page.locator("#guia-sis-40");
+  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.getByText("En vídeo (necesita conexión)")).toBeVisible();
+  const enlace = ficha.locator('a[href^="/biblioteca/videos?q="]').first();
+  const titulo = (await enlace.textContent())!.trim();
+  await enlace.click();
+  await expect(page).toHaveURL(/\/biblioteca\/videos\?q=/);
+  await expect(page.locator("main")).toContainText(titulo);
+});

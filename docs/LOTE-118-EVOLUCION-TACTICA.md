@@ -263,3 +263,7 @@ La matriz mide si Gemini recibe el conocimiento correcto, que es requisito para 
 4. **Rama D:** decidir sobre los pasos 1–2 del plan, que no tocan la IA propia.
 5. **Prueba manual con NVDA o el Narrador** siguiendo el guion del apartado 9.
 6. **Casos reales nuevos** solo con fuentes leídas y contrastadas, empezando por confirmar a mano las 4 fuentes de UEFA.
+
+## Corrección (lote 119)
+
+En el apartado 8, el «paso 1» del plan para la rama D (la tolerancia del service worker a fallos de caché) **ya estaba en `main`**: entró con el commit `ab3680d`, de la rama de estabilidad offline. `scripts/sw-plantilla.js` es idéntico en `main` y en D. No era una aportación pendiente de D. Detalle en `docs/LOTE-119-INTELIGENCIA-TACTICA-OFFLINE.md`.

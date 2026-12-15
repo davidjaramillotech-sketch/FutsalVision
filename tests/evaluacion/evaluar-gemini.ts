@@ -2,7 +2,8 @@ import { complejidadDe, contextoFlujo, historialCompacto, type Complejidad } fro
 import type { PeticionEntrenador } from "@/domain/entrenador-servicio";
 import { entradaGuia, entradasRelevantes } from "@/domain/guia-tactica";
 import { entradasRelevantesAnterior } from "./busqueda-anterior";
-import { CIEGA, CONTROL, CONVERSACIONES, PREGUNTAS, type CasoBateria } from "./bateria-gemini";
+import { entradasRelevantes118 } from "./busqueda-118";
+import { CIEGA, CIEGA_119, CONTROL, CONVERSACIONES, CONVERSACIONES_119, PREGUNTAS, type CasoBateria, type ConversacionBateria } from "./bateria-gemini";
 
 /**
  * Evalúa la batería con el mismo camino que `atenderFlujo` hasta justo antes de llamar al modelo: historial compacto,
@@ -52,6 +53,25 @@ export const evaluarControl = (): ResultadoCaso[] => CONTROL.map((c) => evaluarC
 /** La batería ciega: escrita antes de medir las últimas correcciones y no usada para ajustar. */
 export const evaluarCiega = (): ResultadoCaso[] => CIEGA.map((c) => evaluarCaso(c, { turnos: [{ rol: "usuario", texto: c.pregunta }] }));
 
+/** Lote 119: batería ciega nueva (preguntas sueltas y conversaciones), escrita antes de cambiar la búsqueda. */
+export const evaluarCiega119 = (): ResultadoCaso[] => [
+  ...CIEGA_119.map((c) => evaluarCaso(c, { turnos: [{ rol: "usuario", texto: c.pregunta }] })),
+  ...evaluarConversaciones(CONVERSACIONES_119),
+];
+
+function evaluarConversaciones(conversaciones: ConversacionBateria[]): ResultadoCaso[] {
+  const r: ResultadoCaso[] = [];
+  for (const conv of conversaciones) {
+    const turnos: PeticionEntrenador["turnos"] = [];
+    for (const c of conv.turnos) {
+      turnos.push({ rol: "usuario", texto: c.pregunta });
+      r.push({ ...evaluarCaso(c, { turnos: [...turnos] }), categoria: `Seguimiento: ${conv.nombre}` });
+      turnos.push({ rol: "entrenador", texto: "Respuesta simulada del entrenador." });
+    }
+  }
+  return r;
+}
+
 export function evaluarBateria(): ResultadoCaso[] {
   const r: ResultadoCaso[] = PREGUNTAS.map((c) => evaluarCaso(c, { turnos: [{ rol: "usuario", texto: c.pregunta }] }));
   for (const conv of CONVERSACIONES) {
@@ -97,14 +117,16 @@ export function fallos(r: ResultadoCaso[]): string {
  * actual, sobre el mismo contenido. Cuenta las preguntas en que llega al menos una ficha esperada (o, en `todas`,
  * todas; en `ninguna`, ninguna).
  */
-export function compararBusqueda(casos: CasoBateria[]): { anterior: number; actual: number; total: number } {
+export function compararBusqueda(casos: CasoBateria[]): { anterior: number; l118: number; actual: number; total: number } {
   const acierta = (c: CasoBateria, ids: string[]) =>
     c.ninguna ? ids.length === 0 : c.todas ? c.todas.every((x) => ids.includes(x)) : (c.esperadas ?? []).some((x) => ids.includes(x));
   let anterior = 0;
+  let l118 = 0;
   let actual = 0;
   for (const c of casos) {
     if (acierta(c, entradasRelevantesAnterior(c.pregunta, 2).map((e) => e.id))) anterior++;
+    if (acierta(c, entradasRelevantes118(c.pregunta, 2).map((e) => e.id))) l118++;
     if (acierta(c, entradasRelevantes(c.pregunta, 2).map((e) => e.id))) actual++;
   }
-  return { anterior, actual, total: casos.length };
+  return { anterior, l118, actual, total: casos.length };
 }

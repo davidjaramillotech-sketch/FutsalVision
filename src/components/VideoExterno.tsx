@@ -143,7 +143,9 @@ export function TarjetaVideo({
         </a>
       </div>
       {!enLinea ? (
-        <p className="mt-2 text-sm font-semibold" role="status">
+        // Lote 119: texto visible sin `role="status"`: en la videoteca habría un aviso por cada vídeo y un lector de
+        // pantalla los leería todos al perder la conexión. Ya lo anuncian el indicador global y el aviso de la pantalla.
+        <p className="mt-2 text-sm font-semibold">
           Sin conexión: {v.modalidad === "enlace" ? "esta página" : "este vídeo"} no está disponible. {sinConexion}
         </p>
       ) : null}

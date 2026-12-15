@@ -155,9 +155,18 @@ const raiz = (w: string) =>
 const tallo = (w: string) => (w.length > 6 && !/\d/.test(w) ? w.slice(0, w.length - 2) : w);
 
 /** Sinónimos de juego: se añaden a la pregunta las palabras con que la guía nombra lo mismo. */
-function ampliar(q: string): string {
+const NUMEROS: Record<string, string> = { uno: "1", un: "1", dos: "2", tres: "3", cuatro: "4", cinco: "5" };
+function ampliar(q0: string, lado: Lado | null = null): string {
   const extra: string[] = [];
-  for (const [, a, b] of q.matchAll(/\b(\d) contra (\d)\b/g)) extra.push(a > b ? "superioridad" : a < b ? "inferioridad" : "igualdad");
+  // Lote 119: los números con letra cuentan («dos contra uno»), y la superioridad es de quien ataca: si la pregunta es
+  // de defender, «dos contra uno» es inferioridad para quien pregunta.
+  const q = q0;
+  const conCifras = q0.replace(/\b(uno|un|dos|tres|cuatro|cinco) contra (uno|un|dos|tres|cuatro|cinco)\b/g, (_, a, b) => `${NUMEROS[a]} contra ${NUMEROS[b]}`);
+  for (const [, a, b] of conCifras.matchAll(/\b(\d) contra (\d)\b/g)) {
+    const [mas, menos] = lado === "defensa" ? ["inferioridad", "superioridad"] : ["superioridad", "inferioridad"];
+    // «1 contra 1» es un duelo (ver más abajo), no una igualdad numérica del equipo.
+    if (a !== b || a !== "1") extra.push(a > b ? mas : a < b ? menos : "igualdad");
+  }
   if (/\b(uno|1) menos\b|\bcon (uno|un jugador) menos\b|expulsad/.test(q)) extra.push("inferioridad");
   if (/\b(ganando|perdiendo|empatando|empate|ventaja|resultado|marcador|ultimo minuto|ultimos minutos|quedan \d|final del partido)\b/.test(q)) extra.push("marcador");
   if (/\bcansad|\bfatiga/.test(q)) extra.push("cansancio");
@@ -179,6 +188,10 @@ function ampliar(q: string): string {
   if (/\brombo\b|\b1-2-1\b/.test(q)) extra.push("rombo");
   if (/\b(saber|se si|reconocer|identificar|como se si)\b/.test(q) && /\b(rival|defienden|defiende|atacan|juegan)\b/.test(q)) extra.push("rival", "leer");
   if (/\b(se encierra|encerrado|atras todo el rato|defensa cerrada)\b/.test(q)) extra.push("cerrada", "bloque");
+  // Problemas de ataque sin nombre de ficha: llegar al área, crear ocasiones, generar peligro.
+  if (/\b(llegar|llegamos) al area\b|\b(crear|creamos|generar|generamos) (ocasiones|peligro|ventaja)\b|\bno (llegamos|creamos|marcamos)\b/.test(q)) extra.push("circulacion", "desmarques", "finalizar");
+  // Comunicación entre compañeros (también con el portero).
+  if (/\bcoordin|\bcomunic|\bhablar\b|\bavisar\b|\bnos entendemos\b/.test(q)) extra.push("habla", "avisa");
   // Sin pívot fijo es la definición del 4-0 (y del 4-0 habla también la ficha de elegir sistema).
   if (/\b(sin|no tengo|no tenemos|no hay)( un| el| ningun)? pivot/.test(q)) extra.push("4-0");
   return extra.length ? `${q} ${extra.join(" ")}` : q;
@@ -197,12 +210,59 @@ function peso(w: string): number {
   return x;
 }
 
+// ───────── Perspectiva (lote 119): quién ataca y quién defiende ─────────
+
+export type Lado = "ataque" | "defensa";
+
 /**
- * Verbos de defender (no el sustantivo: «¿cómo ataco una defensa en zona?» es una pregunta de ataque). «Me defienden»
- * lo dice quien ataca; «el rival tiene el balón» es una pregunta de defensa aunque no diga «defender».
+ * Lado de cada ficha: desde qué equipo se explica. Por bloque, con las excepciones de los bloques mixtos. Las fichas
+ * neutrales (posiciones, lectura, físico, elegir sistema, reglas) sirven a los dos lados.
  */
-const DEFENSIVA = /\b(defien|defend|defender|defendemos|frenar|frenarlo|parar)|\brival tiene el balon|\bcuando ataca el rival/;
-const esDefensiva = (q: string) => DEFENSIVA.test(q.replace(/\b(me|nos|te|le|les) defiende\w*/g, ""));
+const LADO_FICHA: Record<string, Lado | null> = {
+  "tr-tras-perder": "defensa",
+  "tr-tras-recuperar": "ataque",
+  "tr-contraataque": "ataque",
+  // Equilibrio para no recibir contraataques: sirve a los dos lados.
+  "tr-evitar-contras": null,
+  "pos-portero-jugador": "ataque",
+  "abp-banda": "ataque",
+  "abp-corner": "ataque",
+  "abp-faltas": "ataque",
+  "abp-defender": "defensa",
+  "pt-colocacion": "defensa",
+  "pt-paradas": "defensa",
+  "pt-salidas": "defensa",
+  "sis-31": "ataque",
+  "sis-40": "ataque",
+  "sis-22": "ataque",
+};
+export const ladoFicha = (e: EntradaGuia): Lado | null =>
+  e.id in LADO_FICHA ? LADO_FICHA[e.id] : e.bloque === "ataque" ? "ataque" : e.bloque === "defensa" ? "defensa" : null;
+
+/** Quién hace la acción en primera persona: verbos de defender o de atacar dichos por quien pregunta. */
+const YO_DEFIENDO =
+  /\b(defiendo|defendemos|defender|defenderlo|defenderla|neutralizo|neutralizamos|neutralizar|anulo|anulamos|anular|paro|paramos|parar|pararlo|freno|frenamos|frenar|frenarlo|contrarresto|contrarrestar|robo|robamos|robar|recuperamos el balon|presiono|presionamos|presionar|tapo|tapamos|tapar|marcamos|cerramos)\b/;
+const YO_ATACO =
+  /\b(ataco|atacamos|atacar|atacando|salgo|salimos|salir de|supero|superamos|superar|rompo|rompemos|romper|aprovecho|aprovechamos|aprovechar|llegar al area|llegamos|marcar gol|creo|creamos|crear|genero|generamos|generar|movemos el balon|mover el balon|rematar|tiramos|tenemos el balon|con balon)\b/;
+/** El rival como sujeto de una acción de ataque: «el rival utiliza un 4-0», «su ala nos gana», «el pívot rival recibe». */
+const RIVAL_ATACA =
+  /\b(rival|ellos|su (equipo|cierre|ala|alas|pivot|portero)|el pivot rival|equipo que)\b[^.?!]{0,30}\b(juega|juegan|ataca|atacan|utiliza|utilizan|usa|usan|saca|sacan|mete|meten|sube|suben|gana|ganan|recibe|reciben|tira|tiran|conduce|llega|llegan|tiene el balon)\b|\b(nos|me|le|te) (gana|ganan|regatea|regatean|supera|superan|meten|marcan|atacan|llegan|hacen gol|tiran|tira|rematan|chutan)\b|\bel pivot rival\b|\bcontra un equipo que\b|\bcuando atacan\b/;
+/** El rival como sujeto de una acción defensiva sobre nosotros: «me presionan», «nos roban», «el rival está cerrado». */
+const RIVAL_DEFIENDE =
+  /\b(me|nos|te) (estan presionando|presiona|presionan|defiende|defienden|marca|marcan|cierra|cierran|esperan|roba|roban|quita|quitan|encierran)\b|\b(rival|ellos)\b[^.?!]{0,30}\b(esta cerrado|se encierra|se cierra|cerrado|defiende|defienden|presiona|presionan|espera atras|esperan atras|nos roba|nos roban)\b/;
+
+/**
+ * Lado desde el que pregunta la persona, o `null` si la pregunta no lo deja claro: entonces no se fuerza ninguno.
+ * Se cuentan señales de los dos lados; si empatan, no se decide.
+ */
+export function ladoPregunta(pregunta: string): Lado | null {
+  const q = normalizar(pregunta);
+  const sinRivalDefendiendo = q.replace(RIVAL_DEFIENDE, " ");
+  const sinRivalAtacando = q.replace(RIVAL_ATACA, " ");
+  const defensa = Number(YO_DEFIENDO.test(sinRivalDefendiendo)) + Number(RIVAL_ATACA.test(q)) * 2;
+  const ataque = Number(YO_ATACO.test(sinRivalAtacando)) + Number(RIVAL_DEFIENDE.test(q)) * 2;
+  return defensa > ataque ? "defensa" : ataque > defensa ? "ataque" : null;
+}
 /** Bloques especializados: solo compiten si la pregunta habla de lo suyo (si no, «banda» trae el saque de banda). */
 const PROPIO: Partial<Record<BloqueGuia, RegExp>> = {
   "balon-parado": /saque|sacar|falta|corner|esquina|balon parado|barrera|estrategia|ensayad|sexta|tiro libre/,
@@ -227,10 +287,10 @@ const ANCLAS: { re: RegExp; ataque: string; defensa: string }[] = [
 
 /** Puntuación de cada ficha para una pregunta, de mayor a menor (también para depurar y evaluar la búsqueda). */
 export function puntuacionesGuia(pregunta: string): { e: EntradaGuia; p: number; ancla: boolean }[] {
-  const q = ampliar(normalizar(pregunta));
+  const lado = ladoPregunta(pregunta);
+  const q = ampliar(normalizar(pregunta), lado);
   const palabras = [...new Set(q.split(/[^a-z0-9-]+/).filter((p) => p.length > 2 && !VACIAS.has(p)).map(raiz).map(tallo))];
   if (!palabras.length) return [];
-  const defensiva = esDefensiva(q);
   // Un elemento negado («no tengo pívot», «sin pívot») no ancla su ficha.
   const negado = (re: RegExp) => new RegExp(`\\b(sin|no tengo|no tenemos|no hay)( un| el| ningun)? (${re.source})`).test(q);
   // Expresiones de dos palabras («control orientado», «segundo palo», «uno contra uno») valen más que sus palabras.
@@ -242,16 +302,16 @@ export function puntuacionesGuia(pregunta: string): { e: EntradaGuia; p: number;
     // Una expresión exacta pesa el doble que sus dos palabras sueltas.
     p += pares.filter((x) => texto.includes(x)).reduce((n, x) => n + 2 * x.split(" ").reduce((m, w) => m + peso(w), 0), 0);
     // Una pregunta de cómo defender algo prefiere los mecanismos defensivos, y una que no lo es, los demás.
-    const esDefensa = e.bloque === "defensa" || /^defen/.test(titulo);
-    if (defensiva && esDefensa) p *= 1.4;
-    else if (!defensiva && esDefensa) p *= 0.75;
+    // Perspectiva: las fichas del lado de la pregunta suben y las del lado contrario bajan; las neutrales no cambian.
+    const ladoE = ladoFicha(e);
+    if (lado && ladoE) p *= ladoE === lado ? 1.35 : 0.6;
     const propio = PROPIO[e.bloque] ?? (e.id === "pos-portero" || e.id === "pt-colocacion" ? PROPIO.porteros : undefined);
     if (propio && !propio.test(q)) p *= 0.5;
     return { e, p };
   })
     .filter((x) => x.p >= MINIMO)
     .sort((a, b) => b.p - a.p);
-  const anclas = new Set(ANCLAS.filter((a) => a.re.test(q) && !negado(a.re)).map((a) => (defensiva ? a.defensa : a.ataque)));
+  const anclas = new Set(ANCLAS.filter((a) => a.re.test(q) && !negado(a.re)).map((a) => (lado === "defensa" ? a.defensa : a.ataque)));
   return puntos.map((x) => ({ ...x, ancla: anclas.has(x.e.id) })).concat(
     [...anclas].filter((id) => !puntos.some((x) => x.e.id === id)).map((id) => ({ e: POR_ID.get(id)!, p: 0, ancla: true })),
   );

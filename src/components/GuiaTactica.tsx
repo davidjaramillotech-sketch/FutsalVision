@@ -12,6 +12,7 @@ import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import type { EscenarioGuia } from "@/domain/guia-escenarios";
 import { BLOQUES_GUIA, GUIA_TACTICA, NOMBRE_NIVEL_GUIA, entradaGuia, filtrarGuia, type BloqueGuia, type EntradaGuia, type NivelGuia } from "@/domain/guia-tactica";
+import { videosDeEjercicio, videosDeJugada } from "@/domain/videos";
 import { leccionPorId } from "@/domain/lecciones";
 import { enlaceSituacion } from "@/domain/recorrido-competencia";
 import { CHIP } from "@/vistas/Biblioteca";
@@ -19,6 +20,12 @@ import { CHIP } from "@/vistas/Biblioteca";
 type Enlace = { href: string; texto: string };
 
 /** Enlaces de una entrada, agrupados como en el resto de la app. Solo lo que existe (lo vigila `guia-tactica.test.ts`). */
+/** Hasta tres vídeos de la videoteca unidos a los ejercicios o jugadas de la ficha, sin repetir. */
+function videosDeFicha(e: EntradaGuia) {
+  const todos = [...e.jugadas.flatMap(videosDeJugada), ...e.ejercicios.flatMap(videosDeEjercicio)];
+  return [...new Map(todos.map((v) => [v.id, v])).values()].slice(0, 3);
+}
+
 function grupos(e: EntradaGuia): { titulo: string; enlaces: Enlace[] }[] {
   const de = <T,>(ids: readonly string[] | undefined, f: (id: string) => T | undefined, a: (x: T, id: string) => Enlace) =>
     (ids ?? []).flatMap((id) => {
@@ -40,6 +47,8 @@ function grupos(e: EntradaGuia): { titulo: string; enlaces: Enlace[] }[] {
     { titulo: "Para practicarlo", enlaces: de(e.ejercicios, ejercicioPorId, (x, id) => ({ href: `/biblioteca/${id}`, texto: x.titulo })) },
     { titulo: "Equipos reales", enlaces: de(e.casos, (id) => CASOS_TACTICOS.find((c) => c.id === id), (x, id) => ({ href: `/cancha?caso=${id}`, texto: x.titulo })) },
     { titulo: "Conceptos", enlaces: de(e.conceptos, concepto, (x) => x) },
+    // Lote 119: los vídeos ya relacionados con los ejercicios y jugadas de la ficha (externos: necesitan conexión).
+    { titulo: "En vídeo (necesita conexión)", enlaces: videosDeFicha(e).map((v) => ({ href: `/biblioteca/videos?q=${encodeURIComponent(v.titulo)}`, texto: v.titulo })) },
   ].filter((g) => g.enlaces.length);
 }
 

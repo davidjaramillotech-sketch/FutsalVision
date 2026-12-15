@@ -163,3 +163,61 @@ export const CIEGA: CasoBateria[] = [
   { categoria: "Ciega", pregunta: "¿Qué ejercicios hay para la resistencia?", esperadas: ["ft-resistencia-velocidad"] },
   { categoria: "Ciega", pregunta: "¿Cómo coordino al portero con los defensas?", esperadas: ["pos-portero", "pt-colocacion", "pt-juego-pies", "dm-coberturas-ayudas"] },
 ];
+
+/**
+ * Batería CIEGA del lote 119: escrita ANTES de cambiar la búsqueda en ese lote y no usada para ajustarla. Mezcla ataque,
+ * defensa, preguntas ambiguas, sistemas, transiciones, portero-jugador, presión, estrategia, finales y seguimientos.
+ */
+export const CIEGA_119: CasoBateria[] = [
+  { categoria: "Ciega 119", pregunta: "¿Cómo ataco una defensa en zona?", esperadas: ["at-contra-zona"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo defiendo a un equipo que juega con pívot?", esperadas: ["dm-pivot", "dm-segun-sistema"] },
+  { categoria: "Ciega 119", pregunta: "Me están presionando arriba, ¿qué hago?", esperadas: ["at-contra-presion"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo salgo de una presión?", esperadas: ["at-contra-presion"] },
+  { categoria: "Ciega 119", pregunta: "Estamos ganando y quedan dos minutos", esperadas: ["lec-ritmo-marcador", "lec-plan-partido"] },
+  { categoria: "Ciega 119", pregunta: "Vamos perdiendo y el rival está cerrado atrás", esperadas: ["at-contra-zona", "pos-portero-jugador", "lec-ritmo-marcador"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué hago si el rival utiliza un 4-0?", esperadas: ["dm-segun-sistema"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo neutralizo un 3-1?", esperadas: ["dm-segun-sistema", "dm-pivot"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué hago cuando el portero rival juega adelantado?", esperadas: ["at-finalizacion"] },
+  { categoria: "Ciega 119", pregunta: "Su cierre sube mucho al ataque, ¿cómo lo aprovecho?", esperadas: ["tr-tras-recuperar", "tr-contraataque", "lec-leer-rival"] },
+  { categoria: "Ciega 119", pregunta: "Nuestro pívot está siempre solo arriba y no le llega el balón", esperadas: ["pos-pivot", "sis-31", "at-tercer-hombre"] },
+  { categoria: "Ciega 119", pregunta: "El rival nos roba siempre en la banda", esperadas: ["at-contra-presion", "at-circulacion", "dm-presion"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo robamos más balones en su campo?", esperadas: ["dm-presion", "dm-alturas"] },
+  { categoria: "Ciega 119", pregunta: "Su ala nos gana siempre el uno contra uno", esperadas: ["dm-coberturas-ayudas"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué hago si me quedo de último defensor contra dos?", esperadas: ["dm-superioridad-inferioridad", "lec-superioridad"] },
+  { categoria: "Ciega 119", pregunta: "Tenemos un jugador expulsado, ¿cómo nos colocamos?", esperadas: ["dm-superioridad-inferioridad"] },
+  { categoria: "Ciega 119", pregunta: "Jugamos con cinco atacando, ¿cómo movemos el balón?", esperadas: ["pos-portero-jugador"] },
+  { categoria: "Ciega 119", pregunta: "El rival saca el portero-jugador, ¿cómo lo paramos?", esperadas: ["dm-superioridad-inferioridad"] },
+  { categoria: "Ciega 119", pregunta: "¿Cuándo conviene meter a un jugador de campo de portero?", esperadas: ["pos-portero-jugador"] },
+  { categoria: "Ciega 119", pregunta: "Acabamos de robar y somos tres contra dos", esperadas: ["tr-contraataque", "tr-tras-recuperar", "lec-superioridad"] },
+  { categoria: "Ciega 119", pregunta: "Perdemos el balón y nos pillan descolocados", esperadas: ["tr-tras-perder", "tr-evitar-contras"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo defiendo un saque de esquina?", esperadas: ["abp-defender"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué jugada hacemos en un saque de banda cerca de su área?", esperadas: ["abp-banda"] },
+  { categoria: "Ciega 119", pregunta: "Llevamos cinco faltas y queda mucho", esperadas: ["abp-sin-barrera", "lec-ritmo-marcador"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo preparo el partido del sábado contra el líder?", esperadas: ["lec-plan-partido", "lec-leer-rival"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo sé si el rival defiende en zona?", esperadas: ["lec-leer-rival"] },
+  { categoria: "Ciega 119", pregunta: "Mi equipo se cansa mucho presionando", esperadas: ["dm-alturas", "dm-presion"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué sistema uso con jugadores muy rápidos pero sin pívot?", esperadas: ["sis-40", "sis-elegir"] },
+  { categoria: "Ciega 119", pregunta: "¿Cómo pasamos de 2-2 a 3-1?", esperadas: ["sis-22", "sis-31"] },
+  { categoria: "Ciega 119", pregunta: "El pívot rival nos gana de espaldas", esperadas: ["dm-pivot"] },
+  { categoria: "Ciega 119", pregunta: "¿Dónde se coloca el portero cuando el balón está en la banda?", esperadas: ["pt-colocacion"] },
+  { categoria: "Ciega 119", pregunta: "¿Qué hago con el balón si el defensor está muy encima?", esperadas: ["pos-pivot", "at-combinaciones", "lec-mirar-antes", "ft-tecnica"] },
+];
+
+export const CONVERSACIONES_119: ConversacionBateria[] = [
+  {
+    nombre: "Rival en 3-1",
+    turnos: [
+      { categoria: "Ciega 119 seguimiento", pregunta: "El rival juega en 3-1", esperadas: ["dm-segun-sistema", "sis-31"] },
+      { categoria: "Ciega 119 seguimiento", pregunta: "¿Y cómo paro a su pívot?", esperadas: ["dm-pivot", "dm-segun-sistema"] },
+      { categoria: "Ciega 119 seguimiento", pregunta: "¿Y si nos presionan cuando sacamos?", esperadas: ["at-contra-presion"] },
+    ],
+  },
+  {
+    nombre: "Final apretado",
+    turnos: [
+      { categoria: "Ciega 119 seguimiento", pregunta: "Vamos perdiendo por uno y queda un minuto", esperadas: ["lec-ritmo-marcador", "pos-portero-jugador", "lec-plan-partido"] },
+      { categoria: "Ciega 119 seguimiento", pregunta: "¿Y si sacamos portero-jugador?", esperadas: ["pos-portero-jugador"] },
+      { categoria: "Ciega 119 seguimiento", pregunta: "¿Y si nos roban?", esperadas: ["pos-portero-jugador", "tr-tras-perder", "tr-evitar-contras"] },
+    ],
+  },
+];
