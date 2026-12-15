@@ -135,6 +135,16 @@ export const DECISIONES_GUIA: Readonly<Record<string, { evitar?: string; siFalla
     evitar: "Salir cuando el atacante tiene el balón controlado y un compañero libre: te supera con el pase.",
     siFalla: "Si llegas tarde, frena y hazte grande: no te tires.",
   },
+  "dm-segun-sistema": {
+    evitar: "Obsesionarse con el sistema rival y olvidar los principios: el balón, la cobertura y la zona de remate van primero.",
+    siFalla: "Si no sabéis cómo os atacan, volved a lo básico (uno al balón, otro cubre, el resto protege el centro) y ajustad en el tiempo muerto.",
+  },
+  "lec-leer-rival": {
+    siFalla: "Si no lo tenéis claro, provocadlo: un desmarque largo o un cambio de lado rápido muestran si os defienden al hombre o en zona.",
+  },
+  "lec-plan-partido": {
+    siFalla: "Si el plan no funciona, volved a lo básico (equilibrio, pase seguro, defender el centro) y usad el tiempo muerto para cambiar una sola cosa.",
+  },
   "lec-superioridad": {
     siFalla: "Si has contado mal, la siguiente acción lo corrige: asegura el balón o retrocede a temporizar hasta que lleguen los compañeros.",
   },

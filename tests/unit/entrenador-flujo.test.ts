@@ -445,3 +445,22 @@ describe("lote 117: conversaciones simuladas y calidad de las instrucciones", ()
     expect(claveCache(pregunta("¿Qué es una pared?"), "m")).not.toBeNull();
   });
 });
+
+describe("lote 118: instrucciones pedagógicas", () => {
+  it("piden concreción, el caso habitual cuando falta un dato y varias opciones cuando las hay", () => {
+    for (const c of ["breve", "desarrollo"] as const) {
+      expect(sistemaPara(c)).toMatch(/evita consejos genéricos/);
+      expect(sistemaPara(c)).toMatch(/responde para el caso más habitual/);
+      expect(sistemaPara(c)).toMatch(/no impongas una sola/);
+    }
+  });
+
+  it("la ficha que recibe Gemini incluye cuándo no conviene, el plan B y la situación con sus opciones", () => {
+    const docs = contextoFlujo(pregunta("¿Cómo ataco con un 4-0 a una defensa de media pista?"), "desarrollo");
+    const d = docs.find((x) => x.id === "guia-sis-40")!;
+    expect(d.resumen).toMatch(/Cuándo no conviene:/);
+    expect(d.resumen).toMatch(/Si no sale:/);
+    expect(d.resumen).toMatch(/Situación: Atacáis en 4-0/);
+    expect(d.resumen.length).toBeLessThanOrEqual(1600);
+  });
+});

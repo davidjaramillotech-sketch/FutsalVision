@@ -439,7 +439,7 @@ export const GUIA_JUEGO: EntradaGuia[] = [
     objetivo: "Elegir dónde robar según el rival, el marcador y el cansancio, y que todo el equipo defienda a la misma altura.",
     comoFunciona: [
       "Toda la pista (presión alta): se presiona la salida del rival para robar cerca de su portería; exige coordinación y mucho esfuerzo, y deja espacio a la espalda.",
-      "Media pista: se espera en el medio campo cerrando los pases por dentro y se salta a presionar con una señal; equilibra esfuerzo y riesgo.",
+      "Media pista (en Conceptos, «presión media»): se espera en el medio campo cerrando los pases por dentro y se salta a presionar con una señal; equilibra esfuerzo y riesgo.",
       "Bloque bajo: se repliega cerca del área para proteger el centro y la zona de remate; se cede la posesión y los tiros lejanos, y queda espacio delante para salir a la contra.",
       "Todos a la misma altura: si unos presionan arriba y otros esperan atrás, entre ellos queda el hueco que busca el rival.",
     ],
@@ -486,6 +486,38 @@ export const GUIA_JUEGO: EntradaGuia[] = [
     situaciones: [],
     conceptos: ["bloqueo-pantalla", "defensa-individual"],
     relacionadas: ["at-bloqueos", "abp-defender"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    // Lote 118: defender según cómo ataca el rival (3-1, 4-0, 2-2).
+    id: "dm-segun-sistema",
+    bloque: "defensa",
+    titulo: "Defender según el sistema rival: 3-1, 4-0 y 2-2",
+    nivel: "avanzado",
+    definicion:
+      "Ajustar la defensa a la idea del ataque rival: contra un 3-1, quitarle la referencia del pívot; contra un 4-0, no perder a quien corta y proteger el espacio que vacían; contra un 2-2, cerrar el pase vertical a la pareja de arriba.",
+    objetivo: "Que la defensa le quite al rival lo que busca, en vez de reaccionar tarde a cada movimiento.",
+    comoFunciona: [
+      "Contra el 3-1: el defensor del pívot anticipa si tiene cobertura o aguanta detrás si no; los demás presionan al pasador para que el pase al pívot sea difícil, y el lado contrario vigila el segundo palo.",
+      "Contra el 4-0: los cuatro rotan y cortan hacia delante; decidid antes si se sigue al que corta o se cambia la marca, avisando, y que alguien proteja siempre el centro que vacían.",
+      "Contra el 2-2: presiona al poseedor con cobertura y tapa la diagonal hacia la pareja de arriba; el defensor alejado se cierra hacia el segundo palo.",
+      "Los ataques cambian durante la jugada (un 4-0 que mete un pívot pasa a 3-1): se lee el dibujo en cada posesión, no una vez por partido.",
+    ],
+    cuando: "Al preparar el partido y en cada posesión larga del rival, cuando se reconoce su organización.",
+    ejemplo:
+      "El rival ataca en 4-0 y su ala corta hacia el centro después de pasar: tu ala avisa «¡cambio!», el cierre se queda en el centro con el que llega y nadie persigue al que corre hasta vaciar el área.",
+    errores: [
+      { error: "Perseguir a cada atacante que corta en el 4-0 hasta tu área.", correccion: "Acordad hasta dónde se sigue y cuándo se entrega la marca." },
+      { error: "Contra el 3-1, dejar tranquilo al pasador y defender solo al pívot.", correccion: "Presiona al pasador: un pase difícil es la primera defensa del pívot." },
+      { error: "Seguir defendiendo un 3-1 cuando el rival ya ha pasado a 4-0.", correccion: "Mirad el dibujo en cada posesión y avisaos del cambio." },
+    ],
+    lecciones: ["sistemas-juego", "defender-pivot", "marcaje-al-hombre"],
+    ejercicios: ["def-cambio-marca", "piv-def-marcar-espaldas", "def-salto-cambio-par"],
+    jugadas: ["corte-se-queda-de-pivot", "marcaje-vaciar-y-entrar", "pivot-baja-y-ruptura"],
+    situaciones: ["decide-defender-pivot", "decide-4-0-o-pivot"],
+    conceptos: ["individual-zonal-mixta"],
+    relacionadas: ["dm-pivot", "dm-cambio-marca", "sis-31", "sis-40", "sis-22"],
     fuentes: ["S3"],
     nivelEvidencia: "P",
   },

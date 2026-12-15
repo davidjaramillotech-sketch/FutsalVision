@@ -437,6 +437,69 @@ export const GUIA_ESPECIFICOS: EntradaGuia[] = [
     nivelEvidencia: "P",
   },
   {
+    // Lote 118: leer al rival durante el partido (antes solo había lectura de la jugada propia).
+    id: "lec-leer-rival",
+    bloque: "lectura",
+    titulo: "Leer al rival: su sistema, su defensa y cuándo acelerar o pausar",
+    nivel: "intermedio",
+    definicion:
+      "Reconocer en las primeras posesiones cómo ataca y cómo defiende el rival y qué espacio deja, para decidir dónde atacar y cuándo acelerar o pausar el juego.",
+    objetivo: "Pasar de jugar contra «un rival» a jugar contra este rival: atacar donde es débil y no darle lo que busca.",
+    comoFunciona: [
+      "Su ataque: ¿hay un jugador fijo arriba, de espaldas (3-1), cuatro que rotan sin referencia (4-0) o dos arriba (2-2)? Mira dónde está su jugador más adelantado cuando el balón lo tiene su cierre.",
+      "Su defensa: ¿os espera arriba, en media pista o cerca de su área? ¿Cada defensor sigue a su par (al hombre) o guarda una zona? Haz un desmarque largo: si tu defensor te sigue, defienden al hombre; si te entrega, en zona.",
+      "Sus espacios: dónde recibís libres, quién llega tarde a las ayudas y qué jugador se queda siempre atrás.",
+      "El ritmo: acelera cuando el rival está desordenado (tras un robo o un cambio de lado rápido); pausa y circula cuando está colocado o cuando tu equipo necesita ordenarse.",
+    ],
+    cuando: "En los primeros minutos, después de cada cambio del rival y en cada tiempo muerto.",
+    ejemplo:
+      "Tu ala hace un desmarque largo hacia la banda y su defensor lo sigue hasta allí: defienden al hombre. Vaciáis el centro y otro compañero ataca ese espacio.",
+    errores: [
+      { error: "Jugar todo el partido igual aunque el rival haya cambiado.", correccion: "En cada tiempo muerto, preguntaos qué ha cambiado en su ataque y en su defensa." },
+      { error: "Acelerar siempre, también contra una defensa colocada.", correccion: "Pausa y circula; acelera cuando aparezca el desorden." },
+      { error: "Sacar conclusiones de una sola jugada.", correccion: "Espera a ver el mismo comportamiento dos o tres veces." },
+    ],
+    lecciones: ["leer-el-juego", "sistemas-juego", "marcaje-al-hombre"],
+    ejercicios: ["tec-mirar-antes", "tac-rotacion-40"],
+    jugadas: ["marcaje-vaciar-y-entrar", "de-2-2-a-3-1"],
+    situaciones: ["decide-4-0-o-pivot", "decide-lado-lejano"],
+    conceptos: ["individual-zonal-mixta"],
+    relacionadas: ["sis-elegir", "dm-alturas", "lec-superioridad", "lec-plan-partido"],
+    fuentes: ["S3"],
+    nivelEvidencia: "P",
+  },
+  {
+    // Lote 118: la estrategia del partido completo (preparación, ajustes y final).
+    id: "lec-plan-partido",
+    bloque: "lectura",
+    titulo: "Plan de partido: prepararlo, ajustarlo y gestionar el final",
+    nivel: "avanzado",
+    definicion:
+      "Llevar al partido pocas ideas claras sobre el rival y el propio equipo, revisarlas mientras se juega y tener decidido qué hacer en los últimos minutos, ganando o perdiendo.",
+    objetivo: "Que el equipo sepa qué hacer en cada fase sin improvisar y que los ajustes lleguen a tiempo.",
+    comoFunciona: [
+      "Antes: dos o tres claves del rival (cómo sale, cómo defiende, quién decide) y dos o tres respuestas propias, ensayadas en el entrenamiento.",
+      "Situaciones especiales preparadas: saques de banda y córneres a favor y en contra, y qué haréis con el portero-jugador, propio o del rival.",
+      "Durante: en el descanso y en los tiempos muertos, revisar qué funciona y cambiar una sola cosa cada vez.",
+      "Final: perdiendo, más riesgo (presión alta, quizá portero-jugador); ganando, posesión segura, faltas controladas y el tiempo muerto guardado para la última defensa.",
+    ],
+    cuando: "Antes de cada partido, en el descanso, en los tiempos muertos y en los últimos minutos.",
+    ejemplo:
+      "El rival presiona arriba y al hombre: preparáis la salida en 4-0 con el portero como apoyo y el pase largo al pívot como alternativa. En el descanso veis que su presión llega cansada y pasáis a atacar en 3-1.",
+    errores: [
+      { error: "Llevar diez instrucciones al partido.", correccion: "Dos o tres claves que todos recuerden." },
+      { error: "Cambiarlo todo a la vez cuando algo falla.", correccion: "Cambia una cosa y observa si mejora." },
+      { error: "Decidir el portero-jugador en el último minuto sin haberlo entrenado.", correccion: "Llevadlo preparado, con su señal y su plan si se pierde." },
+    ],
+    lecciones: ["gestionar-el-final", "leer-el-juego", "portero-jugador"],
+    ejercicios: ["jue-3v3-cambio-al-fallo", "tac-rotacion-40"],
+    jugadas: ["perdida-portero-jugador", "presion-superada-repliegue"],
+    situaciones: ["decide-portero-jugador-propio", "decide-cinco-faltas"],
+    relacionadas: ["lec-leer-rival", "lec-ritmo-marcador", "sis-elegir", "pos-portero-jugador"],
+    fuentes: ["S3", "S24"],
+    nivelEvidencia: "P",
+  },
+  {
     id: "lec-ritmo-marcador",
     bloque: "lectura",
     titulo: "Leer el marcador, el reloj y las faltas",

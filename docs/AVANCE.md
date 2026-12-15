@@ -1525,3 +1525,25 @@ Informe completo en `docs/LOTE-117-AUDITORIA-INTEGRAL.md`. Sin llamadas reales a
   - 3342 unitarias.
   - E2E: `entrenador-flujo` 4/4, `entrenador-generativo` 4/4, `entrenador` 8/8, `guia-tactica` 2/2, `offline` 13/13, `responsive` 7/7 y `app` 9/9.
   - Build correcto.
+
+## Lote 118: evolución táctica y búsqueda para Gemini
+
+Informe completo en `docs/LOTE-118-EVOLUCION-TACTICA.md`; evaluación regenerable en `docs/EVALUACION-GEMINI.md`. Sin llamadas reales a Gemini.
+
+- **Guía (50 temas):**
+  - fichas nuevas `dm-segun-sistema`, `lec-leer-rival` y `lec-plan-partido`;
+  - «Piensa la jugada» en 6 fichas, con 15 opciones que incluyen ventaja, riesgo y respuesta del rival (`guia-escenarios.ts`);
+  - «Si no sale» en 36 temas y «Cuándo no conviene» en 33;
+  - «media pista» y «presión media», unificadas.
+- **Gemini, evaluación simulada:**
+  - la ficha correcta llega en el 65 % → 100 % de la batería de ajuste;
+  - el seguimiento en conversaciones pasa del 42 % al 100 %;
+  - en la batería ciega, la búsqueda acierta 6 de 10 preguntas (antes, 4); sus 4 fallos quedan documentados sin corregir.
+  - **Cambios:** búsqueda ponderada, raíces, sinónimos, anclas, perspectiva e hilo de hasta tres preguntas.
+  - **Instrucciones `flujo-3`:** su efecto no se ha medido.
+- **Rama D:** analizada; se recomienda adaptarla por partes, no integrarla tal cual.
+- **Accesibilidad:** E2E nueva del árbol accesible y del foco. No ha habido prueba con un lector de pantalla real.
+- **Pruebas:**
+  - 3351 unitarias.
+  - E2E: `entrenador-flujo` 4/4, `entrenador-accesible` 1/1, `entrenador-generativo` 4/4, `entrenador` 8/8, `guia-tactica` 3/3, `offline` 13/13, `responsive` 7/7, `formacion` 6/6 y `centro-tactico` 24/24.
+  - Build correcto.

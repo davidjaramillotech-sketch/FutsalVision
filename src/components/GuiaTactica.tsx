@@ -10,6 +10,7 @@ import { SITUACIONES } from "@/domain/decisiones";
 import { FICHAS_DEFENSIVAS, enlaceDefensa } from "@/domain/defensas";
 import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
+import type { EscenarioGuia } from "@/domain/guia-escenarios";
 import { BLOQUES_GUIA, GUIA_TACTICA, NOMBRE_NIVEL_GUIA, entradaGuia, filtrarGuia, type BloqueGuia, type EntradaGuia, type NivelGuia } from "@/domain/guia-tactica";
 import { leccionPorId } from "@/domain/lecciones";
 import { enlaceSituacion } from "@/domain/recorrido-competencia";
@@ -214,6 +215,7 @@ function FichaGuia({ e, abierta, onAlternar, onIr }: { e: EntradaGuia; abierta: 
               {e.siFalla}
             </p>
           ) : null}
+          {e.escenario ? <Escenario e={e.escenario} /> : null}
           <p>
             <span className="font-semibold text-grada">Ejemplo: </span>
             {e.ejemplo}
@@ -260,5 +262,51 @@ function FichaGuia({ e, abierta, onAlternar, onIr }: { e: EntradaGuia; abierta: 
         </div>
       </details>
     </article>
+  );
+}
+
+/** Lote 118: una situación para pensar, con varias opciones válidas y lo que puede responder el rival. */
+function Escenario({ e }: { e: EscenarioGuia }) {
+  return (
+    <section className="rounded-(--radius-control) border-[1.5px] border-borde-control p-3" data-escenario>
+      <h4 className="font-semibold text-grada">Piensa la jugada</h4>
+      <p className="mt-1">{e.situacion}</p>
+      <p className="mt-2 text-sm font-semibold text-grada">Qué mirar</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">
+        {e.observar.map((o) => (
+          <li key={o}>{o}</li>
+        ))}
+      </ul>
+      <p className="mt-2 text-sm font-semibold text-grada">Opciones (más de una puede valer)</p>
+      <ol className="mt-1 space-y-2">
+        {e.opciones.map((o, i) => (
+          <li key={o.opcion} className="border-l-4 border-borde-control pl-3">
+            <span className="font-semibold text-grada">
+              {i + 1}. {o.opcion}
+            </span>
+            <span className="block">
+              <span className="font-semibold">A favor: </span>
+              {o.ventaja}
+            </span>
+            <span className="block">
+              <span className="font-semibold">Riesgo: </span>
+              {o.riesgo}
+            </span>
+            <span className="block">
+              <span className="font-semibold">El rival puede: </span>
+              {o.rival}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2">
+        <span className="font-semibold text-grada">Si falla: </span>
+        {e.siFalla}
+      </p>
+      <p className="mt-1">
+        <span className="font-semibold text-grada">Lo que enseña: </span>
+        {e.aprendizaje}
+      </p>
+    </section>
   );
 }
