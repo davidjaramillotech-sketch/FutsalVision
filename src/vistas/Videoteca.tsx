@@ -18,6 +18,8 @@ import {
   videosIntegrados,
   type BloqueVideo,
   type NivelVideo,
+  TRAMOS_DURACION,
+  type TramoDuracion,
 } from "@/domain/videoteca";
 import type { ModalidadVideo, RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
@@ -39,14 +41,15 @@ export function VistaVideoteca() {
   const [bloque, setBloque] = useState<BloqueVideo | "">("");
   const [nivel, setNivel] = useState<NivelVideo | "">("");
   const [modalidad, setModalidad] = useState<ModalidadVideo | "">("");
+  const [duracion, setDuracion] = useState<TramoDuracion | "">("");
   const [limite, setLimite] = useState(POR_PAGINA);
   const [abierto, setAbierto] = useState<string | null>(null);
   const enLinea = useEnLinea();
 
-  const resultados = filtrarVideos(todos, { texto, bloque, nivel, modalidad });
+  const resultados = filtrarVideos(todos, { texto, bloque, nivel, modalidad, duracion });
   const visibles = resultados.slice(0, limite);
   const recuento = recuentoPorBloque(todos);
-  const hayFiltros = Boolean(texto.trim() || bloque || nivel || modalidad);
+  const hayFiltros = Boolean(texto.trim() || bloque || nivel || modalidad || duracion);
   // Cambiar un filtro vuelve a la primera página.
   const cambiar =
     <T,>(set: (v: T) => void) =>
@@ -118,12 +121,24 @@ export function VistaVideoteca() {
               {(
                 [
                   ["", "Cualquiera"],
-                  ["insercion", "Aquí, en la app"],
+                  ["local", "En la app, también sin conexión"],
+                  ["insercion", "En la app, con conexión"],
                   ["enlace", "En su plataforma (enlace)"],
                 ] as [ModalidadVideo | "", string][]
               ).map(([id, nombre]) => (
                 <label key={id || "todos"} className="relative">
                   <input type="radio" name="modalidad-video" className="peer sr-only" checked={modalidad === id} onChange={() => cambiar(setModalidad)(id)} />
+                  <span className={CHIP}>{nombre}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-semibold text-grada-suave">Duración</legend>
+            <div className="flex flex-wrap gap-2">
+              {([["", "Cualquiera"], ...TRAMOS_DURACION.map((t) => [t.id, t.nombre])] as [TramoDuracion | "", string][]).map(([id, nombre]) => (
+                <label key={id || "todas"} className="relative">
+                  <input type="radio" name="duracion-video" className="peer sr-only" checked={duracion === id} onChange={() => cambiar(setDuracion)(id)} />
                   <span className={CHIP}>{nombre}</span>
                 </label>
               ))}
@@ -173,6 +188,7 @@ export function VistaVideoteca() {
                     setBloque("");
                     setNivel("");
                     setModalidad("");
+                    setDuracion("");
                     setLimite(POR_PAGINA);
                   }}
                 >

@@ -29,6 +29,9 @@ export const NOMBRE_NIVEL_VIDEO: Record<NivelVideo, string> = {
  * charlas largas de entrenadores y análisis. Lo vigila `tests/unit/videoteca.test.ts`: ningún vídeo sin clasificar.
  */
 const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> = {
+  // Lote 120: vídeos alojados por la app (se ven sin conexión si se guardan).
+  "local-porteros-estiradas-y-recolocarse": { bloque: "portero", nivel: "intermedio" },
+  "local-porteros-paradas-con-la-pierna": { bloque: "portero", nivel: "intermedio" },
   // Técnica individual
   "yt-8X5j57YHPSw": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-I2AZq3zbs5U": { bloque: "tecnica", nivel: "intermedio" },
@@ -194,7 +197,9 @@ export function videosDeLeccion(l: Pick<Leccion, "escenaId" | "ejercicios">, max
   const integrados = videosIntegrados();
   const deJugada = l.escenaId ? integrados.filter((v) => (v.jugadas ?? []).includes(l.escenaId!)) : [];
   const deEjercicios = l.ejercicios.flatMap((id) => integrados.filter((v) => v.ejercicios.includes(id)));
-  return sinRepetir([...deJugada, ...deEjercicios]).slice(0, max);
+  const candidatos = sinRepetir([...deJugada, ...deEjercicios]);
+  // Lote 120: primero los que se ven en la app también sin conexión (locales); después, en su orden de siempre.
+  return [...candidatos.filter((v) => v.modalidad === "local"), ...candidatos.filter((v) => v.modalidad !== "local")].slice(0, max);
 }
 
 /** Lecciones que estudian lo mismo que el vídeo: comparten un ejercicio o su jugada. */
@@ -207,9 +212,25 @@ export interface FiltroVideos {
   texto?: string;
   bloque?: BloqueVideo | "";
   nivel?: NivelVideo | "";
-  /** `insercion`: se ve dentro de la app; `enlace`: se abre en su plataforma (FIFA, The FA, TikTok). */
+  /**
+   * `insercion`: se ve dentro de la app con el reproductor de su plataforma (con conexión); `enlace`: se abre en su
+   * plataforma (FIFA, The FA, TikTok); `local` (lote 120): archivo de la app, se puede guardar para verlo sin conexión.
+   */
   modalidad?: ModalidadVideo | "";
   idioma?: RecursoVideo["idioma"] | "";
+  /** Lote 120: duración. Los vídeos sin duración conocida (páginas enlazadas) solo aparecen sin este filtro. */
+  duracion?: TramoDuracion | "";
+}
+
+export type TramoDuracion = "corto" | "medio" | "largo";
+export const TRAMOS_DURACION: { id: TramoDuracion; nombre: string; hasta: number }[] = [
+  { id: "corto", nombre: "Hasta 1 min", hasta: 60 },
+  { id: "medio", nombre: "De 1 a 5 min", hasta: 300 },
+  { id: "largo", nombre: "Más de 5 min", hasta: Infinity },
+];
+export function tramoDe(segundos: number | undefined): TramoDuracion | undefined {
+  if (!segundos) return undefined;
+  return TRAMOS_DURACION.find((t) => segundos <= t.hasta)!.id;
 }
 
 export function filtrarVideos(lista: readonly RecursoVideo[], f: FiltroVideos): RecursoVideo[] {
@@ -219,6 +240,7 @@ export function filtrarVideos(lista: readonly RecursoVideo[], f: FiltroVideos): 
     if (f.nivel && c?.nivel !== f.nivel) return false;
     if (f.modalidad && v.modalidad !== f.modalidad) return false;
     if (f.idioma && v.idioma !== f.idioma) return false;
+    if (f.duracion && tramoDe(v.duracionSegundos) !== f.duracion) return false;
     const texto = f.texto?.trim();
     // Lote 109: también por plataforma («tiktok», «the fa»).
     return !texto || coincideTexto([v.titulo, v.tituloOriginal, v.canal, v.queVer, NOMBRE_PLATAFORMA[v.plataforma]].join(" "), texto);

@@ -6,7 +6,8 @@
  *   lo pide. Necesita conexión. El archivo no se descarga, no se copia y no se guarda para verlo sin conexión.
  * - `enlace`: solo un enlace a la página original (FIFA Training Centre, The FA y TikTok, lote 109).
  * - `local`: un archivo alojado por la app (`public/media`). Solo con una licencia o autorización que permita copiarlo y
- *   distribuirlo; hoy NO hay ninguno.
+ *   distribuirlo (lote 120: Wikimedia Commons, con licencias libres; ver `videos-locales.ts`). Se reproduce dentro de la
+ *   app y se puede guardar para verlo sin conexión.
  *
  * Qué está verificado de cada recurso: que existe, quién lo publica (nombre y dirección del canal) y que su autor
  * permite insertarlo (el servicio oEmbed de YouTube responde 200; responde 401 cuando el autor desactiva la inserción),
@@ -14,6 +15,8 @@
  * transcripción (ver `fuentes.ts`) y las imágenes no las ha revisado nadie del proyecto: por eso la ficha dice que el
  * vídeo trata el tema y no que sea la demostración validada del ejercicio.
  */
+
+import { VIDEOS_LOCALES } from "./videos-locales";
 
 export type EstadoVideo = "verificado" | "pendiente" | "descartado" | "integrado" | "no-disponible";
 export type ModalidadVideo = "insercion" | "enlace" | "local";
@@ -23,7 +26,7 @@ export type Correspondencia = "exacta" | "tema";
  * Dónde está publicado. Lote 109: además de YouTube y FIFA, The FA (federación inglesa, su web «The Boot Room», con
  * vídeos de Vimeo que solo se reproducen en su web) y TikTok.
  */
-export type PlataformaVideo = "youtube" | "fifa-training-centre" | "the-fa" | "tiktok" | "propia";
+export type PlataformaVideo = "youtube" | "fifa-training-centre" | "the-fa" | "tiktok" | "propia" | "wikimedia-commons";
 
 /** Nombre de la plataforma tal y como lo ve la persona en la tarjeta («Ver en …»). */
 export const NOMBRE_PLATAFORMA: Record<PlataformaVideo, string> = {
@@ -32,7 +35,28 @@ export const NOMBRE_PLATAFORMA: Record<PlataformaVideo, string> = {
   "the-fa": "The FA",
   tiktok: "TikTok",
   propia: "Futsal Vision",
+  "wikimedia-commons": "Wikimedia Commons",
 };
+
+/**
+ * Lote 120: archivo de vídeo alojado por la app (modalidad `local`). Tamaño y huella SHA-256 los comprueba
+ * `videos-locales.test.ts` contra el archivo real, y `videos-guardados.ts` antes de guardarlo en el dispositivo.
+ */
+export interface ArchivoVideo {
+  /** Ruta pública: `/media/<nombre>.mp4`. */
+  ruta: string;
+  bytes: number;
+  sha256: string;
+  tipo: "video/mp4";
+  ancho: number;
+  alto: number;
+  /** Imagen fija (primer fotograma útil) para no descargar el vídeo hasta que se pide. */
+  poster?: string;
+  /** Subtítulos WebVTT en español (los clips no tienen narración: describen el sonido). */
+  subtitulos?: string;
+  /** Si el archivo tiene sonido (sin él, el reproductor no ofrece volumen). */
+  audio: boolean;
+}
 
 export interface RecursoVideo {
   id: string;
@@ -77,6 +101,12 @@ export interface RecursoVideo {
    * puede borrarla u ocultarla, y la plataforma puede pedir sesión o no mostrarla en algunos países.
    */
   puedeCaducar?: boolean;
+  /** Lote 120: solo en la modalidad `local`. */
+  archivo?: ArchivoVideo;
+  /** Dirección de la licencia (en los vídeos con licencia libre). */
+  licenciaUrl?: string;
+  /** Qué se ha cambiado respecto al original (recorte, conversión), como pide la licencia. */
+  modificacion?: string;
 }
 
 /**
@@ -1721,6 +1751,9 @@ VIDEOS.push(
     }),
   ].map(lote113),
 );
+
+// Lote 120: los vídeos alojados por la app (licencia libre), en el mismo manifiesto: una sola videoteca.
+VIDEOS.push(...VIDEOS_LOCALES);
 
 /** Vídeos de una jugada de la cancha: solo los integrados. */
 export function videosDeJugada(jugadaId: string): RecursoVideo[] {

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Boton } from "@/components/ui";
 import type { GuiaVideo } from "@/domain/guia-video";
+import { ReproductorLocal } from "@/components/ReproductorLocal";
 import { NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
 
@@ -27,6 +28,11 @@ export function VideosExternos({
   const enLinea = useEnLinea();
   return (
     <div className="space-y-4" data-videos-externos>
+      {videos.some((v) => v.modalidad === "local") ? (
+        <p className="max-w-prose text-sm text-grada-suave" data-hay-locales>
+          Los vídeos con licencia libre se ven aquí mismo y puedes guardarlos para verlos sin conexión. Los demás son de otras plataformas y necesitan conexión.
+        </p>
+      ) : null}
       <p className="max-w-prose text-sm text-grada-suave">
         {videos.length === 1
           ? `Un vídeo de otro autor que trata este tema. No es la demostración de «${tituloEjercicio}» ni lo ha revisado un entrenador de Futsal Vision: úsalo para ver el gesto real y sigue la explicación de la ${donde}. Necesita conexión y no se guarda en el dispositivo.`
@@ -92,15 +98,16 @@ export function TarjetaVideo({
   sinConexion?: string;
 }) {
   const src = urlInsercion(v);
+  const local = v.modalidad === "local" && v.archivo;
   const visible = abierto && src && enLinea;
   const plataforma = NOMBRE_PLATAFORMA[v.plataforma];
   // Lote 109: la tarjeta dice siempre en qué plataforma se abre (si el canal no lo dice ya).
-  const donde = v.plataforma === "youtube" ? "YouTube" : v.canal === plataforma ? "enlace a su web" : `enlace a ${plataforma}`;
+  const donde = local ? "se ve en la app" : v.plataforma === "youtube" ? "YouTube" : v.canal === plataforma ? "enlace a su web" : `enlace a ${plataforma}`;
   return (
     <li className="rounded-(--radius-panel) border-2 border-borde bg-linea p-4" data-video={v.id}>
       <p className="font-semibold">{v.titulo}</p>
       <p className="text-sm text-grada-suave">
-        {[v.canal, donde, v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", NOMBRE_IDIOMA[v.idioma]]
+        {[v.canal, donde, v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", local ? "sin sonido" : NOMBRE_IDIOMA[v.idioma]]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -114,6 +121,23 @@ export function TarjetaVideo({
         <span className="font-semibold">Qué mirar:</span> {v.queVer}
       </p>
       {extra}
+      {local ? (
+        <>
+          <ReproductorLocal video={v} />
+          <p className="mt-2 text-sm text-grada-suave" data-atribucion>
+            {v.atribucion}
+            {v.licenciaUrl ? (
+              <>
+                {" "}
+                <a href={v.licenciaUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-enlace underline underline-offset-4">
+                  Licencia<span className="sr-only"> (se abre en otra pestaña)</span>
+                </a>
+              </>
+            ) : null}
+            {v.modificacion ? ` ${v.modificacion}` : ""}
+          </p>
+        </>
+      ) : null}
       {visible ? (
         <div className="mt-3 aspect-video w-full overflow-hidden rounded-(--radius-panel) bg-noche">
           <iframe
@@ -138,11 +162,11 @@ export function TarjetaVideo({
           </Boton>
         ) : null}
         <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-enlace underline underline-offset-4">
-          {v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${plataforma}`}
+          {local ? `Original en ${plataforma}` : v.plataforma === "youtube" ? "Abrir en YouTube" : `Ver en ${plataforma}`}
           <span className="sr-only"> (se abre en otra pestaña)</span>
         </a>
       </div>
-      {!enLinea ? (
+      {!enLinea && !local ? (
         // Lote 119: texto visible sin `role="status"`: en la videoteca habría un aviso por cada vídeo y un lector de
         // pantalla los leería todos al perder la conexión. Ya lo anuncian el indicador global y el aviso de la pantalla.
         <p className="mt-2 text-sm font-semibold">

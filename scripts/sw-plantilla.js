@@ -3,9 +3,12 @@
  * scripts/generar-sw.ts al terminar `next build`: no se edita public/sw.js a mano.
  *
  * Qué guarda: SOLO la interfaz (páginas prerenderizadas y archivos estáticos con hash).
- * Qué NO hace: no toca localStorage, no guarda datos del usuario, no sincroniza nada con un
- * servidor y no guarda vídeos (la app todavía no tiene ninguno). Los entrenamientos y el
- * historial viven en el navegador y funcionan sin conexión con o sin este archivo.
+ * Qué NO hace: no toca localStorage, no guarda datos del usuario y no sincroniza nada con un
+ * servidor. Los entrenamientos y el historial viven en el navegador y funcionan sin conexión
+ * con o sin este archivo.
+ * Vídeos propios (/media/, lote 120): NO se precargan. Solo se guardan cuando la persona pulsa
+ * «Guardar para verlo sin conexión» (lo hace la página, en la caché CACHE_MEDIOS); aquí solo se
+ * SIRVEN desde esa caché, también por partes (HTTP Range, para avanzar y retroceder sin red).
  *
  * Estrategias:
  *   - Navegación: red primero (con tiempo máximo) y, si falla, la copia de esa versión; si la
@@ -28,6 +31,11 @@ const ESPERA_RED_MS = 4000;
 /** Descargas simultáneas al precargar: las mismas conexiones por servidor que abre Chromium en HTTP/1.1. */
 const PRECARGA_SIMULTANEA = 6;
 const PRECARGA = [/*PRECARGA*/];
+/**
+ * Vídeos guardados por la persona. Sin el prefijo de versión (PREFIJO): una actualización de la app no los borra, y no
+ * se duplican por versión. Mismo nombre en src/lib/videos-guardados.ts.
+ */
+const CACHE_MEDIOS = "futsal-medios-v1";
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(precargar());
@@ -81,7 +89,8 @@ self.addEventListener("fetch", (evento) => {
   const url = new URL(peticion.url);
   if (url.origin !== self.location.origin || url.pathname === "/sw.js") return;
 
-  if (peticion.mode === "navigate") evento.respondWith(navegacion(peticion, url));
+  if (url.pathname.startsWith("/media/")) evento.respondWith(medio(peticion, url));
+  else if (peticion.mode === "navigate") evento.respondWith(navegacion(peticion, url));
   else if (url.pathname.startsWith("/_next/static/")) evento.respondWith(estatico(peticion));
   else if (esRsc(peticion, url)) evento.respondWith(rsc(peticion));
   else evento.respondWith(generico(peticion));
@@ -143,6 +152,48 @@ async function rsc(peticion) {
   } catch {
     return Response.error();
   }
+}
+
+/**
+ * Vídeo propio: si está guardado, desde la caché de vídeos (entero o la parte pedida con Range); si no, de la red y sin
+ * guardarlo (guardar un vídeo es una decisión de la persona). Sin red y sin copia: error de red, que el reproductor
+ * muestra como «no disponible ahora».
+ */
+async function medio(peticion, url) {
+  const guardada = await intentarCache(async () => (await caches.open(CACHE_MEDIOS)).match(url.pathname));
+  if (guardada) return trozo(guardada, peticion.headers.get("Range"));
+  try {
+    return await fetch(peticion);
+  } catch {
+    return Response.error();
+  }
+}
+
+/** Respuesta 206 con la parte pedida («bytes=inicio-fin», «bytes=inicio-» o «bytes=-últimos»); sin Range, entera. */
+async function trozo(respuesta, rango) {
+  if (!rango) return respuesta;
+  const datos = await respuesta.blob();
+  const total = datos.size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(rango.trim());
+  let inicio = m && m[1] !== "" ? Number(m[1]) : NaN;
+  let fin = m && m[2] !== "" ? Number(m[2]) : NaN;
+  if (m && m[1] === "" && m[2] !== "") {
+    inicio = Math.max(0, total - Number(m[2]));
+    fin = total - 1;
+  }
+  if (Number.isNaN(fin) || fin >= total) fin = total - 1;
+  if (!m || Number.isNaN(inicio) || inicio > fin || inicio >= total) {
+    return new Response("", { status: 416, headers: { "Content-Range": `bytes */${total}` } });
+  }
+  return new Response(datos.slice(inicio, fin + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": respuesta.headers.get("Content-Type") || "video/mp4",
+      "Content-Range": `bytes ${inicio}-${fin}/${total}`,
+      "Content-Length": String(fin - inicio + 1),
+      "Accept-Ranges": "bytes",
+    },
+  });
 }
 
 async function generico(peticion) {

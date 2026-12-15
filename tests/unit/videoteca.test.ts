@@ -84,7 +84,8 @@ describe("videoteca (lote 107)", () => {
 
   // Lote 110: el manifiesto entero (87 anteriores y 45 nuevos) se volvió a comprobar el 2026-12-13; lote 113: los 140, el 2026-12-14.
   it("lote 109/110: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
-    expect(VIDEOS.filter((v) => v.verificado !== "2026-12-14").map((v) => v.id)).toEqual([]);
+    // Externos, comprobados el 2026-12-14; los locales del lote 120, el 2026-12-15.
+    expect(VIDEOS.filter((v) => v.verificado !== (v.modalidad === "local" ? "2026-12-15" : "2026-12-14")).map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
   });
@@ -98,7 +99,7 @@ describe("videoteca (lote 107)", () => {
     const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
     expect(suma(BLOQUES_VIDEO.map((b) => filtrarVideos(todos, { bloque: b.id }).length))).toBe(todos.length);
     expect(suma((["iniciacion", "intermedio", "avanzado"] as const).map((n) => filtrarVideos(todos, { nivel: n }).length))).toBe(todos.length);
-    expect(suma((["insercion", "enlace"] as const).map((m) => filtrarVideos(todos, { modalidad: m }).length))).toBe(todos.length);
+    expect(suma((["insercion", "enlace", "local"] as const).map((m) => filtrarVideos(todos, { modalidad: m }).length))).toBe(todos.length);
   });
 
   it("lote 109: la lección «Pasa a la pierna que toca», que no tenía vídeo, ya lo tiene, y se mantiene el máximo por lección", () => {

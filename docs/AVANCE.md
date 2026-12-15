@@ -1568,3 +1568,22 @@ Informe completo en `docs/LOTE-119-INTELIGENCIA-TACTICA-OFFLINE.md`. Sin llamada
   - E2E de entrenador, Gemini simulado, guía, videoteca, sin conexión, responsive, cancha, formación, lecciones y demostraciones, todas en verde.
   - E2E `app`: un fallo de memoria que pasa al aislarlo.
   - Build correcto.
+
+## Lote 120: reproductor integrado, vídeos locales y reproducción sin conexión
+
+Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
+
+- **Reproductor propio** (`ReproductorLocal`) dentro de la ficha del ejercicio, la lección y la videoteca:
+  - controles: ±5 s, barra con teclado, velocidad, pantalla completa y volumen (solo si hay audio);
+  - estados de carga, error y «no disponible»;
+  - subtítulos.
+- **2 MP4 reales** (recortes de un vídeo del Real Madrid, CC BY 3.0, desde Wikimedia Commons; sin el audio original), examinados fotograma a fotograma y relacionados con `por-segundo-balon`, `por-caidas` y `por-apertura-x`.
+  - De 75 candidatos con licencia libre, el resto se descartó por no enseñar una acción identificable.
+  - Los 140 externos siguen igual.
+- **Sin conexión:** se guardan a petición de la persona, con tamaño y SHA-256 verificados, en una caché que sobrevive a las actualizaciones. El service worker los sirve por partes (HTTP Range, 206).
+- **Videoteca:** filtros «En la app, también sin conexión» y por duración. Las lecciones muestran primero los vídeos locales.
+- **Pruebas:**
+  - 3376 unitarias.
+  - E2E nueva `reproductor-local`, 3/3 en móvil y escritorio, con reproducción real, salto, pantalla completa, guardado y reproducción sin red.
+  - Regresiones en verde (videoteca, lecciones, offline, entrenador, guía, responsive, cancha, formación).
+  - Build correcto.

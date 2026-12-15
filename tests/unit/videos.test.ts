@@ -40,11 +40,15 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
     }
   });
 
-  it("no hay ningún vídeo alojado sin autorización: hoy ninguno es local y la carpeta de medios no tiene vídeos", () => {
-    expect(VIDEOS.filter((v) => v.modalidad === "local")).toEqual([]);
+  it("no hay ningún vídeo alojado sin autorización: la carpeta de medios solo tiene los vídeos locales registrados (lote 120), todos con licencia libre", () => {
+    const locales = VIDEOS.filter((v) => v.modalidad === "local");
+    for (const v of locales) {
+      expect(v.licencia, v.id).toMatch(/^(CC BY(-SA)? [234]\.\d|CC0|Dominio público)/);
+      expect(v.archivo, v.id).toBeDefined();
+    }
     const carpeta = "public/media";
     const archivos = existsSync(carpeta) ? readdirSync(carpeta, { recursive: true }).map(String) : [];
-    expect(archivos.filter((a) => /\.(mp4|webm|mov|mkv)$/i.test(a))).toEqual([]);
+    expect(archivos.filter((a) => /\.(mp4|webm|mov|mkv)$/i.test(a)).map((a) => `/media/${a.replaceAll("\\", "/")}`).sort()).toEqual(locales.map((v) => v.archivo!.ruta).sort());
   });
 
   it("si el vídeo era ya una fuente, el registro apunta a la misma dirección que la fuente", () => {
@@ -119,7 +123,9 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
     expect(new Set(VIDEOS.map((v) => v.url)).size).toBe(VIDEOS.length);
     for (const v of VIDEOS) {
       expect(NOMBRE_PLATAFORMA[v.plataforma], v.id).toBeTruthy();
-      if (v.plataforma !== "propia") expect(v.modalidad, v.id).not.toBe("local");
+      // Solo es local (se ve sin conexión) lo que la app aloja con licencia libre (lote 120); lo externo, nunca.
+      if (v.modalidad === "local") expect(["propia", "wikimedia-commons"], v.id).toContain(v.plataforma);
+      else expect(v.archivo, v.id).toBeUndefined();
       expect(v.restricciones.join(" "), v.id).toMatch(/conexión|reproductor oficial/);
     }
   });

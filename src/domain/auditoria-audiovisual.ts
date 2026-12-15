@@ -147,7 +147,7 @@ function describirRecursos(x: AuditoriaEjercicio): string {
       r.animacionCancha ? "animación" : "",
       r.esquemas ? `${r.esquemas} esquema` : "",
       r.ilustracionesGesto ? `${r.ilustracionesGesto} ilustración` : "",
-      r.videosRelacionados ? `${r.videosRelacionados} vídeo relacionado` : "",
+      r.videosRelacionados ? `${r.videosRelacionados} ${r.videosRelacionados === 1 ? "vídeo relacionado" : "vídeos relacionados"}` : "",
       r.videosVerificados ? `${r.videosVerificados} vídeo verificado` : "",
     ]
       .filter(Boolean)
