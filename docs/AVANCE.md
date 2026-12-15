@@ -1495,3 +1495,33 @@ Sin llamadas reales a Gemini: todo se ha probado con el proveedor simulado del s
   - Siguen pasando `entrenador-generativo` (4), `entrenador` (8), `guia-tactica` (2) y `offline` (13). Build correcto.
 - **Revisión visual** a 390 y 1280 px durante y después de la respuesta.
   - Los tiempos que muestra el simulado (0,1 s y 0,8 s) no son latencia real de Gemini.
+
+## Lote 117: auditoría integral y correctiva
+
+Informe completo en `docs/LOTE-117-AUDITORIA-INTEGRAL.md`. Sin llamadas reales a Gemini: todo con el proveedor simulado o con `fetch` falso.
+
+- **Gemini (16 problemas corregidos):**
+  - «Nueva conversación» durante una respuesta ya no la mezcla con la conversación nueva.
+  - Los errores a mitad del flujo y los cortes sin motivo de fin ya no pasan por respuestas completas.
+  - Dejar de leer el flujo cancela la petición a Gemini.
+  - El texto parcial se conserva con el motivo del corte.
+  - Evento `inicio` con el modelo: se acabó «Gemini · undefined».
+  - Los tiempos del simulado se identifican como tales.
+  - Instrucciones `flujo-2`: preguntas de seguimiento, ejercicios concretos, plan B y regla contra instrucciones escondidas.
+  - La caché no guarda preguntas personales.
+  - Una sola región de estado para los lectores de pantalla.
+- **Guía táctica (47 temas):**
+  - Correcciones de reglamento: tiro libre indirecto, sexta falta y tiempo efectivo.
+  - El 4-0 ya no se describe «en rombo bajo».
+  - Se aclara la palabra «permuta» en ataque y en defensa, y los sistemas mixtos.
+  - Tema nuevo `dm-alturas`.
+  - «Cuándo no conviene» y «Si no sale» en 33 temas (`guia-decisiones.ts`).
+  - La búsqueda de «cómo defiendo…» ya encuentra los temas de defensa.
+- **Interfaz:**
+  - el botón de acción principal desactivado se ve como un contorno legible;
+  - 15 rutas × 7 anchos sin desbordamiento;
+  - axe con 0 violaciones a 360 y 1280 px.
+- **Pruebas:**
+  - 3342 unitarias.
+  - E2E: `entrenador-flujo` 4/4, `entrenador-generativo` 4/4, `entrenador` 8/8, `guia-tactica` 2/2, `offline` 13/13, `responsive` 7/7 y `app` 9/9.
+  - Build correcto.

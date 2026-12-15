@@ -31,6 +31,9 @@ test("la respuesta aparece mientras se escribe, termina con sus enlaces y dice c
   await expect(enCurso).toHaveCount(0);
   await expect(r.getByRole("link", { name: /^\[1\]/ })).toHaveAttribute("href", /^\/(lecciones|conceptos|cancha|biblioteca)/);
   await expect(r.locator("[data-tiempos]")).toContainText(/primer texto en \d+,\d s · completa en \d+,\d s/);
+  // Lote 117: los tiempos del simulado no se presentan como de Gemini, y el estado se anuncia a lectores de pantalla.
+  await expect(r.locator("[data-tiempos]")).toContainText("Tiempos del modo de pruebas (no son de Gemini)");
+  await expect(page.locator("[data-anuncio]")).toHaveText("Respuesta de Gemini lista.");
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
@@ -47,6 +50,9 @@ test("detener deja el texto parcial marcado como incompleto y no duplica peticio
   await page.getByRole("button", { name: "Detener respuesta" }).click();
   const r = page.locator('[data-respuesta="generativo"]').last();
   await expect(r).toContainText("Has detenido la respuesta");
+  // Lote 117: la respuesta a medias sigue diciendo quién la escribe (antes: «Gemini · undefined»).
+  await expect(r).toContainText("Respuesta simulada (modo de pruebas)");
+  await expect(r).not.toContainText("undefined");
   await expect(page.getByRole("button", { name: "Detener respuesta" })).toHaveCount(0);
   expect(peticiones).toHaveLength(1);
 });
@@ -59,4 +65,20 @@ test("la ruta con streaming rechaza otros orígenes y cuerpos no válidos", asyn
   const lineas = (await bien.text()).trim().split("\n").map((l) => JSON.parse(l));
   expect(lineas.at(-1).t).toBe("fin");
   expect(lineas.at(-1).metricas.desdeCache).toBe(false);
+});
+
+test("«Nueva conversación» durante una respuesta la cancela y no la mezcla con la conversación nueva (lote 117)", async ({ page }) => {
+  await elegirGemini(page);
+  await preguntar(page, "¿Qué es una pared?");
+  await expect(page.locator('[data-respuesta="generativo"]')).toHaveCount(1);
+  await preguntar(page, "¿Y cómo la defiendo?");
+  await expect(page.locator("[data-respuesta-en-curso]")).toContainText("Respuesta SIMULADA");
+  await page.getByRole("button", { name: "Nueva conversación" }).click();
+  await expect(page.locator("[data-respuesta-en-curso]")).toHaveCount(0);
+  // Ni la respuesta cancelada ni la anterior aparecen en la conversación nueva, ni siquiera un poco después.
+  await page.waitForTimeout(1500);
+  await expect(page.locator("[data-respuesta]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Preguntar" })).toBeDisabled();
+  await preguntar(page, "¿Qué es una diagonal?");
+  await expect(page.locator('[data-respuesta="generativo"]')).toHaveCount(1);
 });

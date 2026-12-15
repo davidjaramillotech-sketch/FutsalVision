@@ -1,3 +1,4 @@
+import { DECISIONES_GUIA } from "./guia-decisiones";
 import { GUIA_ESPECIFICOS } from "./guia-especificos";
 import { GUIA_JUEGO } from "./guia-juego";
 import { GUIA_POSICIONES } from "./guia-posiciones";
@@ -62,6 +63,9 @@ export interface EntradaGuia {
   /** Solo en las posiciones: qué cambia en cada sistema y qué perfil de jugador encaja. */
   porSistema?: { sistema: string; texto: string }[];
   perfil?: string;
+  /** Lote 117: cuándo no conviene (riesgos) y qué hacer si la primera opción no sale (`guia-decisiones.ts`). */
+  evitar?: string;
+  siFalla?: string;
   /** Relaciones con contenido que existe (los ids los vigila `guia-tactica.test.ts`). */
   lecciones: string[];
   ejercicios: string[];
@@ -76,14 +80,25 @@ export interface EntradaGuia {
   nivelEvidencia: NivelEvidencia;
 }
 
-export const GUIA_TACTICA: readonly EntradaGuia[] = [...GUIA_POSICIONES, ...GUIA_JUEGO, ...GUIA_ESPECIFICOS];
+export const GUIA_TACTICA: readonly EntradaGuia[] = [...GUIA_POSICIONES, ...GUIA_JUEGO, ...GUIA_ESPECIFICOS].map((e) =>
+  DECISIONES_GUIA[e.id] ? { ...e, ...DECISIONES_GUIA[e.id] } : e,
+);
 
 const POR_ID = new Map(GUIA_TACTICA.map((e) => [e.id, e]));
 export const entradaGuia = (id: string) => POR_ID.get(id);
 
-/** Texto en el que se busca: título, definición, objetivo, pasos y errores. */
+/** Texto en el que se busca: título, definición, objetivo, pasos, decisiones y errores. */
 export const textoGuia = (e: EntradaGuia) =>
-  normalizar([e.titulo, e.definicion, e.objetivo, ...e.comoFunciona, e.cuando, e.ejemplo, ...e.errores.flatMap((x) => [x.error, x.correccion])].join(" "));
+  normalizar(
+    [e.titulo, e.definicion, e.objetivo, ...e.comoFunciona, e.cuando, e.evitar ?? "", e.siFalla ?? "", e.ejemplo, ...e.errores.flatMap((x) => [x.error, x.correccion])].join(" "),
+  );
+/** Lote 117: el texto normalizado se calcula una vez por entrada, no en cada tecla ni en cada pregunta. */
+const TEXTOS = new WeakMap<EntradaGuia, { texto: string; titulo: string }>();
+const textos = (e: EntradaGuia) => {
+  let t = TEXTOS.get(e);
+  if (!t) TEXTOS.set(e, (t = { texto: textoGuia(e), titulo: normalizar(e.titulo) }));
+  return t;
+};
 
 export interface FiltroGuia {
   texto?: string;
@@ -94,9 +109,9 @@ export interface FiltroGuia {
 /** Filtra por bloque, nivel y texto (todas las palabras, sin acentos). Primero las que lo tienen en el título. */
 export function filtrarGuia(lista: readonly EntradaGuia[], f: FiltroGuia): EntradaGuia[] {
   const palabras = normalizar(f.texto ?? "").split(/\s+/).filter((p) => p.length > 1);
-  const r = lista.filter((e) => (!f.bloque || e.bloque === f.bloque) && (!f.nivel || e.nivel === f.nivel) && palabras.every((p) => textoGuia(e).includes(p)));
+  const r = lista.filter((e) => (!f.bloque || e.bloque === f.bloque) && (!f.nivel || e.nivel === f.nivel) && palabras.every((p) => textos(e).texto.includes(p)));
   if (!palabras.length) return r;
-  const enTitulo = (e: EntradaGuia) => palabras.filter((p) => normalizar(e.titulo).includes(p)).length;
+  const enTitulo = (e: EntradaGuia) => palabras.filter((p) => textos(e).titulo.includes(p)).length;
   return [...r].sort((a, b) => enTitulo(b) - enTitulo(a));
 }
 
@@ -106,7 +121,7 @@ export function filtrarGuia(lista: readonly EntradaGuia[], f: FiltroGuia): Entra
  */
 const VACIAS = new Set("que como cual cuando donde para por con sin una uno unos unas los las del el la de en es y o a al se mi tu su lo le me te hay hace hacer quiero puedo debo".split(" "));
 /** Raíces irregulares frecuentes en las preguntas («defiendo» y «defender», «salgo» y «salida»). */
-const raiz = (w: string) => w.replace(/^defien/, "defen").replace(/^defiend/, "defend").replace(/^salg/, "sali").replace(/^juego$/, "jueg").replace(/^juega/, "jueg");
+const raiz = (w: string) => w.replace(/^defien[a-z]*/, "defen").replace(/^salg/, "sali").replace(/^juego$/, "jueg").replace(/^juega/, "jueg");
 const DEFENSIVA = /\b(defien|defend|defensa|frenar|parar)/;
 export function entradasRelevantes(pregunta: string, max = 2): EntradaGuia[] {
   const q = normalizar(pregunta);
@@ -114,8 +129,7 @@ export function entradasRelevantes(pregunta: string, max = 2): EntradaGuia[] {
   if (!palabras.length) return [];
   const defensiva = DEFENSIVA.test(q);
   const puntos = GUIA_TACTICA.map((e) => {
-    const titulo = normalizar(e.titulo);
-    const texto = textoGuia(e);
+    const { titulo, texto } = textos(e);
     let p = palabras.reduce((s, w) => s + (titulo.includes(w) ? 3 : 0) + (texto.includes(w) ? 1 : 0), 0);
     // Una pregunta de cómo defender algo prefiere los mecanismos defensivos sobre su versión en ataque.
     if (defensiva && p >= 4 && (e.bloque === "defensa" || /defen/.test(titulo))) p += 3;

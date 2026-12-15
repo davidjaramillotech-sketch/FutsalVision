@@ -17,6 +17,7 @@ const error = (codigo: string, mensaje: string, estado: number) =>
   Response.json({ t: "error", codigo, mensaje }, { status: estado, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {
+  const t0 = Date.now();
   const origen = request.headers.get("origin");
   if (origen && !mismoOrigen(origen, request.url)) return error("origen", "Origen no permitido.", 403);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return error("entrada", "Pregunta demasiado larga.", 413);
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
   const ev0 = primero.value as EventoFlujo | undefined;
   if (ev0?.t === "error" && ev0.codigo !== "cancelada" && ev0.codigo !== "no-disponible" && ev0.codigo !== "rechazo") {
     const estado = ev0.codigo === "entrada" ? 400 : ev0.codigo === "limite" ? 429 : 503;
+    console.info("[entrenador/flujo]", JSON.stringify({ error: ev0.codigo, msTotal: Date.now() - t0 }));
     const extra: Record<string, string> = ev0.reintentarSeg ? { "Retry-After": String(ev0.reintentarSeg) } : {};
     return Response.json(ev0, { status: estado, headers: { "Cache-Control": "no-store", ...extra } });
   }
@@ -57,6 +59,7 @@ export async function POST(request: Request) {
       const ev = value as EventoFlujo;
       // Métricas en el registro del servidor: tiempos y tokens, nunca la pregunta, la respuesta ni la clave.
       if (ev.t === "fin" && ev.metricas) console.info("[entrenador/flujo]", JSON.stringify(ev.metricas));
+      if (ev.t === "error") console.info("[entrenador/flujo]", JSON.stringify({ error: ev.codigo, msTotal: Date.now() - t0 }));
       control.enqueue(cod.encode(JSON.stringify(ev) + "\n"));
     },
     async cancel() {

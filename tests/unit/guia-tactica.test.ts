@@ -7,7 +7,8 @@ import { FICHAS_DEFENSIVAS } from "@/domain/defensas";
 import { EJERCICIOS } from "@/domain/ejercicios";
 import { ESCENAS } from "@/domain/escenas";
 import { FUENTES } from "@/domain/fuentes";
-import { BLOQUES_GUIA, GUIA_TACTICA, entradasRelevantes, filtrarGuia, normalizar } from "@/domain/guia-tactica";
+import { DECISIONES_GUIA } from "@/domain/guia-decisiones";
+import { BLOQUES_GUIA, GUIA_TACTICA, entradaGuia, entradasRelevantes, filtrarGuia, normalizar, textoGuia } from "@/domain/guia-tactica";
 import { LECCIONES } from "@/domain/lecciones";
 
 /** Lote 116: la guía táctica solo enlaza contenido que existe, no se duplica y enseña con la estructura común. */
@@ -88,5 +89,46 @@ describe("guía táctica (lote 116)", () => {
 
   it("no entra en el índice del Entrenador Futsal Vision (la IA propia no se toca en esta fase)", () => {
     for (const f of ["src/domain/asistente.ts", "src/domain/asistente-ampliado.ts"]) expect(readFileSync(f, "utf8"), f).not.toMatch(/guia-tactica/);
+  });
+});
+
+describe("lote 117: auditoría de la guía", () => {
+  it("los temas de juego dicen cuándo no conviene y qué hacer si no sale", () => {
+    const estrategicos = GUIA_TACTICA.filter((e) => ["ataque", "defensa", "transiciones"].includes(e.bloque) || ["sis-31", "sis-40", "sis-22", "pos-portero-jugador"].includes(e.id));
+    expect(estrategicos.length).toBeGreaterThanOrEqual(27);
+    for (const e of estrategicos) {
+      expect(e.evitar?.length ?? 0, `${e.id}: evitar`).toBeGreaterThan(30);
+      expect(e.siFalla?.length ?? 0, `${e.id}: siFalla`).toBeGreaterThan(30);
+    }
+  });
+
+  it("cada complemento de decisión corresponde a un tema que existe", () => {
+    for (const id of Object.keys(DECISIONES_GUIA)) expect(entradaGuia(id), id).toBeDefined();
+  });
+
+  it("las alturas de la defensa enlazan con sus fichas defensivas y con el tipo de marca", () => {
+    const e = entradaGuia("dm-alturas")!;
+    expect(e.conceptos).toEqual(expect.arrayContaining(["defensa-presion-alta", "defensa-presion-media", "defensa-bloque-bajo", "individual-zonal-mixta"]));
+    expect(e.cuando).toMatch(/no hay una altura correcta/);
+  });
+
+  it("reglamento: sin afirmaciones imprecisas sobre el indirecto, la sexta falta o el reloj", () => {
+    const todo = GUIA_TACTICA.map(textoGuia).join(" ");
+    expect(todo).not.toMatch(/el primer toque tiene que ser un pase/);
+    expect(todo).not.toMatch(/echar el balon fuera no consume reloj/);
+    expect(textoGuia(entradaGuia("lec-ritmo-marcador")!)).toMatch(/ligas aficionadas/);
+    expect(textoGuia(entradaGuia("abp-sin-barrera")!)).toMatch(/debe intentar marcar/);
+    expect(textoGuia(entradaGuia("sis-40")!)).not.toMatch(/rombo bajo/);
+  });
+
+  it("«permuta» se aclara en ataque y en defensa", () => {
+    expect(textoGuia(entradaGuia("at-rotaciones")!)).toMatch(/en defensa, «?permuta»? es otra cosa/);
+    expect(textoGuia(entradaGuia("dm-coberturas-ayudas")!)).toMatch(/en ataque, «?permuta»? es el intercambio/);
+  });
+
+  it("las preguntas de «cómo defiendo…» encuentran temas de defensa", () => {
+    expect(entradasRelevantes("¿Cómo defiendo un bloqueo?").map((e) => e.id)).toContain("dm-cambio-marca");
+    expect(entradasRelevantes("¿Cómo defiendo al pívot?")[0].id).toBe("dm-pivot");
+    expect(entradasRelevantes("¿Defiendo en bloque bajo o presiono arriba?").map((e) => e.id)).toContain("dm-alturas");
   });
 });

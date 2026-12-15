@@ -24,8 +24,12 @@ export interface RespuestaFlujo {
   truncado?: boolean;
   /** Tiempos medidos (lote 116). */
   metricas?: MetricasCliente;
-  /** La persona la detuvo: el texto es parcial. */
-  detenida?: boolean;
+  /**
+   * Respuesta a medias: la detuvo la persona, se agotó el plazo o falló la conexión después de empezar. El texto se
+   * conserva sin citas (sus enlaces solo se comprueban al terminar) y `motivo` explica qué pasó.
+   */
+  incompleta?: "detenida" | "tiempo" | "error";
+  motivo?: string;
 }
 
 export interface MetricasCliente {
@@ -39,6 +43,9 @@ export interface MetricasCliente {
 export type ResultadoConsulta = RespuestaFlujo | { estado: "error"; mensaje: string; cancelada?: boolean };
 
 export const RUTA_FLUJO = "/api/entrenador/flujo";
+
+/** Las marcas de cita («[2]») solo tienen sentido con sus enlaces, que llegan al terminar la respuesta. */
+export const sinCitas = (t: string) => t.replace(/\s?\[\d+\]/g, "");
 const RUTA_CLASICA = "/api/entrenador";
 
 export async function consultarConFlujo(
@@ -50,10 +57,19 @@ export async function consultarConFlujo(
   const t0 = ahora();
   let primer: number | null = null;
   let acumulado = "";
-  const detenida = (): ResultadoConsulta =>
-    acumulado
-      ? { estado: "ok", modo: "generativo", texto: acumulado, enlaces: [], relacionados: [], detenida: true, metricas: { msPrimerTexto: primer, msTotal: ahora() - t0, streaming: true } }
-      : { estado: "error", mensaje: "Has detenido la respuesta.", cancelada: true };
+  let quien: { modelo?: string; simulado?: boolean } = {};
+  const parcial = (incompleta: "detenida" | "error", motivo?: string): RespuestaFlujo => ({
+    estado: "ok",
+    modo: "generativo",
+    texto: sinCitas(acumulado),
+    enlaces: [],
+    relacionados: [],
+    ...quien,
+    incompleta,
+    motivo,
+    metricas: { msPrimerTexto: primer, msTotal: ahora() - t0, streaming: true },
+  });
+  const detenida = (): ResultadoConsulta => (acumulado ? parcial("detenida") : { estado: "error", mensaje: "Has detenido la respuesta.", cancelada: true });
   try {
     const r = await f(RUTA_FLUJO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo), signal: o.senal });
     if (r.status === 404 || r.status === 405) return await clasica(f, cuerpo, o.senal, t0, ahora);
@@ -85,7 +101,9 @@ export async function consultarConFlujo(
         } catch {
           continue;
         }
-        if (ev.t === "texto") {
+        if (ev.t === "inicio") {
+          quien = { modelo: ev.modelo, simulado: ev.simulado };
+        } else if (ev.t === "texto") {
           if (primer === null) primer = ahora() - t0;
           acumulado += ev.d;
           o.alTexto?.(acumulado);
@@ -95,14 +113,20 @@ export async function consultarConFlujo(
         } else {
           await lector.cancel().catch(() => undefined);
           if (ev.codigo === "cancelada") return detenida();
+          // Fallo del servicio después de empezar (plazo, corte, saturación): se conserva lo recibido, avisando.
+          if (acumulado && ev.codigo === "no-disponible") return parcial("error", ev.mensaje);
           return { estado: "error", mensaje: ev.mensaje };
         }
       }
     }
+    if (acumulado) return parcial("error", "La respuesta se cortó antes de terminar.");
     return { estado: "error", mensaje: "La respuesta se cortó antes de terminar." };
   } catch {
     if (o.senal.aborted) return detenida();
-    return { estado: "error", mensaje: navigator.onLine ? "Gemini no ha respondido a tiempo." : "Te has quedado sin conexión." };
+    const sinRed = typeof navigator !== "undefined" && !navigator.onLine;
+    if (acumulado) return parcial("error", sinRed ? "Te has quedado sin conexión." : "Se ha perdido la conexión con Gemini.");
+    // Sin texto recibido, el mismo aviso que la ruta clásica.
+    return { estado: "error", mensaje: sinRed ? "Te has quedado sin conexión." : "Gemini no ha respondido a tiempo." };
   }
 }
 

@@ -49,9 +49,10 @@ interface RespuestaServicioOk {
   modelo?: string;
   simulado?: boolean;
   truncado?: boolean;
-  /** Lote 116: tiempos medidos y si la persona la detuvo (texto parcial). */
+  /** Lote 116: tiempos medidos y, si quedó a medias, por qué (texto parcial). */
   metricas?: MetricasCliente;
-  detenida?: boolean;
+  incompleta?: "detenida" | "tiempo" | "error";
+  motivo?: string;
 }
 
 interface Turno {
@@ -95,14 +96,24 @@ export function VistaEntrenadorIA() {
   /** Lote 116: pregunta en curso y texto que va llegando de Gemini; control para detenerla. */
   const [enCurso, setEnCurso] = useState<{ pregunta: string; texto: string } | null>(null);
   const control = useRef<AbortController | null>(null);
+  /** Lote 117: cada «Nueva conversación» cambia el número; una respuesta de la anterior ya no se añade. */
+  const conversacion = useRef(0);
+  const montado = useRef(true);
+  const [anuncio, setAnuncio] = useState("");
   /** Compartir posición y nivel con el servicio generativo: solo en esta visita y solo si se marca. */
   const [compartir, setCompartir] = useState(false);
   const eleccion = useEleccionEntrenador();
   const campo = useRef<HTMLTextAreaElement>(null);
   const id = useId();
 
-  // Al salir de la pantalla, la petición en curso se cancela (no se sigue gastando cuota).
-  useEffect(() => () => control.current?.abort(), []);
+  // Al salir de la pantalla, la petición en curso se cancela (no se sigue gastando cuota) y no se toca el estado.
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+      control.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -156,23 +167,39 @@ export function VistaEntrenadorIA() {
     // Lote 116: respuesta progresiva (`/api/entrenador/flujo`), con cancelación y plazo; si no hay ruta nueva, la clásica.
     const c = new AbortController();
     control.current = c;
+    const esta = conversacion.current;
+    const vigente = () => montado.current && esta === conversacion.current;
     let porTiempo = false;
     const plazo = setTimeout(() => ((porTiempo = true), c.abort()), ESPERA_MS);
     setEnCurso({ pregunta: limpia, texto: "" });
+    setAnuncio("Esperando a Gemini…");
     try {
       const j = await consultarConFlujo(
         { turnos: historialParaServicio(hilo, limpia), perfil },
-        { senal: c.signal, alTexto: (acumulado) => setEnCurso({ pregunta: limpia, texto: acumulado }) },
+        { senal: c.signal, alTexto: (acumulado) => vigente() && setEnCurso({ pregunta: limpia, texto: acumulado }) },
       );
-      if (j.estado === "ok") anadir({ pregunta: limpia, servicio: porTiempo && j.detenida ? { ...j, truncado: true, detenida: false } : j });
-      else if (!j.cancelada || porTiempo)
+      if (!vigente()) return;
+      if (j.estado === "ok") {
+        anadir({ pregunta: limpia, servicio: porTiempo && j.incompleta === "detenida" ? { ...j, incompleta: "tiempo" } : j });
+        setAnuncio(j.incompleta ? "La respuesta de Gemini se ha quedado a medias." : "Respuesta de Gemini lista.");
+      } else if (!j.cancelada || porTiempo) {
         anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: porTiempo ? "Gemini no ha respondido a tiempo." : j.mensaje });
+        setAnuncio("Gemini no ha podido responder: te responde el Entrenador Futsal Vision.");
+      } else setAnuncio("Has detenido la respuesta.");
     } finally {
       clearTimeout(plazo);
-      control.current = null;
-      setEnCurso(null);
-      setEsperando(false);
+      if (control.current === c) control.current = null;
+      if (montado.current) {
+        setEnCurso(null);
+        setEsperando(false);
+      }
     }
+  };
+  const nuevaConversacion = () => {
+    conversacion.current++;
+    control.current?.abort();
+    setTurnos([]);
+    setAnuncio("");
   };
   const enviar = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -275,10 +302,15 @@ export function VistaEntrenadorIA() {
           className="control w-full"
         />
         {esperando && !enCurso ? (
-          <p role="status" className="font-semibold">
+          <p className="font-semibold" aria-hidden="true">
             El entrenador está escribiendo…
           </p>
         ) : null}
+        {/* Lote 117: una sola región de estado, siempre presente, para que los lectores de pantalla oigan cada cambio
+            (esperando, lista, a medias) sin leer el texto trozo a trozo mientras llega. */}
+        <p role="status" className="sr-only" data-anuncio>
+          {esperando && !enCurso ? "El entrenador está escribiendo…" : anuncio}
+        </p>
         <div className="flex flex-wrap gap-3">
           <Boton type="submit" variante="accion" disabled={!texto.trim() || esperando}>
             Preguntar
@@ -289,7 +321,7 @@ export function VistaEntrenadorIA() {
             </Boton>
           ) : null}
           {turnos.length ? (
-            <Boton variante="secundario" onClick={() => setTurnos([])}>
+            <Boton variante="secundario" onClick={nuevaConversacion}>
               Nueva conversación
             </Boton>
           ) : null}
@@ -454,11 +486,17 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
     <div className={`mt-3 max-w-prose rounded-(--radius-panel) border-2 p-4 ${r.modo === "reglas" ? "border-alerta" : "border-borde"} bg-linea`} aria-live={ultima ? "polite" : undefined} data-respuesta={r.modo === "generativo" ? "generativo" : "seguridad"}>
       <p className="sr-only">Respuesta del entrenador:</p>
       <p className="text-sm font-semibold text-grada-suave">
-        {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : `${nombreGenerativo(r.modelo)} · ${r.modelo}`}
+        {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : r.modelo ? `${nombreGenerativo(r.modelo)} · ${r.modelo}` : "Gemini"}
       </p>
       <p className="mt-2 whitespace-pre-line">{r.texto}</p>
       {r.truncado ? <p className="mt-2 text-sm text-grada-suave">La respuesta se ha cortado por su longitud: pregunta por la parte que te falte.</p> : null}
-      {r.detenida ? <p className="mt-2 text-sm text-grada-suave">Has detenido la respuesta: el texto está incompleto y sin enlaces comprobados.</p> : null}
+      {r.incompleta ? (
+        <p className="mt-2 text-sm font-semibold" data-incompleta={r.incompleta}>
+          {r.incompleta === "detenida"
+            ? "Has detenido la respuesta: el texto está incompleto y sin enlaces."
+            : `${r.incompleta === "tiempo" ? "Gemini tardó demasiado." : (r.motivo ?? "Algo falló.")} La respuesta se ha quedado a medias: vuelve a preguntar por lo que falta.`}
+        </p>
+      ) : null}
       {r.enlaces.length ? (
         <div className="mt-3">
           <p className="text-sm font-semibold text-grada-suave">En la app</p>
@@ -494,7 +532,7 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
           {r.simulado ? "Texto simulado para probar el servicio: no lo ha escrito un modelo." : "Redactado por un modelo de lenguaje: puede equivocarse."} Los enlaces son de la app y están comprobados.
         </p>
       ) : null}
-      {r.metricas ? <TiemposRespuesta m={r.metricas} /> : null}
+      {r.metricas ? <TiemposRespuesta m={r.metricas} simulado={r.modo === "generativo" && r.simulado === true} /> : null}
     </div>
   );
 }
@@ -595,7 +633,7 @@ function RespuestaEnCurso({ pregunta, texto }: { pregunta: string; texto: string
         {pregunta}
       </p>
       <div className="mt-3 max-w-prose rounded-(--radius-panel) border-2 border-borde bg-linea p-4">
-        <p role="status" className="text-sm font-semibold text-grada-suave">{texto ? "Gemini está escribiendo…" : "Esperando a Gemini…"}</p>
+        <p className="text-sm font-semibold text-grada-suave">{texto ? "Gemini está escribiendo…" : "Esperando a Gemini…"}</p>
         {texto ? <p className="mt-2 whitespace-pre-line">{texto}</p> : null}
       </div>
     </div>
@@ -603,7 +641,7 @@ function RespuestaEnCurso({ pregunta, texto }: { pregunta: string; texto: string
 }
 
 /** Lote 116: tiempos reales de esta respuesta (medidos en tu navegador) y, si los hay, los tokens que contó el servicio. */
-function TiemposRespuesta({ m }: { m: MetricasCliente }) {
+function TiemposRespuesta({ m, simulado }: { m: MetricasCliente; simulado: boolean }) {
   const s = m.servidor;
   const partes = [
     m.msPrimerTexto !== null ? `primer texto en ${segundos(m.msPrimerTexto)}` : null,
@@ -614,7 +652,7 @@ function TiemposRespuesta({ m }: { m: MetricasCliente }) {
   ].filter(Boolean);
   return (
     <p className="mt-2 text-sm text-grada-suave" data-tiempos>
-      {m.streaming ? "" : "Sin respuesta progresiva: "}
+      {simulado ? "Tiempos del modo de pruebas (no son de Gemini): " : m.streaming ? "" : "Sin respuesta progresiva: "}
       {partes.join(" · ")}.
     </p>
   );

@@ -9,14 +9,16 @@ import { IconoMenos, IconoSumar } from "./Iconos";
 type Variante = "primario" | "accion" | "secundario" | "peligro" | "discreto";
 
 const BASE_BOTON =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-control) px-4 py-2 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-control) px-4 py-2 text-base font-semibold disabled:cursor-not-allowed";
 
 const VARIANTES: Record<Variante, string> = {
-  primario: "bg-pista text-blanco hover:bg-pista-oscura",
-  accion: "bg-accion text-sobre-accion hover:bg-accion-hover",
-  secundario: "border-[1.5px] border-borde-control bg-linea text-grada hover:bg-pista-clara",
-  peligro: "border-[1.5px] border-alerta bg-linea text-alerta hover:bg-alerta-clara",
-  discreto: "text-enlace underline underline-offset-4 hover:bg-pista-clara",
+  primario: "bg-pista text-blanco hover:bg-pista-oscura disabled:opacity-50",
+  // Desactivado, la acción principal se ve como un contorno con texto legible (antes, verde al 50 % sin texto visible).
+  accion:
+    "bg-accion text-sobre-accion hover:bg-accion-hover disabled:border-[1.5px] disabled:border-borde-control disabled:bg-transparent disabled:text-grada-suave disabled:hover:bg-transparent",
+  secundario: "border-[1.5px] border-borde-control bg-linea text-grada hover:bg-pista-clara disabled:opacity-50",
+  peligro: "border-[1.5px] border-alerta bg-linea text-alerta hover:bg-alerta-clara disabled:opacity-50",
+  discreto: "text-enlace underline underline-offset-4 hover:bg-pista-clara disabled:opacity-50",
 };
 
 export function clasesBoton(variante: Variante = "primario", extra = "") {

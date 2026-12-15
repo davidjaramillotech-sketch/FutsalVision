@@ -202,6 +202,18 @@ function FichaGuia({ e, abierta, onAlternar, onIr }: { e: EntradaGuia; abierta: 
             <span className="font-semibold text-grada">Cuándo: </span>
             {e.cuando}
           </p>
+          {e.evitar ? (
+            <p>
+              <span className="font-semibold text-grada">Cuándo no conviene: </span>
+              {e.evitar}
+            </p>
+          ) : null}
+          {e.siFalla ? (
+            <p>
+              <span className="font-semibold text-grada">Si no sale: </span>
+              {e.siFalla}
+            </p>
+          ) : null}
           <p>
             <span className="font-semibold text-grada">Ejemplo: </span>
             {e.ejemplo}
