@@ -27,7 +27,11 @@ const tiempo = (s: number) => {
   return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 };
 
-export function ReproductorLocal({ video: v }: { video: RecursoVideo }) {
+/**
+ * `propio` (lote 121): vídeo que la persona añadió; ya está en el dispositivo, así que no se ofrece guardarlo ni quitarlo
+ * (se elimina desde su tarjeta, con confirmación).
+ */
+export function ReproductorLocal({ video: v, propio = false }: { video: RecursoVideo; propio?: boolean }) {
   const archivo = v.archivo!;
   const ref = useRef<HTMLVideoElement>(null);
   const caja = useRef<HTMLDivElement>(null);
@@ -293,6 +297,7 @@ export function ReproductorLocal({ video: v }: { video: RecursoVideo }) {
           </label>
         </div>
       </div>
+      {propio ? null : (
       <div className="flex flex-wrap items-center gap-3" data-guardado={guardado === true ? "si" : guardado === false ? "no" : "comprobando"}>
         <p className="text-sm font-semibold">{estado}</p>
         {guardado === true ? (
@@ -305,6 +310,7 @@ export function ReproductorLocal({ video: v }: { video: RecursoVideo }) {
           </Boton>
         ) : null}
       </div>
+      )}
       <p role="status" className="text-sm">
         {aviso}
       </p>

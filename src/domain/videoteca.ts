@@ -32,6 +32,9 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   // Lote 120: vídeos alojados por la app (se ven sin conexión si se guardan).
   "local-porteros-estiradas-y-recolocarse": { bloque: "portero", nivel: "intermedio" },
   "local-porteros-paradas-con-la-pierna": { bloque: "portero", nivel: "intermedio" },
+  "local-futsal-pivot-funciones-3-1": { bloque: "ataque", nivel: "intermedio" },
+  "local-futsal-pivot-en-el-juego": { bloque: "ataque", nivel: "iniciacion" },
+  "local-futsal-conduccion-y-defensores-que-se-tiran": { bloque: "defensa", nivel: "iniciacion" },
   // Técnica individual
   "yt-8X5j57YHPSw": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-I2AZq3zbs5U": { bloque: "tecnica", nivel: "intermedio" },

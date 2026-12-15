@@ -53,7 +53,7 @@ describe("vídeos del lote 110", () => {
     for (const id of ["ougbplWKXYM", "GFS-DzHk_nQ", "Ot6EsGs1Wj8"]) expect(VIDEOS.find((v) => v.idPlataforma === id)!.queVer, id).toMatch(/no (es|de) .*futsal|No es específico de futsal|no de futsal/i);
   });
 
-  it("la videoteca los muestra: 142 recursos en total (8 más del lote 113 y 2 locales del lote 120)", () => {
-    expect(videosIntegrados().length).toBe(142);
+  it("la videoteca los muestra: 145 recursos en total (8 más del lote 113, 2 locales del lote 120 y 3 del 121)", () => {
+    expect(videosIntegrados().length).toBe(145);
   });
 });

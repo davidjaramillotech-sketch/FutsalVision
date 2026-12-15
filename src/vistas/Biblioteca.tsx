@@ -8,6 +8,7 @@ import { ReproductorDemo } from "@/components/ReproductorDemo";
 import { ReproductorEscena } from "@/components/ReproductorEscena";
 import { ReproductorVideo } from "@/components/ReproductorVideo";
 import { MarcasEjercicio, VolverASesion } from "@/components/MarcasEjercicio";
+import { MisVideos } from "@/components/MisVideos";
 import { VideosExternos } from "@/components/VideoExterno";
 import { guiaDeVideo } from "@/domain/guia-video";
 import { videosDeEjercicio } from "@/domain/videos";
@@ -570,6 +571,8 @@ export function VistaEjercicio({ id }: { id: string }) {
         ) : (
           <ReproductorVideo src={e.multimedia.video} titulo={e.titulo} alternativa={escena ? "cancha" : demos.length ? "demostracion" : null} />
         )}
+        {/* Lote 121: vídeos propios de la persona para este ejercicio (solo en este dispositivo). */}
+        <MisVideos destino={{ tipo: "ejercicio", id: e.id }} tituloDestino={e.titulo} />
       </Seccion>
 
       <Seccion titulo="Riesgos y precauciones">

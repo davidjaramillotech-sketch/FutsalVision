@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Seccion } from "@/components/ui";
+import { MisVideos } from "@/components/MisVideos";
 import { VideosExternos } from "@/components/VideoExterno";
 import type { Leccion } from "@/domain/lecciones";
 import { videosDeLeccion } from "@/domain/videoteca";
@@ -11,13 +12,14 @@ import { videosDeLeccion } from "@/domain/videoteca";
  * (`videosDeLeccion`), así que son los mismos que la persona encontrará al practicar. Sin vídeos no se muestra la
  * sección: la lección sigue completa con su explicación, su pregunta y sus ejercicios.
  */
-export function VideosDeLeccion({ leccion }: { leccion: Pick<Leccion, "titulo" | "escenaId" | "ejercicios"> }) {
+export function VideosDeLeccion({ leccion }: { leccion: Pick<Leccion, "id" | "titulo" | "escenaId" | "ejercicios"> }) {
   const videos = videosDeLeccion(leccion, 3);
-  if (!videos.length) return null;
+  // Lote 121: la sección aparece también sin vídeos de la app, para poder añadir uno propio.
   return (
     <Seccion titulo="Míralo en vídeo">
       <div data-videos-leccion>
-        <VideosExternos videos={videos} tituloEjercicio={leccion.titulo} donde="lección" />
+        {videos.length ? <VideosExternos videos={videos} tituloEjercicio={leccion.titulo} donde="lección" /> : null}
+        <MisVideos destino={{ tipo: "leccion", id: leccion.id }} tituloDestino={leccion.titulo} />
         <p className="mt-3 text-sm">
           <Link href="/biblioteca/videos" className="font-semibold text-enlace underline underline-offset-4">
             Más vídeos en la videoteca

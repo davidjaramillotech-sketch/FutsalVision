@@ -47,7 +47,7 @@ export interface ArchivoVideo {
   ruta: string;
   bytes: number;
   sha256: string;
-  tipo: "video/mp4";
+  tipo: "video/mp4" | "video/webm";
   ancho: number;
   alto: number;
   /** Imagen fija (primer fotograma útil) para no descargar el vídeo hasta que se pide. */

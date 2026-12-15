@@ -93,3 +93,53 @@ export const VIDEOS_LOCALES: RecursoVideo[] = [
     sha256: "695643ace9c5712ffe57533151da621415d8a6f0185b581a20225512e08b3c2f",
   }),
 ];
+
+/**
+ * Lote 121: recortes de «Código Futsal» (Venezolana de Televisión, 14-11-2026), en Wikimedia Commons con la plantilla
+ * PD-VenezuelaGov (Ley Orgánica del Trabajo de Venezuela, art. 325: la producción del sector público es de dominio
+ * público, con reconocimiento del autor). Solo imágenes de la Liga FUTVE producidas por VTV; sin el audio original.
+ * Examinados fotograma a fotograma.
+ */
+const COMMONS_VTV = "https://commons.wikimedia.org/wiki/File:14.11.2026_C%C3%B3digo_Futsal_-_Actualidad_de_la_Liga_FUTVE_Futsal_y_repaso_de_las_mejores_jugadas.webm";
+const vtv = (
+  nombre: string,
+  datos: Pick<RecursoVideo, "titulo" | "ejercicios" | "duracionSegundos" | "queVer"> & { bytes: number; sha256: string },
+): RecursoVideo => ({
+  ...local(nombre, { ...datos, correspondencia: "tema" }),
+  tituloOriginal: "Código Futsal | Actualidad de la Liga FUTVE Futsal y repaso de las mejores jugadas",
+  autor: "Venezolana de Televisión",
+  canal: "Venezolana de Televisión (Wikimedia Commons)",
+  urlCanal: "https://commons.wikimedia.org/wiki/Category:Venezolana_de_Televisi%C3%B3n",
+  url: `${COMMONS_VTV}#${nombre}`,
+  licencia: "Dominio público",
+  licenciaUrl: "https://commons.wikimedia.org/wiki/Template:PD-VenezuelaGov",
+  evidenciaPermiso: "Wikimedia Commons lo publica con la plantilla PD-VenezuelaGov (obra del sector público venezolano, art. 325 de la Ley Orgánica del Trabajo); comprobado el 2026-12-15.",
+  atribucion: "Venezolana de Televisión, «Código Futsal» (14-11-2026), Wikimedia Commons, Dominio público.",
+});
+
+VIDEOS_LOCALES.push(
+  vtv("futsal-pivot-funciones-3-1", {
+    titulo: "El pívot en el 3-1: fijar la defensa, generar ocasiones y apoyar",
+    ejercicios: ["rot-31-pivot-llegada", "jue-pivot-apoyo"],
+    duracionSegundos: 9,
+    queVer: "La pizarra del 3-1 con el pívot como referencia arriba y sus tres funciones: fijar la defensa, generar opciones de gol y dar apoyo a los compañeros.",
+    bytes: 456527,
+    sha256: "e4e72a66b6798fb2f52e8b7fdb054a63815c56fc168122eb03cee394cac092b7",
+  }),
+  vtv("futsal-pivot-en-el-juego", {
+    titulo: "El pívot en la Liga FUTVE: proteger el balón y generar espacios",
+    ejercicios: ["piv-espaldas-descarga"],
+    duracionSegundos: 26,
+    queVer: "Pívots en partidos reales; el texto en pantalla resume su papel: proteger el balón, generar espacios y convertir oportunidades en goles. Es una presentación del puesto, no una demostración paso a paso.",
+    bytes: 3357889,
+    sha256: "2df54dfcdae21cc7ff209267f8b7075fe73702cd88703369fd35a3f666581f46",
+  }),
+  vtv("futsal-conduccion-y-defensores-que-se-tiran", {
+    titulo: "Conducir hacia la portería ante defensores que se tiran al suelo",
+    ejercicios: ["def-temporizar-banda", "def-1v1-porteria", "fin-tiro-conduccion"],
+    duracionSegundos: 18,
+    queVer: "Un atacante conduce desde el centro; dos defensores se lanzan al suelo, fallan y el atacante llega ante el portero y marca. Fíjate en el error: defender de pie y temporizar habría frenado la jugada.",
+    bytes: 1292378,
+    sha256: "8e832c27218f7e9c418262acc1df3a8e36fedb6f89662099730880991b0b83fc",
+  }),
+);
