@@ -1752,6 +1752,119 @@ VIDEOS.push(
   ].map(lote113),
 );
 
+// Lote 121: vídeos externos nuevos, comprobados el 15-12-2026 (oEmbed, página y fotogramas del storyboard de YouTube).
+const lote121 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: "2026-12-15" });
+const RENAN = canal("Coach Renan - Futsal Kingdom Coaching Platform", "https://www.youtube.com/@CoachRenanfutsalkingdom");
+const FUTSAL_ACADEMY = canal("Futsal Academy", "https://www.youtube.com/@FutsalAcademy");
+const FUTBOL_EMOTION = canal("Fútbol Emotion", "https://www.youtube.com/@futbolemotion");
+const PLT4M = canal("PLT4M", "https://www.youtube.com/@PLT4M");
+const RAFA_PORTEROS = canal("Entrenamiento Porteros Rafa Fernandez", "https://www.youtube.com/@entrenamientoporterosrafa");
+
+VIDEOS.push(
+  ...[
+    youtube("GuDv31ql0oo", {
+      tituloOriginal: "3 Agility Ladder Drills",
+      ...FUTSAL_ACADEMY,
+      titulo: "Tres ejercicios de pies rápidos en la escalera",
+      ejercicios: ["fis-coordinacion-escalera"],
+      idioma: "en",
+      duracionSegundos: 72,
+      correspondencia: "tema",
+      queVer: "Un jugador de futsal en pista cubierta hace tres variantes de apoyos rápidos en la escalera, de cerca y a ritmo real.",
+    }),
+    youtube("iqpHgeGxo40", {
+      tituloOriginal: "Futsal Entrenamiento: Tarea 3c3/4c4 para entrenar conceptos defensivos y circulación rápida de balón",
+      ...CASA,
+      titulo: "3 contra 3 o 4 contra 4 con cuatro porterías y un portero por equipo",
+      ejercicios: ["jue-3v3-porteros"],
+      idioma: "es",
+      duracionSegundos: 148,
+      correspondencia: "tema",
+      queVer: "Pizarra animada: pista de 28 × 20 m partida en dos mitades; mover rápido el balón para cambiar de mitad y defender juntos el lado del balón.",
+    }),
+    youtube("cXU7vs_jepY", {
+      tituloOriginal: "FUTSAL/ GIROS DEFENSIVOS - CERRAR EL MEDIO",
+      ...CABEZAS,
+      titulo: "Giros defensivos: cerrar el pase por el medio",
+      ejercicios: ["def-interceptar-sombra"],
+      idioma: "es",
+      duracionSegundos: 202,
+      correspondencia: "tema",
+      queVer: "Pizarra animada: los defensores giran y se colocan para que el pase interior no exista y el rival tenga que jugar por fuera.",
+    }),
+    youtube("8NMpYB6YeX0", {
+      tituloOriginal: "Fútbol-Sala: TAREA 2c2 + 2 comodines para entrenar el concepto de juego en proximidad del defensor",
+      ...CASA,
+      titulo: "2 contra 2 con dos comodines: la pared cerca del defensor",
+      ejercicios: ["tac-pared"],
+      idioma: "es",
+      duracionSegundos: 51,
+      correspondencia: "tema",
+      queVer: "Pizarra animada en 20 × 20 m: el comodín solo devuelve al que le pasó, así que la jugada es pasar y moverse para recibir la pared.",
+    }),
+    youtube("q5QVVnrVuXI", {
+      tituloOriginal: "Ejercicio de Ataque en Superioridad en Fútbol Sala",
+      ...CASA,
+      titulo: "Finalizar en superioridad ocupando el segundo palo",
+      ejercicios: ["jue-4v3-superioridad"],
+      idioma: "es",
+      duracionSegundos: 216,
+      correspondencia: "tema",
+      queVer: "Pizarra animada con dos tareas: atacar con ventaja numérica, con pocos pases, y llegar siempre al segundo palo y a la zona del rechace.",
+    }),
+    youtube("bxBuV0EOh5w", {
+      tituloOriginal: "FUTSAL  Ejercicio ATAQUE/DEFENSA Fútbol SALA",
+      ...CABEZAS,
+      titulo: "3 contra 3 y 2 contra 2 en ataques continuos",
+      ejercicios: ["jue-3v3-cambio-al-fallo"],
+      idioma: "es",
+      duracionSegundos: 197,
+      correspondencia: "tema",
+      queVer: "Pizarra animada: al acabar un ataque entra enseguida el siguiente grupo, sin pausas, como en el 3 contra 3 con cambio.",
+    }),
+    youtube("muYmJuqr4j0", {
+      tituloOriginal: "Futsal Training. 4V4 Possession Game with Defensive Transitions and Numerical Advantage.",
+      ...RENAN,
+      titulo: "Posesión 4 contra 4 con apoyos y transición defensiva",
+      ejercicios: ["tec-posesion-dos-toques"],
+      idioma: "en",
+      duracionSegundos: 190,
+      correspondencia: "tema",
+      queVer: "El entrenador lo explica y luego lo muestra en una pizarra animada: 4 contra 4 con porteros y apoyos en las bandas; al perder, defender de inmediato.",
+    }),
+    youtube("WRzv31ikZOs", {
+      tituloOriginal: "Ejercicio entrenamiento específico porteros fútbol sala.",
+      ...RAFA_PORTEROS,
+      titulo: "Portero: doble cruz y salida con el pie",
+      ejercicios: ["por-cruz"],
+      idioma: "es",
+      duracionSegundos: 74,
+      correspondencia: "tema",
+      queVer: "En pista de futsal: el portero sale y hace la cruz dos veces, bajando la rodilla según la pierna con la que va a golpear el que tira; luego vuelve, controla y pasa.",
+    }),
+    youtube("GtTN6xrcTSo", {
+      tituloOriginal: "Video de entrenamiento de porteros de fútbol. Juego con el pie II.",
+      ...FUTBOL_EMOTION,
+      titulo: "Portero: controlar una cesión con un rival encima y sacarla a zona segura",
+      ejercicios: ["por-pies-presion"],
+      idioma: "es",
+      duracionSegundos: 137,
+      correspondencia: "tema",
+      queVer: "No es de futsal: es fútbol 11, en hierba. Sirve la idea: recibir con el rival llegando y jugar al lado libre sin dudar.",
+    }),
+    youtube("ltrY1K8YbEA", {
+      tituloOriginal: "T Drill: Sprint",
+      ...PLT4M,
+      titulo: "Desplazamientos en T: el recorrido con conos",
+      ejercicios: ["agi-t"],
+      idioma: "en",
+      duracionSegundos: 98,
+      correspondencia: "tema",
+      queVer: "No es específico de futsal: preparación física en hierba. Muestra la colocación de los cuatro conos y el recorrido con frenadas y cambios de dirección.",
+    }),
+  ].map(lote121),
+);
+
 // Lote 120: los vídeos alojados por la app (licencia libre), en el mismo manifiesto: una sola videoteca.
 VIDEOS.push(...VIDEOS_LOCALES);
 

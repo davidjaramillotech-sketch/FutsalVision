@@ -124,7 +124,7 @@ test.describe("sin service worker", () => {
 
   await page.goto("/biblioteca/videos");
   await page.getByText("En la app, también sin conexión", { exact: true }).click();
-  await expect(page.locator("[data-reproductor-local]")).toHaveCount(5);
-  await expect(page.locator("main")).toContainText("5 vídeos");
+  await expect(page.locator("[data-reproductor-local]")).toHaveCount(7);
+  await expect(page.locator("main")).toContainText("7 vídeos");
 });
 });

@@ -60,7 +60,7 @@ test("sin conexión la videoteca se puede leer, avisa y no ofrece reproducir", a
   await context.setOffline(false);
 });
 
-test("la lección muestra los vídeos de su jugada y sus ejercicios, y la que no tiene no muestra la sección", async ({ page, context }) => {
+test("la lección muestra los vídeos de su jugada y sus ejercicios, y la que no tiene solo ofrece añadir uno propio", async ({ page, context }) => {
   const externas: string[] = [];
   await context.route(EXTERNAS, (r) => {
     externas.push(r.request().url());
@@ -80,7 +80,9 @@ test("la lección muestra los vídeos de su jugada y sus ejercicios, y la que no
 
   await page.goto("/lecciones/gestionar-el-final");
   await expect(page.getByRole("heading", { name: "Compruébalo" })).toBeVisible();
-  await expect(page.locator("[data-videos-leccion]")).toHaveCount(0);
+  // Lote 121: sin vídeos de la app la sección queda solo para añadir uno propio.
+  await expect(page.locator("[data-videos-leccion] [data-video]")).toHaveCount(0);
+  await expect(page.locator("[data-videos-leccion] [data-importar-video]")).toBeVisible();
 });
 
 test("lote 109: las tarjetas de TikTok y The FA dicen su plataforma, solo enlazan y abren la publicación en otra pestaña", async ({ page, context }, info) => {

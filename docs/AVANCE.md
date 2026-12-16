@@ -1587,3 +1587,12 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
   - E2E nueva `reproductor-local`, 3/3 en móvil y escritorio, con reproducción real, salto, pantalla completa, guardado y reproducción sin red.
   - Regresiones en verde (videoteca, lecciones, offline, entrenador, guía, responsive, cancha, formación).
   - Build correcto.
+
+## Lote 121 — Ampliación de la videoteca (2026-12-15)
+
+- **Vídeos locales:** 5 recortes de «Código Futsal» (VTV, dominio público, Wikimedia Commons). Se ven sin conexión si se guardan.
+- **Vídeos externos:** 10 de YouTube, verificados (se pueden insertar, duración, autor y fotogramas). Dos de ellos no son de futsal y la ficha lo dice.
+- **Vídeos propios:** importación en fichas y lecciones, guardada solo en el dispositivo, con confirmación de derechos, comprobación de espacio y duplicados, reproducción sin conexión y borrado con confirmación.
+- **Total:** 157 recursos. 17 ejercicios ganan vídeo; 8 de ellos no tenían ninguno.
+- **Pruebas:** unitarias 3381; build correcto; E2E de importación, reproductor, videoteca, vídeos, lecciones, offline y responsive en verde.
+- **Detalle:** `docs/LOTE-121-AMPLIACION-VIDEOTECA.md`.

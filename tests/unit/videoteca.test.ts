@@ -84,8 +84,9 @@ describe("videoteca (lote 107)", () => {
 
   // Lote 110: el manifiesto entero (87 anteriores y 45 nuevos) se volvió a comprobar el 2026-12-13; lote 113: los 140, el 2026-12-14.
   it("lote 109/110: todo el manifiesto se volvió a comprobar el mismo día y el portero-jugador llega a su lección", () => {
-    // Externos, comprobados el 2026-12-14; los locales del lote 120, el 2026-12-15.
-    expect(VIDEOS.filter((v) => v.verificado !== (v.modalidad === "local" ? "2026-12-15" : "2026-12-14")).map((v) => v.id)).toEqual([]);
+    // Externos, comprobados el 2026-12-14; los locales (lotes 120 y 121) y los externos nuevos del lote 121, el 2026-12-15.
+    const lote121 = new Set(["GuDv31ql0oo", "iqpHgeGxo40", "cXU7vs_jepY", "8NMpYB6YeX0", "q5QVVnrVuXI", "bxBuV0EOh5w", "muYmJuqr4j0", "WRzv31ikZOs", "GtTN6xrcTSo", "ltrY1K8YbEA"].map((id) => `yt-${id}`));
+    expect(VIDEOS.filter((v) => v.verificado !== (v.modalidad === "local" || lote121.has(v.id) ? "2026-12-15" : "2026-12-14")).map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();
   });

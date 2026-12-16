@@ -9,8 +9,8 @@ import { videosDeLeccion } from "@/domain/videoteca";
 
 /**
  * Lote 107: los vídeos de otros autores que tratan lo mismo que la lección. Salen de su jugada y de sus ejercicios
- * (`videosDeLeccion`), así que son los mismos que la persona encontrará al practicar. Sin vídeos no se muestra la
- * sección: la lección sigue completa con su explicación, su pregunta y sus ejercicios.
+ * (`videosDeLeccion`), así que son los mismos que la persona encontrará al practicar. Lote 121: sin vídeos de la app
+ * la sección se queda solo con «Añadir un vídeo tuyo» (y los que se hayan añadido); la lección sigue completa.
  */
 export function VideosDeLeccion({ leccion }: { leccion: Pick<Leccion, "id" | "titulo" | "escenaId" | "ejercicios"> }) {
   const videos = videosDeLeccion(leccion, 3);

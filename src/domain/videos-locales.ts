@@ -95,26 +95,41 @@ export const VIDEOS_LOCALES: RecursoVideo[] = [
 ];
 
 /**
- * Lote 121: recortes de «Código Futsal» (Venezolana de Televisión, 14-11-2026), en Wikimedia Commons con la plantilla
+ * Lote 121: recortes de «Código Futsal» (Venezolana de Televisión, programas del 07-11 y del 14-11-2026), en Wikimedia Commons con la plantilla
  * PD-VenezuelaGov (Ley Orgánica del Trabajo de Venezuela, art. 325: la producción del sector público es de dominio
  * público, con reconocimiento del autor). Solo imágenes de la Liga FUTVE producidas por VTV; sin el audio original.
  * Examinados fotograma a fotograma.
  */
-const COMMONS_VTV = "https://commons.wikimedia.org/wiki/File:14.11.2026_C%C3%B3digo_Futsal_-_Actualidad_de_la_Liga_FUTVE_Futsal_y_repaso_de_las_mejores_jugadas.webm";
+interface ProgramaVtv {
+  pagina: string;
+  titulo: string;
+  fecha: string;
+}
+const VTV_14_11: ProgramaVtv = {
+  pagina: "https://commons.wikimedia.org/wiki/File:14.11.2026_C%C3%B3digo_Futsal_-_Actualidad_de_la_Liga_FUTVE_Futsal_y_repaso_de_las_mejores_jugadas.webm",
+  titulo: "Código Futsal | Actualidad de la Liga FUTVE Futsal y repaso de las mejores jugadas",
+  fecha: "14-11-2026",
+};
+const VTV_07_11: ProgramaVtv = {
+  pagina: "https://commons.wikimedia.org/wiki/File:07.11.2026_C%C3%B3digo_Futsal_-_Actualidad_y_protagonistas_de_la_Liga_FUTVE_Futsal.webm",
+  titulo: "Código Futsal | Actualidad y protagonistas de la Liga FUTVE Futsal",
+  fecha: "07-11-2026",
+};
 const vtv = (
   nombre: string,
   datos: Pick<RecursoVideo, "titulo" | "ejercicios" | "duracionSegundos" | "queVer"> & { bytes: number; sha256: string },
+  programa: ProgramaVtv = VTV_14_11,
 ): RecursoVideo => ({
   ...local(nombre, { ...datos, correspondencia: "tema" }),
-  tituloOriginal: "Código Futsal | Actualidad de la Liga FUTVE Futsal y repaso de las mejores jugadas",
+  tituloOriginal: programa.titulo,
   autor: "Venezolana de Televisión",
   canal: "Venezolana de Televisión (Wikimedia Commons)",
   urlCanal: "https://commons.wikimedia.org/wiki/Category:Venezolana_de_Televisi%C3%B3n",
-  url: `${COMMONS_VTV}#${nombre}`,
+  url: `${programa.pagina}#${nombre}`,
   licencia: "Dominio público",
   licenciaUrl: "https://commons.wikimedia.org/wiki/Template:PD-VenezuelaGov",
   evidenciaPermiso: "Wikimedia Commons lo publica con la plantilla PD-VenezuelaGov (obra del sector público venezolano, art. 325 de la Ley Orgánica del Trabajo); comprobado el 2026-12-15.",
-  atribucion: "Venezolana de Televisión, «Código Futsal» (14-11-2026), Wikimedia Commons, Dominio público.",
+  atribucion: `Venezolana de Televisión, «Código Futsal» (${programa.fecha}), Wikimedia Commons, Dominio público.`,
 });
 
 VIDEOS_LOCALES.push(
@@ -142,4 +157,28 @@ VIDEOS_LOCALES.push(
     bytes: 1292378,
     sha256: "8e832c27218f7e9c418262acc1df3a8e36fedb6f89662099730880991b0b83fc",
   }),
+  vtv(
+    "futsal-portero-salida-1v1",
+    {
+      titulo: "Portero de fútbol sala: salir al uno contra uno y cerrar abajo el primer palo",
+      ejercicios: ["por-salida-1v1", "por-balon-suelto-llegar-antes"],
+      duracionSegundos: 13,
+      queVer: "El atacante gana la espalda de su defensor y se planta en diagonal; el portero sale, se lanza abajo cerrando el primer palo y desvía. La repetición del final lo muestra de frente.",
+      bytes: 1260396,
+      sha256: "97a38afc02cca9eafc936aa89dd83ba33475af3f86938d0346ddf12c3676902e",
+    },
+    VTV_07_11,
+  ),
+  vtv(
+    "futsal-sistema-1-1-2-1-cierre",
+    {
+      titulo: "Sistema 1-1-2-1 (el 3-1 contando al portero): el cierre o líbero",
+      ejercicios: ["rot-31-pivot-llegada"],
+      duracionSegundos: 5,
+      queVer: "La lámina del sistema: portero, cierre (líbero) por detrás, dos alas y el pívot, con las líneas de apoyo, desmarque y amplitud. Es una imagen fija: páusala para leerla.",
+      bytes: 228590,
+      sha256: "675163ab1628cee03b9aa216064ee5e034da424062ca2ea160ad4b37995eece1",
+    },
+    VTV_07_11,
+  ),
 );
