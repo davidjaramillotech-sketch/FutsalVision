@@ -123,3 +123,124 @@ No existe la categoría «derechos desconocidos»: un recurso así no entra en l
 | Sin storyboard: no se pudo revisar | `yuRzPu5fx70` |
 
 **Total:** 187 vídeos en la videoteca.
+
+## Parte 5: segunda ronda, 12 vídeos externos más
+
+**Búsquedas:**
+- presión alta y basculación;
+- contraataque y 3 contra 2;
+- faltas con barrera;
+- saque del portero con la mano;
+- técnica de tiro;
+- defensa del segundo palo.
+
+**Verificación:** 25 candidatas nuevas, todas con oEmbed 200 y que se pueden insertar, revisadas en su storyboard.
+
+**Incorporados, 12:**
+
+| Vídeo | Tema | Ejercicio o ficha |
+|---|---|---|
+| `yEHH3VwGtwA` | Presión alta, entrenamiento real | `def-presion-salida` |
+| `BYpeRngHevM` | Salir de la presión, con pizarra | `jue-salida-presion` |
+| `-9ggTfHSUzc` | 3 contra 2 y 2 contra 1 por tríos | `jue-transicion-oleadas` |
+| `9KE6a_r1bLU` | Dos tareas de 3 contra 2 | `jue-3v2-finalizar` |
+| `RaKeFtR94gY` | Tiro sin, con parcial y con oposición | `tiro-espacio-reducido` |
+| `JoG6lDYAM14` | Córner: bloqueo y pasillo | `jue-corner-pantalla` |
+| `MG6CpTML72I` | Tapar el medio o la banda | `def-temporizar-banda` |
+| `ngKbXpKZ3VU` | Saque con la mano (fútbol 11; lo dice la ficha) | `por-saque-mano` |
+| `F81MIbx3mvY` | Saque con la mano en futsal | `por-saque-mano` |
+| `t_nBgbrbyAA` | Saque e intervención | `por-saque-segun-distancia` |
+| `a4mvaQJsBx8` | Análisis de una falta ensayada | Ficha de la guía «Faltas con barrera» |
+| `FaLrF30WB_M` | Colocar la barrera | Ficha de la guía «Faltas con barrera» |
+
+`a4mvaQJsBx8` se presenta como ejemplo táctico.
+
+**Descartados, 13:**
+
+| Motivo | Vídeos |
+|---|---|
+| Fútbol 11 | `W-z_mXsx_bc` |
+| Baloncesto | `UTq74TWNOlg`, `ukIX562cc5E` |
+| Filmación de una pantalla de televisión | `SM1PTl_XTZw` |
+| Recopilación de retransmisiones ajenas | `VQfuWhTkkoc` |
+| Charla a cámara | `HGAc44a31WY` |
+| Repiten otro ya incorporado | `-RNlEn9UbUg`, `facqwYxGXdE`, `ZRZ3rTbx-M0` |
+| Descripción insuficiente para relacionarlo | `WRKxHzZ2Nzc` |
+| Menos de 15 segundos | `BDn54E-jZ7I`, `PhsQmqAKRYc`, `HoMcyJIpqKo` |
+
+## Resumen del lote 122
+
+| | Antes del lote | Ahora |
+|---|---|---|
+| Vídeos en la videoteca | 157 | **199** |
+| Locales (se ven sin conexión si se guardan) | 7 | **4** (3 retirados por derechos) |
+| Reproductor oficial integrado | 121 | **166** |
+| Solo enlace (FIFA Training Centre, The FA, TikTok) | 29 | 29 |
+| Ejercicios con vídeo | 158 de 186 | **161 de 186** |
+| Lecciones con vídeo | 39 de 40 | 39 de 40 |
+
+- **Lección sin vídeo:** «Gestionar el final», que es de reglamento y no lleva vídeo a propósito. Igualmente se le puede añadir un vídeo propio.
+- **Vídeos nuevos:** 45 externos (42 de otros autores y 3 fragmentos de VTV), ningún local.
+- **Tipo de demostración:**
+  - 7 son ejemplos tácticos de partido;
+  - ninguno está marcado como demostración exacta, porque nadie ha visto los vídeos enteros comparándolos con la ficha.
+
+### Importación de vídeos propios
+
+Hecha en el lote 121 y probada en este. Las pruebas cubren:
+- MP4 y WebM;
+- el límite de 200 MB;
+- el espacio disponible;
+- los duplicados, con confirmación;
+- la confirmación de derechos;
+- la persistencia tras recargar;
+- la reproducción sin conexión;
+- el volumen, con un vídeo con sonido;
+- el borrado con confirmación;
+- la accesibilidad con axe.
+
+Privacidad: el archivo se queda en la caché del dispositivo. No se sube a ningún sitio ni va en las copias de seguridad.
+
+### Pruebas del lote 122
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias | 3384 pasan + 1 pendiente (101 archivos) |
+| `tsc` | Limpio |
+| ESLint, en los archivos tocados | Limpio |
+| Build | Correcto |
+
+**E2E**, con el proyecto indicado y 1 worker:
+
+| Archivo | Proyecto | Resultado |
+|---|---|---|
+| `videoteca` | móvil y escritorio | 7 + 7 pasan |
+| `videos` | móvil y escritorio | 4 + 4 pasan |
+| `guia-tactica` | móvil y escritorio | 5 + 5 pasan, con la prueba nueva de la ficha de 10 metros |
+| `lecciones` | móvil y escritorio | 5 + 5 pasan |
+| `videos-propios` | móvil y escritorio | 2 + 2 pasan |
+| `reproductor-local` | móvil y escritorio | 3 + 3 pasan |
+| `offline` | móvil | 13 pasan |
+| `offline-aprendizaje` | móvil | 3 pasan |
+| `responsive` | móvil | 7 pasan |
+
+**Revisión visual** con capturas: tarjeta de una ficha en móvil, videoteca filtrada en móvil y ficha de ejercicio en escritorio.
+
+Registros en `registros-validacion/l122-*`.
+
+### Pendiente y punto de continuación
+
+- **Miniaturas:** las tarjetas de YouTube no muestran miniatura hasta que se pulsa «Ver el vídeo». Es deliberado, desde el lote 91: abrir una ficha no avisa a YouTube. Mostrarlas exigiría pedir imágenes a YouTube en cada visita o guardarlas en la app, y las miniaturas también tienen derechos de autor.
+- **Filtro por tipo de demostración:** la videoteca aún no lo tiene; el tipo se ve en cada tarjeta.
+- **Instagram:** sin verificar; su oEmbed exige una clave de Meta.
+- **Más búsquedas por hacer:**
+  - técnica individual (control orientado, conducción, protección, regate);
+  - ala derecha e izquierda;
+  - defensa del pívot, del 4-0 y del 2-2;
+  - saque de centro;
+  - análisis de selecciones nacionales;
+  - preparación física específica.
+- **Cómo seguir:**
+  - las candidatas se verifican con `verif.py` (oEmbed y página) y se revisan con `sb.py` (storyboard), dos scripts del scratchpad de la sesión que habría que recrear;
+  - se añaden a la lista `lote122` de `videos.ts`, a la clasificación de `videoteca.ts` y al conjunto `LOTE_122` de `videoteca.test.ts`;
+  - después se regeneran los informes con `REGENERAR_INFORME=1`.

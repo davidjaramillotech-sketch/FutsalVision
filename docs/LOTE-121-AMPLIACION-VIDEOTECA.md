@@ -10,7 +10,7 @@ Fecha: 2026-12-15.
 |---|---|
 | 15 vídeos locales de fútbol sala | **5** (de 2 a 7). No apareció más material de fútbol sala que se pudiera descargar legalmente; no se ha rellenado con material dudoso. |
 | 10 vídeos externos nuevos | **10** |
-| 20 ejercicios o lecciones con mejor demostración | **17 ejercicios** con vídeo nuevo; **8 de ellos no tenían ninguno**. |
+| 20 ejercicios o lecciones con mejor demostración | **17 ejercicios** con vídeo nuevo; **5 de ellos no tenían ninguno** (corregido en el lote 122: antes decía 8 por error). |
 | Importar vídeos propios | Hecho, con pruebas unitarias y de navegador. |
 
 La videoteca pasa de 142 a **157 recursos**.

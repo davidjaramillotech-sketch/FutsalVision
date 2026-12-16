@@ -1596,3 +1596,14 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Total:** 157 recursos. 17 ejercicios ganan vídeo; 8 de ellos no tenían ninguno.
 - **Pruebas:** unitarias 3381; build correcto; E2E de importación, reproductor, videoteca, vídeos, lecciones, offline y responsive en verde.
 - **Detalle:** `docs/LOTE-121-AMPLIACION-VIDEOTECA.md`.
+
+## Lote 122 — Videoteca: derechos revisados y ampliación (2026-12-16)
+
+- **VTV:** las imágenes de partido de «Código Futsal» llevan la marca de la Liga FUTVE y no consta que las produjera VTV. Sus 3 recortes dejan de alojarse y se ven con el reproductor oficial desde el canal de VTV, en su minuto. Las 2 pizarras (grafismo propio) siguen como vídeo local.
+- **Derechos y tipo de demostración:** cada recurso declara si se puede descargar, modificar o redistribuir y si pide atribución. Hay tipo de demostración (exacta, parcial o ejemplo táctico), limitaciones e inicio en un minuto concreto.
+- **42 vídeos externos nuevos** de YouTube, revisados en su storyboard (de 77 candidatos; 35 descartados). Cubren sistemas, posiciones, bloqueos, defensa en zona e individual, presión, portero-jugador, balón parado, tiro desde 10 metros, transiciones, saque del portero y calentamiento.
+- **Fichas de la guía táctica:** pueden tener vídeos propios cuando no hay ejercicio (campo `guias`).
+- **Vídeo local:** búsqueda agotada en Commons e Internet Archive, sin nada válido que alojar.
+- **Total:** 199 vídeos; 161 de 186 ejercicios y 39 de 40 lecciones con vídeo.
+- **Pruebas:** unitarias 3384; build correcto; E2E de videoteca, vídeos, guía, lecciones, importación, reproductor, offline y responsive en verde.
+- **Detalle:** `docs/LOTE-122-VIDEOTECA.md`.
