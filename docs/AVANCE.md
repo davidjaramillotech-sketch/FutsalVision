@@ -1617,3 +1617,14 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Prueba real:** se guarda un vídeo, se importa otro, se cierra el navegador, se reabre sin red y ambos se reproducen, se pausan, avanzan y retroceden. Pasa en móvil y escritorio.
 - **Vídeos que se pueden ver sin conexión:** 4 de la app y los propios. El resto, 195, necesita Internet porque su plataforma no permite descargarlos.
 - **Detalle:** `docs/LOTE-123-VIDEOTECA-SIN-CONEXION.md`.
+
+## Lote 124 — Auditoría de reproducción y vídeos bloqueados (2026-12-16)
+
+- **Comprobación real:** los 166 vídeos de YouTube se han cargado uno a uno en el reproductor insertado de la app (`scripts/video/comprobar-insercion.mjs`). **13 estaban bloqueados:** los 12 del «11+» de FIFA y uno por la música.
+- **Los bloqueados** pasan a enlace con su motivo y van al final.
+- **17 alternativas** que sí se reproducen y se han revisado: la demostración completa del «11+» de The Jackson Clinics, empezando en cada ejercicio; fisioterapeutas; fintas y calentamiento de fútbol sala. Ningún ejercicio afectado queda sin alternativa.
+- **Descargas:** cancelar y reintentar, comprobación «Guardado y comprobado» y aviso bajo cada reproductor de YouTube por si falla.
+- **Prueba real sin conexión** con 4 vídeos guardados y uno propio con audio, cerrando y reabriendo Chromium sin red: pasa.
+- **Vídeo descargable nuevo:** ninguno. Pexels, Pixabay y Vimeo bloquean el acceso automático; Commons, Internet Archive y DVIDS no tienen nada válido.
+- **Total:** 216 vídeos: 170 se reproducen en la app, 42 son enlaces y 4 se ven sin conexión.
+- **Detalle:** `docs/LOTE-124-AUDITORIA-VIDEOTECA.md`.

@@ -78,6 +78,24 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-t_nBgbrbyAA": { bloque: "portero", nivel: "iniciacion" },
   "yt-a4mvaQJsBx8": { bloque: "ataque", nivel: "intermedio" },
   "yt-FaLrF30WB_M": { bloque: "defensa", nivel: "intermedio" },
+  // Lote 124: alternativas a los vídeos bloqueados.
+  "yt-eMpu5GQbF58-30": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-135": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-150": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-225": { bloque: "fisico", nivel: "intermedio" },
+  "yt-eMpu5GQbF58-275": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-285": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-330": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-eMpu5GQbF58-340": { bloque: "fisico", nivel: "intermedio" },
+  "yt-eMpu5GQbF58-350": { bloque: "fisico", nivel: "intermedio" },
+  "yt-Yb6yPPLXMM8": { bloque: "fisico", nivel: "intermedio" },
+  "yt--4LVK1crLSw": { bloque: "fisico", nivel: "intermedio" },
+  "yt-AzZLYpEc93E": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-glnA5hh4EXs": { bloque: "fisico", nivel: "intermedio" },
+  "yt-YiBqolSvDQg": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-FX-PGQSDNP8": { bloque: "fisico", nivel: "iniciacion" },
+  "yt-Ae82sBA6JGo": { bloque: "tecnica", nivel: "iniciacion" },
+  "yt-Syvr7sWm3rU": { bloque: "tecnica", nivel: "iniciacion" },
   // Lote 121: externos nuevos.
   "yt-GuDv31ql0oo": { bloque: "fisico", nivel: "iniciacion" },
   "yt-iqpHgeGxo40": { bloque: "defensa", nivel: "intermedio" },
@@ -257,7 +275,9 @@ export function videosDeLeccion(l: Pick<Leccion, "escenaId" | "ejercicios">, max
   const deEjercicios = l.ejercicios.flatMap((id) => integrados.filter((v) => v.ejercicios.includes(id)));
   const candidatos = sinRepetir([...deJugada, ...deEjercicios]);
   // Lote 120: primero los que se ven en la app también sin conexión (locales); después, en su orden de siempre.
-  return [...candidatos.filter((v) => v.modalidad === "local"), ...candidatos.filter((v) => v.modalidad !== "local")].slice(0, max);
+  // Lote 124: los bloqueados por su titular, al final (solo se abren en YouTube).
+  const rango = (v: RecursoVideo) => (v.modalidad === "local" ? 0 : v.bloqueoInsercion ? 2 : 1);
+  return [...candidatos].sort((a, b) => rango(a) - rango(b)).slice(0, max);
 }
 
 /** Lecciones que estudian lo mismo que el vídeo: comparten un ejercicio o su jugada. */

@@ -173,6 +173,16 @@ export function TarjetaVideo({
           />
         </div>
       ) : null}
+      {visible ? (
+        <p className="mt-2 text-sm text-grada-suave" data-si-falla>
+          Si el reproductor muestra un error (por ejemplo, que su titular lo bloquea), ábrelo en YouTube con el enlace de abajo.
+        </p>
+      ) : null}
+      {v.bloqueoInsercion ? (
+        <p className="mt-2 max-w-prose text-sm" data-bloqueo-insercion>
+          <span className="font-semibold">No se puede ver aquí:</span> {v.bloqueoInsercion}
+        </p>
+      ) : null}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {visible ? (
           <Boton variante="secundario" onClick={onCerrar}>

@@ -24,9 +24,10 @@ describe("vídeos del lote 110", () => {
     for (const [i, v] of nuevos.entries()) {
       expect(v, IDS_110[i]).toBeDefined();
       expect(VIDEOS.filter((x) => x.idPlataforma === IDS_110[i]).length, IDS_110[i]).toBe(1);
-      expect(v!.modalidad).toBe("insercion");
+      // Lote 124: salvo los que su titular bloquea en el reproductor insertado (enlace, comprobado el 2026-12-16).
+      expect(v!.modalidad).toBe(v!.bloqueoInsercion ? "enlace" : "insercion");
       expect(v!.estado).toBe("integrado");
-      expect(v!.verificado).toBe("2026-12-14");
+      expect(v!.verificado).toBe(v!.bloqueoInsercion ? "2026-12-16" : "2026-12-14");
       expect(v!.duracionSegundos, v!.id).toBeGreaterThan(0);
       expect(v!.correspondencia, v!.id).toBe("tema");
       expect(v!.queVer.length, v!.id).toBeGreaterThan(30);
@@ -53,7 +54,7 @@ describe("vídeos del lote 110", () => {
     for (const id of ["ougbplWKXYM", "GFS-DzHk_nQ", "Ot6EsGs1Wj8"]) expect(VIDEOS.find((v) => v.idPlataforma === id)!.queVer, id).toMatch(/no (es|de) .*futsal|No es específico de futsal|no de futsal/i);
   });
 
-  it("la videoteca los muestra: 199 recursos en total (8 más del lote 113, 2 locales del lote 120, 5 locales y 10 externos del 121; en el 122, 3 locales de partido pasan a inserción)", () => {
-    expect(videosIntegrados().length).toBe(199);
+  it("la videoteca los muestra: 216 recursos en total (8 más del lote 113, 2 locales del lote 120, 5 locales y 10 externos del 121; en el 122, 3 locales de partido pasan a inserción)", () => {
+    expect(videosIntegrados().length).toBe(216);
   });
 });

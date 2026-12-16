@@ -4,6 +4,8 @@ Fecha: 2026-12-16. El requisito principal es que los vídeos se reproduzcan dent
 
 **No hubo push ni despliegue.** No se tocaron Mente y Flow, `AGENTS.md`, `.agents/`, la IA propia ni el selector de entrenadores.
 
+> **Corrección (lote 124).** De los vídeos contados aquí como «reproductor oficial integrado», **13 no se reproducían dentro de la app**: los 12 del programa «11+» del canal de FIFA (su titular bloquea la reproducción en otras aplicaciones) y uno de fintas bloqueado por la música (LatinAutor - UMPG). La comprobación con oEmbed no lo detectaba. Desde el lote 124 se comprueba cargando cada vídeo en el reproductor insertado; cifras vigentes en `docs/LOTE-124-AUDITORIA-VIDEOTECA.md`.
+
 ## Cifras
 
 | Tipo | Vídeos | Sin Internet |

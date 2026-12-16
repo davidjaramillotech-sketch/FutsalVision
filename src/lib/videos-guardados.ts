@@ -20,7 +20,7 @@ export interface ArchivoVerificable {
   tipo: string;
 }
 
-export type ErrorGuardado = "espacio" | "interrumpida" | "corrupto" | "no-disponible" | "sin-soporte";
+export type ErrorGuardado = "espacio" | "interrumpida" | "corrupto" | "no-disponible" | "sin-soporte" | "cancelada";
 
 export const MENSAJE_ERROR_GUARDADO: Record<ErrorGuardado, string> = {
   espacio: "No hay espacio suficiente en el dispositivo para guardarlo.",
@@ -28,6 +28,7 @@ export const MENSAJE_ERROR_GUARDADO: Record<ErrorGuardado, string> = {
   corrupto: "El archivo descargado no coincide con el original. No se ha guardado.",
   "no-disponible": "El vídeo no está disponible ahora mismo.",
   "sin-soporte": "Este navegador no permite guardar vídeos para verlos sin conexión.",
+  cancelada: "Descarga cancelada. No se ha guardado nada.",
 };
 
 export class FalloGuardado extends Error {
@@ -67,7 +68,7 @@ export async function guardarVideo(a: ArchivoVerificable, progreso?: (f: number)
   try {
     respuesta = await fetch(a.ruta, { cache: "no-store", signal: senal });
   } catch {
-    throw new FalloGuardado("interrumpida");
+    throw new FalloGuardado(senal?.aborted ? "cancelada" : "interrumpida");
   }
   if (!respuesta.ok || !respuesta.body) throw new FalloGuardado("no-disponible");
   const partes: Uint8Array[] = [];
@@ -82,8 +83,10 @@ export async function guardarVideo(a: ArchivoVerificable, progreso?: (f: number)
       progreso?.(Math.min(1, recibidos / a.bytes));
     }
   } catch {
-    throw new FalloGuardado("interrumpida");
+    // Lote 124: cancelar a mano no es un fallo de la red.
+    throw new FalloGuardado(senal?.aborted ? "cancelada" : "interrumpida");
   }
+  if (senal?.aborted) throw new FalloGuardado("cancelada");
   const datos = new Blob(partes as BlobPart[], { type: a.tipo });
   if (datos.size !== a.bytes) throw new FalloGuardado(datos.size < a.bytes ? "interrumpida" : "corrupto");
   if (hex(await crypto.subtle.digest("SHA-256", await datos.arrayBuffer())) !== a.sha256) throw new FalloGuardado("corrupto");

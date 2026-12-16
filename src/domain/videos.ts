@@ -130,6 +130,12 @@ export interface RecursoVideo {
    * hay un ejercicio que lo practique (por ejemplo, el lanzamiento desde 10 metros).
    */
   guias?: string[];
+  /**
+   * Lote 124: el titular bloquea la reproducción insertada (por ejemplo, «Este video tiene contenido de FIFA, quien
+   * bloqueó su reproducción en este sitio web o en esta aplicación»). Comprobado cargando el reproductor oficial dentro de
+   * la app (`scripts/video/comprobar-insercion.mjs`). El recurso pasa a ser un enlace: se abre en YouTube.
+   */
+  bloqueoInsercion?: string;
 }
 
 /**
@@ -2470,22 +2476,294 @@ VIDEOS.push(
   ].map(lote122),
 );
 
+// Lote 124: alternativas que SÍ se reproducen insertadas (comprobado con `scripts/video/comprobar-insercion.mjs`) para
+// los vídeos bloqueados por su titular: el «11+» de FIFA (demostración completa de The Jackson Clinics, empezando en cada
+// ejercicio, y ejercicios sueltos de fisioterapeutas) y las fintas (bloqueado por la música).
+const lote124 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: "2026-12-16" });
+VIDEOS.push(
+  ...[
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: abrir y cerrar la cadera en carrera (demostración de fisioterapeutas)",
+      ejercicios: ["fis-movilidad-cadera-tobillo"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 30,
+      correspondencia: "tema",
+      queVer: "Desde el segundo 30: trote hasta el cono, se eleva la rodilla y se abre la cadera hacia fuera; después, hacia dentro. Demostrado por dos deportistas con The Jackson Clinics (fisioterapia).",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: apoyar y cambiar de dirección sin que la rodilla se meta hacia dentro",
+      ejercicios: ["vel-frenada-controlada"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 135,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 2:15: carrera hasta el cono, apoyo y cambio de dirección; la indicación en pantalla es no dejar que la rodilla vaya hacia dentro.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: planchas frontal y lateral, con sus tres niveles",
+      ejercicios: ["fis-core-planchas"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 150,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 2:30: plancha frontal (fácil, levantando una pierna, y sosteniendo una pierna arriba) y después la plancha lateral en tres niveles. Espalda recta y cadera nivelada.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: isquiotibiales nórdicos con un compañero",
+      ejercicios: ["fis-prevencion-nordico"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 225,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 3:45: de rodillas, el compañero sujeta los tobillos y el deportista se inclina hacia delante despacio, con el cuerpo recto, hasta donde controle; luego se recoge con las manos.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: equilibrio a una pierna sujetando el balón",
+      ejercicios: ["fis-equilibrio-unipodal"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 275,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 4:35: apoyo en una pierna, con la cadera y la rodilla un poco flexionadas, sujetando el balón; 30 segundos por pierna.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: equilibrio a una pierna lanzando el balón a un compañero",
+      ejercicios: ["fis-equilibrio-devolver-pases"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 285,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 4:45: en una pierna, frente a un compañero a 2-3 metros, se lanzan el balón sin perder el equilibrio; la rodilla no se mete hacia dentro.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: saltos verticales con aterrizaje suave",
+      ejercicios: ["fis-prevencion-aterrizajes"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 330,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 5:30: salto vertical con los dos pies y aterrizaje suave flexionando cadera, rodillas y tobillos, con las rodillas alineadas.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: saltos laterales a una pierna",
+      ejercicios: ["fis-pliometria-laterales"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 340,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 5:40: salto de un metro hacia el lado, aterrizando en la otra pierna con cadera, rodilla y tobillo flexionados; se sostiene 1-2 segundos.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("eMpu5GQbF58", {
+      tituloOriginal: "FIFA 11+ Injury Prevention Program | The Jackson Clinics Physical Therapy",
+      autor: "The Jackson Clinics Physical Therapy",
+      canal: "The Jackson Clinics Physical Therapy",
+      urlCanal: "https://www.youtube.com/@thejacksonclinics",
+      titulo: "«11+»: saltos en cruz adelante, atrás y a los lados",
+      ejercicios: ["fis-potencia-saltos-horizontales"],
+      idioma: "en",
+      duracionSegundos: 371,
+      inicioSegundos: 350,
+      correspondencia: "tema",
+      queVer: "Desde el minuto 5:50: saltos con los dos pies hacia delante, atrás, a los lados y en diagonal sobre una cruz imaginaria, con rodillas, cadera y tobillos flexionados.",
+      limitaciones: "Es el programa «11+» completo: empieza en este ejercicio y sigue con los demás. En césped (fútbol 11), con indicaciones en inglés en pantalla.",
+    }),
+    youtube("Yb6yPPLXMM8", {
+      tituloOriginal: "How To Perform A Nordic Curl: Hamstring Strengthening with Mangiarelli Rehabilitation",
+      autor: "Mangiarelli Rehabilitation",
+      canal: "Mangiarelli Rehabilitation",
+      urlCanal: "https://www.youtube.com/@mangiarellirehabilitation",
+      titulo: "Isquiotibiales nórdicos: técnica explicada por un fisioterapeuta",
+      ejercicios: ["fis-prevencion-nordico"],
+      idioma: "en",
+      duracionSegundos: 59,
+      correspondencia: "tema",
+      queVer: "Un fisioterapeuta muestra el nórdico en una pista cubierta: posición de rodillas, bajada lenta con el cuerpo recto y cómo frenar con las manos.",
+      limitaciones: "No es específico de futsal: es un ejercicio de fuerza general.",
+    }),
+    youtube("-4LVK1crLSw", {
+      tituloOriginal: "The ULTIMATE Bulgarian Split Squat Tutorial",
+      autor: "Squat University",
+      canal: "Squat University",
+      urlCanal: "https://www.youtube.com/@SquatUniversity",
+      titulo: "Sentadilla búlgara: colocación, profundidad e inclinación del tronco",
+      ejercicios: ["fue-sentadilla-bulgara"],
+      idioma: "en",
+      duracionSegundos: 498,
+      correspondencia: "tema",
+      queVer: "Un fisioterapeuta (Squat University) explica la distancia entre pies, la altura del banco y la inclinación del tronco, con la vista de cerca de los pies y de las rodillas.",
+      limitaciones: "No es específico de futsal: es fuerza en gimnasio.",
+    }),
+    youtube("AzZLYpEc93E", {
+      tituloOriginal: "Jump Landing Technique",
+      autor: "BSR Physical Therapy",
+      canal: "BSR Physical Therapy",
+      urlCanal: "https://www.youtube.com/@bsrphysicaltherapy1392",
+      titulo: "Aterrizar bien de un salto: rodillas, cadera y tronco",
+      ejercicios: ["fis-prevencion-aterrizajes"],
+      idioma: "en",
+      duracionSegundos: 35,
+      correspondencia: "tema",
+      queVer: "Un fisioterapeuta muestra el aterrizaje correcto: rodillas flexionadas, cadera atrás, tronco algo adelantado y caída suave.",
+      limitaciones: "Corto (35 s) y sin balón.",
+    }),
+    youtube("glnA5hh4EXs", {
+      tituloOriginal: "Single Leg Jumping/Landing Drills",
+      autor: "RC Performance Training",
+      canal: "RC Performance Training",
+      urlCanal: "https://www.youtube.com/@rcperformancetraining",
+      titulo: "Tres ejercicios de salto y aterrizaje a una pierna",
+      ejercicios: ["fis-pliometria-laterales"],
+      idioma: "en",
+      duracionSegundos: 182,
+      correspondencia: "tema",
+      queVer: "Un preparador físico explica y muestra tres ejercicios de salto y aterrizaje a una pierna, en los tres planos de movimiento (empezando por arriba y abajo).",
+      limitaciones: "No es específico de futsal.",
+    }),
+    youtube("YiBqolSvDQg", {
+      tituloOriginal: "Deceleration Drills for Sports Performance and Injury Prevention",
+      autor: "jfreeperformance",
+      canal: "jfreeperformance",
+      urlCanal: "https://www.youtube.com/@jfreeperformance",
+      titulo: "Ejercicios de frenada para cambiar de dirección sin lesionarse",
+      ejercicios: ["vel-frenada-controlada"],
+      idioma: "en",
+      duracionSegundos: 151,
+      correspondencia: "tema",
+      queVer: "En césped: carreras con frenada en pocos pasos y cambio de dirección, para aprender a detenerse con control.",
+      limitaciones: "No es específico de futsal: es preparación física en hierba.",
+    }),
+    youtube("FX-PGQSDNP8", {
+      tituloOriginal: "Futbol Sala: prevención de lesiones musculares",
+      autor: "Egarsat Mutua",
+      canal: "Egarsat Mutua",
+      urlCanal: "https://www.youtube.com/@EgarsatMutua",
+      titulo: "Fútbol sala: calentamiento para prevenir lesiones musculares (FC Barcelona)",
+      ejercicios: ["fis-calentamiento-neuromuscular"],
+      idioma: "es",
+      duracionSegundos: 127,
+      correspondencia: "tema",
+      queVer: "En pista de fútbol sala, Álex Constantino (FC Barcelona) hace un calentamiento de prevención de lesiones musculares y ejercicios de recuperación.",
+    }),
+    youtube("Ae82sBA6JGo", {
+      tituloOriginal: "Aprende 5 Regates BÁSICOS pero EFECTIVOS para humillar a los rivales en Fútbol Sala",
+      autor: "Delantero09",
+      canal: "Delantero09",
+      urlCanal: "https://www.youtube.com/@Delantero09",
+      titulo: "Cinco fintas y regates de fútbol sala, paso a paso",
+      ejercicios: ["hab-fintas-cono"],
+      idioma: "es",
+      duracionSegundos: 703,
+      correspondencia: "tema",
+      queVer: "Dos jugadores en una pista exterior de fútbol sala: cada finta se explica por pasos (por ejemplo, el amago de tacón: tacón en diagonal al rival, agarrarse en el último instante y salir rápido a por el balón).",
+      limitaciones: "Pista exterior; el vídeo es largo (casi 12 min): cada finta va por separado.",
+    }),
+    youtube("Syvr7sWm3rU", {
+      tituloOriginal: "TÉCNICA FUTSAL - Cómo MEJORAR tus REGATES | Coordinación óculo pédica",
+      autor: "Futsal Training",
+      canal: "Futsal Training",
+      urlCanal: "https://www.youtube.com/@FutsalTraining",
+      titulo: "Regate con conos: ejercicios técnicos de futsal",
+      ejercicios: ["hab-fintas-cono"],
+      idioma: "es",
+      duracionSegundos: 200,
+      correspondencia: "tema",
+      queVer: "En pista cubierta de fútbol sala: un jugador encadena regates y cambios de ritmo entre conos, de lo básico a lo intermedio.",
+    }),
+  ].map(lote124),
+);
+
 // Lote 120: los vídeos alojados por la app (licencia libre), en el mismo manifiesto: una sola videoteca.
 VIDEOS.push(...VIDEOS_LOCALES);
+
+/**
+ * Lote 124: vídeos de YouTube cuyo reproductor insertado muestra un error (comprobado el 2026-12-16 con
+ * `scripts/video/comprobar-insercion.mjs`, que carga cada uno en el reproductor oficial desde la propia app). Conservan
+ * su id y sus relaciones, pero dejan de ofrecerse como reproducibles en la app: pasan a enlace y la tarjeta dice por qué.
+ * Cada ejercicio afectado tiene una alternativa que sí se reproduce (o lo dice el informe del lote 124).
+ */
+export const BLOQUEOS_INSERCION: Record<string, string> = {
+  "yt-ijlZzNkgUSA": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-MY-IC4ptlhU": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-mFpOPRUohgA": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-1FTBApO6WWI": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-gf-XEapqXPU": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-U4qn6CHzZ2Q": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-rfZ-i7erbaY": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-oN15EId6A3U": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-V76W_0EaKcg": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-rPugh9vf9Hg": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt--qLxW9S1CoM": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-q_4OC5tUCro": "Este vídeo tiene contenido de FIFA, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+  "yt-u5-HcEuaQIw": "Este vídeo tiene música de LatinAutor - UMPG, que bloquea su reproducción dentro de otras aplicaciones (comprobado el 2026-12-16).",
+};
+for (const [i, v] of VIDEOS.entries()) {
+  const motivo = BLOQUEOS_INSERCION[v.id];
+  if (!motivo) continue;
+  VIDEOS[i] = {
+    ...v,
+    modalidad: "enlace",
+    bloqueoInsercion: motivo,
+    verificado: "2026-12-16",
+    restricciones: [...v.restricciones.filter((r) => !/reproductor oficial/i.test(r)), "Su titular bloquea la reproducción dentro de otras aplicaciones: solo se ve en YouTube, con conexión."],
+  };
+}
 
 /**
  * Lote 123: si se puede ver sin Internet. Solo los vídeos alojados por la app (licencia que permite copiarlos) se pueden
  * descargar; los de YouTube y los enlaces necesitan conexión siempre (sus condiciones no permiten guardarlos).
  */
-export type DisponibilidadVideo = "sin-conexion" | "necesita-descarga" | "necesita-internet" | "solo-enlace";
+export type DisponibilidadVideo = "sin-conexion" | "necesita-descarga" | "necesita-internet" | "solo-enlace" | "no-insertable";
 export const TEXTO_DISPONIBILIDAD: Record<DisponibilidadVideo, string> = {
   "sin-conexion": "Disponible sin conexión: guardado en este dispositivo",
   "necesita-descarga": "Necesita descarga: guárdalo para verlo sin conexión",
   "necesita-internet": "Necesita Internet: descarga no permitida por su plataforma",
   "solo-enlace": "Necesita Internet: se abre en su plataforma (descarga no permitida)",
+  "no-insertable": "Reproducción no disponible en la app: su titular la bloquea. Se abre en YouTube",
 };
 export function disponibilidadDe(v: RecursoVideo, guardado: boolean): DisponibilidadVideo {
   if (v.modalidad === "local") return guardado ? "sin-conexion" : "necesita-descarga";
+  if (v.bloqueoInsercion) return "no-insertable";
   return v.modalidad === "insercion" ? "necesita-internet" : "solo-enlace";
 }
 
@@ -2501,7 +2779,8 @@ export function videosDeJugada(jugadaId: string): RecursoVideo[] {
 
 /** Vídeos que se muestran en la ficha de un ejercicio: solo los integrados. */
 export function videosDeEjercicio(ejercicioId: string): RecursoVideo[] {
-  return VIDEOS.filter((v) => v.estado === "integrado" && v.ejercicios.includes(ejercicioId));
+  // Lote 124: los que su titular bloquea en la app (solo enlace a YouTube) van después de los que sí se reproducen.
+  return VIDEOS.filter((v) => v.estado === "integrado" && v.ejercicios.includes(ejercicioId)).sort((a, b) => Number(Boolean(a.bloqueoInsercion)) - Number(Boolean(b.bloqueoInsercion)));
 }
 
 /** Dirección del reproductor insertado: dominio sin cookies de YouTube y sin vídeos de otros canales al terminar. */

@@ -15,15 +15,17 @@ test("la ficha muestra vídeos externos sin contactar con YouTube hasta que se p
   const bloque = page.locator("[data-videos-externos]");
   await expect(bloque).toBeVisible();
   await expect(bloque).toContainText("No son la demostración");
-  await expect(bloque.locator("[data-video]")).toHaveCount(2);
-  await expect(bloque.locator("[data-video]").first()).toContainText("FIFA · YouTube");
+  // Lote 124: los dos del «11+» de FIFA están bloqueados en la app; van al final y antes, sus dos alternativas.
+  await expect(bloque.locator("[data-video]")).toHaveCount(4);
+  await expect(bloque.locator("[data-video]").first()).toContainText("The Jackson Clinics Physical Therapy · YouTube");
+  await expect(bloque.locator('[data-disponibilidad="no-insertable"]')).toHaveCount(2);
   await expect(page.locator("iframe")).toHaveCount(0);
   expect(externas).toEqual([]);
 
   await bloque.getByRole("button", { name: "Ver el vídeo" }).first().click();
   const marco = page.locator("iframe");
   await expect(marco).toHaveCount(1);
-  await expect(marco).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?rel=0$/);
+  await expect(marco).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?rel=0(&start=\d+)?$/);
   await expect(marco).toHaveAttribute("title", /^Vídeo de YouTube: /);
   // Abrir el segundo cierra el primero.
   await bloque.locator("[data-video]").nth(1).getByRole("button", { name: "Ver el vídeo" }).click();

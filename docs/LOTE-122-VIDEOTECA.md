@@ -4,6 +4,8 @@ Fecha: 2026-12-16. Continúa el lote 121 (commits `45383fb` y `b79afe5`).
 
 **No hubo push ni despliegue.** No se tocaron la IA propia, el selector de entrenadores, Mente y Flow, `AGENTS.md` ni `.agents/`, y no hubo llamadas a Gemini.
 
+> **Corrección (lote 124).** De los vídeos contados aquí como «reproductor oficial integrado», **13 no se reproducían dentro de la app**: los 12 del programa «11+» del canal de FIFA (su titular bloquea la reproducción en otras aplicaciones) y uno de fintas bloqueado por la música (LatinAutor - UMPG). La comprobación con oEmbed no lo detectaba. Desde el lote 124 se comprueba cargando cada vídeo en el reproductor insertado; cifras vigentes en `docs/LOTE-124-AUDITORIA-VIDEOTECA.md`.
+
 ## Parte 1: revisión de los derechos de los vídeos de VTV
 
 ### Qué se comprobó

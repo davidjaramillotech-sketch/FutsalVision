@@ -4,6 +4,8 @@ Fecha: 2026-12-15.
 
 **No hubo push ni despliegue.** No se tocaron la IA propia, Mente y Flow, `AGENTS.md` ni `.agents/`.
 
+> **Corrección posterior (lotes 122 y 124).** De los 5 recortes de VTV de este lote, 3 (el pívot en la Liga FUTVE, el gol ante defensores que se tiran y la parada en el 1 contra 1) **ya no se alojan**. Sus imágenes llevan la marca de la Liga FUTVE y no consta que las produjera VTV, así que la plantilla PD-VenezuelaGov no basta para redistribuirlas. Ahora se ven con el reproductor oficial desde el canal de VTV. Solo siguen como vídeo local las 2 pizarras. Cifras vigentes: `docs/LOTE-124-AUDITORIA-VIDEOTECA.md`.
+
 ## Resultado frente a los objetivos
 
 | Objetivo | Conseguido |

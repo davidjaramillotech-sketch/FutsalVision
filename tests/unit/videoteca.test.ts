@@ -15,6 +15,8 @@ import {
 
 /** Lote 122: recursos nuevos de este lote, comprobados el 2026-12-16. */
 const LOTE_122 = new Set(["yt-AGKO9grz0-M-1227", "yt-AGKO9grz0-M-1411", "yt-2BVBmx7tX8Q-1249", "yt-Ave_8m6o8Is", "yt-Lfgt_NbUx6c", "yt-xNSVJQE4G1I", "yt-NIudxW9-7mY", "yt-Hto2SeeYG9E", "yt-jwNZrK_D83k", "yt-L06x0qKd-so", "yt-n42Yzw36xes", "yt-P-V8bUHR6MY", "yt-V-T8OCYhO0U", "yt-k3sM8e6g9TU", "yt-i6vwGPmdPoI", "yt-5w9gzmpdOeU", "yt-STds7mQWTLI", "yt-hbGc3O0mSo0", "yt-JEek2i6GFPI", "yt-7tAQ0ik2yr4", "yt-owoDz7NIjmw", "yt-9YbywW-ycOI", "yt-6Wx4xgovdqI", "yt-V6AOEKb0Abo", "yt-nl_DEVFYh-g", "yt-h0yDwPtKgIo", "yt-X28OoV4XF9A", "yt-NDUuh2i4eLw", "yt-A5BW9TYab3o", "yt-g5ahmHIueJI", "yt-xJ_wVS5L51E", "yt-p4wR_6cqw6g", "yt-rm_fbSfzNFI", "yt-yEHH3VwGtwA", "yt-BYpeRngHevM", "yt--9ggTfHSUzc", "yt-9KE6a_r1bLU", "yt-RaKeFtR94gY", "yt-JoG6lDYAM14", "yt-MG6CpTML72I", "yt-ngKbXpKZ3VU", "yt-F81MIbx3mvY", "yt-t_nBgbrbyAA", "yt-a4mvaQJsBx8", "yt-FaLrF30WB_M"]);
+/** Lote 124: alternativas a los vídeos bloqueados, comprobadas el 2026-12-16. */
+const LOTE_124 = new Set(["yt-eMpu5GQbF58-30", "yt-eMpu5GQbF58-135", "yt-eMpu5GQbF58-150", "yt-eMpu5GQbF58-225", "yt-eMpu5GQbF58-275", "yt-eMpu5GQbF58-285", "yt-eMpu5GQbF58-330", "yt-eMpu5GQbF58-340", "yt-eMpu5GQbF58-350", "yt-Yb6yPPLXMM8", "yt--4LVK1crLSw", "yt-AzZLYpEc93E", "yt-glnA5hh4EXs", "yt-YiBqolSvDQg", "yt-FX-PGQSDNP8", "yt-Ae82sBA6JGo", "yt-Syvr7sWm3rU"]);
 describe("videoteca (lote 107)", () => {
   it("todo vídeo integrado tiene bloque y nivel, y ninguna clasificación apunta a un vídeo que no existe", () => {
     for (const v of videosIntegrados()) expect(clasificacionDe(v), v.id).toBeDefined();
@@ -59,7 +61,8 @@ describe("videoteca (lote 107)", () => {
     expect(porteros.length).toBeGreaterThan(0);
     expect(porteros.every((v) => clasificacionDe(v)?.bloque === "portero")).toBe(true);
     // Lote 109: los enlaces son de FIFA, The FA y TikTok; ninguno de YouTube.
-    expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => ["fifa-training-centre", "the-fa", "tiktok"].includes(v.plataforma))).toBe(true);
+    // Lote 124: y los de YouTube cuyo titular bloquea la inserción.
+    expect(filtrarVideos(todos, { modalidad: "enlace" }).every((v) => ["fifa-training-centre", "the-fa", "tiktok"].includes(v.plataforma) || v.bloqueoInsercion)).toBe(true);
     // Lote 113: cuatro vídeos más en portugués (BR FUTSAL, Falcão y Filó).
     expect(filtrarVideos(todos, { idioma: "pt" }).map((v) => v.id).sort()).toEqual(["yt-3tnBwiZ41vg", "yt-C3ElUhNr0DU", "yt-SLfGgFWt1yY", "yt-W5vTzDNARx4", "yt-pyEp2yCQJg0"].sort());
     expect(filtrarVideos(todos, { idioma: "pt" }).every((v) => v.idioma === "pt")).toBe(true);
@@ -90,7 +93,8 @@ describe("videoteca (lote 107)", () => {
     // Externos, comprobados el 2026-12-14; los locales (lotes 120 y 121) y los externos nuevos del lote 121, el 2026-12-15.
     const lote121 = new Set(["GuDv31ql0oo", "iqpHgeGxo40", "cXU7vs_jepY", "8NMpYB6YeX0", "q5QVVnrVuXI", "bxBuV0EOh5w", "muYmJuqr4j0", "WRzv31ikZOs", "GtTN6xrcTSo", "ltrY1K8YbEA"].map((id) => `yt-${id}`));
     // Lote 122: los recursos nuevos, el 2026-12-16.
-    const fecha = (v: (typeof VIDEOS)[number]) => (LOTE_122.has(v.id) ? "2026-12-16" : v.modalidad === "local" || lote121.has(v.id) ? "2026-12-15" : "2026-12-14");
+    // Lote 124: las alternativas nuevas y los bloqueados (vueltos a comprobar en el reproductor insertado), el 2026-12-16.
+    const fecha = (v: (typeof VIDEOS)[number]) => (LOTE_122.has(v.id) || LOTE_124.has(v.id) || v.bloqueoInsercion ? "2026-12-16" : v.modalidad === "local" || lote121.has(v.id) ? "2026-12-15" : "2026-12-14");
     expect(VIDEOS.filter((v) => v.verificado !== fecha(v)).map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();

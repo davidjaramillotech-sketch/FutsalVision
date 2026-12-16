@@ -11,6 +11,8 @@ import { expect, test, type BrowserContext, type Locator, type Page } from "@pla
  * No hay rutas simuladas: todo lo sirve la app compilada o la caché del dispositivo.
  */
 const ID = "local-porteros-paradas-con-la-pierna";
+// Lote 124: se guardan los cuatro vídeos autorizados, no solo uno.
+const LOCALES = ["local-porteros-paradas-con-la-pierna", "local-porteros-estiradas-y-recolocarse", "local-futsal-pivot-funciones-3-1", "local-futsal-sistema-1-1-2-1-cierre"];
 const FIXTURE = "tests/fixtures/video-con-sonido.mp4";
 
 const tiempo = (t: Locator) => t.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime);
@@ -55,8 +57,11 @@ test("guardar un vídeo y añadir uno propio, cerrar el navegador, abrirlo sin I
     const t = page.locator(`[data-video="${ID}"]`);
     await t.scrollIntoViewIfNeeded();
     await expect(t.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "necesita-descarga");
-    await t.getByRole("button", { name: "Guardar para verlo sin conexión" }).click();
-    await expect(t.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "sin-conexion", { timeout: 30_000 });
+    for (const id of LOCALES) {
+      const x = page.locator(`[data-video="${id}"]`);
+      await x.getByRole("button", { name: "Guardar para verlo sin conexión" }).click();
+      await expect(x.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "sin-conexion", { timeout: 30_000 });
+    }
     // Los de YouTube nunca se ofrecen sin conexión.
     await page.getByText("Necesitan Internet", { exact: true }).click();
     await expect(page.locator("[data-disponibilidad]").first()).toHaveAttribute("data-disponibilidad", "necesita-internet");
@@ -84,15 +89,17 @@ test("guardar un vídeo y añadir uno propio, cerrar el navegador, abrirlo sin I
     const p2 = ctx.pages()[0] ?? (await ctx.newPage());
     p2.on("dialog", (d) => void d.accept());
     await p2.goto("/biblioteca/videos");
-    await expect(p2.locator("[data-videoteca-sin-red]")).toContainText("guardados en este dispositivo (1)");
-    await expect(p2.locator("[data-resumen-sin-red]")).toContainText("1 de 4 vídeos de la app guardados");
+    await expect(p2.locator("[data-videoteca-sin-red]")).toContainText("guardados en este dispositivo (4)");
+    await expect(p2.locator("[data-resumen-sin-red]")).toContainText("4 de 4 vídeos de la app guardados");
     await expect(p2.locator("[data-resumen-sin-red]")).toContainText("1 vídeos tuyos");
 
     // 4) El vídeo descargado, desde el filtro de guardados.
-    await p2.getByText("Guardados, sin conexión (1)", { exact: true }).click();
-    const t2 = p2.locator(`[data-video="${ID}"]`);
-    await expect(t2.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "sin-conexion");
-    await reproducirPausarAvanzar(t2);
+    await p2.getByText("Guardados, sin conexión (4)", { exact: true }).click();
+    for (const id of [ID, "local-futsal-pivot-funciones-3-1"]) {
+      const t2 = p2.locator(`[data-video="${id}"]`);
+      await expect(t2.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "sin-conexion");
+      await reproducirPausarAvanzar(t2);
+    }
 
     // Y el propio, en «En este dispositivo», con volumen (tiene sonido).
     const propio = p2.locator("[data-todos-mis-videos] [data-video-propio]");
@@ -100,6 +107,15 @@ test("guardar un vídeo y añadir uno propio, cerrar el navegador, abrirlo sin I
     await expect(propio).toContainText("Mi entrenamiento de la cruz");
     await reproducirPausarAvanzar(propio);
     await expect(propio.getByRole("slider", { name: "Volumen" })).toBeVisible();
+    // El audio está y suena: pista de audio decodificada, sin silenciar y con volumen.
+    const audio = await propio.locator("video").evaluate((v: HTMLVideoElement & { webkitAudioDecodedByteCount?: number }) => ({
+      silenciado: v.muted,
+      volumen: v.volume,
+      bytesAudio: v.webkitAudioDecodedByteCount ?? -1,
+    }));
+    expect(audio.silenciado).toBe(false);
+    expect(audio.volumen).toBeGreaterThan(0);
+    expect(audio.bytesAudio).toBeGreaterThan(0);
 
     // Se puede borrar sin conexión, con confirmación, y deja de contarse.
     await propio.getByRole("button", { name: "Eliminar este vídeo" }).click();

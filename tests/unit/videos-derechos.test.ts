@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOMBRE_CORRESPONDENCIA, TEXTO_DISPONIBILIDAD, VIDEOS, derechosDe, disponibilidadDe } from "@/domain/videos";
+import { BLOQUEOS_INSERCION, NOMBRE_CORRESPONDENCIA, TEXTO_DISPONIBILIDAD, VIDEOS, derechosDe, disponibilidadDe, urlInsercion, videosDeEjercicio } from "@/domain/videos";
 
 /** Lote 122: cada recurso declara qué derechos tiene la app sobre él, y ninguno entra con derechos desconocidos. */
 describe("derechos y tipo de demostración de cada vídeo (lote 122)", () => {
@@ -49,10 +49,26 @@ describe("disponibilidad sin conexión (lote 123)", () => {
         expect(disponibilidadDe(v, true), v.id).toBe("sin-conexion");
       } else {
         // Aunque algo dijera que está guardado, un vídeo de YouTube o un enlace nunca se presentan como disponibles sin red.
-        expect(disponibilidadDe(v, true), v.id).toBe(v.modalidad === "insercion" ? "necesita-internet" : "solo-enlace");
+        expect(disponibilidadDe(v, true), v.id).toBe(v.bloqueoInsercion ? "no-insertable" : v.modalidad === "insercion" ? "necesita-internet" : "solo-enlace");
         expect(d.descargar, v.id).toBe(false);
       }
       expect(TEXTO_DISPONIBILIDAD[disponibilidadDe(v, false)]).toBeTruthy();
+    }
+  });
+});
+
+describe("vídeos bloqueados por su titular (lote 124)", () => {
+  it("se conservan como enlace con el motivo, y cada ejercicio afectado tiene otra alternativa que sí se reproduce en la app", () => {
+    const bloqueados = VIDEOS.filter((v) => v.bloqueoInsercion);
+    expect(bloqueados.map((v) => v.id).sort()).toEqual(Object.keys(BLOQUEOS_INSERCION).sort());
+    expect(bloqueados).toHaveLength(13);
+    for (const v of bloqueados) {
+      expect(v.modalidad, v.id).toBe("enlace");
+      expect(urlInsercion(v), v.id).toBeNull();
+      for (const e of v.ejercicios) {
+        const alternativas = videosDeEjercicio(e).filter((x) => !x.bloqueoInsercion && x.modalidad !== "enlace");
+        expect(alternativas.length, `${v.id} → ${e}`).toBeGreaterThan(0);
+      }
     }
   });
 });

@@ -37,6 +37,12 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
   it("los de YouTube se insertan con el reproductor oficial sin cookies, nunca se alojan ni se descargan", () => {
     for (const v of VIDEOS.filter((x) => x.plataforma === "youtube")) {
       expect(v.modalidad, v.id).not.toBe("local");
+      // Lote 124: si su titular bloquea la inserción, es un enlace y nunca se ofrece el reproductor.
+      if (v.bloqueoInsercion) {
+        expect(v.modalidad, v.id).toBe("enlace");
+        expect(urlInsercion(v), v.id).toBeNull();
+        continue;
+      }
       expect(v.idPlataforma, v.id).toMatch(/^[\w-]{11}$/);
       // Lote 122: un fragmento de un programa largo empieza en su segundo, en el reproductor y en el enlace.
       const t = v.inicioSegundos;

@@ -108,18 +108,27 @@ export function ReproductorLocal({ video: v, propio = false }: { video: RecursoV
       // Pantalla completa no disponible: el vídeo sigue en la ficha.
     }
   };
+  // Lote 124: la descarga se puede cancelar y, si falla, reintentar.
+  const descarga = useRef<AbortController | null>(null);
+  const [fallo, setFallo] = useState(false);
   const guardar = async () => {
     setAviso(null);
+    setFallo(false);
     setProgreso(0);
+    const control = new AbortController();
+    descarga.current = control;
     try {
-      await guardarVideo(archivo, setProgreso);
-      setAviso("Guardado: ya lo puedes ver sin conexión.");
+      await guardarVideo(archivo, setProgreso, control.signal);
+      setAviso("Guardado y comprobado: ya lo puedes ver sin conexión.");
     } catch (e) {
       setAviso(e instanceof FalloGuardado ? e.message : "No se ha podido guardar.");
+      setFallo(!(e instanceof FalloGuardado && e.tipo === "cancelada"));
     } finally {
+      descarga.current = null;
       setProgreso(null);
     }
   };
+  const cancelar = () => descarga.current?.abort();
   const quitar = async () => {
     await borrarVideo(archivo);
     setAviso("Quitado del dispositivo: ahora se ve solo con conexión.");
@@ -305,9 +314,16 @@ export function ReproductorLocal({ video: v, propio = false }: { video: RecursoV
             Quitar del dispositivo
           </Boton>
         ) : enLinea && guardado === false ? (
-          <Boton variante="secundario" onClick={guardar} disabled={progreso !== null}>
-            {progreso !== null ? `Guardando… ${Math.round(progreso * 100)} %` : "Guardar para verlo sin conexión"}
-          </Boton>
+          <>
+            <Boton variante="secundario" onClick={guardar} disabled={progreso !== null}>
+              {progreso !== null ? `Guardando… ${Math.round(progreso * 100)} %` : fallo ? "Reintentar la descarga" : "Guardar para verlo sin conexión"}
+            </Boton>
+            {progreso !== null ? (
+              <Boton variante="secundario" onClick={cancelar}>
+                Cancelar la descarga
+              </Boton>
+            ) : null}
+          </>
         ) : null}
       </div>
       )}
