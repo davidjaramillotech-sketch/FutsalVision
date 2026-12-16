@@ -72,3 +72,17 @@ test("desde la ficha se llega a un vídeo relacionado de la videoteca, avisando 
   await expect(page).toHaveURL(/\/biblioteca\/videos\?q=/);
   await expect(page.locator("main")).toContainText(titulo);
 });
+
+test("lote 122: la ficha del tiro desde 10 metros enlaza sus vídeos aunque no tenga ejercicio, y la videoteca dice qué derechos tiene cada uno", async ({ page }) => {
+  await page.goto("/conceptos#guia-abp-sin-barrera");
+  const ficha = page.locator("#guia-abp-sin-barrera");
+  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  const enlace = ficha.getByRole("link", { name: "Cómo lanzar desde los 10 metros (el antiguo doble penalti)" });
+  await expect(enlace).toBeVisible();
+  await enlace.click();
+  await expect(page).toHaveURL(/\/biblioteca\/videos\?q=/);
+  const tarjeta = page.locator('[data-video="yt-V-T8OCYhO0U"]');
+  await expect(tarjeta).toBeVisible();
+  await expect(tarjeta.locator("[data-derechos]")).toHaveAttribute("data-derechos", "reproduccion-oficial");
+  await expect(tarjeta.locator("[data-correspondencia]")).toContainText("Demostración parcial");
+});

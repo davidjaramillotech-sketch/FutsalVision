@@ -2,7 +2,7 @@
 
 Generado con `src/domain/guion-grabacion.ts` a partir de las fichas. Para regenerarlo: `REGENERAR_INFORME=1 npx vitest run tests/unit/guion-grabacion.test.ts`.
 
-Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
+Son los 8 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad. Ninguno tiene vídeo: este guion es lo que habría que grabar. Un vídeo grabado sigue «pendiente» hasta que lo revise un entrenador.
 
 **Formato propuesto:** clips de 20 a 45 s, en horizontal y vertical, con buena luz y el cuerpo entero en el plano; MP4 (H.264 y AAC) de menos de 8 MB, con subtítulos `.vtt`. Se validan con `check_media.py`.
 
@@ -25,26 +25,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 2. Calentamiento dinámico con balón (`fis-calentamiento-balon`)
-
-**Tomas**
-
-- Cuerpo entero, de lado: amplitud del movimiento sin compensar con la espalda.
-- Frontal o desde arriba si el movimiento es de cadera o de columna: simetría entre los dos lados.
-- Una secuencia completa al ritmo de la ficha, sin cortes.
-
-**Errores que mostrar («así no», sin riesgo)**
-
-- Empezar a máxima velocidad.
-- Mirar solo al balón.
-
-**Más fácil:** Conduce andando.
-
-**Más difícil:** Añade cambios de ritmo y giros a la señal.
-
-**Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
-
-## 3. Trote regenerativo y movilidad (`fis-recuperacion-trote`)
+## 2. Trote regenerativo y movilidad (`fis-recuperacion-trote`)
 
 **Tomas**
 
@@ -63,7 +44,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 4. Recuperación activa con balón (`rec-activa-balon`)
+## 3. Recuperación activa con balón (`rec-activa-balon`)
 
 **Tomas**
 
@@ -82,7 +63,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 5. Hombros y espalda alta: círculos y elevaciones de brazos (`rec-hombros-espalda-alta`)
+## 4. Hombros y espalda alta: círculos y elevaciones de brazos (`rec-hombros-espalda-alta`)
 
 **Tomas**
 
@@ -101,7 +82,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 6. Movilidad de columna: gato-camello y libro abierto (`rec-movilidad-columna`)
+## 5. Movilidad de columna: gato-camello y libro abierto (`rec-movilidad-columna`)
 
 **Tomas**
 
@@ -121,7 +102,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 7. Tobillo y pie: círculos y elevaciones lentas de talón (`rec-tobillo-pie`)
+## 6. Tobillo y pie: círculos y elevaciones lentas de talón (`rec-tobillo-pie`)
 
 **Tomas**
 
@@ -140,7 +121,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 8. Resistir la rotación con banda elástica (`fis-estabilidad-antirrotacion-banda`)
+## 7. Resistir la rotación con banda elástica (`fis-estabilidad-antirrotacion-banda`)
 
 **Tomas**
 
@@ -160,7 +141,7 @@ Son los 9 ejercicios de la clase 1 de `AUDITORIA-AUDIOVISUAL.md`, por prioridad.
 
 **Seguridad:** Mostrar cada error despacio, sin peso y sin llegar al final del recorrido; nunca caer ni saltar mal de verdad. Quien aparece da su permiso por escrito y no se usa música ni imágenes de terceros.
 
-## 9. Saltos y aterrizajes (`fue-saltos`)
+## 8. Saltos y aterrizajes (`fue-saltos`)
 
 **Tomas**
 

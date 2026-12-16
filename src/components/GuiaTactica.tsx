@@ -12,7 +12,7 @@ import { ejercicioPorId } from "@/domain/ejercicios";
 import { escenaPorId } from "@/domain/escenas";
 import type { EscenarioGuia } from "@/domain/guia-escenarios";
 import { BLOQUES_GUIA, GUIA_TACTICA, NOMBRE_NIVEL_GUIA, entradaGuia, filtrarGuia, type BloqueGuia, type EntradaGuia, type NivelGuia } from "@/domain/guia-tactica";
-import { videosDeEjercicio, videosDeJugada } from "@/domain/videos";
+import { videosDeEjercicio, videosDeGuia, videosDeJugada } from "@/domain/videos";
 import { leccionPorId } from "@/domain/lecciones";
 import { enlaceSituacion } from "@/domain/recorrido-competencia";
 import { CHIP } from "@/vistas/Biblioteca";
@@ -22,7 +22,8 @@ type Enlace = { href: string; texto: string };
 /** Enlaces de una entrada, agrupados como en el resto de la app. Solo lo que existe (lo vigila `guia-tactica.test.ts`). */
 /** Hasta tres vídeos de la videoteca unidos a los ejercicios o jugadas de la ficha, sin repetir. */
 function videosDeFicha(e: EntradaGuia) {
-  const todos = [...e.jugadas.flatMap(videosDeJugada), ...e.ejercicios.flatMap(videosDeEjercicio)];
+  // Lote 122: primero los unidos a la propia ficha (por ejemplo, el tiro desde 10 metros, que no tiene ejercicio).
+  const todos = [...videosDeGuia(e.id), ...e.jugadas.flatMap(videosDeJugada), ...e.ejercicios.flatMap(videosDeEjercicio)];
   return [...new Map(todos.map((v) => [v.id, v])).values()].slice(0, 3);
 }
 

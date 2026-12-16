@@ -14,7 +14,7 @@ import {
 
 
 /** Lote 122: recursos nuevos de este lote, comprobados el 2026-12-16. */
-const LOTE_122 = new Set(["yt-AGKO9grz0-M-1227", "yt-AGKO9grz0-M-1411", "yt-2BVBmx7tX8Q-1249"]);
+const LOTE_122 = new Set(["yt-AGKO9grz0-M-1227", "yt-AGKO9grz0-M-1411", "yt-2BVBmx7tX8Q-1249", "yt-Ave_8m6o8Is", "yt-Lfgt_NbUx6c", "yt-xNSVJQE4G1I", "yt-NIudxW9-7mY", "yt-Hto2SeeYG9E", "yt-jwNZrK_D83k", "yt-L06x0qKd-so", "yt-n42Yzw36xes", "yt-P-V8bUHR6MY", "yt-V-T8OCYhO0U", "yt-k3sM8e6g9TU", "yt-i6vwGPmdPoI", "yt-5w9gzmpdOeU", "yt-STds7mQWTLI", "yt-hbGc3O0mSo0", "yt-JEek2i6GFPI", "yt-7tAQ0ik2yr4", "yt-owoDz7NIjmw", "yt-9YbywW-ycOI", "yt-6Wx4xgovdqI", "yt-V6AOEKb0Abo", "yt-nl_DEVFYh-g", "yt-h0yDwPtKgIo", "yt-X28OoV4XF9A", "yt-NDUuh2i4eLw", "yt-A5BW9TYab3o", "yt-g5ahmHIueJI", "yt-xJ_wVS5L51E", "yt-p4wR_6cqw6g", "yt-rm_fbSfzNFI"]);
 describe("videoteca (lote 107)", () => {
   it("todo vídeo integrado tiene bloque y nivel, y ninguna clasificación apunta a un vídeo que no existe", () => {
     for (const v of videosIntegrados()) expect(clasificacionDe(v), v.id).toBeDefined();

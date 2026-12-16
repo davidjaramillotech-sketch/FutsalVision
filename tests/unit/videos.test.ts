@@ -1,3 +1,4 @@
+import { GUIA_TACTICA } from "@/domain/guia-tactica";
 import { readdirSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EJERCICIOS } from "@/domain/ejercicios";
@@ -7,11 +8,14 @@ import { NOMBRE_PLATAFORMA, VIDEOS, duracionLegible, urlInsercion, videosDeEjerc
 
 const IDS = new Set(EJERCICIOS.map((e) => e.id));
 
+const GUIAS = new Set(GUIA_TACTICA.map((e) => e.id));
 describe("manifiesto audiovisual (lotes 90–91)", () => {
   it("ids únicos y cada vídeo acompaña a ejercicios que existen", () => {
     expect(new Set(VIDEOS.map((v) => v.id)).size).toBe(VIDEOS.length);
     for (const v of VIDEOS) {
-      expect(v.ejercicios.length + (v.jugadas?.length ?? 0), v.id).toBeGreaterThan(0);
+      // Lote 122: o una ficha de la guía táctica que exista (los tiros desde 10 metros no tienen ejercicio).
+      expect(v.ejercicios.length + (v.jugadas?.length ?? 0) + (v.guias?.length ?? 0), v.id).toBeGreaterThan(0);
+      for (const g of v.guias ?? []) expect(GUIAS.has(g), `${v.id} → ${g}`).toBe(true);
       for (const e of v.ejercicios) expect(IDS.has(e), `${v.id} → ${e}`).toBe(true);
       for (const j of v.jugadas ?? []) expect(escenaPorId(j), `${v.id} → ${j}`).toBeDefined();
     }
