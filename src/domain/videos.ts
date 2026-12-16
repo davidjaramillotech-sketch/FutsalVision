@@ -20,8 +20,19 @@ import { VIDEOS_LOCALES } from "./videos-locales";
 
 export type EstadoVideo = "verificado" | "pendiente" | "descartado" | "integrado" | "no-disponible";
 export type ModalidadVideo = "insercion" | "enlace" | "local";
-/** `exacta`: muestra este mismo ejercicio. `tema`: trata el gesto o la idea, con otros montajes. */
-export type Correspondencia = "exacta" | "tema";
+/**
+ * `exacta`: muestra este mismo ejercicio (demostración exacta). `tema`: trata el gesto o la idea, con otros montajes
+ * (demostración parcial). `ejemplo` (lote 122): una jugada de partido que solo sirve como ejemplo táctico; no enseña el
+ * ejercicio paso a paso.
+ */
+export type Correspondencia = "exacta" | "tema" | "ejemplo";
+
+/** Lote 122: cómo se presenta cada correspondencia en la tarjeta. */
+export const NOMBRE_CORRESPONDENCIA: Record<Correspondencia, string> = {
+  exacta: "Demostración exacta",
+  tema: "Demostración parcial: trata el mismo gesto o idea",
+  ejemplo: "Ejemplo táctico de partido: no es una demostración del ejercicio",
+};
 /**
  * Dónde está publicado. Lote 109: además de YouTube y FIFA, The FA (federación inglesa, su web «The Boot Room», con
  * vídeos de Vimeo que solo se reproducen en su web) y TikTok.
@@ -107,6 +118,13 @@ export interface RecursoVideo {
   licenciaUrl?: string;
   /** Qué se ha cambiado respecto al original (recorte, conversión), como pide la licencia. */
   modificacion?: string;
+  /**
+   * Lote 122: segundo del vídeo original donde empieza lo que interesa (programas largos). El reproductor oficial
+   * empieza ahí y el enlace también.
+   */
+  inicioSegundos?: number;
+  /** Lote 122: qué no muestra o qué hay que tener en cuenta como demostración (solo cuando se ha comprobado). */
+  limitaciones?: string;
 }
 
 /**
@@ -127,17 +145,19 @@ const RESTRICCIONES_YT = [
 
 function youtube(
   id: string,
-  datos: Pick<RecursoVideo, "ejercicios" | "jugadas" | "titulo" | "tituloOriginal" | "autor" | "idioma" | "duracionSegundos" | "correspondencia" | "queVer"> & {
+  datos: Pick<RecursoVideo, "ejercicios" | "jugadas" | "titulo" | "tituloOriginal" | "autor" | "idioma" | "duracionSegundos" | "correspondencia" | "queVer" | "inicioSegundos" | "limitaciones"> & {
     canal: string;
     urlCanal: string;
     fuente?: string;
   },
 ): RecursoVideo {
+  // Lote 122: varios fragmentos del mismo programa son recursos distintos (id con el segundo de inicio).
+  const inicio = datos.inicioSegundos;
   return {
-    id: `yt-${id}`,
+    id: inicio ? `yt-${id}-${inicio}` : `yt-${id}`,
     plataforma: "youtube",
     idPlataforma: id,
-    url: `https://www.youtube.com/watch?v=${id}`,
+    url: `https://www.youtube.com/watch?v=${id}${inicio ? `&t=${inicio}s` : ""}`,
     licencia: LICENCIA_YT,
     evidenciaPermiso: PERMISO_YT,
     verificado: HOY,
@@ -1865,6 +1885,54 @@ VIDEOS.push(
   ].map(lote121),
 );
 
+// Lote 122: fragmentos de «Código Futsal» (VTV) con imágenes de partido de la Liga FUTVE Futsal. No se alojan (su
+// productor no consta): se ven con el reproductor oficial desde el canal de VTV, empezando en el segundo exacto.
+const lote122 = (v: RecursoVideo): RecursoVideo => ({ ...v, verificado: "2026-12-16" });
+const VTV = canal("Venezolana de Televisión", "https://www.youtube.com/@VTV-canal8");
+const VTV_14_11 = "Código Futsal | Actualidad de la Liga FUTVE Futsal y repaso de las mejores jugadas";
+const VTV_07_11 = "Código Futsal | Actualidad y protagonistas de la Liga FUTVE Futsal";
+
+VIDEOS.push(
+  ...[
+    youtube("AGKO9grz0-M", {
+      tituloOriginal: VTV_14_11,
+      ...VTV,
+      titulo: "El pívot en la Liga FUTVE: proteger el balón y generar espacios",
+      ejercicios: ["piv-espaldas-descarga"],
+      idioma: "es",
+      duracionSegundos: 1600,
+      inicioSegundos: 1227,
+      correspondencia: "ejemplo",
+      queVer: "Desde el minuto 20:27, unos 30 segundos: pívots de la liga en partidos reales; el texto en pantalla resume su papel (proteger el balón, generar espacios y convertir ocasiones).",
+      limitaciones: "Montaje de jugadas sueltas para presentar el puesto: no enseña la técnica paso a paso. El programa sigue después con otros temas.",
+    }),
+    youtube("AGKO9grz0-M", {
+      tituloOriginal: VTV_14_11,
+      ...VTV,
+      titulo: "Error defensivo: dos defensores se tiran al suelo y el atacante llega solo",
+      ejercicios: ["def-temporizar-banda", "def-1v1-porteria", "fin-tiro-conduccion"],
+      idioma: "es",
+      duracionSegundos: 1600,
+      inicioSegundos: 1411,
+      correspondencia: "ejemplo",
+      queVer: "Desde el minuto 23:31, unos 18 segundos: un atacante conduce desde el centro, dos defensores se lanzan al suelo y fallan, y él llega ante el portero y marca. Defender de pie y temporizar habría frenado la jugada.",
+      limitaciones: "Es un gol de un resumen: se ve el error, no la forma correcta de defender. Plano general y rápido; repítelo.",
+    }),
+    youtube("2BVBmx7tX8Q", {
+      tituloOriginal: VTV_07_11,
+      ...VTV,
+      titulo: "Portero: salir al uno contra uno y cerrar abajo el primer palo",
+      ejercicios: ["por-salida-1v1", "por-balon-suelto-llegar-antes"],
+      idioma: "es",
+      duracionSegundos: 1397,
+      inicioSegundos: 1249,
+      correspondencia: "ejemplo",
+      queVer: "Desde el minuto 20:49, unos 13 segundos: el atacante gana la espalda de su defensor y se planta en diagonal; el portero sale, se lanza abajo cerrando el primer palo y desvía. La repetición lo muestra de frente.",
+      limitaciones: "Una sola parada de un resumen («Top 5 atajadas»): sirve de ejemplo de la salida, no explica la técnica.",
+    }),
+  ].map(lote122),
+);
+
 // Lote 120: los vídeos alojados por la app (licencia libre), en el mismo manifiesto: una sola videoteca.
 VIDEOS.push(...VIDEOS_LOCALES);
 
@@ -1881,7 +1949,35 @@ export function videosDeEjercicio(ejercicioId: string): RecursoVideo[] {
 /** Dirección del reproductor insertado: dominio sin cookies de YouTube y sin vídeos de otros canales al terminar. */
 export function urlInsercion(v: RecursoVideo): string | null {
   if (v.modalidad !== "insercion" || v.plataforma !== "youtube" || !v.idPlataforma || !/^[\w-]{11}$/.test(v.idPlataforma)) return null;
-  return `https://www.youtube-nocookie.com/embed/${v.idPlataforma}?rel=0`;
+  const inicio = v.inicioSegundos && Number.isInteger(v.inicioSegundos) && v.inicioSegundos > 0 ? `&start=${v.inicioSegundos}` : "";
+  return `https://www.youtube-nocookie.com/embed/${v.idPlataforma}?rel=0${inicio}`;
+}
+
+/**
+ * Lote 122: qué derechos tiene la app sobre cada recurso, deducido de cómo se incorpora y de su licencia. No hay una
+ * categoría «derechos desconocidos»: un recurso así no entra en el manifiesto (lo vigila `videos-derechos.test.ts`).
+ */
+export type TipoDerechos = "dominio-publico" | "creative-commons" | "reproduccion-oficial" | "solo-enlace";
+export interface DerechosVideo {
+  tipo: TipoDerechos;
+  /** Nombre corto para la tarjeta: «Dominio público», «CC BY 3.0», «Reproductor oficial de YouTube», «Solo enlace». */
+  etiqueta: string;
+  descargar: boolean;
+  modificar: boolean;
+  redistribuir: boolean;
+  atribucion: boolean;
+}
+
+export function derechosDe(v: RecursoVideo): DerechosVideo {
+  if (v.modalidad === "local") {
+    if (/^dominio p[uú]blico/i.test(v.licencia))
+      return { tipo: "dominio-publico", etiqueta: "Dominio público", descargar: true, modificar: true, redistribuir: true, atribucion: true };
+    // CC BY y CC BY-SA permiten las tres cosas; NC o ND no entran como vídeo local.
+    return { tipo: "creative-commons", etiqueta: v.licencia, descargar: true, modificar: true, redistribuir: true, atribucion: true };
+  }
+  if (v.modalidad === "insercion")
+    return { tipo: "reproduccion-oficial", etiqueta: `Reproductor oficial de ${NOMBRE_PLATAFORMA[v.plataforma]}`, descargar: false, modificar: false, redistribuir: false, atribucion: true };
+  return { tipo: "solo-enlace", etiqueta: "Solo enlace a la publicación original", descargar: false, modificar: false, redistribuir: false, atribucion: true };
 }
 
 export function duracionLegible(segundos: number): string {

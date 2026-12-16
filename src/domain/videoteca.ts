@@ -33,9 +33,9 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "local-porteros-estiradas-y-recolocarse": { bloque: "portero", nivel: "intermedio" },
   "local-porteros-paradas-con-la-pierna": { bloque: "portero", nivel: "intermedio" },
   "local-futsal-pivot-funciones-3-1": { bloque: "ataque", nivel: "intermedio" },
-  "local-futsal-pivot-en-el-juego": { bloque: "ataque", nivel: "iniciacion" },
-  "local-futsal-conduccion-y-defensores-que-se-tiran": { bloque: "defensa", nivel: "iniciacion" },
-  "local-futsal-portero-salida-1v1": { bloque: "portero", nivel: "intermedio" },
+  "yt-AGKO9grz0-M-1227": { bloque: "ataque", nivel: "iniciacion" },
+  "yt-AGKO9grz0-M-1411": { bloque: "defensa", nivel: "iniciacion" },
+  "yt-2BVBmx7tX8Q-1249": { bloque: "portero", nivel: "intermedio" },
   // Lote 121: externos nuevos.
   "yt-GuDv31ql0oo": { bloque: "fisico", nivel: "iniciacion" },
   "yt-iqpHgeGxo40": { bloque: "defensa", nivel: "intermedio" },

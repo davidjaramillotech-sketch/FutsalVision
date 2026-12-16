@@ -34,8 +34,11 @@ describe("manifiesto audiovisual (lotes 90–91)", () => {
     for (const v of VIDEOS.filter((x) => x.plataforma === "youtube")) {
       expect(v.modalidad, v.id).not.toBe("local");
       expect(v.idPlataforma, v.id).toMatch(/^[\w-]{11}$/);
-      expect(v.url).toBe(`https://www.youtube.com/watch?v=${v.idPlataforma}`);
-      expect(urlInsercion(v)).toBe(`https://www.youtube-nocookie.com/embed/${v.idPlataforma}?rel=0`);
+      // Lote 122: un fragmento de un programa largo empieza en su segundo, en el reproductor y en el enlace.
+      const t = v.inicioSegundos;
+      expect(v.url).toBe(`https://www.youtube.com/watch?v=${v.idPlataforma}${t ? `&t=${t}s` : ""}`);
+      expect(urlInsercion(v)).toBe(`https://www.youtube-nocookie.com/embed/${v.idPlataforma}?rel=0${t ? `&start=${t}` : ""}`);
+      if (t) expect(t, v.id).toBeLessThan(v.duracionSegundos!);
       expect(v.restricciones.join(" ")).toMatch(/No descargar/);
     }
   });

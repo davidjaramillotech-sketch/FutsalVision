@@ -97,8 +97,14 @@ export const VIDEOS_LOCALES: RecursoVideo[] = [
 /**
  * Lote 121: recortes de «Código Futsal» (Venezolana de Televisión, programas del 07-11 y del 14-11-2026), en Wikimedia Commons con la plantilla
  * PD-VenezuelaGov (Ley Orgánica del Trabajo de Venezuela, art. 325: la producción del sector público es de dominio
- * público, con reconocimiento del autor). Solo imágenes de la Liga FUTVE producidas por VTV; sin el audio original.
- * Examinados fotograma a fotograma.
+ * público, con reconocimiento del autor; la plantilla incluye expresamente las empresas del Estado como VTV). Sin el audio
+ * original. Examinados fotograma a fotograma.
+ *
+ * Lote 122: solo quedan como copia local las dos pizarras, que son grafismo del propio programa. Las imágenes de partido
+ * del programa llevan el marcador y la marca de agua de la Liga FUTVE Futsal: no consta que las haya producido VTV, así
+ * que la plantilla no basta para redistribuirlas. Esos tres recortes («El pívot en la Liga FUTVE», el gol ante
+ * defensores que se tiran y la parada del portero en el 1 contra 1) se retiraron del archivo de la app y ahora se ven con
+ * el reproductor oficial de YouTube desde el canal de VTV, empezando en el segundo exacto (`videos.ts`, lote 122).
  */
 interface ProgramaVtv {
   pagina: string;
@@ -117,7 +123,7 @@ const VTV_07_11: ProgramaVtv = {
 };
 const vtv = (
   nombre: string,
-  datos: Pick<RecursoVideo, "titulo" | "ejercicios" | "duracionSegundos" | "queVer"> & { bytes: number; sha256: string },
+  datos: Pick<RecursoVideo, "titulo" | "ejercicios" | "duracionSegundos" | "queVer" | "limitaciones"> & { bytes: number; sha256: string },
   programa: ProgramaVtv = VTV_14_11,
 ): RecursoVideo => ({
   ...local(nombre, { ...datos, correspondencia: "tema" }),
@@ -130,6 +136,7 @@ const vtv = (
   licenciaUrl: "https://commons.wikimedia.org/wiki/Template:PD-VenezuelaGov",
   evidenciaPermiso: "Wikimedia Commons lo publica con la plantilla PD-VenezuelaGov (obra del sector público venezolano, art. 325 de la Ley Orgánica del Trabajo); comprobado el 2026-12-15.",
   atribucion: `Venezolana de Televisión, «Código Futsal» (${programa.fecha}), Wikimedia Commons, Dominio público.`,
+  ...(datos.limitaciones ? { limitaciones: datos.limitaciones } : {}),
 });
 
 VIDEOS_LOCALES.push(
@@ -138,37 +145,10 @@ VIDEOS_LOCALES.push(
     ejercicios: ["rot-31-pivot-llegada", "jue-pivot-apoyo"],
     duracionSegundos: 9,
     queVer: "La pizarra del 3-1 con el pívot como referencia arriba y sus tres funciones: fijar la defensa, generar opciones de gol y dar apoyo a los compañeros.",
+    limitaciones: "Es una ilustración, no una jugada: dice qué hace el pívot, no cómo se mueve.",
     bytes: 456527,
     sha256: "e4e72a66b6798fb2f52e8b7fdb054a63815c56fc168122eb03cee394cac092b7",
   }),
-  vtv("futsal-pivot-en-el-juego", {
-    titulo: "El pívot en la Liga FUTVE: proteger el balón y generar espacios",
-    ejercicios: ["piv-espaldas-descarga"],
-    duracionSegundos: 26,
-    queVer: "Pívots en partidos reales; el texto en pantalla resume su papel: proteger el balón, generar espacios y convertir oportunidades en goles. Es una presentación del puesto, no una demostración paso a paso.",
-    bytes: 3357889,
-    sha256: "2df54dfcdae21cc7ff209267f8b7075fe73702cd88703369fd35a3f666581f46",
-  }),
-  vtv("futsal-conduccion-y-defensores-que-se-tiran", {
-    titulo: "Conducir hacia la portería ante defensores que se tiran al suelo",
-    ejercicios: ["def-temporizar-banda", "def-1v1-porteria", "fin-tiro-conduccion"],
-    duracionSegundos: 18,
-    queVer: "Un atacante conduce desde el centro; dos defensores se lanzan al suelo, fallan y el atacante llega ante el portero y marca. Fíjate en el error: defender de pie y temporizar habría frenado la jugada.",
-    bytes: 1292378,
-    sha256: "8e832c27218f7e9c418262acc1df3a8e36fedb6f89662099730880991b0b83fc",
-  }),
-  vtv(
-    "futsal-portero-salida-1v1",
-    {
-      titulo: "Portero de fútbol sala: salir al uno contra uno y cerrar abajo el primer palo",
-      ejercicios: ["por-salida-1v1", "por-balon-suelto-llegar-antes"],
-      duracionSegundos: 13,
-      queVer: "El atacante gana la espalda de su defensor y se planta en diagonal; el portero sale, se lanza abajo cerrando el primer palo y desvía. La repetición del final lo muestra de frente.",
-      bytes: 1260396,
-      sha256: "97a38afc02cca9eafc936aa89dd83ba33475af3f86938d0346ddf12c3676902e",
-    },
-    VTV_07_11,
-  ),
   vtv(
     "futsal-sistema-1-1-2-1-cierre",
     {
@@ -176,6 +156,7 @@ VIDEOS_LOCALES.push(
       ejercicios: ["rot-31-pivot-llegada"],
       duracionSegundos: 5,
       queVer: "La lámina del sistema: portero, cierre (líbero) por detrás, dos alas y el pívot, con las líneas de apoyo, desmarque y amplitud. Es una imagen fija: páusala para leerla.",
+      limitaciones: "Imagen fija de 5 segundos: muestra las posiciones y las líneas de pase, no los movimientos.",
       bytes: 228590,
       sha256: "675163ab1628cee03b9aa216064ee5e034da424062ca2ea160ad4b37995eece1",
     },

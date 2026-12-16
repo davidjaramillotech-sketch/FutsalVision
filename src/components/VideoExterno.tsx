@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Boton } from "@/components/ui";
 import type { GuiaVideo } from "@/domain/guia-video";
 import { ReproductorLocal } from "@/components/ReproductorLocal";
-import { NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
+import { NOMBRE_CORRESPONDENCIA, NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, derechosDe, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
 
 /**
@@ -112,6 +112,10 @@ export function TarjetaVideo({
           .join(" · ")}
       </p>
       {v.tituloOriginal !== v.titulo ? <p className="text-sm text-grada-suave">Título original: «{v.tituloOriginal}»</p> : null}
+      <p className="text-sm font-semibold" data-correspondencia={v.correspondencia}>
+        {NOMBRE_CORRESPONDENCIA[v.correspondencia]}
+        {v.inicioSegundos ? ` · empieza en el minuto ${Math.floor(v.inicioSegundos / 60)}:${String(v.inicioSegundos % 60).padStart(2, "0")}` : ""}
+      </p>
       {v.puedeCaducar ? (
         <p className="text-sm text-grada-suave" data-puede-caducar>
           Publicación de {plataforma}: puede dejar de estar disponible si su autor la borra, y {plataforma} puede pedir iniciar sesión.
@@ -119,6 +123,14 @@ export function TarjetaVideo({
       ) : null}
       <p className="mt-2 max-w-prose">
         <span className="font-semibold">Qué mirar:</span> {v.queVer}
+      </p>
+      {v.limitaciones ? (
+        <p className="mt-1 max-w-prose text-sm" data-limitaciones>
+          <span className="font-semibold">Ten en cuenta:</span> {v.limitaciones}
+        </p>
+      ) : null}
+      <p className="mt-1 text-sm text-grada-suave" data-derechos={derechosDe(v).tipo}>
+        Derechos: {derechosDe(v).etiqueta}. {derechosDe(v).descargar ? "Se puede guardar en el dispositivo." : "No se descarga ni se guarda en el dispositivo."}
       </p>
       {extra}
       {local ? (

@@ -60,7 +60,7 @@ export function recursosDe(e: Ejercicio): RecursosEjercicio {
     animacionCancha: Boolean(e.multimedia.escenaId),
     esquemas: demos.filter((d) => d.tipo === "esquema").length,
     ilustracionesGesto: demos.filter((d) => d.tipo === "gesto").length,
-    videosRelacionados: videos.filter((v) => v.correspondencia === "tema").length,
+    videosRelacionados: videos.filter((v) => v.correspondencia !== "exacta").length,
     videosVerificados: videos.filter((v) => v.correspondencia === "exacta").length + (e.multimedia.video ? 1 : 0),
   };
 }
