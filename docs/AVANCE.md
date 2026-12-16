@@ -1607,3 +1607,13 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Total:** 199 vídeos; 161 de 186 ejercicios y 39 de 40 lecciones con vídeo.
 - **Pruebas:** unitarias 3384; build correcto; E2E de videoteca, vídeos, guía, lecciones, importación, reproductor, offline y responsive en verde.
 - **Detalle:** `docs/LOTE-122-VIDEOTECA.md`.
+
+## Lote 123 — Videoteca sin conexión (2026-12-16)
+
+- **Etiqueta de disponibilidad en cada tarjeta:** disponible sin conexión, necesita descarga, necesita Internet, solo enlace o vídeo propio.
+- **Sección «En este dispositivo» en la videoteca:** vídeos guardados y propios, espacio ocupado y tus vídeos con su reproductor.
+- **Filtro «Guardados, sin conexión»** y aviso sin conexión corregido.
+- **Arquitectura analizada y mantenida:** Cache Storage, almacenamiento persistente y reproducción desde la copia guardada.
+- **Prueba real:** se guarda un vídeo, se importa otro, se cierra el navegador, se reabre sin red y ambos se reproducen, se pausan, avanzan y retroceden. Pasa en móvil y escritorio.
+- **Vídeos que se pueden ver sin conexión:** 4 de la app y los propios. El resto, 195, necesita Internet porque su plataforma no permite descargarlos.
+- **Detalle:** `docs/LOTE-123-VIDEOTECA-SIN-CONEXION.md`.

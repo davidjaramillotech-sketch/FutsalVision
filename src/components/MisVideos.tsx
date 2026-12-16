@@ -44,6 +44,22 @@ export function MisVideos({ destino, tituloDestino }: { destino: DestinoVideo; t
   );
 }
 
+/**
+ * Lote 123: todos los vídeos propios, en la videoteca («En este dispositivo»): se ven y se borran igual que en su ficha,
+ * también sin conexión.
+ */
+export function TodosMisVideos() {
+  const lista = useVideosPropios();
+  if (!lista?.length) return null;
+  return (
+    <ul className="mt-3 space-y-4" data-todos-mis-videos>
+      {lista.map((v) => (
+        <TarjetaPropia key={v.id} video={v} />
+      ))}
+    </ul>
+  );
+}
+
 /** El vídeo propio como recurso local para el reproductor (siempre está en el dispositivo). */
 function comoRecurso(v: VideoPropio): RecursoVideo {
   return {
@@ -78,6 +94,9 @@ function TarjetaPropia({ video: v }: { video: VideoPropio }) {
       <p className="font-semibold">{v.titulo}</p>
       <p className="text-sm text-grada-suave">
         {v.autor} · {NOMBRE_PROCEDENCIA[v.procedencia]} · {tamanoLegible(v.bytes)} · solo en este dispositivo
+      </p>
+      <p className="my-1 inline-block rounded-full border border-pista px-3 py-0.5 text-sm font-semibold" data-disponibilidad="propio">
+        Vídeo propio: disponible sin conexión
       </p>
       {v.descripcion ? <p className="mt-2 max-w-prose">{v.descripcion}</p> : null}
       <ReproductorLocal video={recurso} propio />

@@ -117,6 +117,42 @@ export async function urlParaReproducir(a: ArchivoVerificable): Promise<{ url: s
   return { url: a.ruta, local: false };
 }
 
+/**
+ * Lote 123: rutas de los vídeos de la app guardados en el dispositivo, con su tamaño real (para la videoteca: qué se
+ * puede ver ahora sin conexión y cuánto ocupa). Los vídeos propios (`/media-propio/`) no entran aquí.
+ */
+export async function videosGuardados(): Promise<Map<string, number>> {
+  const r = new Map<string, number>();
+  if (!hayCache()) return r;
+  try {
+    const cache = await caches.open(CACHE_MEDIOS);
+    for (const req of await cache.keys()) {
+      const ruta = new URL(req.url).pathname;
+      if (!ruta.startsWith("/media/")) continue;
+      const res = await cache.match(req);
+      if (res) r.set(ruta, (await res.blob()).size);
+    }
+  } catch {
+    // sin caché: nada guardado
+  }
+  return r;
+}
+
+export function useVideosGuardados(): Map<string, number> | null {
+  const [mapa, setMapa] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const cargar = () => void videosGuardados().then((m) => vivo && setMapa(m));
+    cargar();
+    avisos.add(cargar);
+    return () => {
+      vivo = false;
+      avisos.delete(cargar);
+    };
+  }, []);
+  return mapa;
+}
+
 /** Estado de guardado de un archivo, que se actualiza al guardar o borrar cualquier vídeo. */
 export function useVideoGuardado(a: ArchivoVerificable | null): boolean | null {
   const [guardado, setGuardado] = useState<boolean | null>(null);

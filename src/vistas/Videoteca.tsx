@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { IconoBuscar } from "@/components/Iconos";
+import { TodosMisVideos } from "@/components/MisVideos";
 import { TarjetaVideo } from "@/components/VideoExterno";
 import { Boton, EstadoVacio, Pagina } from "@/components/ui";
 import { ejercicioPorId } from "@/domain/ejercicios";
@@ -23,6 +24,8 @@ import {
 } from "@/domain/videoteca";
 import type { ModalidadVideo, RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
+import { tamanoLegible, useVideosGuardados } from "@/lib/videos-guardados";
+import { useVideosPropios } from "@/lib/videos-propios";
 import { CHIP } from "@/vistas/Biblioteca";
 
 const POR_PAGINA = 10;
@@ -40,13 +43,21 @@ export function VistaVideoteca() {
   const [texto, setTexto] = useState(() => (parametros.get("q") ?? "").slice(0, 80));
   const [bloque, setBloque] = useState<BloqueVideo | "">("");
   const [nivel, setNivel] = useState<NivelVideo | "">("");
-  const [modalidad, setModalidad] = useState<ModalidadVideo | "">("");
+  // Lote 123: «guardados» = los que se ven ahora mismo sin Internet en este dispositivo.
+  const [modalidad, setModalidad] = useState<ModalidadVideo | "guardados" | "">("");
   const [duracion, setDuracion] = useState<TramoDuracion | "">("");
   const [limite, setLimite] = useState(POR_PAGINA);
   const [abierto, setAbierto] = useState<string | null>(null);
   const enLinea = useEnLinea();
+  const guardados = useVideosGuardados();
+  const propios = useVideosPropios();
+  const descargables = todos.filter((v) => v.modalidad === "local");
+  const listosSinRed = descargables.filter((v) => v.archivo && guardados?.has(v.archivo.ruta));
+  const bytesGuardados = [...(guardados?.values() ?? [])].reduce((a, b) => a + b, 0);
+  const bytesPropios = (propios ?? []).reduce((a, v) => a + v.bytes, 0);
 
-  const resultados = filtrarVideos(todos, { texto, bloque, nivel, modalidad, duracion });
+  const base = modalidad === "guardados" ? listosSinRed : todos;
+  const resultados = filtrarVideos(base, { texto, bloque, nivel, modalidad: modalidad === "guardados" ? "" : modalidad, duracion });
   const visibles = resultados.slice(0, limite);
   const recuento = recuentoPorBloque(todos);
   const hayFiltros = Boolean(texto.trim() || bloque || nivel || modalidad || duracion);
@@ -62,7 +73,7 @@ export function VistaVideoteca() {
     <Pagina
       titulo="Videoteca"
       ancho="amplio"
-      entrada={`${todos.length} vídeos de otros autores, del más sencillo al más avanzado, unidos a las lecciones y ejercicios que tratan. Se ven con conexión.`}
+      entrada={`${descargables.length} vídeos se pueden guardar para verlos sin conexión; los otros ${todos.length - descargables.length} son de otras plataformas que no permiten descargarlos y necesitan Internet. Todos están unidos a las lecciones y ejercicios que tratan.`}
     >
       <p className="mb-4">
         <Link href="/biblioteca" className="font-semibold text-enlace underline underline-offset-4">
@@ -72,9 +83,26 @@ export function VistaVideoteca() {
 
       {!enLinea ? (
         <p className="mb-4 max-w-prose rounded-(--radius-panel) border-l-4 border-pista bg-linea px-4 py-3" role="status" data-videoteca-sin-red>
-          Sin conexión: puedes buscar y leer qué enseña cada vídeo, pero no verlo. Las lecciones y ejercicios enlazados sí funcionan.
+          Sin conexión: solo se ven los vídeos guardados en este dispositivo ({listosSinRed.length}) y los tuyos ({propios?.length ?? 0}). De los demás puedes leer qué
+          enseñan; las lecciones y ejercicios enlazados sí funcionan.
         </p>
       ) : null}
+
+      <section className="mb-6 rounded-(--radius-panel) border-2 border-borde bg-linea p-4" aria-labelledby="en-este-dispositivo" data-en-este-dispositivo>
+        <h2 id="en-este-dispositivo" className="text-lg font-semibold">
+          En este dispositivo
+        </h2>
+        <p className="mt-1 max-w-prose" data-resumen-sin-red>
+          {guardados === null
+            ? "Comprobando qué hay guardado…"
+            : `Para ver sin conexión: ${listosSinRed.length} de ${descargables.length} vídeos de la app guardados (${tamanoLegible(bytesGuardados)}) y ${propios?.length ?? 0} vídeos tuyos (${tamanoLegible(bytesPropios)}).`}
+        </p>
+        <p className="mt-1 max-w-prose text-sm text-grada-suave">
+          Nada se descarga solo: guarda cada vídeo con su botón y quítalo cuando ya no lo necesites. Tus vídeos se añaden desde la ficha de un ejercicio o
+          una lección y no salen de este dispositivo.
+        </p>
+        <TodosMisVideos />
+      </section>
 
       <label className="flex min-h-13 items-center gap-3 rounded-full border-2 border-trazo/80 bg-barra px-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-foco">
         <IconoBuscar className="shrink-0 text-grada-suave" />
@@ -121,10 +149,11 @@ export function VistaVideoteca() {
               {(
                 [
                   ["", "Cualquiera"],
-                  ["local", "En la app, también sin conexión"],
-                  ["insercion", "En la app, con conexión"],
-                  ["enlace", "En su plataforma (enlace)"],
-                ] as [ModalidadVideo | "", string][]
+                  ["guardados", `Guardados, sin conexión (${listosSinRed.length})`],
+                  ["local", "Se pueden descargar"],
+                  ["insercion", "Necesitan Internet"],
+                  ["enlace", "Enlace a su plataforma"],
+                ] as [ModalidadVideo | "guardados" | "", string][]
               ).map(([id, nombre]) => (
                 <label key={id || "todos"} className="relative">
                   <input type="radio" name="modalidad-video" className="peer sr-only" checked={modalidad === id} onChange={() => cambiar(setModalidad)(id)} />

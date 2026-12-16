@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOMBRE_CORRESPONDENCIA, VIDEOS, derechosDe } from "@/domain/videos";
+import { NOMBRE_CORRESPONDENCIA, TEXTO_DISPONIBILIDAD, VIDEOS, derechosDe, disponibilidadDe } from "@/domain/videos";
 
 /** Lote 122: cada recurso declara qué derechos tiene la app sobre él, y ninguno entra con derechos desconocidos. */
 describe("derechos y tipo de demostración de cada vídeo (lote 122)", () => {
@@ -35,6 +35,24 @@ describe("derechos y tipo de demostración de cada vídeo (lote 122)", () => {
       expect(v.modalidad, v.id).toBe("insercion");
       expect(v.correspondencia, v.id).toBe("ejemplo");
       expect(v.urlCanal).toBe("https://www.youtube.com/@VTV-canal8");
+    }
+  });
+});
+
+describe("disponibilidad sin conexión (lote 123)", () => {
+  it("solo los vídeos de la app con licencia libre se pueden ver sin Internet, y solo si están guardados", () => {
+    for (const v of VIDEOS) {
+      const d = derechosDe(v);
+      if (v.modalidad === "local") {
+        expect(d.descargar, v.id).toBe(true);
+        expect(disponibilidadDe(v, false), v.id).toBe("necesita-descarga");
+        expect(disponibilidadDe(v, true), v.id).toBe("sin-conexion");
+      } else {
+        // Aunque algo dijera que está guardado, un vídeo de YouTube o un enlace nunca se presentan como disponibles sin red.
+        expect(disponibilidadDe(v, true), v.id).toBe(v.modalidad === "insercion" ? "necesita-internet" : "solo-enlace");
+        expect(d.descargar, v.id).toBe(false);
+      }
+      expect(TEXTO_DISPONIBILIDAD[disponibilidadDe(v, false)]).toBeTruthy();
     }
   });
 });

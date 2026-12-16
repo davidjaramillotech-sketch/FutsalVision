@@ -2473,6 +2473,22 @@ VIDEOS.push(
 // Lote 120: los vídeos alojados por la app (licencia libre), en el mismo manifiesto: una sola videoteca.
 VIDEOS.push(...VIDEOS_LOCALES);
 
+/**
+ * Lote 123: si se puede ver sin Internet. Solo los vídeos alojados por la app (licencia que permite copiarlos) se pueden
+ * descargar; los de YouTube y los enlaces necesitan conexión siempre (sus condiciones no permiten guardarlos).
+ */
+export type DisponibilidadVideo = "sin-conexion" | "necesita-descarga" | "necesita-internet" | "solo-enlace";
+export const TEXTO_DISPONIBILIDAD: Record<DisponibilidadVideo, string> = {
+  "sin-conexion": "Disponible sin conexión: guardado en este dispositivo",
+  "necesita-descarga": "Necesita descarga: guárdalo para verlo sin conexión",
+  "necesita-internet": "Necesita Internet: descarga no permitida por su plataforma",
+  "solo-enlace": "Necesita Internet: se abre en su plataforma (descarga no permitida)",
+};
+export function disponibilidadDe(v: RecursoVideo, guardado: boolean): DisponibilidadVideo {
+  if (v.modalidad === "local") return guardado ? "sin-conexion" : "necesita-descarga";
+  return v.modalidad === "insercion" ? "necesita-internet" : "solo-enlace";
+}
+
 /** Lote 122: vídeos unidos directamente a una ficha de la guía táctica (sin ejercicio que lo practique). */
 export function videosDeGuia(guiaId: string): RecursoVideo[] {
   return VIDEOS.filter((v) => v.estado === "integrado" && (v.guias ?? []).includes(guiaId));

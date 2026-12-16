@@ -4,8 +4,9 @@ import { useState, type ReactNode } from "react";
 import { Boton } from "@/components/ui";
 import type { GuiaVideo } from "@/domain/guia-video";
 import { ReproductorLocal } from "@/components/ReproductorLocal";
-import { NOMBRE_CORRESPONDENCIA, NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, derechosDe, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
+import { NOMBRE_CORRESPONDENCIA, NOMBRE_IDIOMA, NOMBRE_PLATAFORMA, TEXTO_DISPONIBILIDAD, derechosDe, disponibilidadDe, duracionLegible, urlInsercion, type RecursoVideo } from "@/domain/videos";
 import { useEnLinea } from "@/lib/conexion";
+import { useVideoGuardado } from "@/lib/videos-guardados";
 
 /**
  * Vídeo de otra persona u organización, con el reproductor oficial de YouTube (lote 91). Hasta que se pulsa «Ver el
@@ -99,6 +100,9 @@ export function TarjetaVideo({
 }) {
   const src = urlInsercion(v);
   const local = v.modalidad === "local" && v.archivo;
+  // Lote 123: la etiqueta dice si se ve sin Internet ahora mismo, no solo si podría.
+  const guardado = useVideoGuardado(v.archivo ?? null);
+  const disponibilidad = disponibilidadDe(v, guardado === true);
   const visible = abierto && src && enLinea;
   const plataforma = NOMBRE_PLATAFORMA[v.plataforma];
   // Lote 109: la tarjeta dice siempre en qué plataforma se abre (si el canal no lo dice ya).
@@ -106,6 +110,12 @@ export function TarjetaVideo({
   return (
     <li className="rounded-(--radius-panel) border-2 border-borde bg-linea p-4" data-video={v.id}>
       <p className="font-semibold">{v.titulo}</p>
+      <p
+        className={`my-1 inline-block rounded-full border px-3 py-0.5 text-sm font-semibold ${disponibilidad === "sin-conexion" ? "border-pista text-grada" : "border-borde text-grada-suave"}`}
+        data-disponibilidad={disponibilidad}
+      >
+        {TEXTO_DISPONIBILIDAD[disponibilidad]}
+      </p>
       <p className="text-sm text-grada-suave">
         {[v.canal, donde, v.duracionSegundos ? duracionLegible(v.duracionSegundos) : "", local ? "sin sonido" : NOMBRE_IDIOMA[v.idioma]]
           .filter(Boolean)

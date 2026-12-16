@@ -123,7 +123,7 @@ test.describe("sin service worker", () => {
   await expect(tarjeta(page).locator("[data-reproductor-local]")).toBeVisible();
 
   await page.goto("/biblioteca/videos");
-  await page.getByText("En la app, también sin conexión", { exact: true }).click();
+  await page.getByText("Se pueden descargar", { exact: true }).click();
   await expect(page.locator("[data-reproductor-local]")).toHaveCount(4);
   await expect(page.locator("main")).toContainText("4 vídeos");
 });

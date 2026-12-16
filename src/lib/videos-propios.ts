@@ -162,14 +162,14 @@ export async function borrarVideoPropio(id: string): Promise<void> {
   avisar();
 }
 
-/** Vídeos propios de un destino, que se actualizan al añadir o borrar. */
-export function useVideosPropios(destino: DestinoVideo): VideoPropio[] | null {
+/** Vídeos propios de un destino (o todos, lote 123: la videoteca), que se actualizan al añadir o borrar. */
+export function useVideosPropios(destino?: DestinoVideo): VideoPropio[] | null {
   const [lista, setLista] = useState<VideoPropio[] | null>(null);
-  const clave = `${destino.tipo}:${destino.id}`;
+  const clave = destino ? `${destino.tipo}:${destino.id}` : "";
   useEffect(() => {
     let vivo = true;
     const [tipo, id] = clave.split(":") as [DestinoVideo["tipo"], string];
-    const cargar = () => void videosPropios({ tipo, id }).then((l) => vivo && setLista(l));
+    const cargar = () => void videosPropios(clave ? { tipo, id } : undefined).then((l) => vivo && setLista(l));
     cargar();
     avisos.add(cargar);
     return () => {
