@@ -43,7 +43,7 @@ test("la guía táctica busca, filtra, despliega y lleva a la cancha, a «Decide
 test("un enlace con ancla a la guía (como las citas de Gemini) abre esa ficha", async ({ page }) => {
   await page.goto("/conceptos#guia-dm-cambio-marca");
   const ficha = page.locator("#guia-dm-cambio-marca");
-  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
   await expect(ficha).toBeInViewport();
 });
 
@@ -52,7 +52,7 @@ test("la situación para pensar se abre con teclado, cuelga del título de su fi
   const ficha = page.locator("#guia-sis-40");
   await ficha.locator("summary").focus();
   await page.keyboard.press("Enter");
-  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
   const escenario = ficha.locator("[data-escenario]");
   await expect(escenario.getByRole("heading", { level: 4, name: "Piensa la jugada" })).toBeVisible();
   await expect(ficha.getByRole("heading", { level: 3 })).toHaveCount(1);
@@ -64,7 +64,7 @@ test("la situación para pensar se abre con teclado, cuelga del título de su fi
 test("desde la ficha se llega a un vídeo relacionado de la videoteca, avisando de que necesita conexión (lote 119)", async ({ page }) => {
   await page.goto("/conceptos#guia-sis-40");
   const ficha = page.locator("#guia-sis-40");
-  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
   await expect(ficha.getByText("En vídeo (necesita conexión)")).toBeVisible();
   const enlace = ficha.locator('a[href^="/biblioteca/videos?q="]').first();
   const titulo = (await enlace.textContent())!.trim();
@@ -76,7 +76,7 @@ test("desde la ficha se llega a un vídeo relacionado de la videoteca, avisando 
 test("lote 122: la ficha del tiro desde 10 metros enlaza sus vídeos aunque no tenga ejercicio, y la videoteca dice qué derechos tiene cada uno", async ({ page }) => {
   await page.goto("/conceptos#guia-abp-sin-barrera");
   const ficha = page.locator("#guia-abp-sin-barrera");
-  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
   const enlace = ficha.getByRole("link", { name: "Cómo lanzar desde los 10 metros (el antiguo doble penalti)" });
   await expect(enlace).toBeVisible();
   await enlace.click();

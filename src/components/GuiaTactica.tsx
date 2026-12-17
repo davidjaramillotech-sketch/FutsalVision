@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MisVideos } from "@/components/MisVideos";
 import { useEffect, useState } from "react";
 import { IconoBuscar } from "@/components/Iconos";
 import { Boton, EstadoVacio, Evidencia } from "@/components/ui";
@@ -268,6 +269,8 @@ function FichaGuia({ e, abierta, onAlternar, onIr }: { e: EntradaGuia; abierta: 
               </ul>
             </div>
           ) : null}
+          {/* Lote 125: tus vídeos de esta posición, sistema o concepto (solo con la ficha abierta: lee la caché del dispositivo). */}
+          {abierta ? <MisVideos destino={{ tipo: "guia", id: e.id }} tituloDestino={e.titulo} /> : null}
           <Evidencia nivel={e.nivelEvidencia} fuentes={e.fuentes} />
         </div>
       </details>

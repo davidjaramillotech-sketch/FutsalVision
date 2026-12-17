@@ -24,7 +24,7 @@ test("sin conexión: la guía táctica se busca, se filtra y abre la ficha con s
   await prepararSinRed(page, context);
   await page.goto("/conceptos#guia-sis-40");
   const ficha = page.locator("#guia-sis-40");
-  await expect(ficha.locator("details")).toHaveAttribute("open", "");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
   await expect(ficha.locator("[data-escenario]")).toContainText("Piensa la jugada");
   await page.getByLabel("Buscar en la guía táctica").fill("bloque bajo");
   await expect(page.locator("[data-guia]").first()).toBeVisible();

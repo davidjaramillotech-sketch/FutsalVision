@@ -70,3 +70,26 @@ test("la lección también deja añadir un vídeo propio, aunque no tenga vídeo
   await page.goto("/lecciones/la-pared");
   await expect(page.locator("[data-videos-leccion] [data-importar-video]")).toBeVisible();
 });
+
+test("lote 125: un vídeo propio también se une a una posición o sistema de la guía y la videoteca dice dónde está", async ({ page }) => {
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/conceptos#guia-pos-pivot");
+  const ficha = page.locator("#guia-pos-pivot");
+  await expect(ficha.locator(":scope > article > details")).toHaveAttribute("open", "");
+  const zona = ficha.locator("[data-mis-videos]");
+  await zona.getByText("Añadir un vídeo tuyo").click();
+  await zona.getByLabel("Vídeo", { exact: true }).setInputFiles(FIXTURE);
+  await zona.getByLabel("Título", { exact: true }).fill("Nuestro pívot de espaldas");
+  await zona.getByLabel("Autor", { exact: true }).fill("Club de prueba");
+  await zona.getByLabel(/Confirmo que tengo derecho/).check();
+  await zona.getByRole("button", { name: "Guardar el vídeo" }).click();
+  await expect(zona.locator("[data-video-propio]")).toHaveCount(1);
+
+  await page.goto("/biblioteca/videos");
+  const propio = page.locator("[data-todos-mis-videos] [data-video-propio]");
+  await expect(propio).toHaveCount(1);
+  await expect(propio.locator("[data-destino-propio] a")).toHaveAttribute("href", "/conceptos#guia-pos-pivot");
+  await expect(propio.locator("[data-destino-propio]")).toContainText("Guía táctica:");
+  await propio.getByRole("button", { name: "Eliminar este vídeo" }).click();
+  await expect(page.locator("[data-todos-mis-videos] [data-video-propio]")).toHaveCount(0);
+});

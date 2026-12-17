@@ -11,8 +11,8 @@ import { expect, test, type BrowserContext, type Locator, type Page } from "@pla
  * No hay rutas simuladas: todo lo sirve la app compilada o la caché del dispositivo.
  */
 const ID = "local-porteros-paradas-con-la-pierna";
-// Lote 124: se guardan los cuatro vídeos autorizados, no solo uno.
-const LOCALES = ["local-porteros-paradas-con-la-pierna", "local-porteros-estiradas-y-recolocarse", "local-futsal-pivot-funciones-3-1", "local-futsal-sistema-1-1-2-1-cierre"];
+// Lote 124: se guardan todos los vídeos autorizados (5 desde el lote 125), no solo uno.
+const LOCALES = ["local-porteros-paradas-con-la-pierna", "local-porteros-estiradas-y-recolocarse", "local-futsal-pivot-funciones-3-1", "local-futsal-sistema-1-1-2-1-cierre", "local-futsal-ala-funciones-3-1"];
 const FIXTURE = "tests/fixtures/video-con-sonido.mp4";
 
 const tiempo = (t: Locator) => t.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime);
@@ -89,13 +89,13 @@ test("guardar un vídeo y añadir uno propio, cerrar el navegador, abrirlo sin I
     const p2 = ctx.pages()[0] ?? (await ctx.newPage());
     p2.on("dialog", (d) => void d.accept());
     await p2.goto("/biblioteca/videos");
-    await expect(p2.locator("[data-videoteca-sin-red]")).toContainText("guardados en este dispositivo (4)");
-    await expect(p2.locator("[data-resumen-sin-red]")).toContainText("4 de 4 vídeos de la app guardados");
+    await expect(p2.locator("[data-videoteca-sin-red]")).toContainText("guardados en este dispositivo (5)");
+    await expect(p2.locator("[data-resumen-sin-red]")).toContainText("5 de 5 vídeos de la app guardados");
     await expect(p2.locator("[data-resumen-sin-red]")).toContainText("1 vídeos tuyos");
 
     // 4) El vídeo descargado, desde el filtro de guardados.
-    await p2.getByText("Guardados, sin conexión (4)", { exact: true }).click();
-    for (const id of [ID, "local-futsal-pivot-funciones-3-1"]) {
+    await p2.getByText("Guardados, sin conexión (5)", { exact: true }).click();
+    for (const id of [ID, "local-futsal-ala-funciones-3-1"]) {
       const t2 = p2.locator(`[data-video="${id}"]`);
       await expect(t2.locator("[data-disponibilidad]")).toHaveAttribute("data-disponibilidad", "sin-conexion");
       await reproducirPausarAvanzar(t2);

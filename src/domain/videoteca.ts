@@ -108,6 +108,7 @@ const CLASIFICACION: Record<string, { bloque: BloqueVideo; nivel: NivelVideo }> 
   "yt-GtTN6xrcTSo": { bloque: "portero", nivel: "iniciacion" },
   "yt-ltrY1K8YbEA": { bloque: "fisico", nivel: "iniciacion" },
   "local-futsal-sistema-1-1-2-1-cierre": { bloque: "ataque", nivel: "iniciacion" },
+  "local-futsal-ala-funciones-3-1": { bloque: "ataque", nivel: "iniciacion" },
   // Técnica individual
   "yt-8X5j57YHPSw": { bloque: "tecnica", nivel: "iniciacion" },
   "yt-I2AZq3zbs5U": { bloque: "tecnica", nivel: "intermedio" },

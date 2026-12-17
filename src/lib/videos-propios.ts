@@ -18,7 +18,8 @@ const INDICE = "/media-propio/indice.json";
 export const TIPOS_ADMITIDOS = ["video/mp4", "video/webm"] as const;
 
 export interface DestinoVideo {
-  tipo: "ejercicio" | "leccion";
+  /** Lote 125: también una ficha de la guía táctica (posiciones, sistemas, conceptos y balón parado). */
+  tipo: "ejercicio" | "leccion" | "guia";
   id: string;
 }
 

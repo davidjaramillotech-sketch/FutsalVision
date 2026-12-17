@@ -121,6 +121,12 @@ const VTV_07_11: ProgramaVtv = {
   titulo: "Código Futsal | Actualidad y protagonistas de la Liga FUTVE Futsal",
   fecha: "07-11-2026",
 };
+// Lote 125: «Conociendo de futsal», sección del programa del 21-11-2026 (Commons sin fecha en el nombre).
+const VTV_21_11: ProgramaVtv = {
+  pagina: "https://commons.wikimedia.org/wiki/File:C%C3%B3digo_Futsal_-_Torneo_Apertura_de_Futsal_2_rumbo_al_ascenso.webm",
+  titulo: "Código Futsal | Torneo Apertura de Futsal 2 rumbo al ascenso",
+  fecha: "21-11-2026",
+};
 const vtv = (
   nombre: string,
   datos: Pick<RecursoVideo, "titulo" | "ejercicios" | "duracionSegundos" | "queVer" | "limitaciones"> & { bytes: number; sha256: string },
@@ -136,6 +142,8 @@ const vtv = (
   licenciaUrl: "https://commons.wikimedia.org/wiki/Template:PD-VenezuelaGov",
   evidenciaPermiso: "Wikimedia Commons lo publica con la plantilla PD-VenezuelaGov (obra del sector público venezolano, art. 325 de la Ley Orgánica del Trabajo); comprobado el 2026-12-15.",
   atribucion: `Venezolana de Televisión, «Código Futsal» (${programa.fecha}), Wikimedia Commons, Dominio público.`,
+  // Lote 125: el programa del 21-11 se comprobó (ficha, plantilla y huella del original) el 2026-12-16.
+  ...(programa === VTV_21_11 ? { verificado: "2026-12-16", evidenciaPermiso: "Wikimedia Commons lo publica con la plantilla PD-VenezuelaGov (obra del sector público venezolano, art. 325 de la Ley Orgánica del Trabajo; la plantilla incluye las empresas del Estado como VTV); autor VTV, origen su canal oficial de YouTube (oVLSL0AHLCE). Recorte solo de grafismo propio del programa. Comprobado el 2026-12-16." } : {}),
   ...(datos.limitaciones ? { limitaciones: datos.limitaciones } : {}),
 });
 
@@ -161,5 +169,20 @@ VIDEOS_LOCALES.push(
       sha256: "675163ab1628cee03b9aa216064ee5e034da424062ca2ea160ad4b37995eece1",
     },
     VTV_07_11,
+  ),
+  // Lote 125: tercera pizarra del programa (grafismo propio de VTV, sin imágenes de partido). Recortada del original de
+  // Commons (1920 × 1080, SHA-1 ca861f13… comprobado), segundos 972,0-978,6.
+  vtv(
+    "futsal-ala-funciones-3-1",
+    {
+      titulo: "El ala en el 3-1: desborde y 1 contra 1, juego en banda e ida y vuelta",
+      ejercicios: ["des-aislar-ala"],
+      duracionSegundos: 7,
+      queVer: "La pizarra del 3-1 con el ala marcada en la banda y sus tres funciones: desbordar y ganar el 1 contra 1, generar juego en banda e ir y volver sin parar (atacar y defender).",
+      limitaciones: "Es una ilustración, no una jugada; algunos números de los jugadores del dibujo se repiten: fíjate en la posición marcada como «ALA».",
+      bytes: 316091,
+      sha256: "7b5fedd4d3048078d03d25382662be0503c52d1db0656e7ec86eb2db5f6eb779",
+    },
+    VTV_21_11,
   ),
 );

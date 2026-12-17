@@ -118,6 +118,8 @@ No hay infraestructura nueva: se amplía la del lote 120 (`guardarVideo`, Cache 
 
 La lección que falta es «Gestionar el final», que es de reglamento y no lleva vídeo a propósito.
 
+> **Aclaración (lote 125).** Las categorías de esta tabla son **excluyentes**: 216 = 170 insertados + 42 enlaces + 4 locales. Los 4 locales no están dentro de los 170. Con Internet también se ven en la app, así que lo reproducible dentro de la app era 174.
+
 ## 7. Pruebas
 
 | Prueba | Resultado |

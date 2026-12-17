@@ -94,7 +94,7 @@ describe("videoteca (lote 107)", () => {
     const lote121 = new Set(["GuDv31ql0oo", "iqpHgeGxo40", "cXU7vs_jepY", "8NMpYB6YeX0", "q5QVVnrVuXI", "bxBuV0EOh5w", "muYmJuqr4j0", "WRzv31ikZOs", "GtTN6xrcTSo", "ltrY1K8YbEA"].map((id) => `yt-${id}`));
     // Lote 122: los recursos nuevos, el 2026-12-16.
     // Lote 124: las alternativas nuevas y los bloqueados (vueltos a comprobar en el reproductor insertado), el 2026-12-16.
-    const fecha = (v: (typeof VIDEOS)[number]) => (LOTE_122.has(v.id) || LOTE_124.has(v.id) || v.bloqueoInsercion ? "2026-12-16" : v.modalidad === "local" || lote121.has(v.id) ? "2026-12-15" : "2026-12-14");
+    const fecha = (v: (typeof VIDEOS)[number]) => (LOTE_122.has(v.id) || LOTE_124.has(v.id) || v.bloqueoInsercion || v.id === "local-futsal-ala-funciones-3-1" ? "2026-12-16" : v.modalidad === "local" || lote121.has(v.id) ? "2026-12-15" : "2026-12-14");
     expect(VIDEOS.filter((v) => v.verificado !== fecha(v)).map((v) => v.id)).toEqual([]);
     const pj = VIDEOS.find((v) => v.id === "yt-4TJWi3H28-E")!;
     for (const l of leccionesDeVideo(pj)) expect(leccionPorId(l.id)).toBeDefined();

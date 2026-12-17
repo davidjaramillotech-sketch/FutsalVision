@@ -3,6 +3,10 @@
 import { useId, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { ReproductorLocal } from "@/components/ReproductorLocal";
 import { Boton } from "@/components/ui";
+import Link from "next/link";
+import { ejercicioPorId } from "@/domain/ejercicios";
+import { entradaGuia } from "@/domain/guia-tactica";
+import { leccionPorId } from "@/domain/lecciones";
 import type { RecursoVideo } from "@/domain/videos";
 import { tamanoLegible } from "@/lib/videos-guardados";
 import {
@@ -54,7 +58,7 @@ export function TodosMisVideos() {
   return (
     <ul className="mt-3 space-y-4" data-todos-mis-videos>
       {lista.map((v) => (
-        <TarjetaPropia key={v.id} video={v} />
+        <TarjetaPropia key={v.id} video={v} conDestino />
       ))}
     </ul>
   );
@@ -86,7 +90,21 @@ function comoRecurso(v: VideoPropio): RecursoVideo {
   };
 }
 
-function TarjetaPropia({ video: v }: { video: VideoPropio }) {
+/** Lote 125: dónde está unido cada vídeo propio (ejercicio, lección o ficha de la guía), con enlace. */
+function destinoDe(d: DestinoVideo): { texto: string; href: string } | null {
+  if (d.tipo === "ejercicio") {
+    const e = ejercicioPorId(d.id);
+    return e ? { texto: `Ejercicio: ${e.titulo}`, href: `/biblioteca/${e.id}` } : null;
+  }
+  if (d.tipo === "leccion") {
+    const l = leccionPorId(d.id);
+    return l ? { texto: `Lección: ${l.titulo}`, href: `/lecciones/${l.id}` } : null;
+  }
+  const g = entradaGuia(d.id);
+  return g ? { texto: `Guía táctica: ${g.titulo}`, href: `/conceptos#guia-${g.id}` } : null;
+}
+
+function TarjetaPropia({ video: v, conDestino = false }: { video: VideoPropio; conDestino?: boolean }) {
   const recurso = useMemo(() => comoRecurso(v), [v]);
   const [borrando, setBorrando] = useState(false);
   return (
@@ -98,6 +116,13 @@ function TarjetaPropia({ video: v }: { video: VideoPropio }) {
       <p className="my-1 inline-block rounded-full border border-pista px-3 py-0.5 text-sm font-semibold" data-disponibilidad="propio">
         Vídeo propio: disponible sin conexión
       </p>
+      {conDestino && destinoDe(v.destino) ? (
+        <p className="text-sm" data-destino-propio>
+          <Link href={destinoDe(v.destino)!.href} className="font-semibold text-enlace underline underline-offset-4">
+            {destinoDe(v.destino)!.texto}
+          </Link>
+        </p>
+      ) : null}
       {v.descripcion ? <p className="mt-2 max-w-prose">{v.descripcion}</p> : null}
       <ReproductorLocal video={recurso} propio />
       <Boton

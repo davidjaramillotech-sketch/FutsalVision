@@ -30,7 +30,7 @@ describe("derechos y tipo de demostración de cada vídeo (lote 122)", () => {
 
   it("de VTV solo se alojan las pizarras del programa; las imágenes de partido de la Liga FUTVE se ven con el reproductor oficial", () => {
     const vtv = VIDEOS.filter((v) => v.autor === "Venezolana de Televisión");
-    expect(vtv.filter((v) => v.modalidad === "local").map((v) => v.id).sort()).toEqual(["local-futsal-pivot-funciones-3-1", "local-futsal-sistema-1-1-2-1-cierre"]);
+    expect(vtv.filter((v) => v.modalidad === "local").map((v) => v.id).sort()).toEqual(["local-futsal-ala-funciones-3-1", "local-futsal-pivot-funciones-3-1", "local-futsal-sistema-1-1-2-1-cierre"]);
     for (const v of vtv.filter((x) => x.modalidad !== "local")) {
       expect(v.modalidad, v.id).toBe("insercion");
       expect(v.correspondencia, v.id).toBe("ejemplo");

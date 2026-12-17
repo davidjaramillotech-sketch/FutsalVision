@@ -1628,3 +1628,14 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Vídeo descargable nuevo:** ninguno. Pexels, Pixabay y Vimeo bloquean el acceso automático; Commons, Internet Archive y DVIDS no tienen nada válido.
 - **Total:** 216 vídeos: 170 se reproducen en la app, 42 son enlaces y 4 se ven sin conexión.
 - **Detalle:** `docs/LOTE-124-AUDITORIA-VIDEOTECA.md`.
+
+## Lote 125 — Expansión de la videoteca sin conexión (2026-12-17)
+
+- **Cifras aclaradas:** las categorías son excluyentes. Ahora hay 217 recursos: 170 insertados, 42 enlaces y 5 locales; dentro de la app se reproducen 175.
+- **Vídeo nuevo sin conexión: 1**, la pizarra «El ala en el 3-1», de «Código Futsal» (VTV, dominio público; solo grafismo propio).
+- **Programas de VTV revisados:** los 5 que faltaban, enteros. Commons de fútbol: unos 320 vídeos, nada didáctico.
+- **Pexels y Pixabay:** sus licencias permiten usarlos dentro de una app, pero bloquean el acceso automático. Mixkit sigue descartado.
+- **Vídeos propios:** también en las fichas de la guía táctica (posiciones, sistemas y conceptos). En «En este dispositivo», cada uno enlaza a donde está unido.
+- **`docs/COLABORADORES-VIDEO.md`:** 12 posibles colaboradores y la solicitud de permiso en español e inglés. Nadie contactado.
+- **Prueba real sin conexión con 5 vídeos guardados:** pasa. Unitarias 3386; build correcto; E2E en verde, con 2 repeticiones por esperas del service worker.
+- **Detalle:** `docs/LOTE-125-EXPANSION-OFFLINE.md`.

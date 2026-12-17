@@ -1,6 +1,6 @@
 # Auditoría audiovisual de la biblioteca
 
-Generada con `src/domain/auditoria-audiovisual.ts` sobre 186 ejercicios y 216 vídeos del manifiesto. Para regenerarla: `REGENERAR_INFORME=1 npx vitest run tests/unit/auditoria-audiovisual.test.ts`.
+Generada con `src/domain/auditoria-audiovisual.ts` sobre 186 ejercicios y 217 vídeos del manifiesto. Para regenerarla: `REGENERAR_INFORME=1 npx vitest run tests/unit/auditoria-audiovisual.test.ts`.
 
 **Qué es y qué no es:** cada ejercicio se clasificó con los mismos criterios sobre sus datos (categoría, temas, participantes y recursos). No es una revisión visual de cada vídeo hecha por una persona: por eso ningún ejercicio está en la clase 5.
 
@@ -268,7 +268,7 @@ Generada con `src/domain/auditoria-audiovisual.ts` sobre 186 ejercicios y 216 v�
 | Salto al receptor: cambiar de par mientras viaja el pase (`def-salto-cambio-par`) | 3 | suficiente | 1 esquema, 2 vídeos relacionados | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Defender el segundo palo (`def-segundo-palo`) | 3 | suficiente | 1 esquema | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Temporizar y orientar hacia la banda (`def-temporizar-banda`) | 3 | suficiente | 1 esquema, 3 vídeos relacionados | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
-| Aislar al ala: dos se van y uno encara (`des-aislar-ala`) | 3 | suficiente | animación, 2 vídeos relacionados | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
+| Aislar al ala: dos se van y uno encara (`des-aislar-ala`) | 3 | suficiente | animación, 3 vídeos relacionados | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Desmarque de apoyo o de ruptura según el defensor (`des-apoyo-o-ruptura`) | 3 | suficiente | 1 esquema, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Contra marcaje al hombre: vaciar el centro y entrar (`des-vaciar-y-entrar`) | 3 | suficiente | animación, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
 | Elige el balón y ataca 4 contra 2 (`jue-1-3-dos-balones`) | 3 | suficiente | 1 esquema, 1 vídeo relacionado | Colocación y movimientos de varias personas: una animación desde arriba lo explica bien. Tiene animación propia de la colocación y los movimientos. | — |
