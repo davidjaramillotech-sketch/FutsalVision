@@ -14,10 +14,10 @@ Lote 125, 2026-12-16. **Nadie ha sido contactado.** Ninguna autorización está 
 
 | Autor o entidad | Especialidad | Vídeos ya integrados (ejemplos) | Fuente oficial | Vía de contacto pública | Permiso que necesitamos | Estado |
 |---|---|---|---|---|---|---|
-| Fútbol-Sala: La casa del entrenador | Tareas y sistemas (4-0, 3-1), defensa en zona e individual, pívot, balón parado | `Ave_8m6o8Is`, `JEek2i6GFPI`, `owoDz7NIjmw`, `jwNZrK_D83k`, `9KE6a_r1bLU` | youtube.com/@lacasadelentrenadorfs | Web lacasadelentrenadorfutsal.com | Alojamiento y uso sin conexión de 10-20 vídeos de pizarra | Sin contactar |
+| Fútbol-Sala: La casa del entrenador | Tareas y sistemas (4-0, 3-1), defensa en zona e individual, pívot, balón parado | `Ave_8m6o8Is`, `JEek2i6GFPI`, `owoDz7NIjmw`, `jwNZrK_D83k`, `9KE6a_r1bLU` | youtube.com/@lacasadelentrenadorfs | Web lacasadelentrenadorfutsal.com | Alojamiento y uso sin conexión de 10-20 vídeos de pizarra | **Declarada sin alcance** (2026-12-17) |
 | Carlos Cabezas Futsal | Ejercicios en pizarra: transiciones, pívot, finalización, posesión | `6Wx4xgovdqI`, `V6AOEKb0Abo`, `xJ_wVS5L51E`, `h0yDwPtKgIo`, `cXU7vs_jepY` | youtube.com/@CarlosCabezasfutsal | Redes enlazadas en sus descripciones | Igual | Sin contactar |
-| José Antonio Valle | Ejercicios y jugadas de estrategia (pizarra animada), microanálisis | `5w9gzmpdOeU`, `-9ggTfHSUzc`, `A5BW9TYab3o`, `t_nBgbrbyAA`, `STds7mQWTLI` | youtube.com/@VALLEGALLEGO | Web ejerciciosdefutbolsala.com (enlazada en sus vídeos) | Igual; vídeos cortos, ideales sin conexión | Sin contactar |
-| Futsal Training | Sesiones reales en pista, técnica con conos, calentamiento, córner | `nl_DEVFYh-g`, `rm_fbSfzNFI`, `JoG6lDYAM14`, `Syvr7sWm3rU` | youtube.com/@FutsalTraining | Redes enlazadas en sus descripciones | Igual; es de los pocos con fútbol sala real en pista | Sin contactar |
+| José Antonio Valle | Ejercicios y jugadas de estrategia (pizarra animada), microanálisis | `5w9gzmpdOeU`, `-9ggTfHSUzc`, `A5BW9TYab3o`, `t_nBgbrbyAA`, `STds7mQWTLI` | youtube.com/@VALLEGALLEGO | Web ejerciciosdefutbolsala.com (enlazada en sus vídeos) | Igual; vídeos cortos, ideales sin conexión | **Declarada sin alcance** (2026-12-17) |
+| Futsal Training | Sesiones reales en pista, técnica con conos, calentamiento, córner | `nl_DEVFYh-g`, `rm_fbSfzNFI`, `JoG6lDYAM14`, `Syvr7sWm3rU` | youtube.com/@FutsalTraining | Redes enlazadas en sus descripciones | Igual; es de los pocos con fútbol sala real en pista | **Declarada sin alcance** (2026-12-17) |
 | André Caro Futsal | Rotaciones 2-2, tiro desde 10 m, entrenamientos en pista | `xNSVJQE4G1I`, `k3sM8e6g9TU` | youtube.com/@andrecarofutsal | Web carofutsal.com.au | Igual | Sin contactar |
 | Damon Shaw | Defensa ante el portero-jugador, conceptos tácticos (animación) | `n42Yzw36xes` | youtube.com/@DamonShaw | Redes enlazadas en sus descripciones | Igual | Sin contactar |
 | Profive Futsal Academy | Fundamentos ofensivos de dos jugadores (bloqueos) | `hbGc3O0mSo0` | youtube.com/@ProfiveFutsalAcademy | Web 40x20.profive.academy | Igual | Sin contactar |
@@ -82,3 +82,67 @@ Lote 125, 2026-12-16. **Nadie ha sido contactado.** Ninguna autorización está 
    - `evidenciaPermiso`: qué permite, quién lo concede, fecha y dónde está la evidencia;
    - la atribución que pida el autor.
 4. **Añadir el caso a las pruebas:** `derechosDe` aún no tiene una categoría para «autorización expresa». Hay que añadirla antes del primer vídeo con permiso.
+
+## Lote 126: estado de las autorizaciones
+
+El 2026-12-17 la persona responsable indicó que cuenta con autorización de colaboradores y creadores, **sin detallar** qué autores, qué vídeos ni con qué condiciones, y sin aportar archivos ni evidencia.
+
+Se registra en `src/domain/autorizaciones.ts` como «declarada sin alcance» para los tres autores prioritarios. **Ese estado no habilita alojar nada:** lo impide `faltaParaAlojar()`, y lo vigila `tests/unit/autorizaciones.test.ts`.
+
+**Para que un vídeo pase a la app sin conexión** hace falta:
+
+1. **Evidencia:** el texto o documento de la autorización, guardado como `docs/autorizaciones/<id>.md` con la plantilla `docs/autorizaciones/PLANTILLA.md`.
+2. **Alcance vídeo a vídeo:** qué vídeos y qué permisos (descargar, alojar, guardar en el dispositivo y ver sin conexión; recortar si hace falta), y la atribución que piden.
+3. **Los archivos originales enviados por el autor.** No se descargan de YouTube: sus condiciones no lo permiten aunque el autor esté de acuerdo.
+
+### Vídeos propuestos para confirmar el alcance
+
+Ya están en la app con el reproductor de YouTube. Van ordenados por utilidad sin conexión: cortos, de fútbol sala y con valor para un ejercicio concreto. El `id` es el de YouTube.
+
+**José Antonio Valle** (pizarras animadas de 9 a 66 s; ocupan poco):
+
+| id | Vídeo | Ejercicio |
+|---|---|---|
+| `1LPbR9REAKA` | Portero: de palo a palo rodeando un cono | `por-desplazamientos` |
+| `tIqEmuQ0MfY` | Portero: dos porterías en L | `por-segundo-balon` y `por-desplazamientos` |
+| `t_nBgbrbyAA` | Porteros: saque e intervención | `por-saque-segun-distancia` |
+| `dKsjSQ3ICzs` | Rondos 4 contra 2 y 5 contra 2 | `jue-presion-tras-perdida` |
+| `4YdMfn-OiT8` | 2 contra 2 con repliegue | `res-2v2` |
+| `5w9gzmpdOeU` | 2 contra 1 con inicio en 3-1 y bloqueo | `rot-31-pivot-llegada` |
+| `-9ggTfHSUzc` | 3 contra 2 y 2 contra 1 por tríos | `jue-transicion-oleadas` |
+| `NDUuh2i4eLw` | Calentamiento con llegada al segundo palo | `tiro-segundo-palo` |
+| `A5BW9TYab3o` | Saque de banda contra zona | `jue-banda-pantalla` |
+
+`STds7mQWTLI` y `9YbywW-ycOI` son análisis sobre **imágenes de retransmisiones de la LNFS**. El permiso de Valle no cubre esas imágenes, así que no se propone alojarlos.
+
+**Futsal Training** (fútbol sala real en pista, de 2 a 6 min):
+
+| id | Vídeo | Ejercicio |
+|---|---|---|
+| `jARlTstYBfs` | Ejercicios analíticos de conducción | `hab-tecnica-cuadrado` |
+| `PYOMxVeVbSk` | Pase al primer toque | `pas-primera-pared` y `pas-rombo-primera` |
+| `9XvnbiSCRII` | Dualidades: ejercicios de pared | `hab-paredes-movimiento` |
+| `QpLZ2VbBN0o` | 7 ejercicios de pase y control orientado | `pas-pared-balon-pisado` |
+| `h88qrSc-M-Y` | Técnica de disparo | `tiro-pase-atras-suela`, `tiro-banda-corte-centro` y `fin-potencia-empeine` |
+| `Syvr7sWm3rU` | Regate con conos | `hab-fintas-cono` |
+| `nl_DEVFYh-g` | Calentamiento de partido | `fis-calentamiento-balon` |
+| `CUDKXcI5X1o` | Circuito de fuerza | `fue-basico` |
+| `rm_fbSfzNFI` | Finalización al segundo palo y contragolpes | `tiro-segundo-palo` |
+| `JoG6lDYAM14` | Córner: bloqueo y pasillo | `jue-corner-pantalla` |
+
+Salen jugadores reales: los permisos de imagen de esas personas son responsabilidad del autor. Conviene que la autorización lo confirme.
+
+**La casa del entrenador** (pizarras animadas de 5 a 11 min; unos 30-60 MB cada una a 640 × 360):
+
+| id | Vídeo | Ejercicio o tema |
+|---|---|---|
+| `_lMLsPmJK8I` | Sistema 4-0: conceptos, movimientos y ejercicios | `tac-rotacion-40` |
+| `ol6fL3E1ePY` | El pívot en el 3-1 | `rot-31-pivot-llegada` |
+| `4TJWi3H28-E` | Ataque 5 contra 4 con portero-jugador | `jue-portero-jugador` |
+| `G6nv_P2iEFI` | Cómo defender el 4-0 | `def-cambio-marca` |
+| `iknsNTGAy7g` | Defensa individual | `jue-apoyo-devuelve-al-pasador` |
+| `WWDAUXx9H5g` | Defensa en zona | `def-bloque-medio-franjas` |
+| `ImgBM-YKtVQ` | Presión alta | `def-salto-cambio-par` |
+| `WlywDwvx6QI` | Control orientado | `tec-control-orientado` |
+| `5t2aouhu5LI` | Transiciones y repliegues | `def-repliegue` |
+| `2CHvC-SobAI` | El bloqueo: tipos y ejercicios | `jue-salida-tres-pases-bloqueo` |

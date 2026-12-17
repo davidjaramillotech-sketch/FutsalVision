@@ -1639,3 +1639,12 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **`docs/COLABORADORES-VIDEO.md`:** 12 posibles colaboradores y la solicitud de permiso en español e inglés. Nadie contactado.
 - **Prueba real sin conexión con 5 vídeos guardados:** pasa. Unitarias 3386; build correcto; E2E en verde, con 2 repeticiones por esperas del service worker.
 - **Detalle:** `docs/LOTE-125-EXPANSION-OFFLINE.md`.
+
+## Lote 126 — Preparación para vídeo autorizado (2026-12-17)
+
+- **Ningún vídeo nuevo:** no constan el alcance ni la evidencia de la autorización declarada, y no hay archivos. Los vídeos no se descargan de YouTube, porque sus condiciones no lo permiten ni con el permiso del autor.
+- **`src/domain/autorizaciones.ts`:** registro vídeo a vídeo con permisos y evidencia. Un vídeo solo se aloja si está cubierto, la autorización está documentada y constan los cuatro permisos. Nueva categoría de derechos «autorización expresa».
+- **Plantilla** en `docs/autorizaciones/PLANTILLA.md` y **lista priorizada de 29 vídeos** de Valle, Futsal Training y La casa del entrenador en `docs/COLABORADORES-VIDEO.md`.
+- **Conversión:** opción para conservar el audio autorizado y convertir el vídeo entero.
+- **Pruebas:** unitarias 3390; build correcto; E2E de vídeo, descargas, sin conexión real, vídeos propios y responsive en verde a la primera.
+- **Detalle:** `docs/LOTE-126-VIDEOS-AUTORIZADOS.md`.

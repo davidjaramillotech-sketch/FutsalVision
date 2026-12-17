@@ -7,10 +7,11 @@ describe("derechos y tipo de demostración de cada vídeo (lote 122)", () => {
     for (const v of VIDEOS) {
       const d = derechosDe(v);
       if (v.modalidad === "local") {
-        expect(d.tipo, v.id).toMatch(/^(dominio-publico|creative-commons)$/);
+        // Lote 126: o con autorización expresa del titular (la valida `autorizaciones.test.ts`, vídeo a vídeo).
+        expect(d.tipo, v.id).toMatch(/^(dominio-publico|creative-commons|autorizacion-expresa)$/);
         // Ni NC ni ND: la app los copia, recorta y reparte.
         if (d.tipo === "creative-commons") expect(v.licencia, v.id).toMatch(/^CC BY(-SA)? \d\.\d$/);
-        expect(v.licenciaUrl, v.id).toMatch(/^https:\/\//);
+        if (d.tipo !== "autorizacion-expresa") expect(v.licenciaUrl, v.id).toMatch(/^https:\/\//);
         expect(v.modificacion, v.id).toBeTruthy();
       } else {
         expect([d.descargar, d.modificar, d.redistribuir], v.id).toEqual([false, false, false]);

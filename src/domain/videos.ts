@@ -136,6 +136,11 @@ export interface RecursoVideo {
    * la app (`scripts/video/comprobar-insercion.mjs`). El recurso pasa a ser un enlace: se abre en YouTube.
    */
   bloqueoInsercion?: string;
+  /**
+   * Lote 126: id de la autorización expresa del titular (`autorizaciones.ts`) cuando un vídeo local se aloja con su
+   * permiso y no por una licencia libre. Solo vale si esa autorización cubre este vídeo (lo vigila una prueba).
+   */
+  autorizacion?: string;
 }
 
 /**
@@ -2794,7 +2799,7 @@ export function urlInsercion(v: RecursoVideo): string | null {
  * Lote 122: qué derechos tiene la app sobre cada recurso, deducido de cómo se incorpora y de su licencia. No hay una
  * categoría «derechos desconocidos»: un recurso así no entra en el manifiesto (lo vigila `videos-derechos.test.ts`).
  */
-export type TipoDerechos = "dominio-publico" | "creative-commons" | "reproduccion-oficial" | "solo-enlace";
+export type TipoDerechos = "dominio-publico" | "creative-commons" | "autorizacion-expresa" | "reproduccion-oficial" | "solo-enlace";
 export interface DerechosVideo {
   tipo: TipoDerechos;
   /** Nombre corto para la tarjeta: «Dominio público», «CC BY 3.0», «Reproductor oficial de YouTube», «Solo enlace». */
@@ -2807,6 +2812,9 @@ export interface DerechosVideo {
 
 export function derechosDe(v: RecursoVideo): DerechosVideo {
   if (v.modalidad === "local") {
+    // Lote 126: permiso por escrito del titular (`autorizaciones.ts`); la prueba exige que cubra este vídeo.
+    if (v.autorizacion)
+      return { tipo: "autorizacion-expresa", etiqueta: `Autorización expresa de ${v.autor}`, descargar: true, modificar: true, redistribuir: true, atribucion: true };
     if (/^dominio p[uú]blico/i.test(v.licencia))
       return { tipo: "dominio-publico", etiqueta: "Dominio público", descargar: true, modificar: true, redistribuir: true, atribucion: true };
     // CC BY y CC BY-SA permiten las tres cosas; NC o ND no entran como vídeo local.
