@@ -72,7 +72,7 @@ test("ante el dolor responde la regla fija del servidor, sin modelo", async ({ p
   await expect(ultima(page)).toContainText("profesional sanitario");
 });
 
-test("si el servicio limita, falla o no hay conexión, responde el entrenador offline y lo dice", async ({ page, context }) => {
+test("si el servicio limita, falla o no hay conexión, se dice que ha fallado Gemini y se puede reintentar o preguntar al propio", async ({ page, context }) => {
   await sembrar(page);
   await page.goto("/entrenador");
   await expect(page.locator("[data-modo]")).toHaveAttribute("data-modo", "conectado");
@@ -81,19 +81,30 @@ test("si el servicio limita, falla o no hay conexión, responde el entrenador of
     r.fulfill({ status: 429, json: { estado: "error", codigo: "limite", mensaje: "Demasiadas preguntas seguidas: espera un momento." } }),
   );
   await preguntar(page, "¿Qué es una cobertura?");
-  await expect(page.getByText("Demasiadas preguntas seguidas: espera un momento. Te responde el Entrenador Futsal Vision:")).toBeVisible();
-  await expect(ultima(page)).not.toHaveAttribute("data-respuesta", "generativo");
+  // Reparación de Gemini: el error de Gemini se ve como tal, sin una respuesta del entrenador propio en su lugar.
+  const fallo = page.locator("[data-fallo-gemini]").last();
+  await expect(fallo).toContainText("Gemini no ha podido responder");
+  await expect(fallo).toContainText("Demasiadas preguntas seguidas: espera un momento.");
+  await expect(page.getByRole("alert").filter({ hasText: "Gemini no ha podido responder" })).toBeVisible();
 
+  // Reintentar, ya sin el límite: responde Gemini (simulado) en la misma conversación.
   await page.unroute(PREGUNTAS);
+  await fallo.getByRole("button", { name: "Volver a preguntar a Gemini" }).click();
+  await expect(ultima(page)).toHaveAttribute("data-respuesta", "generativo");
+
+  // Si falla la red, también se dice; y la persona puede pedir la respuesta del entrenador propio.
   await page.route(PREGUNTAS, (r) => r.abort());
   await preguntar(page, "¿Qué es temporizar?");
-  await expect(page.getByText(/no ha respondido a tiempo\. Te responde el Entrenador Futsal Vision:/)).toBeVisible();
+  const otro = page.locator("[data-fallo-gemini]").last();
+  await expect(otro).toContainText("Gemini no ha podido responder");
+  await otro.getByRole("button", { name: "Que responda el Entrenador Futsal Vision" }).click();
+  await expect(page.getByText(/Gemini no pudo responder \(.*\) Te responde el Entrenador Futsal Vision:/)).toBeVisible();
+  await page.unroute(PREGUNTAS);
 
   await context.setOffline(true);
   await expect(page.locator("[data-modo]")).toContainText("Sin conexión.");
-  // (Con la molestia de tobillo del perfil no hay ejercicios de regate posibles: se pregunta por un concepto.)
   await preguntar(page, "¿Qué es la basculación?");
-  await expect(ultima(page)).toHaveAttribute("data-respuesta", "explicacion");
+  await expect(page.locator("[data-fallo-gemini]").last()).toContainText("Gemini necesita conexión");
   await context.setOffline(false);
 });
 

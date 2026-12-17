@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { bloquesGemini, type Tramo } from "@/domain/texto-gemini";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { Boton, Pagina, Panel } from "@/components/ui";
 import { SUGERENCIAS_INICIALES, responder, type Respuesta } from "@/domain/asistente";
@@ -64,6 +65,11 @@ interface Turno {
   respuesta?: Respuesta;
   /** Por qué respondió el offline en vez del generativo. */
   aviso?: string;
+  /**
+   * Reparación de Gemini (2026-12-17): Gemini estaba elegido y no pudo responder. Se dice tal cual, sin sustituirlo
+   * por una respuesta del entrenador propio; la persona decide si reintentar o preguntar al entrenador propio.
+   */
+  fallo?: string;
 }
 
 type EstadoServicio = EstadoGenerativo;
@@ -151,9 +157,20 @@ export function VistaEntrenadorIA() {
     setTexto("");
     campo.current?.focus();
     // El entrenador propio responde siempre aquí, sin tocar la red; Gemini solo si está elegido y disponible.
-    const ruta = decidirRuta(eleccion, servicio, navigator.onLine);
+    // Reparación de Gemini: si aún se está comprobando el servicio, se espera a saberlo en vez de desviar la pregunta.
+    let estado = servicio;
+    if (eleccion === "gemini" && estado.tipo === "comprobando") {
+      setEsperando(true);
+      estado = await comprobarServicio();
+      if (!montado.current) return;
+      setServicio(estado);
+      setEsperando(false);
+    }
+    const ruta = decidirRuta(eleccion, estado, navigator.onLine);
     if (ruta.via === "local") {
-      anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: ruta.aviso });
+      // Con Gemini elegido, su ausencia se dice: no se cuela una respuesta del entrenador propio como si fuera suya.
+      if (eleccion === "gemini") anadir({ pregunta: limpia, fallo: ruta.aviso ?? "Gemini no está disponible ahora." });
+      else anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: ruta.aviso });
       return;
     }
     // La conversación actual (solo la de esta pantalla) da el hilo. De lo que respondió el entrenador propio solo
@@ -183,8 +200,9 @@ export function VistaEntrenadorIA() {
         anadir({ pregunta: limpia, servicio: porTiempo && j.incompleta === "detenida" ? { ...j, incompleta: "tiempo" } : j });
         setAnuncio(j.incompleta ? "La respuesta de Gemini se ha quedado a medias." : "Respuesta de Gemini lista.");
       } else if (!j.cancelada || porTiempo) {
-        anadir({ pregunta: limpia, respuesta: offline(limpia), aviso: porTiempo ? "Gemini no ha respondido a tiempo." : j.mensaje });
-        setAnuncio("Gemini no ha podido responder: te responde el Entrenador Futsal Vision.");
+        // Reparación de Gemini: el fallo es de Gemini y así se muestra (antes se sustituía por el entrenador propio).
+        anadir({ pregunta: limpia, fallo: porTiempo ? "Gemini no ha respondido a tiempo." : j.mensaje });
+        setAnuncio("Gemini no ha podido responder.");
       } else setAnuncio("Has detenido la respuesta.");
     } finally {
       clearTimeout(plazo);
@@ -268,6 +286,14 @@ export function VistaEntrenadorIA() {
                 </p>
                 {t.servicio ? (
                   <RespuestaServicio r={t.servicio} ultima={i === turnos.length - 1} />
+                ) : t.fallo && !t.respuesta ? (
+                  <FalloGemini
+                    motivo={t.fallo}
+                    ultima={i === turnos.length - 1}
+                    ocupado={esperando}
+                    reintentar={() => void preguntar(t.pregunta)}
+                    alEntrenadorPropio={() => setTurnos((ts) => ts.map((x) => (x.id === t.id ? { ...x, respuesta: offline(x.pregunta), aviso: `Gemini no pudo responder (${x.fallo})` } : x)))}
+                  />
                 ) : (
                   <>
                     {t.aviso ? <p className="mt-3 max-w-prose text-sm font-semibold">{t.aviso} Te responde el Entrenador Futsal Vision:</p> : null}
@@ -488,7 +514,8 @@ function RespuestaServicio({ r, ultima }: { r: RespuestaServicioOk; ultima: bool
       <p className="text-sm font-semibold text-grada-suave">
         {r.modo === "reglas" ? "Primero, tu salud (respuesta fija, sin modelo)" : r.simulado ? "Respuesta simulada (modo de pruebas)" : r.modelo ? `${nombreGenerativo(r.modelo)} · ${r.modelo}` : "Gemini"}
       </p>
-      <p className="mt-2 whitespace-pre-line">{r.texto}</p>
+      {/* Reparación de Gemini: su Markdown (negritas, listas, títulos) con formato, sin asteriscos y sin HTML. */}
+      {r.modo === "generativo" ? <TextoGemini texto={r.texto} /> : <p className="mt-2 whitespace-pre-line">{r.texto}</p>}
       {r.truncado ? <p className="mt-2 text-sm text-grada-suave">La respuesta se ha cortado por su longitud: pregunta por la parte que te falte.</p> : null}
       {r.incompleta ? (
         <p className="mt-2 text-sm font-semibold" data-incompleta={r.incompleta}>
@@ -634,7 +661,7 @@ function RespuestaEnCurso({ pregunta, texto }: { pregunta: string; texto: string
       </p>
       <div className="mt-3 max-w-prose rounded-(--radius-panel) border-2 border-borde bg-linea p-4">
         <p className="text-sm font-semibold text-grada-suave">{texto ? "Gemini está escribiendo…" : "Esperando a Gemini…"}</p>
-        {texto ? <p className="mt-2 whitespace-pre-line">{texto}</p> : null}
+        {texto ? <TextoGemini texto={texto} /> : null}
       </div>
     </div>
   );
@@ -655,5 +682,60 @@ function TiemposRespuesta({ m, simulado }: { m: MetricasCliente; simulado: boole
       {simulado ? "Tiempos del modo de pruebas (no son de Gemini): " : m.streaming ? "" : "Sin respuesta progresiva: "}
       {partes.join(" · ")}.
     </p>
+  );
+}
+
+/**
+ * Reparación de Gemini (2026-12-17): Gemini estaba elegido y no respondió. Se dice claramente, con el motivo, y la
+ * persona elige: volver a preguntar a Gemini o que responda el Entrenador Futsal Vision (sin hacerse pasar por Gemini).
+ */
+function FalloGemini({ motivo, ultima, ocupado, reintentar, alEntrenadorPropio }: { motivo: string; ultima: boolean; ocupado: boolean; reintentar: () => void; alEntrenadorPropio: () => void }) {
+  return (
+    <div className="mt-3 max-w-prose rounded-(--radius-panel) border-2 border-alerta bg-linea p-4" role={ultima ? "alert" : undefined} data-fallo-gemini>
+      <p className="font-semibold">Gemini no ha podido responder</p>
+      <p className="mt-1">{motivo}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Boton variante="secundario" onClick={reintentar} disabled={ocupado}>
+          Volver a preguntar a Gemini
+        </Boton>
+        <Boton variante="secundario" onClick={alEntrenadorPropio}>
+          Que responda el Entrenador Futsal Vision
+        </Boton>
+      </div>
+    </div>
+  );
+}
+
+/** Reparación de Gemini: pinta los bloques de `bloquesGemini` con elementos de React (nunca HTML del modelo). */
+function TextoGemini({ texto }: { texto: string }) {
+  const linea = (ts: Tramo[]) => ts.map((t, i) => (t.negrita ? <strong key={i}>{t.texto}</strong> : <span key={i}>{t.texto}</span>));
+  return (
+    <div className="mt-2 space-y-2" data-texto-gemini>
+      {bloquesGemini(texto).map((b, i) =>
+        b.tipo === "lista" ? (
+          b.ordenada ? (
+            <ol key={i} className="list-decimal space-y-1 pl-5">
+              {b.elementos.map((e, j) => (
+                <li key={j}>{linea(e)}</li>
+              ))}
+            </ol>
+          ) : (
+            <ul key={i} className="list-disc space-y-1 pl-5">
+              {b.elementos.map((e, j) => (
+                <li key={j}>{linea(e)}</li>
+              ))}
+            </ul>
+          )
+        ) : b.tipo === "titulo" ? (
+          <p key={i} className="font-semibold">
+            {linea(b.tramos)}
+          </p>
+        ) : (
+          <p key={i} className="whitespace-pre-line">
+            {linea(b.tramos)}
+          </p>
+        ),
+      )}
+    </div>
   );
 }

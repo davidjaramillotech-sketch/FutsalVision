@@ -29,6 +29,10 @@ import { entradaGuia, entradasRelevantes, ladoPregunta, normalizar, type Entrada
  * - Contexto más ajustado: historial compacto y, además de los documentos de siempre, la guía táctica (lote 116).
  * - Caché acotada de respuestas a preguntas sueltas, sin historial (nunca de conversaciones), que no gasta cuota.
  * - Un único reintento con espera ante 500/503 antes del primer byte; nunca ante 429 (cuota), nunca infinito.
+ * - Reparación de Gemini (2026-12-17): si el modelo principal está saturado (500/503), sin cuota (429) o no devuelve
+ *   ni las cabeceras a tiempo, se prueba el siguiente modelo del NIVEL GRATUITO (`respaldo`), uno por uno y una sola
+ *   vez cada uno. Nunca un modelo de pago. Así una saturación de `gemini-3.8-flash` (vista en pruebas reales) no deja
+ *   a la persona sin respuesta.
  */
 
 // ───────── Proveedor con streaming ─────────
@@ -104,36 +108,84 @@ const espera = (ms: number, senal: AbortSignal) =>
  * Gemini con `streamGenerateContent?alt=sse`. Mismos modelos permitidos (solo con nivel gratuito) y mismas reglas de
  * error que `proveedorGemini`. `modelo` por petición permite el modelo rápido opcional para preguntas breves.
  */
-export function proveedorGeminiFlujo(o: { clave: string; modelo: string; fetch?: typeof fetch; esperaReintentoMs?: number }): ProveedorFlujo {
+export function proveedorGeminiFlujo(o: {
+  clave: string;
+  modelo: string;
+  fetch?: typeof fetch;
+  esperaReintentoMs?: number;
+  /** Modelos del nivel gratuito que se prueban, en orden, si el principal no responde. Los demás se ignoran. */
+  respaldo?: readonly string[];
+  /** Plazo para recibir las cabeceras de cada intento (una petición colgada no se come todo el tiempo). */
+  msCabeceras?: number;
+  /**
+   * Memoria de modelos saturados (modelo → instante hasta el que se evita), compartida por el servidor entre peticiones:
+   * un modelo que acaba de dar 503/500/429 o de colgarse pasa al final de la cola durante `msMemoria` (5 min), así la
+   * siguiente pregunta no pierde segundos esperándolo. Si todos están marcados, se prueban igualmente en su orden.
+   */
+  saturados?: Map<string, number>;
+  msMemoria?: number;
+  ahora?: () => number;
+}): ProveedorFlujo {
   if (!MODELOS_GEMINI_GRATUITOS.includes(o.modelo)) throw new Error("Modelo de Gemini no permitido: solo modelos con nivel gratuito.");
   const f = o.fetch ?? fetch;
+  const respaldo = (o.respaldo ?? []).filter((m) => MODELOS_GEMINI_GRATUITOS.includes(m));
+  /** Una petición con su propio plazo hasta las cabeceras; la cancelación de fuera sigue mandando. */
+  const intentar = async (modelo: string, cuerpo: string, senal: AbortSignal): Promise<Response | "tiempo"> => {
+    const c = new AbortController();
+    const fuera = () => c.abort();
+    senal.addEventListener("abort", fuera, { once: true });
+    const t = setTimeout(() => c.abort(), o.msCabeceras ?? 8_000);
+    try {
+      return await f(`${URL_GEMINI}/${modelo}:streamGenerateContent?alt=sse`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": o.clave },
+        body: cuerpo,
+        signal: c.signal,
+      });
+    } catch (e) {
+      if (senal.aborted) throw e;
+      return "tiempo";
+    } finally {
+      clearTimeout(t);
+      senal.removeEventListener("abort", fuera);
+    }
+  };
   return {
     nombre: o.modelo,
     simulado: false,
     async *generarFlujo(sistema, mensajes, senal, opciones) {
-      const modelo = opciones?.modelo && MODELOS_GEMINI_GRATUITOS.includes(opciones.modelo) ? opciones.modelo : o.modelo;
+      const principal = opciones?.modelo && MODELOS_GEMINI_GRATUITOS.includes(opciones.modelo) ? opciones.modelo : o.modelo;
       const cuerpo = JSON.stringify({
         system_instruction: { parts: [{ text: sistema }] },
         contents: mensajes.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
         generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: "low" } },
       });
       let reintentos = 0;
-      let r: Response;
-      for (;;) {
-        r = await f(`${URL_GEMINI}/${modelo}:streamGenerateContent?alt=sse`, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": o.clave },
-          body: cuerpo,
-          signal: senal,
-        });
-        // Un solo reintento con espera, solo si el servicio está saturado y antes de recibir nada.
-        if ((r.status === 503 || r.status === 500) && reintentos === 0) {
+      let r: Response | "tiempo" = "tiempo";
+      let modelo = principal;
+      const ahora = o.ahora ?? Date.now;
+      const orden = [principal, ...respaldo.filter((m) => m !== principal)];
+      const evitar = (m: string) => (o.saturados?.get(m) ?? 0) > ahora();
+      const cola = [...orden.filter((m) => !evitar(m)), ...orden.filter(evitar)];
+      for (const [i, m] of cola.entries()) {
+        modelo = m;
+        if (i > 0) reintentos++;
+        r = await intentar(m, cuerpo, senal);
+        // Un solo reintento con espera del modelo principal, solo si está saturado y antes de recibir nada.
+        if (i === 0 && !evitar(m) && r !== "tiempo" && (r.status === 503 || r.status === 500)) {
           reintentos++;
           await espera(o.esperaReintentoMs ?? 700, senal);
-          continue;
+          r = await intentar(m, cuerpo, senal);
         }
-        break;
+        // Saturado, sin cuota o colgado: el siguiente modelo gratuito, si lo hay. Cualquier otro error es definitivo.
+        const pasar = r === "tiempo" || r.status === 503 || r.status === 500 || r.status === 429;
+        if (pasar) o.saturados?.set(m, ahora() + (o.msMemoria ?? 5 * 60_000));
+        else {
+          o.saturados?.delete(m);
+          break;
+        }
       }
+      if (r === "tiempo") throw new ErrorProveedor("tiempo", "Gemini no ha respondido a tiempo.");
       if (!r.ok || !r.body) {
         const j = (await r.json().catch(() => ({}))) as TrozoGemini;
         if (r.status === 429) throw new ErrorProveedor("cuota", "Gemini respondió 429 (cuota agotada).");

@@ -8,13 +8,26 @@ import { proveedorDelEntorno } from "@/servidor/entrenador-ia";
  * `entrenador-ia.ts` (sin cambiarlo): `FV_IA_PROVEEDOR`, `GEMINI_API_KEY`, `FV_IA_MODELO`. Nueva y OPCIONAL:
  * `FV_IA_MODELO_RAPIDO`, un modelo del nivel gratuito para las preguntas breves (por ejemplo `gemini-3.5-flash-lite`).
  * Desactivada por defecto: no se cambia el modelo de producción sin medir antes (ver `scripts/medir-gemini.mjs`).
+ *
+ * Reparación de Gemini (2026-12-17): `FV_IA_MODELOS_RESPALDO` (opcional, separados por comas) son los modelos del
+ * nivel gratuito que se prueban si el principal está saturado o sin cuota. Por defecto, los demás gratuitos en este
+ * orden: `RESPALDO_POR_DEFECTO`. Con `FV_IA_MODELOS_RESPALDO=ninguno`, sin respaldo.
  */
+const RESPALDO_POR_DEFECTO = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+export function modelosRespaldoDelEntorno(principal: string): string[] {
+  const v = process.env.FV_IA_MODELOS_RESPALDO;
+  if (v?.trim() === "ninguno") return [];
+  const lista = v ? v.split(",").map((m) => m.trim()) : RESPALDO_POR_DEFECTO;
+  return lista.filter((m, i) => m !== principal && MODELOS_GEMINI_GRATUITOS.includes(m) && lista.indexOf(m) === i);
+}
+/** Modelos saturados hace poco, compartidos por todas las peticiones de este proceso (no se guarda en disco). */
+const saturados = new Map<string, number>();
 export function proveedorFlujoDelEntorno(): ProveedorFlujo | null {
   const tipo = process.env.FV_IA_PROVEEDOR;
   if (tipo === "gemini" && process.env.GEMINI_API_KEY) {
     const modelo = process.env.FV_IA_MODELO || MODELO_GEMINI_POR_DEFECTO;
     if (!MODELOS_GEMINI_GRATUITOS.includes(modelo)) return null;
-    return proveedorGeminiFlujo({ clave: process.env.GEMINI_API_KEY, modelo });
+    return proveedorGeminiFlujo({ clave: process.env.GEMINI_API_KEY, modelo, respaldo: modelosRespaldoDelEntorno(modelo), saturados });
   }
   if (tipo === "simulado") {
     // Trozos con un pequeño retraso, para ver el texto llegar poco a poco en desarrollo y en las pruebas.

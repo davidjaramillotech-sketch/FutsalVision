@@ -191,7 +191,7 @@ test("selector de entrenador: el propio nunca pregunta a Gemini, la elección se
   expect(preguntas).toHaveLength(1);
 });
 
-test("con Gemini elegido pero no activado en el servidor, responde el propio y lo dice", async ({ page }) => {
+test("con Gemini elegido pero no activado en el servidor, se dice que Gemini no puede y el propio responde solo si se pide", async ({ page }) => {
   await sembrar(page);
   await page.addInitScript(() => localStorage.setItem("fv-entrenador-proveedor", "gemini"));
   await page.goto("/entrenador");
@@ -199,6 +199,12 @@ test("con Gemini elegido pero no activado en el servidor, responde el propio y l
   await expect(page.locator("[data-modo]")).toContainText("Gemini no está activado");
   await expect(page.locator('[data-disponibilidad="gemini"]')).toHaveText("No activado en este servidor");
   await page.getByRole("button", { name: "¿Qué debo estudiar después?" }).click();
-  await expect(page.getByText("Gemini no está activado en este servidor. Te responde el Entrenador Futsal Vision:")).toBeVisible();
+  // Reparación de Gemini: el fallo es de Gemini y se dice; el entrenador propio no se hace pasar por él.
+  const fallo = page.locator("[data-fallo-gemini]").last();
+  await expect(fallo).toContainText("Gemini no ha podido responder");
+  await expect(fallo).toContainText("Gemini no está activado en este servidor.");
+  await expect(page.locator("[data-respuesta]")).toHaveCount(0);
+  await fallo.getByRole("button", { name: "Que responda el Entrenador Futsal Vision" }).click();
+  await expect(page.getByText(/Gemini no pudo responder \(Gemini no está activado en este servidor\.\) Te responde el Entrenador Futsal Vision:/)).toBeVisible();
   await expect(ultima(page)).toHaveAttribute("data-respuesta", "ruta");
 });

@@ -1648,3 +1648,14 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Conversión:** opción para conservar el audio autorizado y convertir el vídeo entero.
 - **Pruebas:** unitarias 3390; build correcto; E2E de vídeo, descargas, sin conexión real, vídeos propios y responsive en verde a la primera.
 - **Detalle:** `docs/LOTE-126-VIDEOS-AUTORIZADOS.md`.
+
+## Reparación de Gemini (2026-12-17)
+
+- **Causa:** el modelo por defecto, `gemini-3.8-flash`, devuelve 503 («high demand») de forma sostenida y la app solo lo reintentaba a él. Además, la interfaz sustituía el fallo por una respuesta de la IA propia: parecía que Gemini no respondía.
+- **Corrección:**
+  - respaldo solo entre modelos gratuitos, con plazo de 8 s por intento y memoria de modelos saturados;
+  - fallo de Gemini visible, con «Volver a preguntar» o «Que responda el Entrenador Futsal Vision»;
+  - Markdown de Gemini con formato y sin HTML.
+- **Prueba real desde la interfaz, a 390 y 1280 px:** Gemini (`gemini-3.1-flash-lite`) responde a las tres preguntas pedidas, con historial. Con la memoria activa, primer texto en 4 s y respuesta en 5,4 s.
+- **IA propia y selector sin cambios.** Unitarias 3399; build correcto; E2E del entrenador (sin proveedor y simulado) y responsive en verde.
+- **Detalle:** `docs/REPARACION-GEMINI.md`.
