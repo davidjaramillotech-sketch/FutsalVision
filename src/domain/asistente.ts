@@ -73,6 +73,15 @@ export interface Respuesta {
   /** Lo que el asistente no sabe o no puede hacer en esta respuesta. */
   limites: string[];
   origen: "reglas";
+  /**
+   * Expansión de la IA propia (2026-12-17), opcionales: la explicación por apartados (`conversacion-propia.ts`), las
+   * preguntas para seguir y el tema (ficha de conocimiento) que da el contexto a la siguiente repregunta.
+   */
+  secciones?: { titulo: string; parrafos?: string[]; lista?: string[] }[];
+  sugerencias?: string[];
+  tema?: string;
+  /** Las dos fichas de una comparación: «¿y cuál me pega más?» elige entre ellas (2026-12-21). */
+  comparados?: string[];
 }
 
 export interface ContextoAsistente {
