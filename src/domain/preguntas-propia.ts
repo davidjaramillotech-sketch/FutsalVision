@@ -34,7 +34,8 @@ const GENERADORES: Generador[] = [
   { intencion: "ejemplo", texto: (t) => `${t}: dame un ejemplo`, hay: (f) => Boolean(f.ejemplo), objetivo: "Verlo en una situación de partido" },
   { intencion: "riesgos", texto: (t) => `${t}: ¿qué riesgos tiene?`, hay: (f) => Boolean(f.evitar) && f.area !== "reglamento" && f.area !== "psicologia", objetivo: "Conocer sus riesgos" },
 ];
-const MAX_GENERADAS = 3;
+/** Dos por ficha como mucho: la biblioteca prioriza las preguntas escritas a mano (2026-12-21). */
+const MAX_GENERADAS = 2;
 
 const corto = (s: string, n = 110) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(" ", n))}…`);
 
@@ -57,15 +58,18 @@ function construir(): PreguntaPredeterminada[] {
       nivel: f.nivel,
     });
   };
-  for (const f of FICHAS_SABER) {
+  FICHAS_SABER.forEach((f, i) => {
     for (const p of f.preguntas ?? []) meter(f, p, "general", corto(f.directa));
     let n = 0;
-    for (const g of GENERADORES) {
+    // Se empieza por una plantilla distinta en cada ficha: así la biblioteca no es solo «¿cómo funciona?» y
+    // «¿qué errores?», sino también cuándo conviene, cómo entrenarlo, un ejemplo o sus riesgos.
+    const orden = [...GENERADORES.slice(i % GENERADORES.length), ...GENERADORES.slice(0, i % GENERADORES.length)];
+    for (const g of orden) {
       if (n >= MAX_GENERADAS || !g.hay(f)) continue;
       meter(f, g.texto(f.titulo), g.intencion, g.objetivo);
       n++;
     }
-  }
+  });
   // Las sugerencias de siempre se conservan, con la ficha que mejor les responde (si la hay).
   // Si ninguna encaja con claridad (por ejemplo «¿Qué debo estudiar después?», que responde el motor de siempre con
   // tu progreso), se queda como sugerencia general de la pantalla y no entra en la biblioteca.

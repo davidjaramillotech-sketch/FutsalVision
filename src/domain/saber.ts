@@ -3,6 +3,7 @@ import { SABER_FISICO, SABER_ENTRENAMIENTO } from "./saber-fisico";
 import { SABER_HISTORIA, SABER_ENTRENADORES, SABER_PSICOLOGIA } from "./saber-mente-historia";
 import { SABER_ANALISIS, SABER_PORTEROS, SABER_REGLAMENTO } from "./saber-reglas-analisis";
 import { SABER_TECNICA } from "./saber-tecnica";
+import { FICHAS_AMPLIACION } from "./saber-ampliacion";
 import type { AreaSaber, FichaSaber, NivelSaber } from "./saber-tipos";
 
 /**
@@ -52,6 +53,7 @@ const COLOQUIAL: [RegExp, string][] = [
   // Ataque
   [/\b(se encierra|se encierran|se cierra atras|se cierran atras|se mete atras|se meten atras|defienden atras|defiende atras|aparcan el autobus|el autobus|encerrados atras)\b/g, "defensa replegada"],
   [/\b(aprietan|aprieta|apretar|apretando)\b/g, "presionan"],
+  [/\b(el rival nos hace presion|nos hacen presion|nos hace presion|nos presiona)\b/g, "nos presionan"],
   [/\b(nos presionan|presionan|presion) (arriba|alto|en nuestro campo|en campo propio)\b/g, "nos presionan salir de la presion"],
   [/\b(quedarme solo|quedarse solo|me quede solo|soltarme de la marca|librarme de mi marca|quitarme la marca|perder la marca)\b/g, "desmarcarme"],
   [/\bque me la (pasen|den|pase)\b/g, "recibir"],
@@ -85,6 +87,7 @@ const COLOQUIAL: [RegExp, string][] = [
   [/\b(dia despues|dia siguiente|post partido|postpartido)\b/g, "despues del partido"],
   // Entrenamiento y planificación
   [/\b(organizo|organizar|monto|montar|estructuro|estructurar|preparo|planifico) (un|el|mi) (entrenamiento|entreno)\b(?! por| especifico| de porteros| del portero)/g, "sesion de entrenamiento"],
+  [/\bque (como|ceno|desayuno|almuerzo|meriendo)\b(?= (antes|despues|el dia|la noche|para|cuando))/g, "que comer"],
   [/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g, "semana"],
   [/\b(reparto la carga|repartir la carga|distribuir la carga|reparto el trabajo)\b/g, "planificacion semanal"],
   [/\b(chavales|crios|chicos de|benjamines|alevines|infantiles|categorias de base|cantera)\b/g, "ninos"],
@@ -137,7 +140,9 @@ const VACIAS = new Set(
  */
 const raiz = (p: string) => {
   const r = p.replace(/(aciones|acion|amientos|amiento|mente|es|s)$/u, "");
-  const v = r.replace(/(ando|iendo|amos|emos|imos|aron|ieron|aban|aba|ado|ada|ido|ida|ar|er|ir|an|en|a|e|o)$/u, "");
+  // Los participios se quedan: en fútbol sala suelen ser sustantivos («partido», «salida», «jugada», «parada»).
+  if (/(ado|ada|ido|ida)$/u.test(r)) return r.slice(0, 7);
+  const v = r.replace(/(ando|iendo|amos|emos|imos|aron|ieron|aban|aba|ar|er|ir|an|en|a|e|o)$/u, "");
   return (v.length >= 3 ? v : r.length >= 3 ? r : p).slice(0, 6);
 };
 /** Forma de comparar frases: palabra a palabra por su raíz fonética (sin quitar palabras vacías). */
@@ -229,7 +234,7 @@ const CLAVES_GUIA: Record<string, string[]> = {
   "tr-tras-perder": ["perdida", "tras perder", "transicion defensiva", "reaccion tras perdida", "repliegue", "replegar", "al perder el balon"],
   "tr-tras-recuperar": ["tras recuperar", "transicion ofensiva", "al recuperar", "robo"],
   "tr-contraataque": ["contraataque", "superioridad", "2 contra 1", "3 contra 2", "atacar en superioridad"],
-  "tr-evitar-contras": ["nos marcan al contraataque", "nos marcan a la contra", "goles al contraataque", "evitar contraataques", "nos pillan a la contra", "equilibrio defensivo", "atacar sin regalar", "no perder la posicion", "mantener el equilibrio", "vigilancias", "quien se queda atras"],
+  "tr-evitar-contras": ["nos marcan al contraataque", "nos marcan a la contra", "parta en dos", "se parte en dos", "equipo partido", "partido en dos", "goles al contraataque", "evitar contraataques", "nos pillan a la contra", "equilibrio defensivo", "atacar sin regalar", "no perder la posicion", "mantener el equilibrio", "vigilancias", "quien se queda atras"],
   "sis-31": ["3-1", "sistema 3-1", "jugar con pivot"],
   "sis-40": ["4-0", "sistema 4-0", "jugar sin pivot"],
   "sis-22": ["2-2", "sistema 2-2"],
@@ -239,10 +244,10 @@ const CLAVES_GUIA: Record<string, string[]> = {
   "abp-faltas": ["falta", "faltas", "jugada ensayada de falta", "tiro libre con barrera", "estrategia"],
   "abp-sin-barrera": ["10 metros", "sin barrera", "sexta falta", "lanzar desde 10 metros"],
   "abp-defender": ["defender el balon parado", "defender saques", "defender un corner", "defender corners", "segunda jugada"],
-  "pt-colocacion": ["se coloca el portero", "colocarse el portero", "colocacion del portero", "posicionamiento", "reducir el angulo", "angulo", "desplazamientos del portero", "posicion base"],
+  "pt-colocacion": ["se coloca el portero", "colocarse el portero", "colocacion del portero", "posicionamiento", "reducir el angulo", "angulo", "adelantarse", "quedarse en la linea", "bajo la linea", "desplazamientos del portero", "posicion base"],
   "pt-paradas": ["blocar", "blocaje", "desviar", "figuras", "la cruz", "apertura en x", "caidas", "paradas"],
   "pt-salidas": ["salir el portero", "portero en un uno contra uno", "debe salir el portero", "salidas", "salir", "uno contra uno del portero", "1 contra 1 portero", "achicar", "salir del portero", "salgo o espero", "salgo o me quedo", "viene solo", "solo contra mi", "me encara"],
-  "pt-juego-pies": ["juego con los pies", "jugar con los pies", "portero con los pies", "saque del portero", "distribucion", "pies del portero", "saque con la mano", "sacar con la mano", "saco con la mano", "con la mano", "saco rapido", "saque rapido", "reponer rapido"],
+  "pt-juego-pies": ["juego con los pies", "jugar con los pies", "portero con los pies", "saque del portero", "distribucion", "pies del portero", "saque con la mano", "sacar con la mano", "saco con la mano", "saco rapido", "saque rapido", "reponer rapido"],
   "lec-superioridad": ["contar", "superioridad numerica", "igualdad numerica", "inferioridad numerica"],
   "lec-mirar-antes": ["mirar antes", "escanear", "percepcion", "perfil antes de recibir"],
   "lec-leer-rival": ["lo que hace el rival", "leo al rival", "leer al rival", "estudiar al rival", "acelerar o pausar"],
@@ -257,7 +262,7 @@ const CLAVES_GUIA: Record<string, string[]> = {
 const PREGUNTAS_GUIA: Record<string, string[]> = {
   "sis-40": ["¿Cómo se ejecuta correctamente el sistema 4-0?", "¿Qué movimientos debe realizar cada jugador en el 4-0?", "¿Cómo se generan espacios en el 4-0?"],
   "sis-31": ["¿Qué papel tiene el pívot en el 3-1?", "¿Cuándo me conviene jugar 3-1?"],
-  "sis-22": ["¿Cuándo usar el sistema 2-2?"],
+  "sis-22": ["¿Cuándo usar el sistema 2-2?", "¿Qué ventajas tiene el 2-2?"],
   "sis-elegir": ["¿Qué sistema me recomiendas para mi equipo?", "¿Qué sistema elijo si mis jugadores son técnicos pero lentos?"],
   "dm-segun-sistema": ["¿Cómo defiendo a un equipo que juega 4-0?", "¿Cómo defiendo el sistema 3-1?", "Tengo problemas para defender las rotaciones del rival. ¿Qué ajustes puedo realizar?"],
   "at-contra-zona": ["¿Cómo atacamos a un equipo que defiende muy atrás?", "¿Cómo ataco una defensa en zona?"],
@@ -269,11 +274,11 @@ const PREGUNTAS_GUIA: Record<string, string[]> = {
   "pos-portero-jugador": ["¿Cómo se ataca con portero-jugador?", "¿Cuándo conviene sacar al portero-jugador?"],
   "dm-superioridad-inferioridad": ["¿Cómo se defiende con uno menos?", "¿Cómo defiendo al portero-jugador rival?"],
   "pt-salidas": ["¿Cómo debe salir el portero en un uno contra uno?", "¿Cuándo debe salir el portero?"],
-  "pt-colocacion": ["¿Cómo reduce el ángulo el portero?", "¿Dónde se coloca el portero en un tiro desde la banda?"],
+  "pt-colocacion": ["¿Cómo reduce el ángulo el portero?", "¿Dónde se coloca el portero en un tiro desde la banda?", "¿Cómo se mueve el portero según dónde está el balón?"],
   "pt-paradas": ["¿Cuándo uso la cruz y cuándo la apertura en X?"],
   "pt-juego-pies": ["¿Cómo juega el portero con los pies?"],
   "abp-corner": ["¿Cómo se ataca un saque de esquina?"],
-  "abp-defender": ["¿Cómo se defiende un saque de esquina?"],
+  "abp-defender": ["¿Cómo se defiende un saque de esquina?", "¿Cómo defendemos los saques de banda del rival?"],
   "abp-banda": ["¿Qué jugadas de saque de banda funcionan?"],
   "abp-sin-barrera": ["¿Cómo se lanza el tiro desde 10 metros?"],
   "tr-tras-perder": ["¿Qué hacemos al perder el balón: presionar o replegar?"],
@@ -282,11 +287,27 @@ const PREGUNTAS_GUIA: Record<string, string[]> = {
   "at-tercer-hombre": ["¿Qué es el tercer hombre?"],
   "at-desmarques": ["¿Cómo me desmarco para recibir libre?"],
   "at-fijar-y-cambiar": ["¿Qué es fijar y cambiar la orientación?"],
-  "dm-presion": ["¿Cómo defiendo sin hacer faltas?"],
+  "dm-presion": ["¿Cómo defiendo sin hacer faltas?", "¿Cómo presiono sin que me superen con un pase?"],
   "lec-plan-partido": ["¿Cómo gestiono los últimos minutos del partido?"],
   "lec-ritmo-marcador": ["¿Qué hago si vamos ganando por un gol y quedan dos minutos?"],
   "lec-leer-rival": ["¿Cómo leo lo que hace el rival durante el partido?"],
   "dm-alturas": ["¿Cuándo presionar alto y cuándo defender en bloque bajo?"],
+  "tr-tras-recuperar": ["¿Qué hacemos nada más recuperar el balón?"],
+  "tr-evitar-contras": ["¿Cómo evitamos que nos marquen a la contra?"],
+  "dm-basculacion": ["¿Qué es bascular en defensa?"],
+  "dm-lineas-pase": ["¿Cómo intercepto más pases en defensa?"],
+  "dm-coberturas-ayudas": ["¿Qué es hacer la cobertura a un compañero?"],
+  "dm-cambio-marca": ["¿Cómo defendemos un bloqueo del rival?"],
+  "dm-pivot": ["¿Cómo se defiende a un pívot que juega de espaldas?"],
+  "at-circulacion": ["¿Cómo movemos el balón más rápido en ataque?"],
+  "at-amplitud-profundidad": ["¿Para qué sirve abrir el campo en ataque?"],
+  "at-bloqueos": ["¿Qué es un bloqueo en fútbol sala?"],
+  "at-rotaciones": ["¿Cómo se hacen las rotaciones?"],
+  "at-finalizacion": ["¿Cómo elijo el mejor remate?"],
+  "lec-superioridad": ["¿Cómo sé si estamos en superioridad numérica?"],
+  "lec-mirar-antes": ["¿Por qué hay que mirar antes de recibir?"],
+  "ft-resistencia-velocidad": ["¿Cómo combino resistencia y velocidad en la misma semana?"],
+  "abp-faltas": ["¿Qué jugadas de falta con barrera funcionan?"],
 };
 
 function desdeGuia(e: EntradaGuia): FichaSaber {
@@ -329,6 +350,7 @@ export const FICHAS_NUEVAS: readonly FichaSaber[] = [
   ...SABER_PSICOLOGIA,
   ...SABER_ENTRENADORES,
   ...SABER_HISTORIA,
+  ...FICHAS_AMPLIACION,
 ];
 
 export const FICHAS_SABER: readonly FichaSaber[] = [...GUIA_TACTICA.map(desdeGuia), ...FICHAS_NUEVAS];
@@ -385,7 +407,8 @@ const clavesDe = (f: FichaSaber) => {
       canon.map((x) => {
         const ts = tokensSaber(x);
         const idf = Math.max(0, ...ts.map((t) => ix.idf.get(t) ?? 0));
-        const cf: ClaveFrase = { raiz: fraseRaiz(x), palabras: x.split(" ").length, especifica: ts.length ? idf / ix.idfMax : 0.5, generica: GENERICAS.has(x), titulo: x === tit };
+        // Una clave que se queda sin palabras con contenido («comer» → «com», igual que «cómo») no distingue nada.
+        const cf: ClaveFrase = { raiz: fraseRaiz(x), palabras: x.split(" ").length, especifica: ts.length ? idf / ix.idfMax : 0, generica: GENERICAS.has(x) || (!ts.length && x.split(" ").length < 3), titulo: x === tit };
         return [cf.raiz, cf] as const;
       }),
     ).values()];
@@ -505,7 +528,7 @@ function bm25(tokens: string[]): Map<string, number> {
 
 /** Pistas de que la pregunta es de reglas. */
 const REGLA_PISTA =
-  / (regla|reglas|reglamento|reglamentario|se permite|esta permitido|permitido|prohibido|puede el|se puede|es legal|cuanto dura|cuantos|cuantas|cuatro segundos|que pasa|tarjeta|expulsion|arbitro|arbitros|sancion|se sanciona|es falta|cesion al portero|sustitucion|sustituciones|se pita|pita|pitar|puede (salir|coger|tocar|marcar|jugar|cambiar|volver|entrar)) /;
+  / (regla|reglas|reglamento|reglamentario|se permite|esta permitido|permitido|prohibido|puede el|se puede|es legal|cuanto dura|cuantos|cuantas|cuatro segundos|que pasa|tarjeta|expulsion|sancion|se sanciona|es falta|cesion al portero|sustitucion|sustituciones|se pita|pita|pitar|puede (salir|coger|tocar|marcar|jugar|cambiar|volver|entrar)) /;
 const DEFENDER = /\b(defiend|defend|defens|contrarrest|parar a|frenar a|lo paro|la paro|le paro|lo paramos|anular|anulo|neutraliz)\w*/;
 /**
  * Refuerzos por contexto, para distinguir preguntas parecidas: «¿cómo defiendo un 4-0?» es de la ficha de defender
@@ -523,9 +546,17 @@ function refuerzo(f: FichaSaber, q: string): number {
   if (/ portero /.test(q) && !/ sin portero /.test(q) && f.area === "porteros") p += 3;
   // Defender el balón parado: la ficha de defenderlo, no la de atacarlo.
   if (defiende && / (saque de esquina|saque de banda|saques|falta|faltas|balon parado|estrategia) /.test(q)) p += f.id === "guia:abp-defender" ? 10 : ["guia:abp-corner", "guia:abp-banda", "guia:abp-faltas", "reg-saques"].includes(f.id) ? -4 : 0;
-  if (/ barrera /.test(q) && !/ (lanzar|lanzo|tirar|tiro|ensayad|atacar|superar) /.test(q)) p += f.id === "por-comunicacion" ? 4 : 0;
+  if (/ barrera /.test(q) && !/ (lanzar|lanzo|tirar|tiro|ensayad|atacar|superar|jugada|jugadas) /.test(q)) p += f.id === "por-comunicacion" ? 4 : 0;
   // El portero que pregunta dónde ponerse: colocación, no la ficha general de la posición.
   if (/ portero /.test(q) && / (me pongo|me coloco|colocarme|ponerme|me situo|situarme|colocacion|donde me) /.test(q)) p += f.id === "guia:pt-colocacion" ? 8 : 0;
+  // El 1 contra 1: defenderlo o superarlo.
+  if (/ 1 contra 1 /.test(q)) {
+    // «Superar a un defensor» contiene «defens», pero es atacar.
+    const ataca = / (supero|superar|gano|ganar|regate|regatear|encarar|encaro|desbordar|desbordo) /.test(q);
+    if (ataca) p += f.id === "tec-regate" ? 4 : f.id === "def-1v1" ? -4 : 0;
+    else if (defiende) p += f.id === "def-1v1" ? 10 : f.id === "tec-regate" ? -4 : 0;
+  }
+  if (/ nos presionan /.test(q)) p += f.id === "guia:at-contra-presion" ? 6 : f.id === "guia:dm-alturas" || f.id === "guia:dm-presion" ? -4 : 0;
   // Reglamento solo cuando la pregunta es de reglas; si no, pierde frente a la táctica del mismo tema (banda, 10 m).
   if (f.area === "reglamento") p += REGLA_PISTA.test(q) ? 6 : -3;
   if (/ (describo|describir|te cuento|te lo cuento|si te digo) /.test(q)) p += f.id === "an-descripcion" ? 8 : 0;

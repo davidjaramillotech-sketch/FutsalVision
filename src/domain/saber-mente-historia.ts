@@ -26,7 +26,7 @@ export const SABER_PSICOLOGIA: FichaSaber[] = [
     ejercicios: ["tec-mirar-antes", "vel-reaccion-color"],
     enlaces: [MENTE],
     profundizar: ["¿Cómo gestiono un error durante el partido?", "¿Cómo me preparo mentalmente antes de un partido?"],
-    preguntas: ["¿Cómo mejoro mi concentración en los partidos?"],
+    preguntas: ["¿Cómo mejoro mi concentración en los partidos?", "¿Cómo mantengo la concentración en los últimos minutos?"],
     evitar: AVISO_MENTE,
   },
   {
@@ -156,7 +156,7 @@ export const SABER_ENTRENADORES: FichaSaber[] = [
     pasos: ["Analiza al rival (si es posible) y elige 2-3 claves.", "Entrena en la semana esas situaciones.", "Prepara las jugadas de balón parado y quién hace cada cosa.", "Define el plan de final de partido.", "Charla breve y clara antes de salir."],
     guias: ["lec-plan-partido", "lec-ritmo-marcador", "lec-leer-rival"],
     profundizar: ["¿Cómo analizo un partido de fútbol sala?", "¿Cómo gestiono los últimos minutos del partido?"],
-    preguntas: ["¿Cómo preparo un partido?"],
+    preguntas: ["¿Cómo preparo un partido?", "¿Qué digo en la charla antes del partido?", "¿Cómo hago la convocatoria del partido?"],
     fuentes: ["S3"],
   },
   {
@@ -192,7 +192,7 @@ export const SABER_HISTORIA: FichaSaber[] = [
       "Las reglas han ido cambiando para hacerlo más rápido y técnico: balón con poco bote, cambios ilimitados, cuatro segundos y faltas acumuladas. Tácticamente, el juego evolucionó del 2-2 a sistemas más dinámicos como el 3-1 y el 4-0, y al uso cada vez más frecuente del portero-jugador.",
     actualizable: "Resumen general; para detalles históricos concretos, consulta fuentes especializadas.",
     profundizar: ["¿Qué selecciones han ganado el Mundial de fútbol sala?", "¿Cómo ha evolucionado la táctica del fútbol sala?"],
-    preguntas: ["¿Cuál es el origen del fútbol sala?", "¿Qué diferencia hay entre el futsal FIFA y el fútbol de salón?"],
+    preguntas: ["¿Cuál es el origen del fútbol sala?", "¿Qué diferencia hay entre el futsal FIFA y el fútbol de salón?", "¿Quién inventó el fútbol sala?"],
   },
   {
     id: "his-mundiales",
@@ -235,6 +235,6 @@ export const SABER_HISTORIA: FichaSaber[] = [
     actualizable: "Descripción general de tendencias; no es un análisis de equipos concretos.",
     guias: ["sis-31", "sis-40", "sis-22", "pos-portero-jugador"],
     profundizar: ["¿Cuál es la diferencia entre el 3-1 y el 4-0?", "¿Cómo se ataca con portero-jugador?"],
-    preguntas: ["¿Qué escuelas de juego existen en el fútbol sala?", "¿Cómo ha evolucionado la táctica del fútbol sala?"],
+    preguntas: ["¿Qué escuelas de juego existen en el fútbol sala?", "¿Cómo ha evolucionado la táctica del fútbol sala?", "¿Cómo ha evolucionado el fútbol sala táctico?"],
   },
 ];

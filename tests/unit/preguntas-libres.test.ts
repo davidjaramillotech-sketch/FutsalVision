@@ -141,15 +141,65 @@ const CONTROL_2: [string, string][] = [
   ["como bloqueamos para liberar al tirador", "guia:at-bloqueos"],
 ];
 
+/**
+ * Tercer conjunto (2026-12-22): escrito a ciegas tras ampliar el conocimiento a 129 fichas; dio un 65 % al medirlo por
+ * primera vez. Destapó dos defectos generales (una clave sin palabras con contenido, «comer», casaba con «cómo»; el
+ * lematizador confundía «partido» con «parte») y dos huecos de conocimiento (defender el 1 contra 1 y la mano), ya
+ * cubiertos. Quedan tres preguntas ambiguas sin resolver a propósito: se miden, no se fuerzan.
+ */
+const CONTROL_3: [string, string][] = [
+  ["como hago para que mi equipo no se parta en dos", "guia:tr-evitar-contras"],
+  ["el rival nos hace presion en toda la pista, que hacemos", "guia:at-contra-presion"],
+  ["que significa fijar a un defensor", "guia:at-fijar-y-cambiar"],
+  ["como se juega el 1 2 1", "guia:sis-31"],
+  ["que hace el pivot cuando el equipo no tiene el balon", "guia:pos-pivot"],
+  ["como presiona bien un ala", "guia:pos-ala"],
+  ["que hago cuando me encaran rapido por banda", "def-1v1"],
+  ["como bloco un tiro raso", "guia:pt-paradas"],
+  ["el portero debe quedarse en la linea o adelantarse", "guia:pt-colocacion"],
+  ["como juego de espaldas a la porteria", "tec-giros"],
+  ["como golpeo con el exterior", "tec-pase"],
+  ["como recibo un balon fuerte sin que se me escape", "tec-recepcion"],
+  ["ejercicios de fuerza en casa sin pesas", "fis-fuerza"],
+  ["como estiro despues de entrenar", "fis-recuperacion"],
+  ["que como la noche antes del partido", "fis-alimentacion"],
+  ["cuanto debe durar un calentamiento", "ent-calentamiento"],
+  ["como planifico un mes de entrenamientos", "ent-temporada"],
+  ["como entreno la tactica con solo seis jugadores", "ent-pocos-recursos"],
+  ["que gana un equipo con la estrategia a balon parado", "guia:abp-faltas"],
+  ["como tiro el penalti si estoy nervioso", "bp-penalti"],
+  ["cuantos jugadores puede tener un equipo en pista", "reg-basicas"],
+  ["que pasa si un jugador toca el balon con la mano", "reg-faltas"],
+  ["cuanto dura un tiempo muerto", "reg-cambios-tiempo"],
+  ["cuando acaba el castigo de la expulsion", "reg-tarjetas"],
+  ["que apunto cuando veo jugar a mi equipo", "an-datos"],
+  ["merece la pena grabar los partidos", "an-video"],
+  ["como reviso mis errores despues de jugar", "an-autoanalisis"],
+  ["como me motivo cuando no juego", "men-suplente"],
+  ["siempre discuto con el arbitro", "men-emociones"],
+  ["llevamos cinco partidos sin ganar", "men-derrotas"],
+  ["como me pongo metas realistas", "men-objetivos"],
+  ["como hago que el grupo este unido", "men-comunicacion"],
+  ["que ejercicio hago si los jugadores se aburren", "ent-disenar-tareas"],
+  ["cuantos jugadores convoco y como roto", "ent-dirigir-partido"],
+  ["con que edad se empieza a especializar", "ent-jovenes"],
+  ["que le digo a los padres que gritan", "ent-familias"],
+  ["hay mundial de futsal para mujeres", "his-femenino"],
+  ["desde cuando existe el mundial de la fifa", "his-mundiales"],
+  ["que jugador necesita un 4-0", "pos-universal"],
+  ["el portero tiene miedo cuando le chutan", "por-valentia"],
+];
+
 describe("preguntas libres (fuera del catálogo)", () => {
   it("los conjuntos de control no están copiados en la biblioteca", () => {
     const catalogo = new Set(PREGUNTAS.map((p) => normalizarSaber(p.texto)));
-    expect([...CONTROL, ...CONTROL_2].filter(([q]) => catalogo.has(normalizarSaber(q)))).toEqual([]);
+    expect([...CONTROL, ...CONTROL_2, ...CONTROL_3].filter(([q]) => catalogo.has(normalizarSaber(q)))).toEqual([]);
   });
 
   it.each([
     ["primer conjunto", CONTROL],
     ["segundo conjunto", CONTROL_2],
+    ["tercer conjunto", CONTROL_3],
   ] as const)("entiende al menos el 90 %% de las preguntas nuevas del %s con su ficha correcta", (_, conjunto) => {
     const fallos = conjunto.filter(([q, id]) => {
       const [c] = buscarSaber(q, 1);

@@ -75,17 +75,17 @@ export const SABER_REGLAMENTO: FichaSaber[] = [
     area: "reglamento",
     sub: "Faltas y tiros libres",
     titulo: "Faltas acumuladas, tiros libres y penaltis",
-    claves: ["faltas acumuladas", "sexta falta", "doble penalti", "10 metros", "diez metros", "segundo punto penal", "penalti", "tiro libre", "tiro libre directo", "tiro libre indirecto", "barrera", "que es el doble penalti", "faltas acumuladas reglamento"],
+    claves: ["faltas acumuladas", "sexta falta", "doble penalti", "10 metros", "diez metros", "segundo punto penal", "penalti", "tiro libre", "tiro libre directo", "tiro libre indirecto", "barrera", "que es el doble penalti", "faltas acumuladas reglamento", "cuantas faltas", "faltas por parte", "mano", "toca el balon con la mano", "tocar con la mano", "es mano", "mano en el area"],
     nivel: "intermedio",
     directa: "Se acumulan por equipo y por tiempo las faltas castigadas con tiro libre directo; desde la sexta, el rival lanza sin barrera desde la marca de 10 metros (o desde el lugar de la falta si fue más cerca, en la zona que fija la regla). El penalti se lanza desde la marca de 6 metros.",
     explicacion:
       "Las faltas acumuladas cambian cómo se defiende: con cinco faltas, cada contacto puede costar un tiro sin barrera. Por eso se aprende a defender sin hacer falta (temporizar, orientar) y a controlar el contador al final de cada tiempo.",
-    pasos: ["Tiro libre directo: se puede marcar directamente; cuenta como falta acumulada.", "Tiro libre indirecto: necesita otro toque antes de entrar.", "Barrera a la distancia reglamentaria en las faltas con barrera.", "Desde la sexta falta: sin barrera, el lanzador debe intentar marcar.", "Penalti: desde la marca de 6 metros."],
+    pasos: ["Tiro libre directo: se puede marcar directamente; cuenta como falta acumulada.", "Tiro libre indirecto: necesita otro toque antes de entrar.", "Mano: tocar el balón deliberadamente con la mano o el brazo es falta de tiro libre directo (penalti si es en el área propia), salvo el portero en su área.", "Barrera a la distancia reglamentaria en las faltas con barrera.", "Desde la sexta falta: sin barrera, el lanzador debe intentar marcar.", "Penalti: desde la marca de 6 metros."],
     cuando: REGLA,
     conceptos: ["faltas-acumuladas"],
     guias: ["abp-sin-barrera", "abp-faltas", "lec-ritmo-marcador"],
     profundizar: ["¿Cómo se lanza el tiro desde 10 metros?", "¿Cómo defiendo sin hacer faltas?"],
-    preguntas: ["¿Qué pasa desde la sexta falta acumulada?", "¿Qué es el doble penalti en fútbol sala?"],
+    preguntas: ["¿Qué pasa desde la sexta falta acumulada?", "¿Qué es el doble penalti en fútbol sala?", "¿Cuántas faltas se pueden hacer por parte?", "¿Qué es un tiro libre indirecto?"],
     fuentes: ["S24"],
   },
   {
@@ -103,7 +103,7 @@ export const SABER_REGLAMENTO: FichaSaber[] = [
     conceptos: ["cuatro-segundos"],
     guias: ["abp-banda", "abp-corner"],
     profundizar: ["¿Qué jugadas de saque de banda funcionan?", "¿Cómo se ataca un saque de esquina?"],
-    preguntas: ["¿Cómo se saca de banda en fútbol sala?", "¿Qué pasa si no saco en cuatro segundos?"],
+    preguntas: ["¿Cómo se saca de banda en fútbol sala?", "¿Qué pasa si no saco en cuatro segundos?", "¿Cómo se saca de esquina en fútbol sala?"],
     fuentes: ["S24"],
   },
   {
@@ -120,7 +120,7 @@ export const SABER_REGLAMENTO: FichaSaber[] = [
     conceptos: ["superioridades-reglamento", "jugadores"],
     guias: ["dm-superioridad-inferioridad"],
     profundizar: ["¿Cómo se defiende con uno menos?", "¿Cómo atacamos en superioridad?"],
-    preguntas: ["¿Qué pasa cuando expulsan a un jugador?"],
+    preguntas: ["¿Qué pasa cuando expulsan a un jugador?", "¿Cuánto tiempo juega un equipo con uno menos tras una roja?", "¿Qué pasa con dos tarjetas amarillas?"],
     fuentes: ["S24"],
   },
   {
@@ -155,7 +155,7 @@ export const SABER_REGLAMENTO: FichaSaber[] = [
     conceptos: ["cuatro-segundos", "portero-jugador", "superioridades-reglamento"],
     guias: ["pos-portero-jugador", "pt-juego-pies"],
     profundizar: ["¿Cómo se ataca con portero-jugador?", "¿Cómo juega el portero con los pies?"],
-    preguntas: ["¿Cuánto tiempo puede tener el balón el portero?", "¿Puede el portero salir del área y jugar arriba?"],
+    preguntas: ["¿Cuánto tiempo puede tener el balón el portero?", "¿Puede el portero salir del área y jugar arriba?", "¿Qué es la cesión al portero en fútbol sala?"],
     fuentes: ["S24", "S4"],
   },
   {
@@ -171,7 +171,7 @@ export const SABER_REGLAMENTO: FichaSaber[] = [
     cuando: REGLA,
     conceptos: ["faltas-acumuladas"],
     profundizar: ["¿Qué pasa desde la sexta falta acumulada?", "¿Cuáles son las reglas básicas del fútbol sala?"],
-    preguntas: ["¿Cuántos árbitros hay en un partido de fútbol sala?", "¿Cómo funciona la ley de la ventaja en fútbol sala?"],
+    preguntas: ["¿Cuántos árbitros hay en un partido de fútbol sala?", "¿Cómo funciona la ley de la ventaja en fútbol sala?", "¿Qué hace el cronometrador?"],
     fuentes: ["S24"],
   },
 ];
@@ -250,7 +250,7 @@ export const SABER_ANALISIS: FichaSaber[] = [
     pasos: ["Identifica el problema que se repite.", "Elige la respuesta más simple.", "Comunícala en el tiempo muerto o el descanso con una consigna corta.", "Comprueba en los minutos siguientes si funciona."],
     guias: ["lec-plan-partido", "lec-leer-rival", "dm-segun-sistema"],
     profundizar: ["¿Cuándo conviene pedir tiempo muerto?", "¿Cómo defiendo el sistema 4-0?"],
-    preguntas: ["¿Qué ajustes puedo hacer durante el partido?"],
+    preguntas: ["¿Qué ajustes puedo hacer durante el partido?", "¿Qué cambio en el descanso si el rival nos domina?"],
     fuentes: ["S3"],
   },
 ];

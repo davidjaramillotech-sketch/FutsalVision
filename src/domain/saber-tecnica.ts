@@ -41,7 +41,7 @@ export const SABER_TECNICA: FichaSaber[] = [
     area: "tecnica",
     sub: "Control y recepción",
     titulo: "Recepción: suela, interior y balones aéreos",
-    claves: ["recepcion", "recibir", "parar el balon", "control con la suela", "control de pecho", "balon aereo", "control aereo", "amortiguar", "suela", "viene por el aire", "por el aire"],
+    claves: ["recepcion", "recibir", "parar el balon", "control con la suela", "control de pecho", "balon aereo", "control aereo", "amortiguar", "suela", "viene por el aire", "por el aire", "balon fuerte", "que se me escape", "se me escapa"],
     nivel: "principiante",
     directa: "Recibir bien es amortiguar el balón con la superficie adecuada para que quede jugable al primer toque: la suela y el interior son las más usadas en fútbol sala.",
     explicacion:
@@ -135,7 +135,7 @@ export const SABER_TECNICA: FichaSaber[] = [
     conceptos: ["suela"],
     guias: ["ft-tecnica"],
     profundizar: ["¿Cómo supero a un defensor en uno contra uno?", "¿Qué es fijar y cambiar la orientación?"],
-    preguntas: ["¿Cómo mejoro mi conducción con la suela?"],
+    preguntas: ["¿Cómo mejoro mi conducción con la suela?", "¿Cómo conduzco el balón sin mirarlo?", "¿Cuándo conducir y cuándo pasar?"],
     fuentes: ["S26"],
   },
   {
