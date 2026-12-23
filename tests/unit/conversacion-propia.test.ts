@@ -98,6 +98,12 @@ describe("Entrenador Futsal Vision: conversación", () => {
     expect(`${r.texto.join(" ")} ${JSON.stringify(r.secciones)}`).toMatch(/no (he visto|veo|puedo ver)/i);
   });
 
+  it("un texto sin sentido después de un tema no se responde con el tema anterior", () => {
+    const [, b] = conversar(["¿Qué hace un buen ala?", "xqzw plimbo"]);
+    expect(b.tipo).toBe("sin-resultados");
+    expect(b.tema).toBeUndefined();
+  });
+
   it("detecta repreguntas y no hace ninguna petición de red", () => {
     const red = vi.spyOn(globalThis, "fetch");
     expect(esRepregunta("¿y los errores?")).toBe(true);

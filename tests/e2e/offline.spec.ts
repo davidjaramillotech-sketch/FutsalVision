@@ -306,12 +306,49 @@ test("el Entrenador Futsal Vision responde sin conexión tras recargar, y Gemini
   const campo = page.getByLabel("Tu pregunta");
   await campo.fill("¿Cómo ataco una defensa zonal?");
   await campo.press("Enter");
-  await expect(page.locator("[data-respuesta]").last()).toContainText("Cómo atacarla");
-  // Elegir Gemini sin red: responde el propio y lo dice; nunca se intenta una pregunta al servicio.
+  // Desde la expansión de la IA propia responde la ficha de conocimiento (antes, el texto del motor: «Cómo atacarla»).
+  await expect(page.locator("[data-respuesta]").last()).toContainText("Cómo atacar a un rival que se cierra en zona");
+  // Elegir Gemini sin red: desde la reparación de Gemini (1467df8) su ausencia se muestra como fallo de Gemini y el
+  // entrenador propio responde solo si se pide; nunca se intenta una pregunta al servicio.
   await page.getByRole("radio", { name: /^Gemini/ }).check();
   await campo.fill("¿Qué es la basculación?");
   await campo.press("Enter");
-  await expect(page.getByText("Gemini necesita conexión y ahora no la tienes. Te responde el Entrenador Futsal Vision:")).toBeVisible();
+  const fallo = page.locator("[data-fallo-gemini]").last();
+  await expect(fallo).toContainText("Gemini necesita conexión y ahora no la tienes.");
+  await fallo.getByRole("button", { name: "Que responda el Entrenador Futsal Vision" }).click();
+  await expect(page.locator("[data-respuesta]").last()).toContainText("bloque defensivo se desplaza");
+  expect(preguntas.filter((p) => !p.includes('"estado"'))).toEqual([]);
+  await conRed(context);
+});
+
+test("IA propia sin conexión tras recargar: biblioteca de preguntas, seguimientos con contexto y ninguna pregunta a la red (2026-12-22)", async ({ page, context }) => {
+  await sembrar(page);
+  await page.goto("/");
+  await esperarSW(page);
+  await page.goto("/entrenador");
+  await expect(page.getByLabel("Tu pregunta")).toBeVisible();
+  const preguntas: string[] = [];
+  page.on("request", (r) => { if (/\/api\/entrenador/.test(r.url())) preguntas.push(r.postData() ?? ""); });
+  await vaciarCacheHttp(page, context);
+  await sinRed(context);
+  await page.reload();
+  expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  const explorador = page.locator("[data-explorador]");
+  await explorador.locator("summary").click();
+  await explorador.getByLabel("Categoría").selectOption("porteros");
+  await expect(explorador.locator("[data-pregunta]").first()).toBeVisible();
+  await explorador.getByLabel("Buscar una pregunta").fill("salir uno contra uno");
+  await explorador.locator("[data-pregunta]").first().click();
+  const ultima = page.locator("[data-respuesta]").last();
+  await expect(ultima).toHaveAttribute("data-respuesta", "explicacion");
+  const campo = page.getByLabel("Tu pregunta");
+  await campo.fill("¿y los errores?");
+  await campo.press("Enter");
+  await expect(page.locator("[data-respuesta]")).toHaveCount(2);
+  await expect(page.locator("[data-respuesta]").last().locator("[data-seccion] h3").first()).toHaveText("Errores habituales");
+  await campo.fill("resúmelo");
+  await campo.press("Enter");
+  await expect(page.locator("[data-respuesta]").last().locator("[data-seccion] h3").first()).toHaveText("En tres claves");
   expect(preguntas.filter((p) => !p.includes('"estado"'))).toEqual([]);
   await conRed(context);
 });

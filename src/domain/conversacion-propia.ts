@@ -84,8 +84,10 @@ export function esRepregunta(consulta: string): boolean {
   const palabras = q.split(" ").filter(Boolean).length;
   if (palabras > 12) return false;
   if (ENLAZA.test(q) || PRONOMBRE.test(q) || MAS_FACIL.test(q) || A_FONDO.test(q) || RESUMEN.test(q) || POR_QUE.test(q) || VOLVER.test(q)) return true;
-  // Corta y sin tema propio claro: «dame un ejemplo», «¿qué errores?», «ejercicios».
-  return palabras <= 5 && !esFuerte(buscarSaber(consulta, 1)[0]);
+  // Corta, sin tema propio claro y diciendo algo reconocible (qué quiere saber o de qué aspecto): «dame un ejemplo»,
+  // «¿qué errores?», «ejercicios». Un texto sin sentido («xqzw plimbo») no es una repregunta.
+  if (palabras > 5 || esFuerte(buscarSaber(consulta, 1)[0])) return false;
+  return soloIntencion(consulta) || intencionDe(consulta) !== "general" || Boolean(aspectoDe(consulta));
 }
 
 // ───────── Enlaces y sugerencias ─────────
@@ -165,6 +167,8 @@ interface ModoFicha {
   porque?: boolean;
   /** Solo lo que la ficha dice de un aspecto («en defensa», «en el 3-1»). */
   aspecto?: ReturnType<typeof aspectoDe>;
+  /** Repregunta: el tema ya se nombra delante («Sobre «Cierre»: …»), así que no se repite. */
+  enContexto?: boolean;
 }
 
 /** Responde con la ficha `f` y la intención dada, añadiendo los enlaces del motor. */
@@ -179,7 +183,8 @@ function conFicha(f: FichaSaber, intencion: Intencion, consulta: string, base: R
     const propias = lineasDeAspecto(f, m.aspecto);
     if (propias.length) {
       secciones = propias;
-      directa = `${m.aspecto.nombre.charAt(0).toUpperCase()}${m.aspecto.nombre.slice(1)}, lo esencial de «${f.titulo}».`;
+      const nombre = `${m.aspecto.nombre.charAt(0).toUpperCase()}${m.aspecto.nombre.slice(1)}`;
+      directa = m.enContexto ? `${nombre}, esto es lo esencial.` : `${nombre}, esto es lo esencial de «${f.titulo}».`;
     } else {
       directa = `«${f.titulo}» no tiene un apartado propio ${m.aspecto.nombre}; te dejo lo general, que también se aplica. ${rs.directa}`;
     }
@@ -360,7 +365,7 @@ function repregunta(
   }
 
   const aspecto = aspectoDe(consulta);
-  const modo: ModoFicha = { nivel, extensa: A_FONDO.test(q), resumen: RESUMEN.test(q), porque: POR_QUE.test(q) };
+  const modo: ModoFicha = { nivel, extensa: A_FONDO.test(q), resumen: RESUMEN.test(q), porque: POR_QUE.test(q), enContexto: true };
 
   // ¿Nombra otro tema? Se busca junto con el anterior: «¿y con uno menos?» tras defender un sistema lleva a defender
   // en inferioridad; «¿y la basculación?» lleva a la basculación.

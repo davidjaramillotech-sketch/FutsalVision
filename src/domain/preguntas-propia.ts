@@ -37,7 +37,8 @@ const GENERADORES: Generador[] = [
 /** Dos por ficha como mucho: la biblioteca prioriza las preguntas escritas a mano (2026-12-21). */
 const MAX_GENERADAS = 2;
 
-const corto = (s: string, n = 110) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(" ", n))}…`);
+/** El objetivo de cada pregunta cabe en una línea del móvil. */
+const corto = (s: string, n = 72) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(" ", n))}…`);
 
 function construir(): PreguntaPredeterminada[] {
   const vistas = new Set<string>();

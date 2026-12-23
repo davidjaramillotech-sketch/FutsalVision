@@ -1659,3 +1659,14 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Prueba real desde la interfaz, a 390 y 1280 px:** Gemini (`gemini-3.1-flash-lite`) responde a las tres preguntas pedidas, con historial. Con la memoria activa, primer texto en 4 s y respuesta en 5,4 s.
 - **IA propia y selector sin cambios.** Unitarias 3399; build correcto; E2E del entrenador (sin proveedor y simulado) y responsive en verde.
 - **Detalle:** `docs/REPARACION-GEMINI.md`.
+
+## IA propia: conocimiento, preguntas libres y conversación larga — 2026-12-21 a 2026-12-23
+
+- **Detalle completo:** `docs/IA-PROPIA.md`.
+- **Conocimiento:** 129 fichas (50 de la guía táctica y 79 nuevas) en 12 áreas y 59 subcategorías.
+- **Biblioteca:** 457 preguntas sin repetir, 232 escritas a mano; ninguna lleva a una respuesta vacía.
+- **Preguntas nuevas:** buscador con diccionario coloquial, BM25 con IDF, frases por raíz, peso por especificidad, clave fonética y erratas. Tres conjuntos de control fuera del catálogo: primera medición a ciegas del 40 %, 53 % y 65 %; ahora 100 %, 98 % y 93 %.
+- **Conversación:** aspectos («¿y en ataque?»), resumen, porqué, cuéntame más, volver al tema anterior, elegir tras comparar, prudencia tras un dolor, cortesía y sugerencias que no repiten lo ya dicho. Hasta 200 turnos.
+- **Corregido:** el motor respondía «partido» genérico a cualquier pregunta con esa palabra; un texto sin sentido tras un tema se respondía con el tema anterior; las filas de la biblioteca se recortaban en el móvil.
+- **Gemini:** sin cambios. `offline.spec.ts` se alinea con la reparación de Gemini (`1467df8`), que ya había cambiado el comportamiento sin red.
+- **Regresión:** Vitest 3456/3456; build correcto; E2E `entrenador-propio` 5/5, `entrenador` 8/8, `offline` 14/14 y `responsive` 7/7 en móvil y escritorio; Gemini simulado en verde.

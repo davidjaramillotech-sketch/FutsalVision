@@ -4,7 +4,9 @@ import Link from "next/link";
 import { bloquesGemini, type Tramo } from "@/domain/texto-gemini";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { Boton, Pagina, Panel } from "@/components/ui";
-import { SUGERENCIAS_INICIALES, responder, type Respuesta } from "@/domain/asistente";
+import { SUGERENCIAS_INICIALES, type Respuesta } from "@/domain/asistente";
+import { memoriaDe, responderPropio } from "@/domain/conversacion-propia";
+import { ExploradorPreguntas } from "@/components/ExploradorPreguntas";
 import { modelosLocales, proveedorOllama, redactarConModelo, type ProveedorGenerativo, type ResultadoGenerativo } from "@/domain/asistente-generativo";
 import {
   decidirRuta,
@@ -29,10 +31,14 @@ import { guardarEleccionEntrenador, useEleccionEntrenador } from "@/lib/eleccion
  * - Offline (lote 57): sin servicio, sin conexión o si el servicio falla, responde el motor de reglas de
  *   `asistente.ts` en el dispositivo, y se dice.
  * La conversación vive solo en esta pantalla: no se guarda en el dispositivo ni en el servidor.
+ * Expansión de la IA propia (2026-12-17): el entrenador propio responde con `responderPropio` (conocimiento
+ * estructurado, repreguntas con el tema anterior y aclaraciones), conversaciones de hasta 200 turnos, biblioteca de
+ * preguntas y campo que crece con el texto. El selector y el camino de Gemini no cambian.
  */
 
 const ENLACE = "inline-flex min-h-11 items-center font-semibold text-enlace underline underline-offset-4";
-const MAX_TURNOS = 20;
+/** Conversaciones largas: el contexto del entrenador propio usa solo los temas recientes, así que no se encarece. */
+const MAX_TURNOS = 200;
 
 interface EnlaceServicio {
   n: number;
@@ -147,7 +153,8 @@ export function VistaEntrenadorIA() {
 
   const offline = (pregunta: string) => {
     const { perfil, plan, registros, evaluaciones, aprendizaje } = app.datos;
-    return responder(pregunta, { perfil, plan, registros, evaluaciones, aprendizaje, hoy: app.hoy });
+    // El contexto (temas recientes) sale de las respuestas del entrenador propio de esta conversación.
+    return responderPropio(pregunta, { perfil, plan, registros, evaluaciones, aprendizaje, hoy: app.hoy }, { memoria: memoriaDe(turnos.map((t) => t.respuesta)) });
   };
   const anadir = (t: Omit<Turno, "id">) => setTurnos((ts) => [...ts, { ...t, id: (ts.at(-1)?.id ?? 0) + 1 }].slice(-MAX_TURNOS));
 
@@ -297,7 +304,13 @@ export function VistaEntrenadorIA() {
                 ) : (
                   <>
                     {t.aviso ? <p className="mt-3 max-w-prose text-sm font-semibold">{t.aviso} Te responde el Entrenador Futsal Vision:</p> : null}
-                    <RespuestaEntrenador pregunta={t.pregunta} respuesta={t.respuesta!} ultima={i === turnos.length - 1} proveedor={proveedor} />
+                    <RespuestaEntrenador
+                      pregunta={t.pregunta}
+                      respuesta={t.respuesta!}
+                      ultima={i === turnos.length - 1}
+                      proveedor={proveedor}
+                      alPreguntar={esperando ? undefined : (q) => void preguntar(q)}
+                    />
                   </>
                 )}
               </li>
@@ -306,6 +319,10 @@ export function VistaEntrenadorIA() {
         )}
         {enCurso ? <RespuestaEnCurso pregunta={enCurso.pregunta} texto={enCurso.texto} /> : null}
       </section>
+
+      <div className="mt-6">
+        <ExploradorPreguntas alPreguntar={(q) => void preguntar(q)} perfil={app.datos.perfil} ocupado={esperando} />
+      </div>
 
       <form onSubmit={enviar} className="mt-6 space-y-2">
         <label htmlFor={`${id}-pregunta`} className="block font-semibold">
@@ -316,7 +333,8 @@ export function VistaEntrenadorIA() {
           ref={campo}
           value={texto}
           maxLength={500}
-          rows={2}
+          rows={3}
+          aria-describedby={`${id}-ayuda`}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -325,8 +343,11 @@ export function VistaEntrenadorIA() {
             }
           }}
           placeholder="Por ejemplo: ¿qué puedo entrenar solo durante 30 minutos?"
-          className="control w-full"
+          className="control block max-h-[45vh] min-h-24 w-full resize-y [field-sizing:content]"
         />
+        <p id={`${id}-ayuda`} className="text-sm text-grada-suave">
+          Intro envía; Mayús + Intro, nueva línea. {texto.length}/500
+        </p>
         {esperando && !enCurso ? (
           <p className="font-semibold" aria-hidden="true">
             El entrenador está escribiendo…
@@ -569,7 +590,19 @@ const TITULO_TIPO: Partial<Record<Respuesta["tipo"], string>> = {
   "sin-resultados": "No lo he encontrado",
 };
 
-function RespuestaEntrenador({ pregunta, respuesta: r, ultima, proveedor }: { pregunta: string; respuesta: Respuesta; ultima: boolean; proveedor: ProveedorGenerativo | null }) {
+function RespuestaEntrenador({
+  pregunta,
+  respuesta: r,
+  ultima,
+  proveedor,
+  alPreguntar,
+}: {
+  pregunta: string;
+  respuesta: Respuesta;
+  ultima: boolean;
+  proveedor: ProveedorGenerativo | null;
+  alPreguntar?: (q: string) => void;
+}) {
   const [redaccion, setRedaccion] = useState<ResultadoGenerativo | "cargando" | null>(null);
   const redactar = async () => {
     if (!proveedor) return;
@@ -593,6 +626,23 @@ function RespuestaEntrenador({ pregunta, respuesta: r, ultima, proveedor }: { pr
           <p key={p}>{p}</p>
         ))}
       </div>
+      {r.secciones?.map((sec) => (
+        <div key={sec.titulo} className="mt-3" data-seccion>
+          <h3 className="font-semibold">{sec.titulo}</h3>
+          {sec.parrafos?.map((p) => (
+            <p key={p} className="mt-1">
+              {p}
+            </p>
+          ))}
+          {sec.lista?.length ? (
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {sec.lista.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
       {r.bloques.map((b) => (
         <div key={b.titulo} className="mt-3">
           <p className="text-sm font-semibold text-grada-suave">{b.titulo}</p>
@@ -624,6 +674,24 @@ function RespuestaEntrenador({ pregunta, respuesta: r, ultima, proveedor }: { pr
           ) : (
             <p role="status">{redaccion.motivo}</p>
           )}
+        </div>
+      ) : null}
+      {r.sugerencias?.length && ultima && alPreguntar ? (
+        <div className="mt-3" data-sugerencias>
+          <p className="text-sm font-semibold text-grada-suave">Para profundizar</p>
+          <ul className="mt-1 flex flex-wrap gap-2">
+            {r.sugerencias.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => alPreguntar(s)}
+                  className="min-h-11 rounded-full border-[1.5px] border-borde-control bg-pared px-4 py-2 text-left text-sm hover:border-trazo"
+                >
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
       {r.datosUsados.length || r.limites.length ? (

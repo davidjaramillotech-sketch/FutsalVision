@@ -106,7 +106,10 @@ test("modelo local opcional (simulado): solo con consentimiento, sin enviar el p
   await expect(ultima(page)).toContainText("Empieza por la lección de control orientado.");
   await expect(ultima(page)).not.toContainText("malo.example");
   expect(cuerpos).toHaveLength(1);
-  expect(cuerpos[0]).not.toMatch(/Dani|pared|"posicion"/);
+  // Nada del perfil: ni el nombre ni sus campos. («pared» ya no sirve de indicador: la respuesta verificada nombra
+  // ejercicios del catálogo como «Control en el suelo contra la pared» desde la expansión de la IA propia.)
+  expect(cuerpos[0]).not.toMatch(/Dani|"posicion"|"material"|"nombre"|experienciaAnios|minutosPorSesion/);
+  expect(cuerpos[0]).toContain("RESPUESTA VERIFICADA");
 });
 
 test("modelo local: si no hay servidor lo explica y todo sigue funcionando sin él", async ({ page }) => {

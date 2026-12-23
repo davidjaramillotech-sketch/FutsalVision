@@ -56,6 +56,8 @@ const comoDatos = (s: string) => s.replace(/<\/?datos>/gi, "").slice(0, 4000);
 export function construirMensajes({ pregunta, respuesta }: PeticionGenerativa): MensajesModelo {
   const verificada = [
     ...respuesta.texto,
+    // Los apartados de la IA propia (2026-12-22) también son respuesta verificada.
+    ...(respuesta.secciones ?? []).map((s) => `${s.titulo}: ${[...(s.parrafos ?? []), ...(s.lista ?? [])].join(" ")}`),
     ...respuesta.bloques.map((b) => `${b.titulo}: ${b.enlaces.map((e) => e.texto).join("; ")}`),
     ...respuesta.limites.map((l) => `Límite: ${l}`),
   ].join("\n");
