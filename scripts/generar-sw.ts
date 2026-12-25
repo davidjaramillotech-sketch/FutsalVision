@@ -22,6 +22,15 @@ export function rutasDeHtml(archivos: string[]): string[] {
     .map((f) => (f === "index" ? "/" : `/${f}`));
 }
 
+/**
+ * Rutas prerenderizadas según `.next/prerender-manifest.json` (2026-12-25). Es la fuente estable: la compilación de
+ * Next.js en Vercel no deja las páginas como `.next/server/app/*.html`, pero el manifiesto existe siempre y, en local,
+ * da exactamente las mismas rutas. Se quitan las internas y los archivos (favicon, manifest), que no son pantallas.
+ */
+export function rutasDeManifiesto(claves: string[]): string[] {
+  return claves.filter((r) => r.startsWith("/") && !r.startsWith("/_next/") && !PAGINAS_INTERNAS.has(r.slice(1)) && !/\.[a-z0-9]+$/i.test(r));
+}
+
 export function activosDeBuild(archivosDeStatic: string[]): string[] {
   return archivosDeStatic
     .map((f) => f.replaceAll("\\", "/"))
@@ -58,7 +67,10 @@ function principal() {
   const next = path.join(raiz, ".next");
   if (!existsSync(path.join(next, "BUILD_ID"))) throw new Error("No hay .next/BUILD_ID: ejecuta `next build` antes de generar el service worker.");
   const id = readFileSync(path.join(next, "BUILD_ID"), "utf8").trim();
-  const rutas = rutasDeHtml(listar(path.join(next, "server", "app")));
+  const manifiesto = path.join(next, "prerender-manifest.json");
+  const rutas = existsSync(manifiesto)
+    ? rutasDeManifiesto(Object.keys((JSON.parse(readFileSync(manifiesto, "utf8")) as { routes?: Record<string, unknown> }).routes ?? {}))
+    : rutasDeHtml(listar(path.join(next, "server", "app")));
   const assets = activosDeBuild(listar(path.join(next, "static")));
   for (const fijo of FIJOS) {
     // Pueden venir de public/ o de una ruta de archivo de Next (src/app/favicon.ico → .next/server/app/favicon.ico.body).

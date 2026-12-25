@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { activosDeBuild, construirSw, rutasDeHtml } from "../../scripts/generar-sw";
+import { activosDeBuild, construirSw, rutasDeHtml, rutasDeManifiesto } from "../../scripts/generar-sw";
 
 /**
  * Service worker sin navegador: se ejecuta el código generado en un contexto aislado con un
@@ -120,6 +120,12 @@ function entorno(opciones: { id?: string; rutas?: string[]; assets?: string[]; r
 }
 
 describe("generación del service worker", () => {
+  it("toma las rutas del manifiesto de prerenderizado de Next.js, sin internas ni archivos (compilación de Vercel)", () => {
+    expect(
+      rutasDeManifiesto(["/", "/ajustes", "/biblioteca/mov-activacion", "/_not-found", "/_global-error", "/404", "/500", "/favicon.ico", "/manifest.webmanifest", "/_next/data/x"]),
+    ).toEqual(["/", "/ajustes", "/biblioteca/mov-activacion"]);
+  });
+
   it("convierte los HTML prerenderizados en rutas y descarta las páginas internas", () => {
     expect(
       rutasDeHtml(["index.html", "ajustes.html", "biblioteca/mov-activacion.html", "_not-found.html", "_global-error.html", "404.html", "500.html", "ajustes.rsc"]),
