@@ -62,9 +62,12 @@ function principal() {
   const assets = activosDeBuild(listar(path.join(next, "static")));
   for (const fijo of FIJOS) {
     // Pueden venir de public/ o de una ruta de archivo de Next (src/app/favicon.ico → .next/server/app/favicon.ico.body).
+    // La compilación de Next.js en Vercel no deja el `.body` prerenderizado, pero sirve igual la ruta desde
+    // src/app/favicon.ico: se acepta también el archivo fuente de la ruta (2026-12-25).
     const enPublic = existsSync(path.join(raiz, "public", fijo));
     const enNext = existsSync(path.join(next, "server", "app", `${fijo.slice(1)}.body`));
-    if (!enPublic && !enNext) throw new Error(`No se encuentra ${fijo} ni en public/ ni en el build: el service worker lo precarga.`);
+    const enApp = existsSync(path.join(raiz, "src", "app", fijo.slice(1)));
+    if (!enPublic && !enNext && !enApp) throw new Error(`No se encuentra ${fijo} ni en public/, ni en src/app/, ni en el build: el service worker lo precarga.`);
   }
   if (!rutas.includes("/")) throw new Error("No se encontró la página de inicio prerenderizada (index.html).");
   const plantilla = readFileSync(path.join(raiz, "scripts", "sw-plantilla.js"), "utf8");
