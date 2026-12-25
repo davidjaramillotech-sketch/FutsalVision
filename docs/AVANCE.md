@@ -1670,3 +1670,20 @@ Informe completo en `docs/LOTE-120-VIDEOTECA-REPRODUCTOR-OFFLINE.md`.
 - **Corregido:** el motor respondía «partido» genérico a cualquier pregunta con esa palabra; un texto sin sentido tras un tema se respondía con el tema anterior; las filas de la biblioteca se recortaban en el móvil.
 - **Gemini:** sin cambios. `offline.spec.ts` se alinea con la reparación de Gemini (`1467df8`), que ya había cambiado el comportamiento sin red.
 - **Regresión:** Vitest 3456/3456; build correcto; E2E `entrenador-propio` 5/5, `entrenador` 8/8, `offline` 14/14 y `responsive` 7/7 en móvil y escritorio; Gemini simulado en verde.
+
+## Publicación en Vercel — 2026-12-25
+
+- **Detalle completo:** `docs/DESPLIEGUE-VERCEL.md`.
+- **URL:** https://futsal-vision.vercel.app (proyecto `futsalvision`, plan Hobby, repositorio `davidjaramillotech-sketch/FutsalVision`, rama `main`).
+- **Corregido para publicar:**
+  - El proyecto tenía el framework «Other» y todo respondía 404; ahora está en Next.js.
+  - `scripts/generar-sw.ts` dependía de archivos que la compilación de Vercel no deja (`*.html`, `favicon.ico.body`). Ahora toma las rutas del manifiesto de prerenderizado; en local salen las mismas 275.
+- **Variables:** `FV_IA_PROVEEDOR` y `FV_IA_SALTOS_PROXY` configuradas. `GEMINI_API_KEY` queda pendiente de añadir a mano: no se transfirió para no exponerla.
+- **Validado en producción** (E2E con `playwright.produccion.config.ts`, un solo worker):
+  - `entrenador-propio`: 5/5 en móvil y en escritorio.
+  - `entrenador`: 8/8 en móvil y en escritorio.
+  - `offline`: 12/12 en móvil y en escritorio; 2 se saltan por usar el `BUILD_ID` local, y su equivalente se comprobó en producción (caché `fv-<id>` con 331 entradas).
+  - `responsive`: 7/7 en móvil y en escritorio.
+  - 13 pantallas a 360, 390, 768 y 1280 px sin desbordamiento horizontal.
+  - Ningún error en los registros de ejecución.
+- **Pendiente:** clave de Gemini y el proyecto duplicado `futsalvision-ohqh`.

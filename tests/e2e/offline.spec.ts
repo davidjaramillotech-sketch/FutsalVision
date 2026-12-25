@@ -58,7 +58,9 @@ test("primera visita online: el service worker se instala y la app avisa de que 
   expect(nombres.some((c) => c.startsWith("fv-"))).toBe(true);
 });
 
-test("la caché lleva la versión del build actual (otro build, otra caché)", async ({ page }) => {
+test("la caché lleva la versión del build actual (otro build, otra caché)", async ({ page, baseURL }) => {
+  // Lee el BUILD_ID de la compilación local: contra la versión publicada no aplica (2026-12-25).
+  test.skip(!/localhost|127\.0\.0\.1/.test(baseURL ?? ""), "Compara con .next/BUILD_ID local");
   const id = readFileSync(".next/BUILD_ID", "utf8").trim();
   await page.goto("/");
   await esperarSW(page);
@@ -219,6 +221,7 @@ async function proxyConVersionNueva(baseURL: string, idNuevo: string) {
 test("una versión nueva se instala en segundo plano, avisa y solo se activa al pulsar Actualizar (sin perder la sesión en curso)", async ({ page, baseURL }) => {
   test.setTimeout(90_000);
   if (!baseURL) throw new Error("La prueba requiere la dirección base de Playwright.");
+  test.skip(!/localhost|127\.0\.0\.1/.test(baseURL), "Compara con .next/BUILD_ID local");
   const id = readFileSync(".next/BUILD_ID", "utf8").trim();
   const proxy = await proxyConVersionNueva(baseURL, "nueva");
   try {
